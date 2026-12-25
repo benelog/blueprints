@@ -2,14 +2,14 @@
 <html lang="ko"><head><meta charset="utf-8"><title>AM 라디오 만들기</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="IC 두 개로 만드는 스피커 라디오. 동조, 검파, 증폭을 단계마다 확인하며 조립합니다.">
-<link rel="canonical" href="https://benelog.github.io/maker-blueprints/am-radio/">
+<link rel="canonical" href="https://blueprints.benelog.net/am-radio/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="공작 설계도">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:title" content="AM 라디오 만들기">
 <meta property="og:description" content="IC 두 개로 만드는 스피커 라디오. 동조, 검파, 증폭을 단계마다 확인하며 조립합니다.">
-<meta property="og:url" content="https://benelog.github.io/maker-blueprints/am-radio/">
-<meta property="og:image" content="https://benelog.github.io/maker-blueprints/am-radio/og.png">
+<meta property="og:url" content="https://blueprints.benelog.net/am-radio/">
+<meta property="og:image" content="https://blueprints.benelog.net/am-radio/og.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -184,7 +184,7 @@ housingPage(HOUSING);
 // ── 선국 다이얼: L=333µH, C=10~266pF + 배선 용량 15pF ──
 const L=333e-6,F=c=>1/(2*Math.PI*Math.sqrt(L*c*1e-12))/1e3,X=f=>345+(Math.log(f/520)/Math.log(1760/520))*268;
 $('scale').innerHTML=`<path d="M345 176h268" stroke="#17160f" stroke-width="3"/>`+[531,700,900,1200,1602].map(f=>`<path d="M${X(f)} 160v16" stroke="#17160f" stroke-width="3"/><text x="${X(f)}" y="150">${f}</text>`).join('')+'<text x="479" y="206">kHz</text>';
-const cities={서울:711,춘천:657,원주:1152,강릉:864,대전:882,청주:1062,부산:891,대구:738,광주:747,목포:1467,제주:963};
+const cities={'서울':711,'춘천':657,'원주':1152,'강릉':864,'대전':882,'청주':1062,'부산':891,'대구':738,'광주':747,'목포':1467,'제주':963};
 $('city').innerHTML='<option value="">직접 맞춤</option>'+Object.entries(cities).map(([k,v])=>`<option value="${v}">${k} ${v}kHz</option>`).join('');
 const tune=()=>{const c=281-$('dial').value/1000*256,f=F(c),x=X(f);$('fr').textContent=Math.round(f)+'kHz';$('needle').setAttribute('transform',`translate(${x})`);$('knob').setAttribute('transform',`rotate(${-135+$('dial').value*.27} 548 292)`);
  $('cap').textContent=`바리콘 ${Math.round(c-15)}pF + 배선 용량 15pF, 코일 333µH일 때의 공진 주파수입니다.`};

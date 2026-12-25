@@ -2,18 +2,19 @@
 
 직접 만들며 원리를 배우는 설계도 모음입니다. 제품마다 도면, 부품 설명, 조립 순서, 3D 조립 모습, 동작 원리를 한 페이지에 담았습니다.
 
-https://benelog.github.io/maker-blueprints/
+https://blueprints.benelog.net/
 
 - 설계도와 공통 기초: 분야마다 이론 페이지와 제품이 있습니다. 전체 목록은 사이트의 첫 페이지와 `assets/blueprints.js`에 있습니다.
 - 설계 방법: 요구 사양부터 검증까지 새 기기를 설계하는 절차, 계산기, 예제(`design/`)
-- 3D 조립 게임: 부품을 순서대로 끼우는 연습
+- 3D 조립 게임: 부품을 순서대로 끼우며 단계마다 의미와 이론을 읽는 연습
+- 한국어와 영어: `/ko/`와 `/en/`에 같은 구조로 있습니다. 언어가 없는 주소는 `?lang=ko`, `?lang=en`, 헤더에서 고른 언어, 브라우저 언어 순서로 정해 이동합니다.
 
 ## 로컬에서 보기
 
-빌드 과정이 없는 정적 사이트입니다.
+원본은 한국어 파일 한 벌이고, 빌드가 번역(`i18n/`)을 넣어 두 언어의 사이트를 `_site/`에 만듭니다. Node.js 22 이상이 필요하고 설치할 패키지는 없습니다.
 
 ```sh
-python3 -m http.server 8000
+node tools/build.mjs --serve 8000    # 만들고 보여 준다. 원본을 고치면 다시 만든다
 ```
 
 ## 설계도 추가하기
@@ -22,13 +23,26 @@ python3 -m http.server 8000
 2. `assets/blueprints.js`의 대표 분야 자리에 항목을 추가합니다. 첫 페이지 목록, 상단 메뉴, 이전/다음 링크에 함께 나타납니다. 분야(`fields`)는 해시태그처럼 여러 개를 쓸 수 있고 첫 항목이 대표 분야입니다. `index.html`의 noscript 목록에는 붙인 분야마다 링크를 추가합니다.
    제작을 맡길 부품은 `make`에 쓰고, 페이지에는 부품 절 다음에 `id="order"` 절을 둡니다. 업체 목록과 확인한 날짜는 `assets/order.js`에 있습니다.
 3. `<head>`에 `<!--META-->`를 두고 `node tools/meta.mjs <폴더 이름>`으로 설명과 OG 태그를, `node tools/og.mjs <폴더 이름>`으로 공유 미리보기 이미지를 만듭니다. 제품은 계속 늘어나므로 제품 개수는 넣지 않습니다.
-4. 페이지 끝에서 `assets/blueprints.js`, `assets/order.js`, `assets/nav.js`를 차례로 불러옵니다.
+4. `lessons.js`에 조립 게임의 단계 해설을 씁니다. 기준은 아래의 "단계 해설"에 있습니다.
+5. 영어 번역을 `i18n/<폴더 이름>.json`에 넣고 `node tools/og.mjs <폴더 이름> --lang en`으로 영어 공유 이미지를 만듭니다. 방법과 용어는 `i18n/README.md`에 있습니다.
+6. 페이지 끝에서 `assets/blueprints.js`, `assets/order.js`, `assets/nav.js`를 차례로 불러옵니다.
+
+## 단계 해설
+
+조립 게임은 단계마다 `lessons.js`의 해설을 보여 줍니다. 형식은 `assets/diagram.js`의 `showLesson`에, 기준이 되는 글은 `gear-winch/lessons.js`에 있습니다. 조립 단계와 같은 개수, 같은 순서로 씁니다.
+
+- `why`: 이 단계에서 완성하는 기능, 전체 제품에서의 역할, 잘못했을 때 생기는 결과를 2~4문장으로 씁니다.
+- `theory`: 단계마다 2~3개. 개념의 이름, 원리, 식, 이 제품의 실제 치수나 부품값을 넣은 계산 결과, 그 결과가 조립이나 부품 선택에 주는 의미를 씁니다. 숫자는 데이터 파일과 원리 절의 값과 같아야 합니다.
+- `more`: 관련 있는 이론 페이지와 제품 페이지의 절로 가는 링크를 하나 이상 넣습니다.
+- 부품 설명(`d`)과 확인 문제의 해설(`why`)에 이미 있는 문장을 반복하지 않습니다.
 
 ## 점검하기
 
 ```sh
 node tools/check.mjs <폴더 이름>    # 화면 저장, 3D, 조립 게임까지 자세히
+node tools/check.mjs <폴더 이름> --lang en    # 영어 화면: 빠진 번역, 남은 한글, 그림 속 글자의 넘침과 겹침까지
 node tools/check.mjs --part 1/6     # 전체 페이지를 나눠서: 링크, 넘침, 스크립트 오류
+node tools/i18n.mjs check           # 빠졌거나 자리표시가 다른 번역
 node tools/logic-check.mjs          # 논리 회로 제품: 회로도와 배선도 대조, 진리표와 누르는 순서 전체 시뮬레이션
 node tools/housing.mjs              # 하우징의 STL, DXF, 부품 간섭
 ```
@@ -57,4 +71,4 @@ Claude Code에서는 `/issue`로 열린 이슈를 처리하고 `/file-issues`로
 | `assets/vendor/manifold/` | 입체의 합집합과 차집합을 계산하는 [Manifold](https://github.com/elalish/manifold) 4.0.0(Apache-2.0). 하우징 절이 화면에 가까워질 때 읽습니다. |
 | `housing/` | 제작 방법, 업체, 견적, 검사 안내 |
 
-`main` 브랜치에 push하면 GitHub Pages로 배포됩니다.
+`main` 브랜치에 push하면 GitHub Actions(`.github/workflows/deploy.yml`)가 사이트를 만들어 GitHub Pages로 배포합니다.

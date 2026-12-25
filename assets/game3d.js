@@ -4,7 +4,7 @@ document.body.insertAdjacentHTML('afterbegin',`<header class="gh0 sign"><nav ari
 <main id="play"><section id="stage" aria-label="3D 조립판"></section>
 <aside><div class="top"><strong id="stname"></strong><div class="prog"><i id="bar"></i></div><p class="note"><span id="count"></span> · <span id="miss"></span></p></div>
 <div id="card" hidden><h2 id="ctitle"></h2><p id="ctext"></p><div id="cfx"></div><p id="cdone" class="good" aria-live="polite"></p><button id="cnext" class="go">다음 단계</button></div>
-<div id="task"><h2 id="ptitle"></h2><p id="pask"></p><p id="msg" aria-live="polite"></p><div class="btns"><button id="turn" hidden>방향 돌리기</button><button id="hint">위치 보기</button><button id="put">대신 꽂기</button><button id="back" hidden>내려놓기</button></div><p id="pwhy" class="note"></p></div>
+<div id="task"><h2 id="ptitle"></h2><p id="pask"></p><p id="msg" aria-live="polite"></p><div class="btns"><button id="turn" hidden>방향 돌리기</button><button id="hint">위치 보기</button><button id="put">대신 꽂기</button><button id="back" hidden>내려놓기</button></div><p id="pwhy" class="note"></p></div>${LESSON_HTML}
 <div class="opts"><label><input type="checkbox" id="auto">다음 부품 자동으로 들기</label><label><input type="checkbox" id="snd">소리</label></div></aside>
 <div class="view"><button id="vh">전체 보기</button><button id="vn">기판 보기</button><button id="zi" aria-label="확대">＋</button><button id="zo" aria-label="축소">－</button></div>
 <div id="tray" aria-label="부품 상자"></div></main>
@@ -87,7 +87,7 @@ const tray=()=>{const rest=items.slice(sv.i).filter(x=>x.si===cur().si);let l=re
   const n=$('tray').querySelector('.next,.held');if(n)$('tray').scrollLeft=Math.max(0,n.offsetLeft-$('tray').clientWidth/2+60)};
 const stats=()=>{$('stname').textContent=`${cur()?cur().si+1:GAME.stages.length}단계 / ${GAME.stages.length}: ${GAME.stages[cur()?cur().si:GAME.stages.length-1].name}`;$('bar').style.width=sv.i/items.length*100+'%';$('count').textContent=`${sv.i} / ${items.length}개`;$('miss').textContent=`실수 ${sv.miss}번, 도움 ${sv.hint}번`};
 const reset=()=>{held=null;done=[];hinted=false;turned=false;leg=null;clearGhost();strip.visible=pin.visible=false;bubble.hidden=true};
-const refresh=()=>{stats();prompt();tray();marks();focus();draw()};
+const refresh=()=>{stats();showLesson(cur().si);prompt();tray();marks();focus();draw()};
 const pickUp=i=>{const x=items[i],it=cur();if(checking)return;
   if(x.key!==it.key){sv.miss++;wrong();const why=x.t==='p'&&it.t==='p'&&x.c.k===it.c.k?`이것은 ${P[x.c.ref].s}입니다. 표시(${x.cap})를 다시 읽어 보세요.`:`지금 필요한 것은 ${it.name.trim()}입니다.`;msg(why,'bad');save();stats();return}
   reset();held=it.key;turned=!!MULTI[it.c.k]&&sv.mode!=='guide'&&Math.random()<.7;nextLeg();click();msg(it.multi&&MULTI[it.c.k]?'방향을 맞춘 뒤 표시된 다리가 들어갈 구멍을 누르세요.':'');refresh()};
@@ -170,7 +170,7 @@ const FX={ // 각 확인 활동. ok()를 부르면 다음 단계로 갈 수 있�
 let quiet=null;
 Object.assign(FX,GAME.fx?.({tone,led,onQuiet:f=>{quiet=()=>{f();quiet=null}}})); // 제품에만 있는 확인 활동
 const check=si=>{const c=GAME.stages[si].check;checking=true;stats();clearGhost();glow.visible=strip.visible=false;$('tray').innerHTML='';home();good();
-  $('card').hidden=false;$('ctitle').textContent=`${si+1}단계 확인`;$('ctext').textContent=c.text;$('cnext').disabled=true;$('cdone').textContent='';$('cfx').innerHTML='';
+  $('card').hidden=false;showLesson(si,true);$('ctitle').textContent=`${si+1}단계 확인`;$('ctext').textContent=c.text;$('cnext').disabled=true;$('cdone').textContent='';$('cfx').innerHTML='';
   $('cnext').textContent=si+1<GAME.stages.length?'다음 단계':'상자에 넣기';
   FX[c.fx||'none']($('cfx'),()=>{if($('cnext').disabled){$('cnext').disabled=false;$('cdone').textContent=c.done||'정상입니다.'}},c);
   $('cnext').onclick=()=>{quiet?.();if(c.off)led(false);checking=false;$('card').hidden=true;sv.st=si+1;save();

@@ -83,8 +83,9 @@ git push origin HEAD:main
 ```
 
 - `assets/blueprints.js`와 `index.html`의 noscript 목록에서 난 충돌은 두 항목을 모두 남깁니다.
+- `node tools/i18n.mjs check`로 빠진 번역이 없는지 확인합니다. 영어 화면의 전체 점검은 `--lang en`을 붙입니다.
 - push가 거절되면 다시 fetch, rebase, 점검한 뒤 push합니다. 강제 push는 하지 않습니다.
-- `main`에 push하면 GitHub Pages로 배포됩니다. 배포가 끝나면 새 페이지가 열리는지 확인합니다.
+- `main`에 push하면 GitHub Actions가 배포합니다. `gh run watch`로 끝나기를 기다린 뒤 https://blueprints.benelog.net/ko/ 와 /en/ 에서 새 페이지가 열리는지 확인합니다.
 
 ## 7. 이슈 닫기와 점유 해제
 

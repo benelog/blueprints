@@ -153,7 +153,7 @@ function web({outline,items}){const L=items.map(loopOf),bb=l=>l.reduce((a,[x,y])
 // ── STL ── up은 출력할 때 바닥에 놓을 방향. 바닥이 z=0이 되게 옮긴다
 const TURN={flip:(x,y,z)=>[x,-y,-z],x:(x,y,z)=>[y,z,x],y:(x,y,z)=>[z,x,y]};
 function stl(m,up){const f=TURN[up]||((...a)=>a),n=m.v.length/3,P=[];let lo=1e9;for(let i=0;i<n;i++){const q=f(m.v[i*3],m.v[i*3+1],m.v[i*3+2]).map(Math.fround);P.push(q);lo=Math.min(lo,q[2])}P.forEach(q=>q[2]=Math.fround(q[2]-lo));
-  const N=m.t.length/3,b=new DataView(new ArrayBuffer(84+N*50));'maker-blueprints housing, unit mm'.split('').forEach((c,i)=>b.setUint8(i,c.charCodeAt(0)));b.setUint32(80,N,true);
+  const N=m.t.length/3,b=new DataView(new ArrayBuffer(84+N*50));'blueprints housing, unit mm'.split('').forEach((c,i)=>b.setUint8(i,c.charCodeAt(0)));b.setUint32(80,N,true);
   for(let i=0;i<N;i++){const[a,c,d]=[0,1,2].map(k=>P[m.t[i*3+k]]),u=[0,1,2].map(k=>c[k]-a[k]),w=[0,1,2].map(k=>d[k]-a[k]),r=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]],l=Math.hypot(...r)||1;[r.map(v=>v/l),a,c,d].forEach((q,k)=>q.forEach((v,j)=>b.setFloat32(84+i*50+k*12+j*4,v,true)))}
   return b.buffer}
 const sizeOf=(o,up)=>{const d=[0,1,2].map(i=>o.max[i]-o.min[i]);return up==='x'?[d[1],d[2],d[0]]:up==='y'?[d[2],d[0],d[1]]:d};

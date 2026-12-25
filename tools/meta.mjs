@@ -1,8 +1,8 @@
-// <head>의 <!--META--> 자리에 설명, 대표 주소, OG 태그를 넣는다. 값은 assets/blueprints.js에서 읽는다.
+// <head>의 <!--META--> 자리에 설명, 대표 주소, OG 태그를 넣는다. 값은 assets/blueprints.js에서 읽는다. 주소의 /ko/와 /en/, hreflang은 빌드할 때 들어간다.
 //   node tools/meta.mjs            <!--META-->가 남은 모든 페이지
 //   node tools/meta.mjs gear-winch 이름을 준 폴더만. 이미 있는 태그는 blueprints.js의 현재 값으로 바꾼다
-import fs from 'node:fs';import path from 'node:path';
-const root=path.resolve(import.meta.dirname,'..'),want=process.argv.slice(2),BASE='https://benelog.github.io/maker-blueprints/';
+import fs from 'node:fs';import path from 'node:path';import {BASE} from './build.mjs';
+const root=path.resolve(import.meta.dirname,'..'),want=process.argv.slice(2);
 const {BASICS,BLUEPRINTS}=new Function(fs.readFileSync(path.join(root,'assets/blueprints.js'),'utf8')+';return {BASICS,BLUEPRINTS}')();
 const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const block=(title,desc,url,img,alt)=>[`<meta name="description" content="${esc(desc)}">`,`<link rel="canonical" href="${BASE}${url}">`,

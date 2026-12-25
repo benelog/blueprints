@@ -150,3 +150,12 @@ canvas.shot{width:100%;height:auto;display:block;background:linear-gradient(#e9e
 .stl{margin-top:4px}
 .v3bar output{min-width:9.5em;overflow:hidden;text-overflow:ellipsis}
 #olist ul{list-style:none;margin:0;padding:0}#olist li+li{margin-top:10px}#olist small{display:block;color:var(--soft);font-size:14px;line-height:1.5}#olist td p{margin:8px 0 0}#olist .note{margin-top:14px}@media(min-width:641px){#olist td{width:42%}#olist td:first-child{width:22%}#olist td:nth-child(2){width:36%}}
+/* 헤더의 언어 선택 */
+.lang{display:flex;flex:none;border:2px solid currentColor;border-radius:6px;overflow:hidden;margin-left:auto;font-size:14px;line-height:1.2}
+.lang a{display:flex;align-items:center;min-height:32px;padding:0 9px;color:inherit;text-decoration:none;white-space:nowrap}.lang a[aria-current]{background:var(--sign);color:var(--onsign);font-weight:700}.gh0 .lang a[aria-current]{background:var(--onsign);color:var(--sign)}.lang a:not([aria-current]):hover{text-decoration:underline}
+.gh0 .lang{order:1;margin-left:0}.lang a span+span{display:none}
+@media(max-width:760px){.lang a span{display:none}.lang a span+span{display:block}.gh0 nav{order:1;flex:1 1 60%!important}.gh0 .lang{order:2}.gh0 h1{order:3;flex:1 1 200px!important}.gh0 .modes{order:4}}
+/* 좁은 화면에서는 바꿀 언어만 보여 준다 */
+@media(max-width:480px){.lang a{padding:0 10px}.lang a[aria-current]{display:none}.gh0:lang(en) nav>a,.gh0:lang(en) .menubtn{padding:0 5px;font-size:14.5px}.sitebar:lang(en){gap:2px}.sitebar:lang(en) nav>a,.sitebar:lang(en) .menubtn{padding:0 5px;font-size:14px}.sitebar:lang(en) .home{font-size:17px}.sitebar:lang(en) .menubtn::after,.sitebar .menubtn::after{margin-left:5px;width:6px;height:6px}}
+@media(max-width:350px){.sitebar nav>a,.sitebar .menubtn{padding:0 4px;font-size:13.5px}.sitebar:lang(en) nav>a,.sitebar:lang(en) .menubtn{padding:0 2px;font-size:12px}.sitebar:lang(en) .home{font-size:14px}.lang a{padding:0 8px}}
+@media print{.lang{display:none}}

@@ -26,6 +26,15 @@ const menu=(btn,panel)=>{
 };
 document.addEventListener('pointerdown',e=>menus.forEach(m=>{if(!m.panel.hidden&&!m.panel.contains(e.target)&&!m.btn.contains(e.target))m.set(false)}));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')menus.forEach(m=>{if(!m.panel.hidden){const inside=m.panel.contains(document.activeElement);m.set(false);if(inside)m.btn.focus()}})});
+// ── 언어 선택: /ko/와 /en/의 같은 페이지로 이동한다. 고른 언어는 언어가 없는 주소로 들어올 때 쓴다 ──
+const site=root.match(/^(.*\/)(ko|en)\/$/),head=document.querySelector('.sitebar,.gh0');
+if(site&&head){
+  const box=document.createElement('div');box.className='lang';box.setAttribute('role','group');box.setAttribute('aria-label','언어');
+  box.innerHTML=[['ko','\uD55C\uAD6D\uC5B4','\uD55C'],['en','English','EN']].map(([l,n,k])=>`<a lang="${l}" hreflang="${l}" href="${site[1]+l}/"${l===site[2]?' aria-current="true"':''} aria-label="${n}"><span>${n}</span><span>${k}</span></a>`).join('');
+  const aim=()=>box.querySelectorAll('a').forEach(a=>{a.href=site[1]+a.lang+'/'+location.href.slice(root.length)});aim();
+  box.addEventListener('pointerdown',aim);box.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;aim();try{localStorage.setItem('lang',a.lang)}catch{}});
+  head.classList.contains('gh0')?head.querySelector('nav').after(box):head.append(box);
+}
 const toButton=(html,id)=>{const b=document.createElement('button');b.type='button';b.className='menubtn';b.innerHTML=html;b.setAttribute('aria-controls',id);return b};
 
 // ── 설계도 전환 메뉴, 공통 기초 메뉴 ──
