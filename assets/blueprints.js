@@ -446,6 +446,22 @@ const BLUEPRINTS = [
       { k: "laser", what: "거싯 36장, 판지 1mm", send: "pdf", note: "거싯 전개도 한 장에 모두 들어 있습니다. 판지 1mm를 절단할 수 있는지 먼저 문의하세요." },
     ],
   },
+  {
+    path: "arch-bridge/index.html",
+    practice: "arch-bridge/practice.html",
+    cover: "arch-bridge/cover.svg",
+    title: "아치교",
+    fields: ["토목·건축"],
+    category: "구조",
+    summary: "접착하지 않은 쐐기 블록 11개로 만드는 아치. 추력선으로 벌어지는 이음면을 찾고, 하중 시험으로 붕괴 하중과 비교합니다.",
+    level: "입문. 톱과 드릴로 제작, 하중 시험에 보호 안경 필요",
+    power: "없음",
+    chips: "쐐기 블록, 받침 블록, 가설 틀",
+    make: [
+      { k: "laser", what: "틀 판 4장, 쐐기, 멈춤 띠, 합판 5mm", send: "pdf", note: "틀 재단도 한 장에 모두 들어 있습니다. 틀 판의 윗변이 아치의 모양을 정하므로 실제 크기를 확인해 달라고 요청합니다." },
+      { k: "wood", what: "바닥판 760×120mm, 두께 18mm", send: "size", note: "폭이 120mm여서 위드로우에서는 재단만 맡기고 나사 구멍은 직접 뚫습니다. 쐐기 블록의 3.35° 절단은 업체의 온라인 재단 항목에 없으므로 직접 자릅니다." },
+    ],
+  },
   // ── 항공우주 ──
   {
     path: "glider/index.html",
