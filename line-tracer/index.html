@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>라인 트레이서 만들기</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="바닥의 검은 선을 따라 달리는 바퀴 로봇. 적외선 센서로 선의 위치를 측정하고 PID 제어로 두 모터의 속도를 바꿉니다.">
+<link rel="canonical" href="https://benelog.github.io/maker-blueprints/line-tracer/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="공작 설계도">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="라인 트레이서 만들기">
+<meta property="og:description" content="바닥의 검은 선을 따라 달리는 바퀴 로봇. 적외선 센서로 선의 위치를 측정하고 PID 제어로 두 모터의 속도를 바꿉니다.">
+<meta property="og:url" content="https://benelog.github.io/maker-blueprints/line-tracer/">
+<meta property="og:image" content="https://benelog.github.io/maker-blueprints/line-tracer/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="라인 트레이서 그림">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>.gains{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px}.gains b{float:right}.hero .ctl select{display:block;width:100%}.lab label b{float:right}</style>
+</head><body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="sitebar"><a class="home" href="../index.html">공작<span> 설계도</span></a><nav aria-label="사이트"><a data-menu href="../index.html#blueprints">설계도</a><a data-menu="basics" href="../basics/index.html">공통 기초</a><a href="../design/index.html">설계 방법</a></nav></header>
+<div class="band sign top"><div class="in">
+<div class="hero"><div><h1>라인 트레이서 만들기</h1>
+<p>바닥의 검은 선을 따라 달리는 바퀴 로봇입니다. 적외선 센서 다섯 개로 선의 위치를 측정하고, PID 제어로 두 모터의 속도를 바꿉니다. 이득을 바꿔 로봇의 경로와 오차 곡선을 비교해 보세요.</p>
+<div class="ctl"><label for="pre">이득의 예<select id="pre"><option value="4,3,0.4,110">PID (이 설계의 기본값)</option><option value="4,0,0.4,110">PD: 적분 없음</option><option value="2,0,0,110">P만 사용</option><option value="1,0,0,110">P 이득 부족</option><option value="20,0,0,110">P 이득 과다</option><option value="2,20,0,110">I 이득 과다</option><option value="">직접 조절</option></select></label><button id="play">주행 시작</button></div>
+<div class="gains"><label for="gp">비례 이득 Kp <b></b><input type="range" id="gp" min="0" max="20" step=".5" value="4"></label><label for="gi">적분 이득 Ki <b></b><input type="range" id="gi" min="0" max="20" step=".5" value="3"></label><label for="gd">미분 이득 Kd <b></b><input type="range" id="gd" min="0" max="2" step=".05" value="0.4"></label><label for="gb">기준 PWM <b></b><input type="range" id="gb" min="60" max="160" step="5" value="110"></label></div>
+<p class="big" id="res" aria-live="polite" style="margin:6px 0"></p><p id="say" class="note" style="color:inherit"></p></div>
+<svg id="hs" viewBox="0 0 700 686" role="img" aria-label="위에서 본 코스와 로봇의 경로, 시간에 따른 오차 곡선"></svg></div>
+</div></div>
+<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#before">시작 전 확인</a><a href="#schematic">회로도</a><a href="#wiring">배선도</a><a href="#drawing">부품 도면</a><a href="#assembly">조립도</a><a href="#view">3D 모습</a><a href="#parts">부품</a><a href="#build">조립</a><a href="#code">프로그램</a><a href="#fix">문제 해결</a><a href="#why">원리</a><a class="out" href="game.html">3D 조립 게임</a></div></nav>
+<main id="main" tabindex="-1">
+<section class="band" id="before"><div class="in"><h2>충전지와 납땜의 안전 수칙</h2>
+<div class="two"><div><p><strong>NiMH 충전지의 +와 −를 직접 연결하지 마세요.</strong> 합선되면 수십 A의 전류가 흘러 전선과 전지가 뜨거워지고 화상이나 화재로 이어질 수 있습니다. 배선을 바꿀 때는 전원 스위치를 끄고 전지 하나를 뺍니다. 처음 연결하기 전에 VM과 GND 사이가 합선되지 않았는지 멀티미터로 확인합니다. 충전은 NiMH 전용 충전기로 하고, 새 전지와 쓰던 전지를 섞지 않습니다.</p>
+<p>바퀴가 막히면 모터 하나에 1A가 넘는 전류가 흐릅니다. 바로 스위치를 끄고 원인을 없앤 뒤 다시 켭니다.</p></div>
+<div><p>인두의 끝은 300℃가 넘습니다. 받침대를 쓰고 환기하며, 납땜한 뒤에는 손을 씻습니다. 판을 뚫을 때는 보안경을 쓰고 판을 클램프로 고정합니다. 드릴을 쓰는 동안 장갑은 벗습니다.</p>
+<p>센서의 적외선은 눈에 보이지 않습니다. 출력은 작지만 렌즈를 눈에 가까이 대고 들여다보지 않습니다. 유리구슬은 어린아이가 삼킬 수 있으므로 따로 보관합니다. 로봇은 책상 위에서 떨어질 수 있으므로 바닥에서 시험합니다.</p></div></div>
+<div class="facts"><div><b>160×160mm</b>바퀴를 포함한 크기</div><div><b id="fm"></b>전지를 포함한 무게</div><div><b id="fv"></b>기준 PWM 110의 직선 속도</div><div><b>5ms</b>제어 주기</div></div>
+<p class="note" style="margin-top:20px">치수의 간섭, 무게중심, 모터의 토크, 전류는 계산으로 검토했습니다. 회로도와 배선도의 연결은 프로그램으로 대조했고, 아래의 프로그램은 PC에서 로봇의 운동 모형과 연결해 주행시켜 보았습니다. 실물을 제작해 시험하지는 않았습니다. Arduino용 컴파일도 아직 확인하지 않았습니다.</p></div></section>
+
+<section class="band panel" id="schematic"><div class="in"><h2>회로도</h2>
+<p>검은 점에서 만나는 선은 이어져 있고, 점 없이 교차하는 선은 떨어져 있습니다. 이름이 같은 깃발(A4, VBAT, 5V)과 접지 기호는 서로 연결된 곳입니다. 부품을 누르면 설명이 나옵니다.</p>
+<div class="asm scroll" id="sch" tabindex="0"></div><div class="pickbox" aria-live="polite"></div>
+<div class="two" style="margin-top:20px"><div><h3>센서 회로</h3><p>330Ω은 적외선 LED에 (5 − 1.15) ÷ 330 = 약 11.7mA를 흘립니다. 반사된 빛이 많으면 포토트랜지스터의 전류가 커지고, 10kΩ에 걸리는 전압이 커져 출력이 0V에 가까워집니다. 검은 선 위에서는 전류가 작아 출력이 5V에 가까워집니다.</p></div>
+<div><h3>전원 회로</h3><p>건전지의 전압은 드라이버의 VM과 Uno의 VIN에 나뉘어 들어갑니다. 센서와 드라이버의 논리 회로는 Uno가 만드는 5V를 씁니다. Uno의 VIN 핀에는 역접속 보호가 없으므로 극성을 두 번 확인합니다. 모터의 접지와 신호의 접지는 드라이버의 GND에서 만납니다.</p></div></div></div></section>
+
+<section class="band" id="wiring"><div class="in"><h2>배선도와 결선 표</h2>
+<p>위에서 본 그림이고 위쪽이 로봇의 앞입니다. 센서 기판의 회색 굵은 선은 아랫면의 땜납 선, 빨강은 5V, 진한 회색은 GND입니다. 점선으로 그린 Q1~Q5는 기판의 아랫면에 있습니다.</p>
+<div class="asm scroll" id="wd" tabindex="0"></div><div class="pickbox" aria-live="polite"></div>
+<div class="two" style="margin-top:20px"><div><table class="stack"><thead><tr><th>브레드보드</th><th>연결</th></tr></thead><tbody>
+<tr><td>a1~a7</td><td>Uno 9, 8, 7, 6, 11, 12, 10 (PWMA, AIN2, AIN1, STBY, BIN1, BIN2, PWMB)</td></tr>
+<tr><td>a8 ↔ a15</td><td>버튼의 GND</td></tr><tr><td>a13</td><td>Uno 2 (버튼)</td></tr>
+<tr><td>j1 ↔ j10</td><td>VM과 건전지 +</td></tr><tr><td>i2, j2</td><td>Uno 5V, 센서 기판 5V</td></tr>
+<tr><td>i3 ↔ i12</td><td>드라이버 GND와 건전지 −</td></tr><tr><td>j4, j5</td><td>왼쪽 모터</td></tr><tr><td>j7, j6</td><td>오른쪽 모터</td></tr></tbody></table></div>
+<div><table class="stack"><thead><tr><th>브레드보드</th><th>연결</th></tr></thead><tbody>
+<tr><td>h10</td><td>Uno VIN</td></tr><tr><td>i10</td><td>전원 스위치</td></tr><tr><td>h12</td><td>Uno GND</td></tr><tr><td>j12</td><td>건전지 −</td></tr><tr><td>f10, f12</td><td>C1의 +(긴 다리)와 −</td></tr></tbody></table>
+<h3 style="margin-top:20px">센서 기판의 신호</h3><p>로봇의 왼쪽부터 A4, A3, A2, A1, A0입니다. 센서 기판의 GND는 Uno의 두 번째 GND 핀에 연결합니다.</p></div></div>
+<h3 style="margin-top:28px">센서 기판의 납땜 순서</h3>
+<ol><li>TCRT5000의 옆 걸쇠 두 개와 0.9mm 돌기를 니퍼로 자릅니다. 핀의 간격은 5.5mm이고 구멍 두 칸은 5.08mm이므로 핀을 조금 안쪽으로 구부립니다.</li><li>센서를 기판의 아랫면에서 끼웁니다. 맑은 렌즈가 앞쪽(1줄)을 향합니다. 센서의 바닥을 기판에 밀착시켜 다섯 개의 높이를 맞추고 윗면에서 핀을 납땜합니다.</li><li>330Ω은 1줄과 2줄에 세워서, 10kΩ은 1줄과 5줄에 눕혀서 윗면에 놓습니다.</li><li>주석도금선으로 배선도의 굵은 선을 따라 아랫면을 연결합니다. 센서 몸통의 아래를 지나는 GND 선은 센서보다 먼저 납땜합니다.</li><li>5V와 GND 사이의 저항을 측정합니다. 0Ω에 가까우면 합선된 곳을 찾습니다.</li></ol></div></section>
+
+<section class="band panel" id="drawing"><div class="in"><h2>부품 도면</h2>
+<p>단위는 mm입니다. 파란 선은 치수, 빨간 일점쇄선은 중심선, 검은 파선은 보이지 않는 모서리입니다. 3D 출력 부품의 STL 파일은 <a href="#parts">부품 목록</a>에서 내려받습니다.</p>
+<div id="sheets"></div></div></section>
+
+<section class="band" id="assembly"><div class="in"><h2>조립도</h2>
+<p>위에서 본 그림입니다. 위쪽이 로봇의 앞입니다. 파선은 섀시 판의 아래에 있는 부품입니다. 기호를 누르면 부품의 역할이 나옵니다.</p>
+<div class="asm scroll" id="asm" tabindex="0"></div><div class="pickbox" aria-live="polite"></div>
+<h3 style="margin-top:32px">옆에서 본 높이</h3><p>로봇의 오른쪽에서 본 그림입니다. 오른쪽이 앞입니다. 바퀴는 윤곽만 표시했습니다. 섀시 판의 아랫면은 바닥에서 48mm, 센서의 끝은 4.4mm 높이에 있습니다.</p>
+<div class="asm scroll" id="asm2" tabindex="0"></div></div></section>
+
+<section class="band panel" id="view"><div class="in"><h2>3D로 보는 조립과 주행</h2>
+<p>끌어서 돌려 보고, 분해 정도와 조립 단계를 바꿔 부품이 놓이는 자리를 확인하세요. 작동 시작을 누르면 기본 이득으로 주행한 시뮬레이션의 기록대로 바퀴가 회전하고, 로봇을 기준으로 바닥의 선이 움직입니다.</p>
+<div class="v3" id="v3" role="img" aria-label="라인 트레이서의 3D 그림"></div>
+<div class="pickbox" aria-live="polite"></div></div></section>
+
+<section class="band" id="parts"><div class="in"><h2>부품 목록과 역할</h2>
+<p>준비한 부품에 표시하면 이 브라우저에 저장됩니다. STL 단추가 있는 부품은 3D 프린터로 만듭니다. 적층 높이 0.2mm, 벽 4겹, 채움 40%를 기준으로 합니다.</p>
+<div class="ctl"><button id="copy">구매 목록 복사</button><span id="cnt"></span></div><div id="plist"></div>
+<h3 style="margin-top:32px">볼트, 공구, 코스 재료</h3><p>접시머리 M3×12 6개, M3×30 4개, M3×20 3개, M3×8 2개, M3×6 2개, M3 너트 13개, 안지름 3mm 이상인 8mm 스페이서 3개, 벨크로 테이프. 공구는 드릴(3.2, 6.2, 10mm), 접시머리용 카운터싱크, 드라이버, 인두, 니퍼, 멀티미터, 버니어 캘리퍼스입니다.</p>
+<p>코스는 흰 종이나 흰 하드보드에 폭 19mm의 검은 전기 절연 테이프를 붙여 만듭니다. 가장 급한 곡선의 반지름은 200mm 이상으로 합니다. 첫 화면의 코스는 직선 700mm, 반지름 250mm인 90° 원호 네 개, 100mm 직선 두 개, 반지름 200mm인 S자 구간으로 되어 있으며 한 바퀴가 3.3m입니다.</p></div></section>
+
+<section class="band panel" id="build"><div class="in"><h2>단계마다 확인하는 조립 순서</h2>
+<p>기계 부품을 먼저 고정하고 전지는 마지막에 넣습니다. 프로그램은 전지를 넣기 전에 USB로 업로드합니다.</p>
+<p><a class="cta" href="game.html">3D 게임으로 먼저 조립해 보기</a></p>
+<ol class="steps">
+<li><div><h3>모터와 캐스터 고정</h3><ul><li>도면을 1:1로 인쇄해 판에 붙이고 구멍 13개를 뚫습니다. 고정대와 캐스터용 구멍 6개는 윗면에 접시머리 자리를 냅니다.</li><li>모터 고정대와 캐스터 고정대를 판의 아래에 달고 접시머리 볼트로 조입니다.</li><li>모터의 고정 구멍은 제품에 따라 2.8~3.1mm입니다. M3 볼트가 들어가지 않으면 3.2mm 날로 넓힙니다.</li><li>M3×30 볼트를 바깥에서 넣고 너트는 안쪽에서 조입니다. 기어 상자가 휘지 않을 만큼만 조입니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 볼트 머리가 판의 윗면보다 낮은지 손끝으로 확인합니다. 구슬이 모든 방향으로 굴러야 합니다. 뻑뻑하면 소켓 안을 사포로 다듬고 기름을 한 방울 바릅니다.</p></div><figure data-mstep="0"></figure></li>
+<li><div><h3>센서 기판 납땜과 고정</h3><ul><li><a href="#wiring">납땜 순서</a>대로 센서와 저항을 납땜합니다.</li><li>점퍼선 일곱 가닥의 한쪽 끝을 자르고 피복을 벗겨 기판에 납땜합니다. 길이는 15cm로 합니다.</li><li>35mm 스페이서를 판에 달고 센서 기판을 아래에서 고정합니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 바퀴를 잠시 끼워 바닥에 놓고 센서 끝과 바닥의 틈을 측정합니다. 양 끝에서 모두 3~6mm이면 됩니다. 벗어나면 스페이서와 판 사이에 와셔를 넣거나 뺍니다.</p></div><figure data-mstep="1"></figure></li>
+<li><div><h3>제어 보드와 드라이버 고정</h3><ul><li>M3×20 볼트를 판의 아래에서 넣고 8mm 스페이서와 Uno를 차례로 끼웁니다. SCL 핀 옆의 구멍은 헤더와 가까워 쓰지 않습니다.</li><li>브레드보드를 a열이 앞쪽을 향하게 붙이고 드라이버, 콘덴서, 버튼을 꽂습니다.</li><li>전원 스위치를 판의 오른쪽 뒤에 고정합니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 드라이버의 PWMA는 a열 쪽 1번, VM은 j열 쪽 1번에 있어야 합니다. 인쇄가 아랫면에 있는 모듈은 뒤집어 읽습니다.</p></div><figure data-mstep="2"></figure></li>
+<li><div><h3>전원 연결과 바퀴 시험</h3><ul><li>전지를 뺀 채 <a href="#wiring">배선도</a>대로 모든 선을 연결합니다. C2와 C3은 모터 단자에 바로 납땜합니다.</li><li>USB로 <a href="#code">프로그램</a>을 업로드하고 케이블을 뺍니다.</li><li>로봇을 상자 위에 올려 바퀴를 띄우고 전지를 넣습니다. VM과 GND 사이가 7~8.4V인지 측정합니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 센서 아래에 흰 종이를 대고 버튼을 누르면 두 바퀴가 0.6초 동안 서로 반대로 회전합니다. 처음에 왼쪽 바퀴가 전진, 오른쪽 바퀴가 후진하면 정상입니다. 반대로 회전하는 모터는 두 선을 서로 바꿉니다.</p></div><figure data-mstep="3"></figure></li>
+</ol></div></section>
+
+<section class="band" id="code"><div class="in"><h2>프로그램과 이득 조정</h2>
+<div class="two"><div><h3>업로드</h3><ol><li><a href="https://www.arduino.cc/en/software">Arduino IDE</a>에서 <a href="line_tracer/line_tracer.ino">line_tracer.ino</a>를 엽니다. 파일은 같은 이름의 폴더 안에 있어야 합니다.</li><li>보드는 Arduino Uno, 포트는 새로 생긴 것을 고르고 업로드합니다. 라이브러리는 필요 없습니다.</li><li>시리얼 모니터를 115200, '새 줄'로 설정합니다.</li></ol>
+<p class="note">D9와 D10의 PWM 주파수를 바꾸기 위해 ATmega328P의 타이머 레지스터를 직접 씁니다. Uno R4처럼 다른 칩을 쓰는 보드에서는 이 줄을 바꿔야 합니다.</p></div>
+<div><h3>보정과 주행</h3><ol><li>전원을 켜면 13번 LED가 깜박입니다. 로봇의 가운데 센서를 선 위에 놓고 버튼을 누릅니다.</li><li>로봇이 제자리에서 좌우로 회전하며 센서마다 흰색과 검은색의 값을 기록합니다. LED가 계속 켜지면 성공입니다.</li><li>로봇을 직선 구간의 선 위에 다시 맞추고 버튼을 누르면 주행합니다. 주행 중에 누르면 멈춥니다. 선을 1초 동안 찾지 못해도 멈춥니다.</li></ol></div></div>
+<h3 style="margin-top:28px">이득을 조정하는 순서</h3>
+<table class="stack"><thead><tr><th>순서</th><th>설정</th><th>관찰</th></tr></thead><tbody>
+<tr><td>1. P만 사용</td><td><code>i0</code>, <code>d0</code>, <code>p2</code>에서 시작해 1씩 올립니다.</td><td>곡선에서 선을 놓치지 않는 값을 찾습니다. 직선에서 좌우로 흔들리기 시작하면 그 값의 60%로 내립니다.</td></tr>
+<tr><td>2. D 추가</td><td><code>d0.1</code>에서 시작해 0.1씩 올립니다.</td><td>흔들림이 줄어드는 값을 고릅니다. 모터에서 거친 소리가 나면 잡음까지 증폭된 것이므로 내립니다.</td></tr>
+<tr><td>3. I 추가</td><td><code>i1</code>에서 시작해 1씩 올립니다.</td><td>긴 곡선에서 한쪽으로 치우치는 오차가 줄어듭니다. 곡선이 끝난 뒤 반대쪽으로 크게 벗어나면 내립니다.</td></tr>
+<tr><td>4. 속도 올리기</td><td><code>b110</code>에서 10씩 올립니다.</td><td>속도를 올리면 1~3을 다시 조정합니다. 160이 상한입니다.</td></tr></tbody></table>
+<p style="margin-top:16px">주행을 멈춘 뒤 <code>g</code>를 보내면 처음 10초의 오차가 0.05초 간격으로 출력됩니다. 시리얼 플로터로 그려 첫 화면의 오차 곡선과 비교하세요. 시리얼 모니터를 열면 Uno가 다시 시작되어 기록과 바꾼 이득이 지워집니다. 기록을 볼 때는 모니터를 연 채 USB 케이블을 꽂고 주행합니다. 이득만 바꿀 때는 명령을 보낸 뒤 케이블을 빼도 전지로 계속 작동하므로 값이 유지됩니다. 정한 값은 프로그램의 맨 위에 입력합니다.</p>
+<button id="cc">프로그램 복사</button><pre class="code" tabindex="0"><code id="src">// 라인 트레이서: 반사형 적외선 센서 5개로 선의 위치를 측정하고 PID 제어로 두 모터의 속도를 바꾼다.
+// 보드: Arduino Uno R3 (ATmega328P). 라이브러리는 쓰지 않는다.
+//
+// 버튼을 한 번 누르면 제자리에서 좌우로 돌며 센서를 보정하고, 다시 누르면 주행한다. 주행 중에 누르면 멈춘다.
+// 시리얼 모니터(115200, '새 줄')로 보내는 명령
+//   p4  i3  d0.4   이득 변경          b110   기준 PWM 변경
+//   s     센서 다섯 개의 값과 오차 출력     g      마지막 주행의 오차 기록 출력(시리얼 플로터용)
+
+// ── 바꿔도 되는 값 ──
+float Kp = 4.0;    // PWM/mm      오차 1mm마다 더하는 PWM
+float Ki = 3.0;    // PWM/(mm·s)  오차가 1초 동안 쌓인 값에 곱한다
+float Kd = 0.4;    // PWM·s/mm    오차가 변하는 속도에 곱한다
+int base = 110;    // 직선에서 두 모터에 주는 PWM (0~255)
+const int MAX_PWM = 160;  // 7.2V에서 평균 4.5V. 새 알칼라인 건전지(9.6V)에서도 모터에 6V를 넘기지 않는다
+
+// ── 핀 ──
+const uint8_t SENSOR[5] = {A4, A3, A2, A1, A0};  // 로봇의 왼쪽부터
+const uint8_t PWMA = 9, AIN1 = 7, AIN2 = 8;      // 왼쪽 모터
+const uint8_t PWMB = 10, BIN1 = 11, BIN2 = 12;   // 오른쪽 모터
+const uint8_t STBY = 6, BUTTON = 2, LED = 13;
+
+// ── 제어 주기와 센서의 위치 ──
+const uint32_t PERIOD_US = 5000;  // 제어 주기 5ms (1초에 200번)
+const float DT = 0.005;           // 초
+const float TF = 0.02;            // 미분의 저역 통과 필터 시간(초)
+const float PITCH = 10.16;        // 센서의 간격(mm). 만능기판 구멍 4칸
+const float LOST_MM = 30;         // 선을 놓쳤을 때 쓰는 오차(mm)
+const float I_MAX = 60;           // 적분 항의 한계(PWM)
+const uint16_t LOST_MS = 1000;    // 이 시간 동안 선을 찾지 못하면 정지한다
+const float RAMP = 200;           // 출발할 때 1초에 늘리는 기준 PWM
+
+enum State { NEED_CAL, READY, RUN } state = NEED_CAL;
+int low[5], high[5];     // 보정에서 얻은 최솟값(흰 바탕)과 최댓값(검은 선)
+float integral = 0, slope = 0, last = 0, speed = 0;
+bool fresh = true;       // 첫 주기에는 미분하지 않는다
+uint16_t lostMs = 0;
+uint32_t nextUs = 0;
+int8_t history[200];     // 50ms마다 저장한 오차(0.25mm 단위), 10초
+uint8_t points = 0, tick = 0;
+
+// pwm이 양수이면 전진, 음수이면 후진한다
+void drive(uint8_t pwmPin, uint8_t in1, uint8_t in2, int pwm) {
+  digitalWrite(in1, pwm &gt;= 0);
+  digitalWrite(in2, pwm &lt; 0);
+  analogWrite(pwmPin, abs(pwm));
+}
+void motors(int left, int right) {
+  drive(PWMA, AIN1, AIN2, constrain(left, -MAX_PWM, MAX_PWM));
+  drive(PWMB, BIN1, BIN2, constrain(right, -MAX_PWM, MAX_PWM));
+}
+void stopMotors() {
+  motors(0, 0);
+  digitalWrite(STBY, LOW);  // 드라이버를 대기 상태로 두어 출력을 끊는다
+}
+
+// 선의 위치를 mm로 구한다. 오른쪽이 양수다. 선이 보이지 않으면 false
+bool readLine(float &amp;mm) {
+  float sum = 0, moment = 0;
+  for (uint8_t i = 0; i &lt; 5; i++) {
+    int raw = analogRead(SENSOR[i]);
+    long v = constrain((long)(raw - low[i]) * 1000 / (high[i] - low[i]), 0L, 1000L);  // 흰색 0, 검은색 1000
+    if (v &lt; 80) v = 0;  // 바탕의 얼룩과 잡음 제거
+    sum += v;
+    moment += v * (i - 2) * PITCH;
+  }
+  if (sum &lt; 300) return false;
+  mm = moment / sum;
+  return true;
+}
+
+void control() {
+  float error;
+  bool seen = readLine(error);
+  if (seen) {
+    lostMs = 0;
+    float raw = fresh ? 0 : (error - last) / DT;
+    slope += (raw - slope) * DT / (TF + DT);
+    integral = constrain(integral + Ki * error * DT, -I_MAX, I_MAX);
+  } else {  // 마지막으로 선이 있던 쪽으로 계속 회전한다
+    error = last &gt;= 0 ? LOST_MM : -LOST_MM;
+    slope = 0;
+    lostMs += PERIOD_US / 1000;
+  }
+  fresh = false;
+  last = error;
+  speed = min(speed + RAMP * DT, (float)base);
+  float turn = Kp * error + integral + Kd * slope;  // 양수이면 오른쪽으로 회전
+  motors(lround(speed + turn), lround(speed - turn));
+
+  if (++tick &gt;= 10) {
+    tick = 0;
+    if (points &lt; 200) history[points++] = (int8_t)lround(error * 4);
+  }
+  if (lostMs &gt;= LOST_MS) finish();
+}
+
+void start() {
+  integral = slope = last = speed = 0;
+  fresh = true;
+  lostMs = points = tick = 0;
+  digitalWrite(STBY, HIGH);
+  nextUs = micros();
+  state = RUN;
+}
+void finish() {
+  stopMotors();
+  state = READY;
+}
+
+// 선 위에서 좌우로 돌며 센서마다 흰 바탕과 검은 선의 값을 기록한다
+void calibrate() {
+  for (uint8_t i = 0; i &lt; 5; i++) { low[i] = 1023; high[i] = 0; }
+  digitalWrite(STBY, HIGH);
+  uint32_t t0 = millis(), t;
+  while ((t = millis() - t0) &lt; 2400) {
+    int turn = (t &lt; 600 || t &gt;= 1800) ? 60 : -60;  // 오른쪽 0.6초, 왼쪽 1.2초, 오른쪽 0.6초
+    motors(turn, -turn);
+    for (uint8_t i = 0; i &lt; 5; i++) {
+      int raw = analogRead(SENSOR[i]);
+      low[i] = min(low[i], raw);
+      high[i] = max(high[i], raw);
+    }
+  }
+  stopMotors();
+  bool good = true;
+  for (uint8_t i = 0; i &lt; 5; i++) {
+    Serial.print(i + 1); Serial.print(F(": ")); Serial.print(low[i]); Serial.print(F(" ~ ")); Serial.println(high[i]);
+    if (high[i] - low[i] &lt; 200) { good = false; high[i] = low[i] + 200; }
+  }
+  Serial.println(good ? F("보정 완료") : F("흑백의 차이가 200보다 작은 센서가 있습니다"));
+  state = good ? READY : NEED_CAL;
+}
+
+bool pressed() {
+  static bool was = false;
+  static uint32_t since = 0;
+  bool now = digitalRead(BUTTON) == LOW;
+  if (now == was || millis() - since &lt; 30) return false;  // 30ms 안의 변화는 접점의 튐으로 본다
+  since = millis();
+  was = now;
+  return now;
+}
+
+void readCommand() {
+  if (!Serial.available()) return;
+  char c = Serial.read();
+  if (c == 'p') Kp = Serial.parseFloat();
+  else if (c == 'i') Ki = Serial.parseFloat();
+  else if (c == 'd') Kd = Serial.parseFloat();
+  else if (c == 'b') { int v = Serial.parseInt(); base = constrain(v, 0, MAX_PWM); }  // constrain은 매크로이므로 값을 먼저 읽는다
+  else if (c == 'g') { for (uint8_t i = 0; i &lt; points; i++) Serial.println(history[i] / 4.0); return; }
+  else if (c == 's') {
+    float mm;
+    for (uint8_t i = 0; i &lt; 5; i++) { Serial.print(analogRead(SENSOR[i])); Serial.print(' '); }
+    if (readLine(mm)) Serial.println(mm); else Serial.println(F("선이 보이지 않음"));
+    return;
+  } else return;
+  Serial.print(F("p")); Serial.print(Kp); Serial.print(F(" i")); Serial.print(Ki);
+  Serial.print(F(" d")); Serial.print(Kd); Serial.print(F(" b")); Serial.println(base);
+}
+
+void setup() {
+  const uint8_t out[] = {PWMA, AIN1, AIN2, PWMB, BIN1, BIN2, STBY, LED};
+  for (uint8_t p : out) pinMode(p, OUTPUT);
+  pinMode(BUTTON, INPUT_PULLUP);
+  TCCR1B = (TCCR1B &amp; 0xF8) | 0x01;  // D9와 D10의 PWM 주파수를 31.4kHz로 높인다
+  for (uint8_t i = 0; i &lt; 5; i++) { low[i] = 0; high[i] = 1023; }
+  Serial.begin(115200);
+  stopMotors();
+}
+
+void loop() {
+  if (state == RUN) {
+    if ((int32_t)(micros() - nextUs) &gt;= 0) {
+      nextUs += PERIOD_US;
+      control();
+    }
+    if (pressed()) finish();
+    return;
+  }
+  digitalWrite(LED, state == READY ? HIGH : (millis() / 250) % 2);  // 깜박임: 보정 필요, 켜짐: 주행 준비
+  readCommand();
+  if (pressed()) {
+    delay(500);  // 손을 뗄 시간
+    if (state == NEED_CAL) calibrate(); else start();
+  }
+}</code></pre></div></section>
+
+<section class="band panel" id="fix"><div class="in"><h2>작동이 이상할 때</h2>
+<table class="stack"><thead><tr><th>증상</th><th>원인</th><th>해결</th></tr></thead><tbody>
+<tr><td>보정 뒤에도 LED가 계속 깜박임</td><td>흰색과 검은색의 값 차이가 200보다 작은 센서가 있음</td><td>시리얼 모니터에 나온 범위를 봅니다. 센서와 바닥의 틈을 3~6mm로 맞추고, 직사광선이 없는 곳에서 다시 보정합니다.</td></tr>
+<tr><td>센서 하나의 값이 항상 1000 안팎</td><td>적외선 LED가 꺼졌거나 센서의 방향이 반대</td><td>휴대전화 카메라로 렌즈를 비추어 보라색 빛이 보이는지 확인합니다. 330Ω의 양 끝 전압이 약 3.9V이면 LED에 전류가 흐릅니다.</td></tr>
+<tr><td>센서 하나의 값이 항상 20 아래</td><td>신호선과 GND의 합선</td><td>기판의 4~6줄 사이에 붙은 땜납을 찾아 없앱니다.</td></tr>
+<tr><td>선의 반대쪽으로 회전</td><td>센서의 좌우 순서나 두 모터가 바뀜</td><td><code>s</code>를 보내고 선을 로봇의 오른쪽으로 옮깁니다. 오차가 양수로 나오면 센서는 정상이고, 두 모터의 배선을 서로 바꿉니다.</td></tr>
+<tr><td>한 바퀴만 회전</td><td>PWM이나 방향 신호선이 빠짐</td><td>a열의 선을 결선 표와 비교합니다. 양쪽 모터의 선을 서로 바꿔 꽂아 드라이버와 모터 가운데 원인을 찾습니다.</td></tr>
+<tr><td>직선에서 좌우로 흔들림</td><td>P 이득 과다, D 부족</td><td>Kp를 60%로 줄이고 Kd를 0.1씩 올립니다. 기준 PWM도 내려 봅니다.</td></tr>
+<tr><td>곡선에서 선을 벗어남</td><td>P 이득 부족, 속도 과다</td><td>Kp를 올리거나 기준 PWM을 80으로 내립니다. 타이어의 먼지를 닦습니다.</td></tr>
+<tr><td>모터가 출발할 때 Uno가 다시 시작됨</td><td>전지 전압 부족</td><td>충전 상태를 확인합니다. 출발하는 순간 VM이 6.3V보다 낮으면 전지를 충전합니다. C1의 방향과 접촉을 봅니다.</td></tr>
+<tr><td>직선에서 천천히 멈추거나 매우 느림</td><td>기어나 구슬의 마찰, 퓨즈의 작동</td><td>스위치를 끄고 바퀴를 손으로 돌려 봅니다. PTC 퓨즈가 뜨거우면 식을 때까지 기다린 뒤 합선과 막힌 바퀴를 찾습니다.</td></tr>
+</tbody></table></div></section>
+
+<section class="band" id="why"><div class="in"><h2>선의 위치 측정과 PID 제어</h2>
+<p>로봇은 1초에 200번씩 같은 계산을 반복합니다. 센서 다섯 개로 선이 가운데에서 몇 mm 벗어났는지 구하고, 그 오차로 좌우 바퀴의 속도 차이를 정합니다. 피드백 제어와 이득 조정의 기초는 <a href="../control/index.html">제어 기초</a>에 있습니다.</p>
+<h3 style="margin-top:28px">센서 다섯 개로 구하는 선의 위치</h3>
+<div class="lab"><svg id="pv" viewBox="0 0 560 330" role="img" aria-label="선의 위치에 따른 센서 다섯 개의 값과 계산된 위치"></svg><div><label for="px">선의 실제 위치 <b></b><input type="range" id="px" min="-34" max="34" step=".5" value="7"></label><p class="big" id="pO" aria-live="polite"></p><p id="pS"></p><p class="note">위치 = Σ(값 × 센서의 위치) ÷ Σ값. 센서가 지름 5mm의 범위를 본다고 가정했습니다. 선의 폭이 센서 간격의 약 두 배여서 언제나 한 개 이상이 선 위에 있습니다.</p></div></div>
+<p>계산한 위치는 실제 위치와 계단 모양으로 다릅니다. 차이는 최대 <span id="perr"></span>mm입니다. 바깥쪽 센서보다 더 벗어나면 20.3mm에서 더 커지지 않습니다. 선이 센서 전체를 벗어나면 마지막으로 선이 있던 쪽의 30mm를 오차로 씁니다.</p>
+<h3 style="margin-top:32px">PID 한 주기의 계산</h3>
+<div class="lab"><div class="calc"><label for="ce">오차 (mm)<input type="number" id="ce" step="1" value="6"></label><label for="cq">오차가 변하는 속도 (mm/s)<input type="number" id="cq" step="10" value="-20"></label><label for="cs">누적된 오차 (mm·s)<input type="number" id="cs" step=".5" value="2"></label><label for="cb">기준 PWM<input type="number" id="cb" min="0" max="160" value="110"></label><label for="cp">Kp<input type="number" id="cp" step=".5" value="4"></label><label for="ci">Ki<input type="number" id="ci" step=".5" value="3"></label><label for="cd">Kd<input type="number" id="cd" step=".1" value="0.4"></label></div><div><p class="big" id="cO" aria-live="polite"></p><p id="cS"></p><p class="note">보정값 = Kp × 오차 + Ki × 누적된 오차 + Kd × 오차가 변하는 속도. 왼쪽 = 기준 + 보정값, 오른쪽 = 기준 − 보정값. 선이 오른쪽에 있으면 오차가 양수이고 왼쪽 바퀴가 빨라져 오른쪽으로 회전합니다.</p></div></div>
+<div class="two"><div><h3>비례 항</h3><p>오차가 클수록 세게 방향을 바꿉니다. 이득이 작으면 곡선에서 선을 놓치고, 크면 선을 지나쳐 좌우로 진동합니다.</p></div><div><h3>미분 항</h3><p>오차가 줄어드는 중이면 보정값을 줄여 지나침을 막습니다. 센서 값의 작은 변화도 5ms로 나누면 커지므로 시정수 20ms의 저역 통과 필터를 거칩니다.</p></div>
+<div><h3>적분 항</h3><p>곡선에서는 좌우 바퀴의 속도 차이가 계속 필요합니다. 비례 항만으로 이 차이를 만들려면 오차가 남아 있어야 합니다. 적분 항이 그만큼을 채우면 오차가 0에 가까워집니다. 값은 ±60으로 제한합니다.</p></div><div><h3>제어 주기</h3><p>아날로그 값 하나를 읽는 데 약 0.1ms, 다섯 개에 0.5ms가 걸립니다. 계산까지 마쳐도 5ms 안에 끝납니다. 주기가 일정해야 미분과 적분의 값이 맞으므로 <code>micros()</code>로 시작 시각을 맞춥니다.</p></div></div>
+<h3 style="margin-top:32px">곡선에 필요한 바퀴의 속도 차이</h3>
+<div class="lab"><div class="calc"><label for="kR">구동축이 그리는 원의 반지름 (mm)<input type="number" id="kR" min="80" max="5000" step="10" value="200"></label><label for="kV">로봇의 속도 (m/s)<input type="number" id="kV" min=".05" max=".5" step=".01" value="0.34"></label><label for="kB">전지 전압 (V)<input type="number" id="kB" min="5" max="9.6" step=".1" value="7.2"></label></div><div><p class="big" id="kO" aria-live="polite"></p><p id="kS"></p><p class="note">바깥 바퀴 속도 = 속도 × (1 + 바퀴 간격 ÷ (2 × 반지름)). 모터의 회전 속도는 전압에 비례하고, 마찰만큼의 전압이 더 필요합니다.</p></div></div>
+<h3 style="margin-top:32px">설계값의 근거</h3>
+<div class="two"><div><h3>센서와 바닥의 틈</h3><p id="hS"></p></div><div><h3>센서를 앞에 두는 거리</h3><p>센서는 구동축에서 95mm 앞에 있습니다. 로봇이 조금만 회전해도 센서의 위치가 크게 변하므로, 방향이 틀어진 것을 일찍 측정합니다. 너무 멀면 급한 곡선에서 구동축이 선의 안쪽으로 많이 지나갑니다. 센서가 반지름 200mm의 선을 따라갈 때 구동축은 200 − √(200² − 95²) = 24mm 안쪽을 지나갑니다.</p></div>
+<div><h3>무게중심과 캐스터</h3><p id="gS"></p></div><div><h3>전압과 전류</h3><p id="iS"></p></div>
+<div><h3>PWM 주파수</h3><p>기본 주파수 490Hz에서는 모터에서 소리가 나고 전류의 변동이 큽니다. 타이머의 분주비를 1로 바꾸면 16MHz ÷ 510 = 31.4kHz가 됩니다. TB6612FNG의 한계는 100kHz입니다.</p></div><div><h3>시뮬레이션의 가정</h3><p id="mS"></p></div></div>
+<h3 style="margin-top:40px">참고 자료</h3><ul>
+<li><a href="https://www.vishay.com/docs/83760/tcrt5000.pdf">Vishay TCRT5000 데이터시트</a>: 치수, 핀 배치, 거리에 따른 전류</li>
+<li><a href="https://cdn.sparkfun.com/datasheets/Robotics/TB6612FNG.pdf">Toshiba TB6612FNG 데이터시트</a>, <a href="https://learn.sparkfun.com/tutorials/tb6612fng-hookup-guide/all">SparkFun 모듈 안내</a>: 전압과 전류의 한계, 입력 신호, 핀의 순서</li>
+<li><a href="https://www.adafruit.com/product/3777">Adafruit TT 모터</a>: 전압에 따른 회전수와 전류, 정지 토크, 무게</li>
+<li><a href="https://docs.sunfounder.com/projects/3in1-kit-v2/en/latest/components/component_tt_motor.html">SunFounder TT 모터 도면</a>: 고정 구멍과 축의 치수</li>
+<li><a href="https://www.pololu.com/product/1156/specs">Pololu AA 6개용 홀더</a>: 크기와 무게</li>
+<li><a href="https://docs.arduino.cc/hardware/uno-rev3/">Arduino Uno R3 문서</a>: 핀 배치와 입력 전압</li>
+<li><a href="http://brettbeauregard.com/blog/2011/04/improving-the-beginners-pid-introduction/">Brett Beauregard의 PID 연재</a>: 제어 주기, 적분의 제한</li>
+<li><a href="../control/index.html#pid">제어 기초의 PID 제어</a>, <a href="../basics/index.html#motor">전자 기초의 모터 구동과 PWM</a>, <a href="../mechanics/index.html#friction">기계 기초의 마찰</a></li></ul></div></section>
+</main>
+<footer class="band sign"><div class="in"><p style="margin:0"><a href="../index.html">다른 설계도 보기</a></p></div></footer>
+<script src="../assets/vendor/three.min.js"></script><script src="../assets/vendor/OrbitControls.js"></script>
+<script src="../assets/diagram.js"></script><script src="../assets/viewer3d.js"></script><script src="../assets/mech3d.js"></script><script src="../assets/mechdraw.js"></script>
+<script src="data.js"></script><script src="sim.js"></script><script src="circuit.js"></script><script src="model.js"></script><script src="page.js"></script>
+<script src="../assets/blueprints.js"></script><script src="../assets/nav.js"></script></body></html>

@@ -19,6 +19,13 @@ const BASICS = [
     desc: "힘과 토크, 에너지, 마찰, 기어와 캠, 베어링, 재료의 강도, 진동, 열과 유체, 도면과 공차를 직접 조작하며 익힙니다.",
   },
   // 제어·로봇
+  {
+    path: "control/index.html",
+    title: "제어 기초",
+    field: "제어·로봇",
+    small: "피드백, PID, 안정성, 센서 융합",
+    desc: "개루프와 피드백 제어, 모터의 응답, PID 이득 조정, 안정성과 제어 주기, 가속도와 자이로 센서의 융합을 직접 조작하며 익힙니다.",
+  },
   // 광학
   {
     path: "optics/index.html",
@@ -230,6 +237,18 @@ const BLUEPRINTS = [
     chips: "Arduino Uno, 스테핑 모터, GT2 벨트",
   },
   // ── 제어·로봇 ──
+  {
+    path: "line-tracer/index.html",
+    game: "line-tracer/game.html",
+    cover: "line-tracer/cover.svg",
+    title: "라인 트레이서",
+    field: "제어·로봇",
+    category: "주행 로봇",
+    summary: "바닥의 검은 선을 따라 달리는 바퀴 로봇. 적외선 센서로 선의 위치를 측정하고 PID 제어로 두 모터의 속도를 바꿉니다.",
+    level: "초급. 납땜, 3D 프린터, 프로그램 업로드 필요",
+    power: "AA 충전지 6개 (7.2V)",
+    chips: "Arduino Uno, TCRT5000 5개, TB6612FNG",
+  },
   // ── 광학 ──
   {
     path: "telescope/index.html",
