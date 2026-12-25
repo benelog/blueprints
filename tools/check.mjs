@@ -6,7 +6,7 @@
 //   --lang en                                  영어 사이트(/en/)를 점검한다. 기본값은 ko. 번역이 빠졌거나 한글이 남았거나 그림 속 글자가 넘치면 실패다
 //   --shots DIR                                화면을 저장할 폴더 (기본값: 임시 폴더의 maker-check)
 import {spawn} from 'node:child_process';import fs from 'node:fs';import os from 'node:os';import path from 'node:path';
-import {build,serve,BASE,LANGS} from './build.mjs';import {problems} from './i18n.mjs';
+import {build,serve,slot,BASE,LANGS} from './build.mjs';import {problems} from './i18n.mjs';
 const root=path.resolve(import.meta.dirname,'..'),args=process.argv.slice(2);
 const flag=n=>{const i=args.indexOf(n);return i>=0&&!!args.splice(i,1)},opt=n=>{const i=args.indexOf(n);return i>=0?args.splice(i,2)[1]:null};
 const only=flag('--page')?'page':flag('--practice')?'practice':'',[part,parts]=(opt('--part')||'1/1').split('/').map(Number),lang=opt('--lang')||'ko',shots=path.resolve(opt('--shots')||path.join(os.tmpdir(),'maker-check'),lang==='ko'?'':lang),want=args.map(a=>a.replace(/\/$/,'')),sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -41,6 +41,7 @@ if(lang==='en')for(const n of want.length?want:part===1?['home','assets']:[])for
 // ── 빌드한 사이트를 여는 서버와 Chrome ──
 const site=fs.mkdtempSync(path.join(os.tmpdir(),'site-'));build(site);
 const srv=await serve(site),W=`http://127.0.0.1:${srv.address().port}/`,R=W+lang+'/';
+await slot();
 const prof=fs.mkdtempSync(path.join(os.tmpdir(),'check-')),chrome=spawn(process.env.CHROME||'google-chrome',['--headless=new','--remote-debugging-port=0','--user-data-dir='+prof,'--no-first-run','--hide-scrollbars','--mute-audio','--lang='+lang,'--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','about:blank'],{stdio:'ignore'});
 try{
   const pf=path.join(prof,'DevToolsActivePort');for(let i=0;i<150&&!fs.existsSync(pf);i++)await sleep(100);await sleep(150);

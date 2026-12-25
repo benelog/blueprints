@@ -3,12 +3,13 @@
 //   node tools/og.mjs gear-winch 이름을 준 폴더만. 첫 페이지는 home, 공통 기초와 설계 방법, 하우징 안내는 폴더 이름(basics, design, housing 등)을 쓴다
 //   --lang en                    영어 이미지(og.en.png). 번역(i18n/)을 먼저 채운다
 // 제품은 계속 늘어나므로 이미지에 개수를 넣지 않는다.
-import {spawn} from 'node:child_process';import fs from 'node:fs';import os from 'node:os';import path from 'node:path';import {build,serve} from './build.mjs';
+import {spawn} from 'node:child_process';import fs from 'node:fs';import os from 'node:os';import path from 'node:path';import {build,serve,slot} from './build.mjs';
 const root=path.resolve(import.meta.dirname,'..'),args=process.argv.slice(2),li=args.indexOf('--lang'),lang=li<0?'ko':args.splice(li,2)[1],want=args,sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const out=fs.mkdtempSync(path.join(os.tmpdir(),'site-'));build(out);const srv=await serve(out),R=`http://127.0.0.1:${srv.address().port}/${lang}/`,site=path.join(out,lang);
 // 이미지에만 쓰는 글
 const T=lang==='ko'?{site:'공작 설계도',home:'직접 만들며 원리를 배우는<br>설계도 모음',basics:'직접 조작하며 익히기',design:'새 기기<br>설계 방법',design2:'요구 사양부터 검증까지,<br>계산기와 예제로 익히는 절차',housing:'하우징<br>제작 안내',housing2:'도면과 STL 준비부터<br>견적, 검사까지',circuit:'회로도 · 배선도',mech:'도면 · 조립도',asm:'3D 조립'}
   :{site:'Maker Blueprints',home:'Build it yourself and learn<br>how it works',basics:'Learn by experimenting',design:'Designing<br>a new device',design2:'From requirements to testing,<br>with calculators and examples',housing:'Enclosure<br>guide',housing2:'Drawings and STL files,<br>quotes and inspection',circuit:'Schematic · Wiring',mech:'Drawings · Assembly',asm:'3D assembly'};
+await slot();
 const prof=fs.mkdtempSync(path.join(os.tmpdir(),'og-')),chrome=spawn(process.env.CHROME||'google-chrome',['--headless=new','--remote-debugging-port=0','--user-data-dir='+prof,'--no-first-run','--hide-scrollbars','--lang='+lang,'about:blank'],{stdio:'ignore'});
 try{
   const pf=path.join(prof,'DevToolsActivePort');for(let i=0;i<100&&!fs.existsSync(pf);i++)await sleep(100);await sleep(100);
