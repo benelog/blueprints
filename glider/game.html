@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>글라이더 조립 게임</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="글라이더의 부품을 3D 화면에서 순서대로 끼우며 조립을 연습하는 게임입니다.">
+<link rel="canonical" href="https://benelog.github.io/maker-blueprints/glider/game.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="공작 설계도">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="글라이더 조립 게임">
+<meta property="og:description" content="글라이더의 부품을 3D 화면에서 순서대로 끼우며 조립을 연습하는 게임입니다.">
+<meta property="og:url" content="https://benelog.github.io/maker-blueprints/glider/game.html">
+<meta property="og:image" content="https://benelog.github.io/maker-blueprints/glider/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="글라이더 그림">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/game.css">
+</head><body>
+<noscript><p>게임에는 자바스크립트가 필요합니다. <a href="index.html">설계도 보기</a></p></noscript>
+<script src="../assets/vendor/three.min.js"></script><script src="../assets/vendor/OrbitControls.js"></script>
+<script src="../assets/diagram.js"></script><script src="../assets/viewer3d.js"></script><script src="../assets/mech3d.js"></script>
+<script src="../aerospace/aero.js"></script><script src="data.js"></script><script src="model.js"></script><script src="../assets/mechgame.js"></script>
+<script>mechGame({id:'glider',title:'글라이더',dir:[.62,.5,1],rate:.35,parts:PARTS,steps:STEPS,build:gliderBuild,after:'실제로 만들 때는 무게 중심을 먼저 맞춘 뒤 조절판으로 꼬리날개의 각도를 조정하세요. 날릴 때는 보안경을 쓰고 사람을 향해 던지지 마세요.'})</script>
+<script src="../assets/blueprints.js"></script><script src="../assets/nav.js"></script>
+</body></html>
