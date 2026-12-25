@@ -73,7 +73,7 @@ $('bb').innerHTML=boardSvg(PARTS,LAYOUT);
 const h=x=>x.replace('-','−'),nm={A:'+(긴 다리)',K:'−',"+":'+',"-":'−'},nmD={A:'띠 없는 쪽',K:'띠 있는 쪽'};
 const row=(a,b)=>`<tr><td><strong>${a}</strong></td><td>${b}</td></tr>`;
 $('pos1').innerHTML=LAYOUT.filter(c=>c.ref&&c.k!='ext'&&c.k!='direct').map(c=>row(c.ref,c.txt?c.txt:Object.entries(c.p).map(([k,v])=>{const n=(c.k=='diode'?nmD:nm)[k];return(n?n+' ':'')+h(v)}).join(', '))).join('');
-$('pos2').innerHTML=LAYOUT.filter(c=>c.k=='wire').map(c=>`<tr><td>${h(c.p[0])} ↔ ${h(c.p[1])}</td></tr>`).join('');
+$('pos2').innerHTML=LAYOUT.filter(c=>c.k=='wire').map(c=>`<tr><td>${h(c.p[0])} ↔︎ ${h(c.p[1])}</td></tr>`).join('');
 const who={U1:'ESP32',MIC1:'마이크',U2:'앰프',VR1:'볼륨',SP1:'스피커'},end=x=>{const[r,k]=x.split('.');return`${P[r]?.nick||who[r]||r} ${h(k)}`};
 $('pos3').innerHTML=LAYOUT.filter(c=>c.k=='ext').map(c=>row(c.l,h(Object.values(c.p)[0]))).join('')
  +LAYOUT.filter(c=>c.k=='direct').map(c=>row(end(c.p[1]),end(c.p[0])+' (바로 연결)')).join('');
@@ -142,7 +142,7 @@ function drawSteps(PARTS,LAYOUT,STEPS){
     // 이번 단계에 필요한 부분만 확대한다
     let x0=Math.min(...box.map(p=>p[0]))-40,x1=Math.max(...box.map(p=>p[0]))+40,y0=Math.min(...box.map(p=>p[1]))-26,y1=Math.max(...box.map(p=>p[1]))+26;
     if(x1-x0<460){const c=(x0+x1)/2;x0=c-230;x1=c+230}x0=Math.max(0,x0);x1=Math.min(boardW(),x1);if(x1-x0<460)x0===0?x1=460:x0=x1-460;y0=Math.max(0,y0);y1=Math.min(560,Math.max(y1,y0+230));
-    const spot=c=>c.k==='wire'?`점퍼선 ${m(c.p[0])} ↔ ${m(c.p[1])}`:c.k==='ext'?`${c.l} 선 → ${m(Object.values(c.p)[0])}`:c.k==='direct'?`${dirName(P,c.p[1])} ↔ ${dirName(P,c.p[0])} (바로 연결)`
+    const spot=c=>c.k==='wire'?`점퍼선 ${m(c.p[0])} ↔︎ ${m(c.p[1])}`:c.k==='ext'?`${c.l} 선 → ${m(Object.values(c.p)[0])}`:c.k==='direct'?`${dirName(P,c.p[1])} ↔︎ ${dirName(P,c.p[0])} (바로 연결)`
       :`<b>${c.ref}</b> ${/^(res|cap|elec|trim|diode)$/.test(c.k)?P[c.ref].s.split(' · ')[0]:P[c.ref].n.split(' (')[0]} → ${c.txt||Object.entries(c.p).map(([k,h])=>(c.k==='diode'?({A:'띠 없는 쪽 ',K:'띠 있는 쪽 '})[k]:({A:'긴 다리 ',K:'짧은 다리 ','+':'+ ','-':'− '})[k]||'')+m(h)).join(', ')}`;
     el.classList.toggle('wide',x1-x0>640);
     el.innerHTML=`<div class="draw scroll" style="color-scheme:light" tabindex="0"><svg style="min-width:${Math.round((x1-x0)*.72)}px" viewBox="${x0} ${y0} ${x1-x0} ${y1-y0}" role="img" aria-label="이 단계에서 꽂을 부품의 위치">${s}</svg></div><figcaption><strong>꽂는 순서</strong><ol>${now.map(i=>`<li>${spot(i.c)}</li>`).join('')}</ol><p class="note">번호가 붙은 진한 부품이 이번에 꽂을 것이고, 흐린 부품은 앞 단계에서 꽂은 것입니다.${pr?` 빨간 막대 ${m(pr[0])}, 검은 막대 ${m(pr[1])}에서 전압을 측정합니다.`:''}</p></figcaption>`;
