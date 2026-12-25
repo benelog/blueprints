@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>트러스 다리 만들기</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="3mm 각재를 삼각형으로 이어 만드는 다리. 부재마다 인장력과 압축력을 계산하고, 하중 시험으로 실제 파괴 하중과 비교합니다.">
+<link rel="canonical" href="https://benelog.github.io/maker-blueprints/truss-bridge/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="공작 설계도">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="트러스 다리 만들기">
+<meta property="og:description" content="3mm 각재를 삼각형으로 이어 만드는 다리. 부재마다 인장력과 압축력을 계산하고, 하중 시험으로 실제 파괴 하중과 비교합니다.">
+<meta property="og:url" content="https://benelog.github.io/maker-blueprints/truss-bridge/">
+<meta property="og:image" content="https://benelog.github.io/maker-blueprints/truss-bridge/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="트러스 다리 그림">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>.rec{border-collapse:collapse}.rec th,.rec td{padding:8px 12px 8px 0;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}.rec input{width:104px}.rec input.w{width:210px}.rec select{max-width:210px}
+.modes5{margin:18px 0 8px;max-width:760px}.modes5 div{display:grid;grid-template-columns:11em minmax(0,1fr) 5.5em;gap:12px;align-items:center;padding:5px 0}.modes5 i{display:block;height:16px;background:var(--soft);border-radius:3px}.modes5 .min{font-weight:700}.modes5 .min i{background:var(--red)}
+.steps ol,.proc{padding-left:22px}#logbox{max-height:440px;overflow-y:auto}#logbox th{position:sticky;top:0;background:var(--bg)}.proc li{margin-bottom:8px;max-width:68ch}@media(max-width:560px){.modes5 div{grid-template-columns:8.6em minmax(0,1fr) 4.4em;gap:8px;font-size:15px}}</style>
+</head><body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="sitebar"><a class="home" href="../index.html">공작<span> 설계도</span></a><nav aria-label="사이트"><a data-menu href="../index.html#blueprints">설계도</a><a data-menu="basics" href="../basics/index.html">공통 기초</a><a href="../design/index.html">설계 방법</a></nav></header>
+<div class="band sign top"><div class="in">
+<div class="hero"><div><h1>트러스 다리 만들기</h1>
+<p>3mm 각재를 삼각형으로 이어 만든 길이 52cm의 다리입니다. 자체 질량은 약 130g이고, 계산한 파괴 하중은 11kg입니다. 하중의 위치와 크기를 바꾸면 부재마다 인장력과 압축력이 어떻게 달라지는지 확인할 수 있습니다.</p>
+<div class="ctl"><label for="lx">하중의 위치<input type="range" id="lx" min="0" max="480" step="5" value="240"></label><output id="lxo" for="lx"></output></div>
+<div class="ctl"><label for="kg">하중의 질량<input type="range" id="kg" min="0" max="20" step=".5" value="8"></label><output id="kgo" for="kg"></output></div>
+<p id="say" class="note" style="color:inherit;margin-top:12px" aria-live="polite"></p></div>
+<svg id="hs" viewBox="0 0 700 412" role="img" aria-label="하중을 받는 트러스 다리의 부재력"></svg></div>
+</div></div>
+<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#before">시작 전 확인</a><a href="#drawing">부품 도면</a><a href="#assembly">조립도</a><a href="#view">3D 모습</a><a href="#parts">부품</a><a href="#build">조립</a><a href="#test">하중 시험</a><a href="#fix">문제 해결</a><a href="#why">원리</a><a class="out" href="game.html">3D 조립 게임</a></div></nav>
+<main id="main" tabindex="-1">
+<section class="band" id="before"><div class="in"><h2>파괴 시험의 위험과 대책을 먼저 확인하세요</h2>
+<div class="two"><div><p>이 다리는 <strong>부러질 때까지 하중을 늘려 계산과 비교하는</strong> 실험용입니다. 사람이나 동물이 올라가거나 물건을 받치는 용도로 쓰지 마세요.</p><p>파괴되는 순간 10kg이 넘는 양동이가 떨어지고 나무 조각이 튑니다. 보호 안경을 쓰고, 양동이는 바닥에서 50mm만 띄우고, 발과 손을 다리 아래에 넣지 않습니다. 어린이는 어른과 함께 시험합니다.</p></div>
+<div><p>칼로 각재와 판지를 자릅니다. 쇠자를 대고 여러 번 나눠 긋고, 칼날이 지나가는 방향에 손을 두지 않습니다.</p><p>목공 풀은 완전히 굳는 데 하루가 걸립니다. 굳기 전에 하중을 걸면 접합부가 먼저 미끄러집니다. 전체 작업은 제작 하루, 건조 하루, 시험 한 시간으로 계획하세요.</p></div></div>
+<div class="facts"><div><b>480mm</b>끝 절점 사이의 거리(지간)</div><div><b>약 130g</b>다리의 질량</div><div><b>11kg</b>예상 파괴 하중 (핀 절점 가정)</div><div><b>3×3mm</b>바스우드 각재</div></div>
+<p class="note" style="margin-top:20px">치수의 간섭과 부재력은 계산으로 검토했습니다. 실물을 제작해 시험하지는 않았습니다. 절점의 구속까지 고려한 계산에서는 14~18kg이 나오므로, 실제 파괴 하중은 11~18kg 사이로 예상합니다. 각재의 품질과 접착 상태에 따라 이 범위를 벗어날 수 있습니다.</p></div></section>
+
+<section class="band panel" id="drawing"><div class="in"><h2>부품 도면</h2>
+<p>단위는 mm입니다. 파란 선은 치수, 빨간 일점쇄선은 부재의 중심선, 검은 파선은 거싯의 윤곽입니다. 트러스 원도와 거싯 전개도는 실제 크기로 인쇄해 그 위에서 조립하고 자를 수 있습니다. 원도는 인쇄 창에서 용지 방향을 가로로 고릅니다.</p>
+<div id="sheets"></div></div></section>
+
+<section class="band" id="assembly"><div class="in"><h2>조립도</h2>
+<p>왼쪽 위는 정면, 왼쪽 아래는 위에서 본 모습, 오른쪽은 가운데 절점의 단면입니다. 기호를 누르면 부품의 역할이 나옵니다. 하중은 상판, 가로보, 위쪽 절점, 사재, 양 끝의 받침대 순서로 전달됩니다.</p>
+<div class="asm scroll" id="asm" tabindex="0"></div><div class="pickbox" aria-live="polite"></div></div></section>
+
+<section class="band panel" id="view"><div class="in"><h2>3D로 보는 조립과 하중 시험</h2>
+<p>끌어서 돌려 보고, 분해 정도와 조립 단계를 바꿔 부품이 놓이는 자리를 확인하세요. 작동 시작을 누르면 모래를 늘리는 하중 시험을 보여 줍니다. 빨간 부재는 인장, 파란 부재는 압축이고 색이 진할수록 힘이 큽니다. 처짐은 20배로 확대했습니다. 예상 파괴 하중에 이르면 위현재의 가운데 두 칸이 옆으로 휩니다.</p>
+<div class="v3" id="v3" role="img" aria-label="트러스 다리의 3D 그림"></div>
+<div class="pickbox" aria-live="polite"></div></div></section>
+
+<section class="band" id="parts"><div class="in"><h2>부품 목록과 역할</h2>
+<p>준비한 부품에 표시하면 이 브라우저에 저장됩니다. 치수는 자른 뒤의 크기입니다.</p>
+<div class="ctl"><button id="copy">구매 목록 복사</button><span id="cnt"></span></div><div id="plist"></div>
+<h3 style="margin-top:32px">재료의 양과 재단</h3>
+<table class="stack"><thead><tr><th>재료</th><th>수량</th><th>재단</th></tr></thead><tbody>
+<tr><td>바스우드 각재 3×3×600mm</td><td>10개 (예비 1개)</td><td>2개는 520mm로, 2개는 412mm + 143mm로, 1개는 143mm 4토막으로, 3개는 114mm 5토막으로, 1개는 114mm + 시험편 240mm 2토막으로 자릅니다. 520mm를 자르고 남은 토막으로 접합부 시험편 60mm를 만듭니다.</td></tr>
+<tr><td>바스우드 5×10×600mm</td><td>2개</td><td>100mm 9개 (가로보 5개, 아래 가로대 4개)</td></tr>
+<tr><td>판지 1mm, A4</td><td>2장</td><td>거싯 A형 28장, B형 8장, 접합부 시험편</td></tr>
+<tr><td>판지 2mm, A4</td><td>1장</td><td>상판 4장</td></tr>
+<tr><td>목공 풀 (PVA)</td><td>1통</td><td>접착면에 얇게 바르고 눌러 굳힙니다.</td></tr></tbody></table>
+<p class="note" style="margin-top:10px">1/8인치(3.2mm) 각재도 쓸 수 있습니다. 좌굴 하중은 두께의 네제곱에 비례하므로 3.2mm이면 약 1.29배가 됩니다. 버니어 캘리퍼스로 실제 두께를 측정해 계산기에 넣으세요.</p>
+<h3 style="margin-top:28px">필요한 공구와 보호구</h3><p>칼, 쇠자, 재단 매트, 버니어 캘리퍼스, 직각자, 집게, 누름용 책, 부엌 저울, 보호 안경, 장갑, 투명 비닐이나 촘촘한 그물, 긴 손잡이가 있는 모래 삽.</p></div></section>
+
+<section class="band panel" id="build"><div class="in"><h2>절점의 중심을 맞추며 조립합니다</h2>
+<p>부재의 중심선이 절점에서 만나는지 단계마다 확인합니다. 1mm만 어긋나도 부재에 굽힘이 생겨 파괴 하중이 줄어듭니다.</p>
+<p><a class="cta" href="game.html">3D 게임으로 먼저 조립해 보기</a></p>
+<ol class="steps">
+<li><div><h3>트러스 두 면 만들기</h3><ul><li>원도 두 장을 가운데 절점에서 맞춰 붙이고, 풀이 붙지 않게 투명 비닐을 덮습니다.</li><li>아래에 놓일 거싯을 절점마다 놓고 풀을 바릅니다. 양 끝의 위쪽 절점에는 B형을 씁니다.</li><li>위현재, 아래현재, 사재 8개를 원도에 맞춰 붙입니다. 사재의 끝은 절점에서 3mm 떨어집니다.</li><li>위쪽 거싯을 덮어 붙이고 책으로 눌러 두 시간 이상 굳힙니다. 같은 방법으로 한 면을 더 만듭니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 두 면을 겹쳐 절점이 1mm 안에서 일치하는지 봅니다. 위현재를 옆에서 보아 0.5mm보다 크게 휜 면은 다시 만듭니다.</p></div><figure data-mstep="0"></figure></li>
+<li><div><h3>가로보와 위 가새 붙이기</h3><ul><li>평평한 책상에 가로보 5개를 120mm 간격으로 눕혀 놓습니다.</li><li>트러스 두 면을 거꾸로 세워 위현재를 가로보에 붙입니다. 두 면의 중심 간격은 80mm입니다.</li><li>거꾸로 놓은 상태에서 가로보 위에 위 가새 4개를 같은 방향으로 붙입니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 가로보의 중심이 절점의 바로 위에 있어야 합니다. 직각자로 트러스와 가로보가 직각인지 확인합니다.</p></div><figure data-mstep="1"></figure></li>
+<li><div><h3>아래 가로대와 가새 붙이기</h3><ul><li>거꾸로 놓은 그대로 아래쪽 절점 네 곳에 가로대를 붙입니다.</li><li>바깥 두 칸에 아래 가새를 붙이고 가운데 칸은 비웁니다.</li><li>하루 동안 굳힌 뒤 바로 세웁니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 다리를 평평한 곳에 놓고 모서리를 눌러 흔들리지 않는지 봅니다. 손으로 가볍게 비틀었을 때 접합부가 벌어지면 풀을 보충합니다.</p></div><figure data-mstep="2"></figure></li>
+<li><div><h3>상판 올리기</h3><ul><li>홈이 다리의 가운데를 향하게 판지 네 장을 놓습니다.</li><li>바깥쪽 가로보에 닿는 쪽만 붙이고 안쪽은 얹어 둡니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 상판과 상판 사이에 2mm 틈이 있고, 한쪽 끝을 가볍게 들어 올릴 수 있어야 합니다.</p></div><figure data-mstep="3"></figure></li>
+<li><div><h3>하중 시험 장치 설치</h3><ul><li>받침대를 484mm 간격으로 놓고 고정합니다. 다리의 양 끝을 약 18mm씩 걸칩니다.</li><li>가운데 가로보 위에 하중봉을 놓고, 끈을 상판의 홈으로 내려 양동이를 겁니다.</li><li>양동이 아래에 완충재를 놓고 간격을 50mm로 맞춥니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 빈 양동이를 걸고 다리를 옆에서 봅니다. 하중봉이 두 트러스에 직각으로 놓이고, 끈이 아래쪽 부재에 닿지 않아야 합니다.</p></div><figure data-mstep="4"></figure></li>
+</ol></div></section>
+
+<section class="band" id="test"><div class="in"><h2>하중 시험: 예상과 실제 파괴 하중의 비교</h2>
+<h3>1. 재료 시험으로 계산에 쓸 값 구하기</h3>
+<p>나무의 탄성 계수와 판지의 접착 강도는 제품마다 다릅니다. 남은 재료로 두 값을 측정해 넣으면 예상값이 정확해집니다.</p>
+<div class="two"><div><p><strong>탄성 계수.</strong> 길이 240mm 각재의 양 끝을 뾰족하게 깎습니다. 부엌 저울에 얇은 판지를 깔고 각재를 수직으로 세운 뒤, 판지를 덮어 위에서 천천히 누릅니다. 각재가 휘면 저울의 값이 거의 일정해집니다. 그 값이 좌굴 하중입니다. 탄성 계수가 10,100MPa이면 약 1.2kg입니다. 많이 휘기 전에 멈추고, 보호 안경을 씁니다.</p>
+<div class="calc"><label for="eM">저울의 값 (kg)<input type="number" id="eM" min=".1" step=".01" value="1.19"></label><label for="eL">시험편 길이 (mm)<input type="number" id="eL" min="50" value="240"></label></div><p id="eO" style="margin-top:10px" aria-live="polite"></p></div>
+<div><p><strong>접합부의 전단 강도.</strong> 60mm 각재 두 개를 2mm 띄워 일직선으로 놓고, 폭 10mm 길이 22mm인 판지를 양면에 붙입니다. 각재마다 10mm씩 겹칩니다. 반대쪽 끝에는 구멍을 낸 판지를 25mm 이상 겹쳐 붙입니다. 하루 뒤 세로로 매달고 아래에 물병을 하나씩 더해, 떨어지기 직전의 질량을 기록합니다. 바닥에서 50mm만 띄웁니다.</p>
+<div class="calc"><label for="jM">견딘 질량 (kg)<input type="number" id="jM" min=".1" step=".1" value="5.2"></label><label for="jL">겹친 길이 (mm)<input type="number" id="jL" min="2" value="10"></label></div><p id="jO" style="margin-top:10px" aria-live="polite"></p></div></div>
+<p><button id="use">두 값을 예상 하중 계산에 넣기</button> <span id="useO" aria-live="polite"></span></p>
+<h3 style="margin-top:28px">2. 위험 요소와 대책</h3>
+<table class="stack"><thead><tr><th>위험</th><th>대책</th></tr></thead><tbody>
+<tr><td>떨어지는 양동이</td><td>바닥과의 간격을 50mm로 유지하고 완충재를 놓습니다. 18kg이 50mm 떨어질 때의 에너지는 약 9J이고, 1m에서 떨어지면 약 177J입니다. 발은 양동이에서 30cm 이상 떨어뜨립니다.</td></tr>
+<tr><td>튀는 부재와 나무 조각</td><td>모두 보호 안경을 씁니다. 트러스를 투명 비닐이나 촘촘한 그물로 느슨하게 감싸 조각을 가둡니다. 얼굴을 다리와 같은 높이에 두지 않습니다.</td></tr>
+<tr><td>넘어지는 받침대</td><td>높이가 같고 무거운 받침대를 쓰고 클램프로 고정합니다. 하중을 더하기 전마다 간격 484mm를 확인합니다.</td></tr>
+<tr><td>모래를 붓는 사람의 접근</td><td>긴 손잡이가 있는 삽으로 옆에서 붓고, 부은 뒤 1m 물러나 10초를 기다립니다. 손으로 다리를 눌러 보지 않습니다.</td></tr></tbody></table>
+<h3 style="margin-top:28px">3. 시험 순서</h3>
+<ol class="proc"><li>양동이, 끈, 고리, 하중봉의 질량을 측정해 첫 하중으로 기록합니다.</li><li>6kg까지는 2kg씩, 9kg까지는 1kg씩, 그 뒤에는 0.5kg씩 모래를 붓습니다.</li><li>단계마다 10초 동안 기다린 뒤, 다리 가운데의 높이를 자로 측정하고 휜 부재와 소리를 기록합니다. 휴대전화로 정면을 촬영하면 먼저 파괴된 부재를 찾을 수 있습니다.</li><li>파괴되면 모래와 양동이의 질량을 다시 측정합니다. 이 값에 하중봉과 끈의 질량을 더하면 파괴 하중입니다. 마지막에 부은 모래의 양이 오차의 범위입니다.</li><li>20kg까지 파괴되지 않으면 시험을 멈추고 모래를 조금씩 덜어 냅니다.</li></ol>
+<div class="ctl"><button id="recP">기록표 인쇄</button><button id="recC">기록 지우기</button><span class="note">입력한 값은 이 브라우저에 저장됩니다.</span></div>
+<div id="rec"><h3 style="margin-top:22px">단계별 기록표</h3><div class="scroll" id="logbox" tabindex="0"><table class="rec"><thead><tr><th>하중 (kg)</th><th>가운데의 처짐 (mm)</th><th>휜 부재, 소리</th></tr></thead><tbody id="log"></tbody></table></div>
+<h3 style="margin-top:26px">파괴 하중 비교표</h3><div class="scroll" tabindex="0"><table class="rec"><thead><tr><th>시험</th><th>파괴 하중 (kg)</th><th>먼저 파괴된 곳</th><th>예상 (kg)</th><th>실제 ÷ 예상</th><th>역산한 K</th></tr></thead><tbody id="cmp"></tbody></table></div></div>
+<h3 style="margin-top:26px">4. 결과 해석</h3>
+<div class="two"><div><p><strong>실제 하중이 예상보다 큰 경우.</strong> 거싯이 부재 끝의 회전을 막아 유효 길이가 줄어든 결과입니다. 위현재가 좌굴했다면 K = √(예상 ÷ 실제)로 유효 길이 계수를 역산할 수 있습니다. 0.78~0.87이면 이 페이지의 연속보 계산과 일치합니다.</p></div>
+<div><p><strong>실제 하중이 예상보다 작은 경우.</strong> 처음부터 휜 각재, 절점에서 어긋난 중심선, 풀이 덜 굳은 접합부를 차례로 확인합니다. 접합부가 먼저 떨어졌다면 비교표에서 그 항목을 고르세요. 예상값이 접합부의 계산값으로 바뀝니다.</p></div></div></div></section>
+
+<section class="band panel" id="fix"><div class="in"><h2>시험 결과가 이상할 때</h2>
+<table class="stack"><thead><tr><th>증상</th><th>원인</th><th>해결</th></tr></thead><tbody>
+<tr><td>작은 하중에서 거싯이 떨어짐</td><td>풀이 덜 굳음, 접착면의 먼지, 짧은 겹침</td><td>하루 이상 굳히고, 접착면을 고운 사포로 문지른 뒤 닦습니다. 겹친 길이 22mm를 확인합니다.</td></tr>
+<tr><td>처짐이 2mm를 넘음</td><td>접합부의 미끄러짐, 받침대의 벌어짐</td><td>양 끝이 18mm씩 걸쳐 있는지 보고, 사재 끝에 표시한 연필 선이 움직였는지 확인합니다.</td></tr>
+<tr><td>한쪽 트러스만 휨</td><td>하중봉이 한쪽으로 치우침</td><td>끈의 홈이 하중봉의 가운데에 있는지, 두 트러스의 높이가 같은지 확인합니다.</td></tr>
+<tr><td>다리가 옆으로 비틀림</td><td>빠지거나 떨어진 가새, 직각이 아닌 가로보</td><td>가새의 접착을 확인하고, 가로보와 트러스를 직각자로 다시 맞춥니다.</td></tr>
+<tr><td>끝부분이 받침대에서 부러짐</td><td>받침대의 모서리가 끝 절점에서 멂</td><td>모서리를 절점에서 2mm 떨어진 곳에 맞춥니다. 멀수록 현재의 끝이 크게 휩니다.</td></tr>
+<tr><td>가로보 아래의 현재가 눌림</td><td>하중이 좁은 면에 집중됨</td><td>가로보의 10mm 면이 현재와 거싯의 윗면에 모두 닿게 합니다.</td></tr>
+</tbody></table></div></section>
+
+<section class="band" id="why"><div class="in"><h2>부재력과 파괴 하중의 계산</h2>
+<p>트러스는 곧은 부재를 삼각형으로 이은 구조입니다. 하중이 절점에만 걸리면 부재에는 인장력이나 압축력만 작용합니다. 이 다리는 한 면에 절점 9개, 부재 15개가 있고 반력이 3개입니다. 절점마다 가로와 세로의 평형식을 세우면 식 18개와 미지수 18개가 되어 모든 부재력이 정해집니다. <a href="../structures/index.html#truss">구조 기초의 트러스</a>에서 다른 모양과 비교할 수 있습니다.</p>
+<div class="two"><div><h3>절점법</h3><p>가운데에 하중 W를 놓으면 트러스 한 면이 W ÷ 2를 받고, 양 끝의 반력은 W ÷ 4입니다. 왼쪽 끝 절점에서는 사재의 세로 성분이 반력과 같으므로, 사재의 힘은 W ÷ 4 ÷ sin 60° = 0.289W(인장)입니다. 가로 성분은 위현재의 압축력 0.144W와 평형을 이룹니다. 이 계산을 절점마다 반복하면 부재 15개의 힘이 나옵니다. 첫 화면은 식 18개를 한꺼번에 풉니다.</p></div>
+<div><h3>단면법으로 검산</h3><p>둘째 칸의 오른쪽 절반(끝에서 180~240mm)을 세로로 잘라 왼쪽 부분만 생각합니다. 아래쪽 둘째 절점에 대한 모멘트의 합이 0이어야 하므로, 위현재의 힘은 (W ÷ 4 × 180mm) ÷ 103.9mm = 0.433W(압축)입니다. 가운데 위쪽 절점에 대한 모멘트에서는 아래현재의 힘 0.577W(인장)를 얻습니다. 절점법의 결과와 같습니다.</p></div></div>
+<h3 style="margin-top:28px">하중을 놓은 위치에서 두 방법 비교하기</h3>
+<div class="scroll" tabindex="0"><table class="rec" id="chk"></table></div><p class="note" id="chkO" style="margin-top:8px"></p>
+<h3 style="margin-top:32px">조건을 바꿔 파괴 하중 계산하기</h3>
+<p>가운데에 하중을 놓았을 때 다섯 가지 파괴 원인의 하중을 각각 구합니다. 가장 작은 값이 예상 파괴 하중입니다.</p>
+<div class="calc" style="max-width:760px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))"><label for="cE">탄성 계수 (MPa)<input type="number" id="cE" min="500" step="100" value="10100"></label><label for="cA">각재의 두께 (mm)<input type="number" id="cA" min="1" step=".1" value="3"></label><label for="cL">절점 간격 (mm)<input type="number" id="cL" min="40" value="120"></label><label for="cK">유효 길이 계수 K<input type="number" id="cK" min=".5" max="1" step=".01" value="1"></label><label for="cJ">거싯의 겹친 길이 (mm)<input type="number" id="cJ" min="2" value="22"></label><label for="cT">접합부 전단 강도 (MPa)<input type="number" id="cT" min=".1" step=".05" value="0.85"></label></div>
+<div class="modes5" id="cM"></div><p class="big" id="cO" aria-live="polite"></p><p id="cS"></p>
+<div class="two" style="margin-top:28px"><div><h3>좌굴: 위현재</h3><p>가는 압축재는 나무가 으깨지기 전에 옆으로 휩니다. 이 현상이 좌굴이고, 오일러 식 π² × E × I ÷ (K × L)²로 하중을 구합니다. 한 변이 3mm인 정사각형의 단면 2차 모멘트 I는 3⁴ ÷ 12 = 6.75mm⁴입니다. 길이 120mm, K = 1이면 46.7N입니다. 위현재의 힘이 0.433W이므로 W는 108N, 11kg입니다.</p></div>
+<div><h3>유효 길이 계수 K의 범위</h3><p>K = 1은 부재의 양 끝이 핀처럼 자유롭게 회전한다는 가정입니다. 실제 위현재는 한 개로 이어져 있고 거싯이 회전을 막습니다. 위현재를 절점에서 옆으로만 받친 연속보로 보고 좌굴 하중을 계산하면 거싯을 무시할 때 14.4kg(K = 0.87), 거싯 구간을 휘지 않는 물체로 볼 때 17.9kg(K = 0.78)입니다. 면 안쪽으로 휘는 좌굴은 22kg 이상이어서 옆으로 휘는 쪽이 먼저 일어납니다.</p></div>
+<div><h3>접합부: 거싯과 풀</h3><p>사재 하나는 거싯 두 장에 폭 3mm, 길이 22mm로 붙으므로 접착 면적은 132mm²입니다. 목공 풀보다 판지의 층이 먼저 갈라진다고 보고, 판지의 두께 방향 전단 강도 측정값(약 0.85~1.4MPa)의 아래쪽 값을 썼습니다. 0.85 × 132 = 112N이며, 다리의 하중으로는 약 40kg입니다. 시중 판지는 종류가 다양하므로 접합부 시험편으로 확인하세요.</p></div>
+<div><h3>인장과 압축 파괴</h3><p>각재의 단면적은 9mm²입니다. 인장 강도 60MPa이면 540N까지, 압축 강도 32.6MPa이면 293N까지 견딥니다. 다리의 하중으로는 95kg과 69kg이어서 좌굴보다 훨씬 큽니다. 인장 강도는 자료가 없는 수종에 쓰는 방법에 따라 굽힘 파괴 계수를 대신 썼으며, 실제보다 작은 쪽의 값입니다.</p></div>
+<div><h3>하중의 위치</h3><p>끝에서 120mm 떨어진 절점에 하중을 놓으면 위현재의 힘은 줄지만, 끝에서 둘째 사재의 압축력이 0.433W로 커집니다. 좌굴 하중은 가운데에 놓을 때와 같은 11kg입니다. 하중이 두 위치의 사이에 있으면 12kg까지 늘어납니다. 첫 화면에서 위치를 옮기며 가장 진한 파란색 부재를 찾아보세요.</p></div>
+<div><h3>더 강하게 만드는 방법</h3><p>좌굴 하중은 길이의 제곱에 반비례하고 두께의 네제곱에 비례합니다. 위현재만 4mm 각재로 바꾸면 위현재의 좌굴 하중은 (4 ÷ 3)⁴ = 3.16배가 됩니다. 그러면 압축 사재가 16.5kg에서 먼저 좌굴하므로 다음에는 사재를 보강합니다. 약한 부재를 차례로 보강하는 것이 무게를 줄이는 방법입니다.</p></div></div>
+<h3 style="margin-top:40px">참고 자료</h3><ul><li><a href="https://ww2.arb.ca.gov/sites/default/files/barcu/regact/2014/capandtradeprf14/usfswoodhandbook2010.pdf">미국 산림청 Wood Handbook (2010)</a>: 5장 표 5-3a의 바스우드 강도와 탄성 계수, 인장 강도를 대신하는 값 (PDF, 16MB)</li><li><a href="https://bioresources.cnr.ncsu.edu/wp-content/uploads/2019/05/2009.2.877.pdf">Nygårds 외, Development of the Notched Shear Test (2009)</a>: 판지의 두께 방향 전단 강도 측정값 (PDF)</li><li><a href="https://www.engineeringtoolbox.com/euler-column-formula-d_1813.html">Engineering ToolBox, Euler's Column Formula</a>: 오일러 식과 끝의 지지 조건</li><li><a href="../structures/index.html">구조 기초</a>: 하중 경로, 트러스, 좌굴, 안전율</li></ul></div></section>
+</main>
+<footer class="band sign"><div class="in"><p style="margin:0"><a href="../index.html">다른 설계도 보기</a></p></div></footer>
+<script src="../assets/vendor/three.min.js"></script><script src="../assets/vendor/OrbitControls.js"></script>
+<script src="../assets/diagram.js"></script><script src="../assets/viewer3d.js"></script><script src="../assets/mech3d.js"></script><script src="../assets/mechdraw.js"></script>
+<script src="../structures/truss.js"></script><script src="data.js"></script><script src="model.js"></script><script src="page.js"></script>
+<script src="../assets/blueprints.js"></script><script src="../assets/nav.js"></script></body></html>

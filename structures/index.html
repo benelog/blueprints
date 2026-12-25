@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>구조 기초</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="하중 경로와 반력, 트러스의 인장재와 압축재, 좌굴, 고유 진동수와 내진·면진, 하중 시험과 안전율을 직접 조작하며 익힙니다.">
+<link rel="canonical" href="https://benelog.github.io/maker-blueprints/structures/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="공작 설계도">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="구조 기초">
+<meta property="og:description" content="하중 경로와 반력, 트러스의 인장재와 압축재, 좌굴, 고유 진동수와 내진·면진, 하중 시험과 안전율을 직접 조작하며 익힙니다.">
+<meta property="og:url" content="https://benelog.github.io/maker-blueprints/structures/">
+<meta property="og:image" content="https://benelog.github.io/maker-blueprints/structures/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="구조 기초 그림">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css"><style>
+.used{color:var(--soft);margin-top:22px}.lab label b{float:right}.nums td,.nums th{padding:8px 14px 8px 0}
+.lab label:has([type=checkbox]){display:flex;gap:10px;align-items:center;min-height:44px}
+</style></head><body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="sitebar"><a class="home" href="../index.html">공작<span> 설계도</span></a><nav aria-label="사이트"><a data-menu href="../index.html#blueprints">설계도</a><a data-menu="basics" href="../basics/index.html">공통 기초</a><a href="../design/index.html">설계 방법</a></nav></header>
+<div class="band sign top"><div class="in">
+<div class="hero"><div><h1>구조 기초</h1><p>다리와 건물의 뼈대가 하중을 견디는 원리를 모았습니다. 하중이 땅까지 전달되는 경로, 트러스의 부재력, 압축재의 좌굴, 지진에 의한 진동을 차례로 다룹니다. 옥상 물탱크의 위치를 옮겨 기둥의 압축력이 어떻게 달라지는지 확인해 보세요.</p>
+<div class="ctl"><label for="hX">물탱크의 위치<input type="range" id="hX" min="0" max="100" value="25"></label><output id="hXo" for="hX"></output></div>
+<div class="ctl"><label for="hM">물탱크의 질량<input type="range" id="hM" min="0" max="2000" step="100" value="1000"></label><output id="hMo" for="hM"></output></div>
+<p id="hsay" class="note" style="color:inherit;margin-top:8px" aria-live="polite"></p></div>
+<svg id="hs" viewBox="0 0 640 400" role="img" aria-label="옥상의 물탱크 무게가 보와 기둥을 지나 기초로 전달되는 2층 건물"></svg></div></div></div>
+<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#load">하중 경로와 반력</a><a href="#truss">트러스</a><a href="#buckling">좌굴</a><a href="#vibration">진동과 내진</a><a href="#test">하중 시험과 안전율</a></div></nav>
+<main id="main" tabindex="-1">
+
+<section class="band" id="load"><div class="in"><h2>하중 경로와 반력: 보의 평형</h2>
+<p>하중은 구조물에 작용하는 힘입니다. 하중이 바닥판, 보, 기둥, 기초를 지나 땅까지 전달되는 순서를 하중 경로라고 합니다. 받침점이 구조물을 밀거나 당기는 힘은 반력입니다. 정지한 구조물에서는 힘의 합과 모멘트(힘 × 거리)의 합이 모두 0이며, 이 두 식으로 반력을 구합니다.</p>
+<div class="lab"><svg id="lv" viewBox="0 0 560 380" role="img" aria-label="두 받침점 위의 보와 휨 모멘트 그림"></svg><div><label for="lX">하중의 위치 <b></b><input type="range" id="lX" min="0" max="100" value="30" data-u="cm"></label><label for="lM">하중의 질량 <b></b><input type="range" id="lM" min="1" max="20" value="10" data-u="kg"></label><label for="lB">오른쪽 받침점의 위치 <b></b><input type="range" id="lB" min="50" max="100" value="100" data-u="cm"></label><p class="big" id="lt" aria-live="polite"></p><p id="ld"></p></div></div>
+<p class="note">보의 길이는 100cm이고 왼쪽 받침점은 왼쪽 끝에 있습니다. 보의 무게는 무시했습니다. 아래 그림은 보의 각 위치에 생기는 휨 모멘트입니다. 아래로 그린 구간은 보의 아랫면이 늘어나고, 위로 그린 구간은 윗면이 늘어납니다.</p>
+<div class="cols" style="margin-top:22px"><div><h3>하중의 종류</h3><p>구조물 자체의 무게를 고정 하중, 사람과 가구처럼 변하는 무게를 활하중이라고 합니다. 바람, 눈, 지진도 하중입니다. 여러 하중이 함께 작용하는 경우를 나눠 계산하고 가장 불리한 조합으로 부재를 정합니다.</p></div>
+<div><h3>받침점의 종류</h3><p>핀 받침은 가로와 세로의 이동을 막고 회전은 허용합니다. 롤러 받침은 세로의 이동만 막습니다. 긴 다리는 한쪽을 롤러로 받쳐, 온도에 따라 길이가 변해도 힘이 생기지 않게 합니다. 벽에 박은 고정단은 회전까지 막습니다.</p></div>
+<div><h3>휨 모멘트</h3><p>휨 모멘트는 보를 휘게 하는 작용이고 단위는 N·m입니다. 단순보의 하중 위치에서 가장 크며, 하중 W가 가운데에 있으면 W × 길이 ÷ 4입니다. 보의 굽힘 응력과 처짐은 <a href="../mechanics/index.html#stress">기계 기초의 응력과 재료</a>에서 계산합니다.</p></div>
+<div><h3>하중 경로의 확인</h3><p>하중이 놓인 곳에서 땅까지 손가락으로 따라가며 부재와 접합부를 하나씩 기록합니다. 끊긴 곳이나 한 부재에 몰리는 곳이 약점입니다. 가장 약한 부재나 접합부가 전체의 강도를 정합니다.</p></div></div>
+<details><summary>길이 1m인 보의 왼쪽 끝에서 25cm 위치에 8kg을 놓았습니다. 양 끝의 반력은?</summary><p>하중은 78.5N입니다. 왼쪽 끝에 대한 모멘트에서 오른쪽 반력은 78.5 × 0.25 = 19.6N이고, 왼쪽 반력은 나머지인 58.9N입니다.</p></details>
+<p class="used">쓰인 곳: <a href="../truss-bridge/index.html#assembly">트러스 다리의 하중 경로</a></p></div></section>
+
+<section class="band panel" id="truss"><div class="in"><h2>트러스의 인장재와 압축재: 부재력 계산</h2>
+<p>트러스는 곧은 부재를 삼각형으로 이은 구조입니다. 부재의 끝을 핀으로 이었다고 보고 하중을 절점에 걸면, 부재에는 길이 방향의 힘만 생깁니다. 늘어나는 부재를 인장재, 눌리는 부재를 압축재라고 합니다. 하중의 위치, 높이, 모양을 바꿔 두 부재가 어떻게 나뉘는지 확인하세요.</p>
+<div class="lab"><svg id="tv" viewBox="0 0 560 330" role="img" aria-label="부재마다 인장과 압축을 표시한 트러스"></svg><div><label for="tK">트러스의 모양<select id="tK"><option value="0">프랫 (사재가 가운데 아래로)</option><option value="1">하우 (사재가 가운데 위로)</option><option value="2">워런 (정삼각형 반복)</option></select></label><label for="tX">하중의 위치 <b></b><input type="range" id="tX" min="0" max="400" step="10" value="200" data-u="mm"></label><label for="tM">하중 <b></b><input type="range" id="tM" min="10" max="200" step="10" value="100" data-u="N"></label><label for="tH">트러스의 높이 <b></b><input type="range" id="tH" min="40" max="160" step="5" value="100" data-u="mm"></label><p class="big" id="tt" aria-live="polite"></p><p id="td"></p></div></div>
+<p class="note">길이는 400mm이고 하중은 아래쪽 절점에 나뉘어 걸립니다. 빨강과 +는 인장, 파랑과 −는 압축입니다. 단위는 N입니다. 워런 트러스의 높이를 86.6mm로 맞추면 정삼각형이 됩니다.</p>
+<h3 style="margin-top:28px">사각형과 삼각형의 안정성</h3><p>핀으로 이은 사각형은 변의 길이가 그대로여도 옆으로 기울 수 있습니다. 대각선 부재(가새)를 하나 붙이면 삼각형 두 개가 되어 모양이 고정됩니다.</p>
+<div class="lab"><svg id="qv" viewBox="0 0 560 270" role="img" aria-label="옆으로 미는 힘을 받는 사각형 틀"></svg><div><label for="qF">옆으로 미는 힘 <b></b><input type="range" id="qF" min="0" max="50" value="20" data-u="N"></label><label for="qB"><input type="checkbox" id="qB">가새 붙이기</label><p class="big" id="qt" aria-live="polite"></p><p id="qd"></p></div></div>
+<div class="cols"><div><h3>절점법</h3><p>절점 하나를 떼어 가로와 세로 힘의 합이 0이라는 식을 세웁니다. 모르는 부재력이 두 개 이하인 절점부터 시작해 옆 절점으로 넘어갑니다. 위 실험은 모든 절점의 식을 한꺼번에 풉니다.</p></div>
+<div><h3>단면법</h3><p>트러스를 세로로 잘라 한쪽 부분의 평형을 계산합니다. 부재 두 개가 만나는 점에 대해 모멘트를 세우면 나머지 한 부재의 힘이 바로 나옵니다. 가운데 현재의 힘은 휨 모멘트 ÷ 트러스의 높이입니다. 그래서 높이를 2배로 하면 현재의 힘이 절반이 됩니다.</p></div>
+<div><h3>부재 수의 조건</h3><p>절점이 j개, 부재가 m개, 반력이 3개일 때 m + 3 = 2j이면 평형식만으로 모든 힘을 구할 수 있습니다. 부재가 이보다 적으면 모양이 고정되지 않습니다. 부재 수가 맞아도 사각형이 남아 있으면 불안정하므로 배치를 함께 확인합니다.</p></div>
+<div><h3>무부재력 부재</h3><p>하중의 위치에 따라 힘이 0인 부재가 있습니다. 이 부재는 하중이 옮겨 갈 때 힘을 받거나, 긴 압축재의 중간을 받쳐 좌굴을 막습니다. 프랫 트러스에 가운데 하중을 놓고 0으로 표시된 부재를 찾아보세요.</p></div></div>
+<details><summary>길이 400mm, 높이 100mm인 트러스의 가운데에 100N을 걸었습니다. 가운데 위현재의 압축력은?</summary><p>양 끝의 반력은 50N입니다. 가운데 휨 모멘트는 50N × 200mm = 10,000N·mm이고, 높이로 나누면 100N입니다. 프랫 트러스로 실험해 확인할 수 있습니다.</p></details>
+<p class="used">쓰인 곳: <a href="../truss-bridge/index.html#why">트러스 다리의 부재력과 파괴 하중</a></p></div></section>
+
+<section class="band" id="buckling"><div class="in"><h2>좌굴: 압축재가 옆으로 휘는 하중</h2>
+<p>짧고 굵은 압축재는 재료가 으깨지면서 파괴됩니다. 길고 가는 압축재는 그보다 훨씬 작은 힘에서 갑자기 옆으로 휩니다. 이 현상이 좌굴입니다. 좌굴 하중은 오일러 식 π² × E × I ÷ (K × L)²로 구합니다. E는 탄성 계수, I는 단면 2차 모멘트, L은 길이, K는 끝의 지지 조건에 따른 유효 길이 계수입니다.</p>
+<div class="lab"><svg id="bv" viewBox="0 0 560 360" role="img" aria-label="휘어진 압축재와 길이에 따른 파괴 하중 곡선"></svg><div><label for="bM">재료<select id="bM"></select></label><label for="bK">끝의 지지 조건<select id="bK"><option value="1">양쪽 핀, K = 1</option><option value="0.7">한쪽 고정, 한쪽 핀, K = 0.7</option><option value="0.5">양쪽 고정, K = 0.5</option><option value="2">한쪽 고정, 한쪽 자유, K = 2</option></select></label><label for="bB">폭 <b></b><input type="range" id="bB" min="2" max="20" value="3" data-u="mm"></label><label for="bT">두께 <b></b><input type="range" id="bT" min="1" max="20" value="3" data-u="mm"></label><label for="bL">길이 <b></b><input type="range" id="bL" min="10" max="500" step="5" value="120" data-u="mm"></label><p class="big" id="bt" aria-live="polite"></p><p id="bd"></p></div></div>
+<p class="note">단면 2차 모멘트는 약한 방향의 값인 긴 변 × 짧은 변³ ÷ 12를 씁니다. 재료의 값은 대표값입니다. 실제 부재는 처음부터 조금 휘어 있어 두 곡선이 만나는 길이 부근에서 계산보다 작은 하중에 파괴됩니다.</p>
+<div class="cols" style="margin-top:22px"><div><h3>길이와 두께의 영향</h3><p>길이를 2배로 하면 좌굴 하중은 4분의 1이 됩니다. 정사각형 단면의 한 변을 2배로 하면 16배가 됩니다. 긴 압축재는 중간을 가새로 받쳐 유효 길이를 줄이는 방법이 효과적입니다.</p></div>
+<div><h3>속이 빈 단면</h3><p>재료를 중심에서 멀리 두면 같은 무게로 단면 2차 모멘트가 커집니다. 바깥지름 10mm, 안지름 8mm인 관은 단면적이 같은 지름 6mm 봉보다 단면 2차 모멘트가 약 4.6배입니다. 종이를 말아 만든 관이 납작한 종이 띠보다 잘 견디는 까닭입니다.</p></div>
+<div><h3>세장비</h3><p>세장비는 유효 길이 ÷ 단면 2차 반지름입니다. 단면 2차 반지름은 √(I ÷ 단면적)이고, 한 변이 a인 정사각형에서는 0.289a입니다. 세장비가 클수록 좌굴이 먼저 일어납니다. 두 파괴 하중이 같아지는 세장비는 재료마다 다릅니다.</p></div>
+<div><h3>좌굴과 강도의 차이</h3><p>좌굴 하중은 재료의 강도와 관계없이 탄성 계수와 형상으로 정해집니다. 강도가 높은 강철로 바꿔도 탄성 계수가 같으면 가는 부재의 좌굴 하중은 변하지 않습니다. 인장재에는 좌굴이 없으므로 가는 줄을 쓸 수 있습니다.</p></div></div>
+<details><summary>한 변이 3mm이고 길이가 120mm인 각재의 좌굴 하중이 46.7N입니다. 길이를 60mm로 줄이면?</summary><p>46.7 × (120 ÷ 60)² = 약 187N입니다. 바스우드의 압축 파괴 하중 293N보다 작으므로 여전히 좌굴이 먼저 일어납니다.</p></details>
+<p class="used">쓰인 곳: <a href="../truss-bridge/index.html#why">트러스 다리의 위현재</a></p></div></section>
+
+<section class="band panel" id="vibration"><div class="in"><h2>고유 진동수와 내진·면진: 건물 모형의 흔들림</h2>
+<p>기둥 위의 지붕을 옆으로 밀었다가 놓으면 일정한 진동수로 흔들립니다. 이것이 고유 진동수이며 √(강성 ÷ 질량) ÷ 2π로 구합니다. 강성은 지붕을 1m 옮기는 데 필요한 힘(N/m)입니다. 양 끝이 회전하지 않는 기둥 하나의 강성은 12 × E × I ÷ 높이³입니다.</p>
+<div class="lab"><svg id="nv" viewBox="0 0 560 330" role="img" aria-label="기둥 네 개가 지붕을 받치는 건물 모형의 자유 진동"></svg><div><button id="nb" style="margin-bottom:10px">옆으로 밀었다 놓기</button><label for="nM">지붕의 질량 <b></b><input type="range" id="nM" min="100" max="1500" step="50" value="500" data-u="g"></label><label for="nH">기둥의 높이 <b></b><input type="range" id="nH" min="150" max="400" step="10" value="300" data-u="mm"></label><label for="nT">기둥의 두께 <b></b><input type="range" id="nT" min="1.5" max="4" step=".5" value="2" data-u="mm"></label><p class="big" id="nt" aria-live="polite"></p><p id="nd"></p><p class="note">폭 10mm인 바스우드 기둥 4개를 가정했습니다. 감쇠비는 3%입니다. 지붕의 무게가 강성을 줄이는 효과는 무시했습니다.</p></div></div>
+<h3 style="margin-top:28px">지반이 흔들릴 때의 응답</h3><p>지반의 진동수가 건물의 고유 진동수에 가까우면 공진이 일어나 흔들림이 커집니다. 건물의 구조를 바꿔 지붕의 가속도가 지반의 몇 배가 되는지 비교하세요.</p>
+<div class="lab"><svg id="ev" viewBox="0 0 560 400" role="img" aria-label="지반의 진동에 따라 흔들리는 건물과 가속도 배율 곡선"></svg><div><button id="eb" aria-pressed="false" style="margin-bottom:10px">흔들기 시작</button><label for="eK">구조<select id="eK"><option value="0">내진: 기둥과 벽으로 버팀</option><option value="1">제진: 감쇠 장치 추가</option><option value="2">면진: 고무 받침 위에 설치</option></select></label><label for="eN">건물의 고유 진동수 <b></b><input type="range" id="eN" min=".5" max="5" step=".1" value="2" data-u="Hz"></label><label for="eF">지반의 진동수 <b></b><input type="range" id="eF" min=".2" max="8" step=".1" value="2" data-u="Hz"></label><p class="big" id="et" aria-live="polite"></p><p id="ed"></p></div></div>
+<p class="note">일정한 진동수로 계속 흔드는 경우를 질량 하나의 모형으로 계산했습니다. 감쇠비는 내진 5%, 제진 20%, 면진 20%로 가정하고, 면진 건물은 받침 위에서 한 덩어리로 움직이며 고유 진동수가 0.4Hz라고 보았습니다. 실제 지진에는 여러 진동수가 섞여 있습니다.</p>
+<div class="cols" style="margin-top:22px"><div><h3>내진</h3><p>기둥, 벽, 가새의 강도와 변형 능력을 높여 지진의 힘을 견디는 방법입니다. 층 하나만 약하면 변형이 그 층에 집중되므로 강성을 층마다 고르게 배치합니다. 재료가 갑자기 부러지지 않고 늘어나며 에너지를 흡수하도록 설계합니다.</p></div>
+<div><h3>제진</h3><p>진동 에너지를 열로 바꾸는 감쇠 장치를 넣습니다. 층 사이에 유압 댐퍼를 설치하거나, 꼭대기에 스프링으로 연결한 무거운 추를 달아 건물과 반대로 움직이게 합니다. 공진할 때의 최대 응답이 크게 줄어듭니다.</p></div>
+<div><h3>면진</h3><p>건물과 기초 사이에 고무와 강판을 겹친 받침을 넣어 고유 진동수를 지반의 주된 진동수보다 훨씬 낮춥니다. 건물에 전달되는 가속도가 줄어드는 대신 받침이 수십 cm까지 움직일 수 있으므로, 둘레에 틈을 두고 배관을 유연하게 연결합니다.</p></div>
+<div><h3>높이와 고유 진동수</h3><p>높은 건물일수록 고유 진동수가 낮습니다. 건물의 주기를 층수 × 0.1초로 어림하기도 합니다. 10층이면 약 1초, 1Hz입니다. 무른 지반은 느린 진동을 키우므로 높은 건물의 흔들림이 커질 수 있습니다.</p></div></div>
+<details><summary>지붕의 질량을 4배로 늘리면 고유 진동수는 몇 배가 될까?</summary><p>고유 진동수는 √(강성 ÷ 질량)에 비례하므로 절반이 됩니다. 기둥의 두께를 2배로 하면 강성이 8배가 되어 고유 진동수는 약 2.8배가 됩니다.</p></details>
+<p class="used">관련 내용: <a href="../mechanics/index.html#vibration">기계 기초의 진동과 진자</a></p></div></section>
+
+<section class="band" id="test"><div class="in"><h2>하중 시험과 안전율: 시험값으로 정하는 허용 하중</h2>
+<p>같은 도면으로 만든 구조물도 재료와 접착의 차이 때문에 파괴 하중이 다릅니다. 여러 개를 시험해 가장 작은 값을 기준으로 삼고, 이를 안전율로 나눠 실제로 사용할 하중을 정합니다. 시험 결과 세 개를 넣어 보세요.</p>
+<div class="lab"><svg id="sv" viewBox="0 0 560 290" role="img" aria-label="세 번의 시험 결과와 허용 하중"></svg><div><div class="calc"><label for="s1">시험 1 (kg)<input type="number" id="s1" min="0" step=".1" value="13.5"></label><label for="s2">시험 2 (kg)<input type="number" id="s2" min="0" step=".1" value="11.8"></label><label for="s3">시험 3 (kg)<input type="number" id="s3" min="0" step=".1" value="15.2"></label><label for="sF">안전율<input type="number" id="sF" min="1" step=".5" value="4"></label></div><p class="big" id="st" style="margin-top:14px" aria-live="polite"></p><p id="sd"></p></div></div>
+<p class="note">처음의 숫자는 입력 방법을 보여 주는 예시이며 실제 시험 결과가 아닙니다.</p>
+<div class="cols" style="margin-top:22px"><div><h3>하중을 늘리는 방법</h3><p>예상 파괴 하중의 절반까지는 크게, 그 뒤에는 작은 단위로 늘립니다. 단계마다 10초 이상 기다려 변형이 멈추는지 확인합니다. 하중을 갑자기 놓으면 천천히 놓을 때의 2배까지 힘이 커질 수 있습니다.</p></div>
+<div><h3>떨어지는 추에 대한 대책</h3><p>추는 바닥에서 50mm 이하로 띄우고 아래에 완충재를 놓습니다. 추가 가진 에너지는 질량 × 9.81 × 높이이므로 높이를 줄이는 방법이 가장 효과적입니다. 손과 발은 추와 구조물의 아래에 두지 않습니다.</p></div>
+<div><h3>튀는 부재에 대한 대책</h3><p>휘어진 압축재는 저장한 탄성 에너지를 파괴되는 순간에 내보내며 조각을 튕깁니다. 보호 안경을 쓰고, 투명한 판이나 그물로 구조물을 가리고, 얼굴을 같은 높이에 두지 않습니다.</p></div>
+<div><h3>기록할 내용</h3><p>하중, 처짐, 먼저 파괴된 부재, 파괴된 모양을 기록합니다. 압축재가 옆으로 휘었는지, 접합부가 떨어졌는지에 따라 고칠 곳이 다릅니다. 예상과 실제의 비율을 구하면 다음 설계의 계산을 보정할 수 있습니다.</p></div></div>
+<details><summary>가장 작은 시험값이 12kg이고 안전율이 4이면 허용 하중은?</summary><p>12 ÷ 4 = 3kg입니다. 시험 횟수가 적거나 사람이 다칠 수 있는 구조물에는 더 큰 안전율을 쓰며, 실제 건축물은 전문가가 법규의 기준으로 설계합니다.</p></details>
+<p class="used">쓰인 곳: <a href="../truss-bridge/index.html#test">트러스 다리의 하중 시험</a></p>
+<h3 style="margin-top:32px">참고 자료</h3><ul><li><a href="https://ww2.arb.ca.gov/sites/default/files/barcu/regact/2014/capandtradeprf14/usfswoodhandbook2010.pdf">미국 산림청 Wood Handbook (2010)</a>: 나무의 탄성 계수와 압축 강도 (PDF, 16MB)</li><li><a href="https://www.engineeringtoolbox.com/euler-column-formula-d_1813.html">Engineering ToolBox, Euler's Column Formula</a>: 오일러 식과 유효 길이 계수</li><li><a href="https://en.wikipedia.org/wiki/Truss">위키백과 Truss</a>: 트러스의 종류와 해석</li><li><a href="https://en.wikipedia.org/wiki/Transmissibility_%28vibration%29">위키백과 Transmissibility</a>: 받침의 진동이 전달되는 비율</li><li><a href="https://www.iris.edu/hq/inclass/animation/building_resonance_the_resonant_frequency_of_different_seismic_waves">IRIS 교육 자료</a>: 건물의 높이와 지진파의 공진</li><li><a href="https://en.wikipedia.org/wiki/Seismic_base_isolation">위키백과 Seismic base isolation</a>: 면진 받침의 구조와 적용 사례</li></ul>
+<p style="margin-top:28px"><a class="cta" href="../truss-bridge/index.html">트러스 다리 설계도 보기</a></p></div></section>
+</main>
+<footer class="band sign"><div class="in"><p style="margin:0"><a href="../index.html">설계도 목록으로</a></p></div></footer>
+<script src="../assets/diagram.js"></script><script src="truss.js"></script><script src="structures.js"></script>
+<script src="../assets/blueprints.js"></script><script src="../assets/nav.js"></script></body></html>
