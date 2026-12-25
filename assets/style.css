@@ -123,5 +123,16 @@ nav.toc .more-l.more-r{mask-image:linear-gradient(90deg,#0000,#000 44px,#000 cal
 .pager{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:22px}.pager a{display:block;border:2px solid currentColor;border-radius:8px;padding:12px 18px;text-decoration:none}
 .pager a:hover b{text-decoration:underline}.pager small{display:block;font-size:14px}.pager b{font-size:20px;line-height:1.35}.pager .next{grid-column:2;text-align:end}
 .pager .prev small::before{content:"← "}.pager .next small::after{content:" →"}
+.sitebar [aria-label]>a,.sitebar .menubtn{font-size:16px}
+@media(max-width:480px){.sitebar{gap:4px}.sitebar .home span{display:none}.sitebar nav{gap:0;margin-right:-8px}.sitebar nav>a,.sitebar .menubtn{padding:0 8px;font-size:15px}}
 @media(max-width:760px),(max-height:560px){.barup .sitebar{transform:translateY(-100%)}.barup nav.toc{top:0}}
 @media(prefers-reduced-motion:reduce){.sitebar,nav.toc{transition:none}}
+
+/* 실험, 계산기: 공통 기초와 설계 방법 */
+.lab{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px clamp(20px,3vw,44px);align-items:center;margin:26px 0}
+.lab svg{width:100%;height:auto;background:var(--board);border:1px solid var(--line);border-radius:8px;display:block}
+.lab label{display:block;margin-bottom:6px}.lab select,.lab input[type=number]{width:100%}label input[type=number]{display:block}
+.lab .big{margin:4px 0}.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px clamp(24px,4vw,56px)}
+details{border-top:1px solid var(--line);padding:12px 0;max-width:68ch}summary{cursor:pointer;font-weight:700;min-height:28px}details p{margin:8px 0 0}
+.band .modes{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+@media(max-width:760px){.lab,.cols{grid-template-columns:minmax(0,1fr)}}

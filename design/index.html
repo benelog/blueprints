@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>새 기기 설계 방법</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="요구 사양 작성, 블록도, 부품 선정, 전원과 신호 설계, 공차 계산, 시제품 검증, PCB, 안전 검토까지 새 전자기기를 설계하는 절차를 계산기와 예제로 설명합니다.">
+<link rel="canonical" href="https://benelog.github.io/electronics-blueprints/design/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="전자공작 설계도">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="새 기기 설계 방법">
+<meta property="og:description" content="요구 사양 작성, 블록도, 부품 선정, 전원과 신호 설계, 공차 계산, 시제품 검증, PCB, 안전 검토까지 새 전자기기를 설계하는 절차를 계산기와 예제로 설명합니다.">
+<meta property="og:url" content="https://benelog.github.io/electronics-blueprints/design/">
+<meta property="og:image" content="https://benelog.github.io/electronics-blueprints/design/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="요구 사양에서 검증까지 이어지는 설계 절차 그림">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+.blocks{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.7fr) minmax(0,1.3fr) minmax(0,.7fr) minmax(0,1.1fr);gap:14px 0;align-items:stretch;margin-top:20px}
+.bx{border:2px solid var(--ink);border-radius:8px;background:var(--board);padding:16px 18px;min-height:116px}.bx b{display:block;color:var(--red)}.bx.pw{grid-column:1/-1;min-height:0;background:var(--sign);color:var(--onsign);border-color:transparent}.bx.pw b{color:inherit}
+.ar{display:flex;flex-direction:column;justify-content:center;text-align:center;font-size:14.5px;line-height:1.4;padding:0 8px}.ar::after{content:"→";font-size:30px;line-height:1}
+#proto .steps>li,#example .steps>li{grid-template-columns:64px minmax(0,1fr)}#example .steps p,#example .steps ul{max-width:76ch}
+fieldset{border:0;padding:0;margin:0}legend{font-size:19px;font-weight:700;padding:0;margin-bottom:6px}fieldset label{display:flex;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}fieldset input{flex:none;margin:2px 0 0}fieldset :checked+span{color:var(--soft)}
+#ptab td,#ptab th{padding:6px 12px 6px 0;vertical-align:middle}.cols ul,.cols ol{margin:6px 0;padding-left:22px}#flow{color:#17160f}
+@media(max-width:760px){.blocks{grid-template-columns:minmax(0,1fr);gap:6px}.bx{min-height:0}.ar{flex-direction:row;align-items:center;gap:10px}.ar::after{content:"↓";font-size:22px}#proto .steps>li,#example .steps>li{grid-template-columns:40px minmax(0,1fr)}}
+</style></head><body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="sitebar"><a class="home" href="../index.html">전자공작<span> 설계도</span></a><nav aria-label="사이트"><a data-menu href="../index.html#blueprints">설계도</a><a href="../basics/index.html">공통 기초</a><a href="../design/index.html" aria-current="page">설계 방법</a></nav></header>
+<div class="band sign top"><div class="in">
+<div class="hero"><div><h1>새 기기 설계 방법</h1><p>만들고 싶은 기기를 요구 사양, 블록도, 부품, 회로, 시제품 순서로 구체화하는 방법입니다. 단계마다 이 사이트의 제품을 예로 들고, 마지막에는 새 기기 하나를 처음부터 설계합니다.</p>
+<p>옴의 법칙과 회로도 기호가 낯설다면 <a href="../basics/index.html">공통 기초</a>를 먼저 보세요.</p></div>
+<svg id="flow" viewBox="0 0 640 380" role="img" aria-label="요구 사양, 블록도, 부품 선정, 회로 설계, 시제품, 검증이 순서대로 이어지고 검증에서 앞 단계로 되돌아가는 그림"></svg></div></div></div>
+<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#process">설계 절차</a><a href="#spec">요구 사양</a><a href="#block">블록도</a><a href="#choice">부품 선정</a><a href="#power">전원</a><a href="#interface">신호 연결</a><a href="#tolerance">공차</a><a href="#review">회로도 검토</a><a href="#proto">시제품과 검증</a><a href="#pcb">기판</a><a href="#safety">안전과 규정</a><a href="#example">설계 예제</a></div></nav>
+<main id="main" tabindex="-1">
+<section class="band" id="process"><div class="in"><h2>설계 절차와 단계별 결과물</h2>
+<p>각 단계는 다음 단계의 입력이 되는 결과물을 남깁니다. 계산이나 시험에서 사양을 만족하지 못하면 원인이 된 단계로 돌아가 고칩니다. 앞 단계에서 찾은 문제일수록 고치는 비용이 작습니다.</p>
+<table class="stack"><thead><tr><th>단계</th><th>하는 일</th><th>결과물</th></tr></thead><tbody>
+<tr><td>1. 요구 사양</td><td>기능, 성능, 전원, 크기, 비용을 측정할 수 있는 값으로 정합니다.</td><td>사양표</td></tr>
+<tr><td>2. 블록도</td><td>입력, 처리, 출력, 전원으로 기능을 나누고 블록 사이의 신호를 정합니다.</td><td>블록도, 신호 목록</td></tr>
+<tr><td>3. 부품 선정</td><td>블록마다 후보를 고르고 데이터시트로 전압, 전류, 정확도를 비교합니다.</td><td>핵심 부품 목록</td></tr>
+<tr><td>4. 회로 설계</td><td>전원, 신호 레벨, 저항과 커패시터의 값을 계산합니다.</td><td>회로도, 계산서</td></tr>
+<tr><td>5. 시제품</td><td>블록 하나씩 조립하고 다음 블록을 더하기 전에 측정합니다.</td><td>브레드보드 회로, 측정 기록</td></tr>
+<tr><td>6. 검증</td><td>사양표의 항목을 하나씩 시험해 합격 여부를 판정합니다.</td><td>시험표, 수정 목록</td></tr>
+<tr><td>7. 기판과 상자</td><td>검증한 회로를 만능기판이나 PCB로 옮기고 상자에 고정합니다.</td><td>완성품, 제작 문서</td></tr></tbody></table>
+<h3 style="margin-top:28px">위험이 큰 부분부터 시험하기</h3><p>처음 쓰는 센서, 통신 거리, 소비 전력처럼 결과를 예측하기 어려운 부분은 전체 회로를 그리기 전에 따로 시험합니다. 금속 탐지기라면 코일의 발진과 감도가, 무전기라면 통신 거리가 여기에 해당합니다.</p></div></section>
+<section class="band panel" id="spec"><div class="in"><h2>요구 사양: 측정할 수 있는 값으로 정하기</h2>
+<p>'오래 가는', '정확한' 같은 표현은 부품을 고르거나 합격 여부를 판정하는 기준으로 쓸 수 없습니다. 단위가 있는 값과 조건으로 바꿉니다. 아래는 <a href="../air-monitor/index.html">CO₂·온습도 측정기</a>를 사양표로 정리한 예입니다.</p>
+<table class="stack"><thead><tr><th>항목</th><th>정할 내용</th><th>예: CO₂·온습도 측정기</th></tr></thead><tbody>
+<tr><td>기능</td><td>무엇을 입력받아 무엇을 출력하는가</td><td>CO₂ 농도를 측정해 숫자, 그래프, LED로 표시</td></tr>
+<tr><td>범위와 정확도</td><td>측정 범위, 허용 오차</td><td>400~5,000ppm, 1,000ppm 이하에서 ±(50ppm + 2.5%)</td></tr>
+<tr><td>응답 시간</td><td>입력 변화 뒤 출력이 바뀌기까지의 시간</td><td>5초마다 갱신</td></tr>
+<tr><td>전원</td><td>전압, 최대 전류, 사용 시간</td><td>USB 5V, 1A 이상 충전기, 상시 연결</td></tr>
+<tr><td>사용 환경</td><td>온도, 습도, 실내외, 진동</td><td>실내, 센서에 공기가 통하는 상자</td></tr>
+<tr><td>제작 조건</td><td>예산, 공구, 납땜 여부, 부품 구입처</td><td>핀이 달린 모듈, 브레드보드 조립</td></tr>
+<tr><td>제외 범위</td><td>이번 설계에서 다루지 않는 기능</td><td>일산화탄소와 가스 누출 경보</td></tr></tbody></table>
+<div class="cols" style="margin-top:28px"><div><h3>필수와 선택 구분</h3><p>항목마다 필수인지 선택인지 표시합니다. 비용이나 크기가 한도를 넘을 때 선택 항목부터 조정할 수 있습니다.</p></div>
+<div><h3>검증 방법을 함께 적기</h3><p>사양을 정할 때 측정 방법도 정합니다. 측정할 방법이 없는 항목은 완성한 뒤에도 만족 여부를 확인할 수 없습니다.</p></div></div></div></section>
+<section class="band" id="block"><div class="in"><h2>블록도: 기능 분할과 신호 정의</h2>
+<p>대부분의 전자기기는 입력, 처리, 출력, 전원의 네 블록으로 나눌 수 있습니다. 블록 사이를 지나는 신호의 종류와 전압을 정하면 블록을 하나씩 따로 설계하고 시험할 수 있습니다. 제품을 골라 구조를 비교해 보세요.</p>
+<div class="modes" id="bsel" role="group" aria-label="제품 고르기"></div><div class="blocks" id="bview" aria-live="polite"></div>
+<div class="cols" style="margin-top:28px"><div><h3>신호 목록 만들기</h3><p>블록을 잇는 선마다 이름, 방향, 전압 범위, 최대 전류, 주파수나 통신 규격을 적습니다. 이 목록이 회로도와 시험표의 기준이 됩니다.</p></div>
+<div><h3>검증된 회로 활용하기</h3><p>블록마다 데이터시트의 '대표 응용 회로(Typical Application)'나 이미 동작하는 설계를 먼저 찾습니다. LM386 증폭부는 AM 라디오와 전자 오르간에, MAX98357A 증폭부는 무전기와 블루투스 스피커에 함께 쓰였습니다.</p></div></div></div></section>
+<section class="band panel" id="choice"><div class="in"><h2>부품 선정: 제어 방식과 정격</h2>
+<h3>마이크로컨트롤러가 필요한지 판단하기</h3>
+<table class="stack"><thead><tr><th>방식</th><th>알맞은 경우</th><th>고려할 점</th><th>사례</th></tr></thead><tbody>
+<tr><td>아날로그 IC, 타이머 IC</td><td>증폭, 발진, 속도 조절처럼 기능이 하나로 고정된 기기</td><td>프로그램이 필요 없고 바로 동작합니다. 기능을 바꾸려면 회로를 고쳐야 합니다.</td><td>AM 라디오, 전자 오르간, 탁상 선풍기</td></tr>
+<tr><td>마이크로컨트롤러</td><td>계산, 표시, 저장, 여러 조건의 판단이 필요한 기기</td><td>기능을 프로그램으로 바꿀 수 있습니다. 개발 환경과 전원 품질을 갖춰야 합니다.</td><td>CO₂·온습도 측정기, 금속 탐지기</td></tr>
+<tr><td>무선 기능이 있는 모듈</td><td>휴대전화나 다른 기기와 통신하는 기기</td><td>송신 순간의 전류가 큽니다. 인증받은 모듈을 씁니다.</td><td>무전기, 블루투스 스피커</td></tr></tbody></table>
+<div class="cols" style="margin-top:32px"><div><h3>데이터시트를 읽는 순서</h3><ol><li><strong>권장 동작 조건:</strong> 전원 전압과 온도가 사양에 맞는지 확인합니다.</li><li><strong>절대 최대 정격:</strong> 어떤 순간에도 넘지 않을 한계값입니다.</li><li><strong>전기적 특성:</strong> 최소, 표준, 최대값 중 설계에 불리한 쪽으로 계산합니다. 표준값(typ)은 참고값이고, 제조사가 보증하는 값은 최소값과 최대값입니다.</li><li><strong>대표 응용 회로:</strong> 주변 부품의 값과 배치를 확인합니다.</li><li><strong>핀 배열과 패키지:</strong> 브레드보드에 꽂을 수 있는 DIP형이나 모듈이 있는지 봅니다.</li></ol></div>
+<div><h3>정격에 여유 두기</h3><p>정격의 한계에서 쓰면 온도와 부품 편차 때문에 고장이 늘어납니다. 아래는 취미 제작에서 흔히 쓰는 기준입니다.</p><ul><li>저항: 계산한 전력의 2배 이상인 정격</li><li>전해 커패시터: 걸리는 전압의 1.5배 이상인 내압</li><li>세라믹 커패시터: 직류 전압이 걸리면 용량이 줄어드는 종류(X5R, X7R)가 있으므로 내압 2배 이상</li><li>트랜지스터와 MOSFET: 최대 전압의 1.5배 이상, 발열 계산은 따로</li><li>전원: 최대 전류의 1.3배 이상</li></ul></div>
+<div><h3>후보 비교표</h3><p>후보 두세 개를 사양 항목별로 비교하고 선택한 이유를 적어 둡니다. 부품을 구하지 못해 바꿔야 할 때 같은 기준으로 다시 고를 수 있습니다.</p></div>
+<div><h3>구입과 유지 보수</h3><p>두 곳 이상에서 살 수 있고 단종 예정(NRND)이 아닌 부품을 고릅니다. 모듈은 이름이 같아도 핀 순서와 레귤레이터가 다를 수 있으므로 구입한 제품의 자료로 다시 확인합니다.</p></div></div></div></section>
+<section class="band" id="power"><div class="in"><h2>전원 설계: 전류, 발열, 사용 시간</h2>
+<p>전원은 최대 전류와 평균 전류를 나눠서 계산합니다. 최대 전류로 전원 용량과 배선을 정하고, 평균 전류로 건전지의 사용 시간을 구합니다.</p>
+<h3 style="margin-top:28px">1. 전류 합계와 전원 용량</h3>
+<div class="lab"><div class="scroll"><table id="ptab"><thead><tr><th>부품</th><th>최대</th><th>평균</th><th>개수</th></tr></thead><tbody></tbody></table></div><div><p class="big" id="pmax" aria-live="polite"></p><p id="psay"></p><p class="note">ESP32와 SCD41의 최대값은 데이터시트 값이고, 나머지는 계산 연습용 어림값입니다. 실제 설계에서는 사용할 부품의 데이터시트 값으로 바꾸세요. 모든 부품이 동시에 최대 전류를 쓰는 조건입니다.</p></div></div>
+<h3 style="margin-top:36px">2. 리니어 레귤레이터의 발열</h3>
+<p>리니어 레귤레이터는 입력과 출력의 전압 차이에 전류를 곱한 만큼을 열로 소비합니다. 접합 온도가 정격을 넘으면 출력이 차단되거나 고장 납니다.</p>
+<div class="lab"><div><label for="rvi">입력 전압 <output id="rvio"></output><input type="range" id="rvi" min="4.5" max="12" step=".5" value="5"></label><label for="rvo">출력 전압<select id="rvo"><option value="3.3">3.3V</option><option value="5">5V</option></select></label><label for="ri">출력 전류 <output id="rio"></output><input type="range" id="ri" min="50" max="800" step="50" value="250"></label><label for="rth">열저항 θJA (°C/W)<input type="number" id="rth" min="20" max="250" value="90"></label></div><div><p class="big" id="rout" aria-live="polite"></p><p id="rsay"></p><p class="note">주위 온도 40°C, 최대 접합 온도 125°C로 계산합니다. SOT-223 패키지의 열저항은 제조사와 동박 면적에 따라 대략 60~150°C/W로 표시됩니다.</p></div></div>
+<h3 style="margin-top:36px">3. 건전지 사용 시간</h3>
+<p>평균 전류 = 대기 전류 + 동작 전류 × (동작 시간 ÷ 반복 주기)입니다. 동작 시간이 짧은 기기는 대기 전류가 사용 시간을 결정합니다.</p>
+<div class="lab"><div class="calc"><label for="bc">건전지 용량 (mAh)<input type="number" id="bc" min="10" value="2000"></label><label for="bs">대기 전류 (µA)<input type="number" id="bs" min="0" value="15"></label><label for="ba">동작 전류 (mA)<input type="number" id="ba" min="0" step=".1" value="80"></label><label for="bt">동작 시간 (초)<input type="number" id="bt" min="0" step=".01" value="2"></label><label for="bp">반복 주기 (초)<input type="number" id="bp" min="1" value="600"></label></div><div><p class="big" id="bout" aria-live="polite"></p><p id="bsay"></p><p class="note">용량의 70%만 쓸 수 있다고 보고 계산합니다. 실제 용량은 방전 전류, 온도, 기기가 멈추는 전압에 따라 달라집니다.</p></div></div>
+<div class="cols"><div><h3>전원 방식 고르기</h3><ul><li>USB 5V: 전류가 크거나 상시 켜 두는 기기</li><li>AA 건전지: 전기 잡음이 작아야 하거나 평균 전류가 작은 휴대 기기</li><li>보조배터리: 휴대하면서 수백 mA를 쓰는 기기. 전류가 적으면 자동으로 꺼지는 제품이 있습니다.</li></ul></div>
+<div><h3>레귤레이터 고르기</h3><ul><li>리니어: 회로가 단순하고 잡음이 작습니다. 전압 차이나 전류가 작을 때 씁니다.</li><li>스위칭(DC-DC): 효율이 높아 전압 차이나 전류가 클 때 유리합니다. 스위칭 잡음을 확인해야 합니다.</li><li>입력 전압은 출력 전압에 드롭아웃 전압을 더한 값보다 높아야 합니다.</li></ul></div></div></div></section>
+<section class="band panel" id="interface"><div class="in"><h2>신호 연결: 전압 레벨, 전류, 임피던스</h2>
+<p>블록을 따로 시험하면 정상인데 연결하면 동작하지 않는 문제는 대부분 두 블록의 경계에서 생깁니다. 연결마다 아래 항목을 확인합니다.</p>
+<table class="stack"><thead><tr><th>확인 항목</th><th>조건</th><th>예와 해결 방법</th></tr></thead><tbody>
+<tr><td>HIGH 레벨</td><td>출력의 최소 V<sub>OH</sub> ≥ 입력의 최소 V<sub>IH</sub></td><td>5V로 동작하는 74HC 입력은 3.5V 이상이 필요해 3.3V 출력으로는 부족합니다. 2V부터 HIGH로 읽는 74HCT를 씁니다.</td></tr>
+<tr><td>최대 입력 전압</td><td>출력의 최대 전압 ≤ 입력의 절대 최대 정격</td><td>5V 출력을 3.3V로 동작하는 ESP32에 연결할 때는 저항 분압이나 레벨 변환기를 씁니다.</td></tr>
+<tr><td>출력 전류</td><td>필요한 전류 ≤ 핀의 권장 전류</td><td>LED는 저항으로 제한하고, 모터와 릴레이는 MOSFET으로 구동합니다. <a href="../desk-fan/index.html#why">선풍기의 Q1</a>이 이 역할을 합니다.</td></tr>
+<tr><td>임피던스</td><td>받는 쪽 입력 임피던스 ≥ 보내는 쪽 출력 임피던스의 10배</td><td>이 조건이면 연결로 줄어드는 전압이 약 9% 이하입니다. 맞지 않으면 버퍼를 넣습니다.</td></tr>
+<tr><td>직류 전압</td><td>두 블록의 동작점이 다르면 직류 차단</td><td>결합 커패시터를 넣습니다. 차단 주파수 1 ÷ (2πRC)가 필요한 최저 주파수보다 낮아야 합니다.</td></tr>
+<tr><td>초기 상태</td><td>전원을 켠 직후 출력이 안전한 값</td><td>풀업이나 풀다운 저항으로 정합니다. 선풍기의 게이트 저항은 신호가 없을 때 모터를 끕니다.</td></tr>
+<tr><td>공통 GND</td><td>신호를 주고받는 모든 블록의 GND 연결</td><td>전원이 따로 있어도 GND는 연결합니다. 절연 통신은 예외입니다.</td></tr></tbody></table>
+<div class="cols" style="margin-top:28px"><div><h3>통신 규격 고르기</h3><ul><li>I2C: 선 두 개로 센서와 화면 여러 개를 연결할 때. 주소가 겹치지 않는지 확인합니다.</li><li>SPI: 화면과 메모리처럼 전송량이 많을 때. 부품마다 선택(CS) 선이 필요합니다.</li><li>UART: 두 기기를 일대일로 연결할 때. TX와 RX를 교차해서 연결합니다.</li><li>I2S: 디지털 오디오를 보낼 때.</li></ul></div>
+<div><h3>ESP32의 핀 배정</h3><ul><li>GPIO34, 35, 36, 39는 입력 전용이고 내부 풀업 저항이 없습니다.</li><li>GPIO0, 2, 5, 12, 15는 부팅 방식을 정하는 데 쓰이므로 켜지는 순간의 전압을 확인합니다.</li><li>ADC2에 속한 핀은 와이파이를 쓰는 동안 아날로그 입력으로 쓰기 어렵습니다. ADC1을 먼저 배정합니다.</li></ul></div></div></div></section>
+<section class="band" id="tolerance"><div class="in"><h2>공차: 부품 편차를 포함한 계산</h2>
+<p>저항과 커패시터의 실제 값은 표시값과 다릅니다. 모든 편차가 불리한 쪽으로 겹친 조건에서도 사양을 만족하는지 계산하는 방법을 최악 조건 해석이라고 합니다. 아래는 440Hz로 설계한 555 발진 회로의 예입니다.</p>
+<div class="lab"><svg id="tsvg" viewBox="0 0 560 190" role="img" aria-label="부품 편차에 따른 주파수 범위"></svg><div><label for="tr">저항 오차<select id="tr"><option value="1">±1%</option><option value="5" selected>±5%</option></select></label><label for="tc">커패시터 오차<select id="tc"><option value="1">±1%</option><option value="5">±5%</option><option value="10" selected>±10%</option><option value="20">±20%</option></select></label><p class="big" id="tout" aria-live="polite"></p><p id="tsay"></p></div></div>
+<div class="cols"><div><h3>편차를 줄이는 방법</h3><ul><li>오차가 작은 부품을 씁니다. 결과에 영향이 큰 부품부터 바꿉니다.</li><li>가변저항으로 보정합니다. 전자 오르간의 RV1이 이 방법입니다.</li><li>측정값을 기준값과 비교해 프로그램으로 보정합니다.</li></ul></div>
+<div><h3>시뮬레이션의 용도</h3><p>LTspice나 Falstad 같은 도구로 파형과 주파수 특성을 조립 전에 확인할 수 있습니다. 브레드보드의 접촉 저항, 배선의 기생 성분, 부품의 불량은 모델에 넣지 않으면 나타나지 않으므로 측정으로 다시 확인합니다.</p></div></div></div></section>
+<section class="band panel" id="review"><div class="in"><h2>회로도 작성과 검토 항목</h2>
+<p>신호는 왼쪽에서 오른쪽으로, 전원은 위에, GND는 아래에 배치하면 읽기 쉽습니다. 부품마다 번호와 값을 적고, 선에는 신호 이름을 붙입니다. 조립하기 전에 아래 항목을 확인하세요. 표시한 내용은 이 브라우저에 저장됩니다.</p>
+<div id="chk"></div><p class="big" id="chkn" aria-live="polite" style="margin-top:16px"></p></div></section>
+<section class="band" id="proto"><div class="in"><h2>시제품 제작과 검증</h2>
+<ol class="steps"><li><div><h3>측정할 값을 먼저 적기</h3><p>측정 지점마다 계산으로 얻은 예상 전압과 허용 범위를 적습니다. 예상값이 있어야 측정값이 정상인지 판정할 수 있습니다.</p></div></li>
+<li><div><h3>전원부 단독 시험</h3><p>IC와 모듈을 연결하기 전에 전원만 켜서 전압을 측정합니다. 처음 켤 때는 전류 제한이 있는 전원 장치를 쓰거나 퓨즈를 넣습니다.</p></div></li>
+<li><div><h3>블록 하나씩 추가</h3><p>전원, 제어, 출력, 입력 순서로 더하고 그때마다 측정합니다. 문제가 생기면 마지막에 더한 블록과 그 경계부터 확인합니다.</p></div></li>
+<li><div><h3>전체 동작과 한계 조건 시험</h3><p>정상 조건에서 동작하면 전압이 낮을 때, 온도가 높을 때, 가장 큰 부하일 때, 오래 켜 두었을 때를 시험합니다.</p></div></li>
+<li><div><h3>사양표로 판정</h3><p>요구 사양의 모든 항목에 측정값과 합격 여부를 적습니다. 불합격 항목은 원인이 된 단계로 돌아가 고친 뒤 다시 시험합니다.</p></div></li></ol>
+<div class="cols" style="margin-top:32px"><div><h3>고장 원인을 좁히는 방법</h3><p>신호 경로의 가운데를 측정해 정상이면 뒤쪽, 비정상이면 앞쪽을 조사합니다. 이 과정을 반복하면 확인할 범위가 절반씩 줄어듭니다. 한 번에 한 가지만 바꾸고 결과를 기록합니다.</p></div>
+<div><h3>측정 도구</h3><p>직류 전압과 연결 상태는 멀티미터로 확인합니다. PWM, 발진, 통신 파형은 오실로스코프나 로직 분석기가 필요합니다. 측정기를 연결하면 회로의 동작이 달라질 수 있으므로 입력 임피던스도 고려합니다.</p></div>
+<div><h3>프로그램도 블록별로 시험</h3><p>센서 읽기, 화면 표시, 통신을 각각 작은 프로그램으로 확인한 뒤 합칩니다. 시작할 때 부품의 응답 여부를 시리얼로 출력하면 배선 오류를 빨리 찾을 수 있습니다.</p></div>
+<div><h3>기록과 버전 관리</h3><p>회로도, 부품표, 프로그램에 같은 버전 번호를 붙입니다. 바꾼 내용과 이유, 측정값, 사진을 남기면 이전 상태로 돌아가거나 다시 만들 수 있습니다.</p></div></div></div></section>
+<section class="band panel" id="pcb"><div class="in"><h2>만능기판과 PCB로 옮기기</h2>
+<p>한두 개만 만든다면 브레드보드와 구멍 배치가 같은 만능기판이 간단합니다. 여러 개를 만들거나 크기를 줄여야 하면 KiCad 같은 도구로 PCB를 설계합니다.</p>
+<div class="cols"><div><h3>배치와 배선</h3><ul><li>커넥터와 스위치의 위치를 상자에 맞춰 먼저 정합니다.</li><li>100nF 바이패스 커패시터는 IC의 전원 핀 바로 옆에 둡니다.</li><li>한쪽 면은 되도록 끊기지 않은 GND 면으로 만듭니다.</li><li>모터와 스피커의 큰 전류가 센서의 GND 경로를 지나지 않게 나눕니다.</li><li>무선 모듈의 안테나 주변에는 동박, 부품, 금속을 두지 않습니다.</li></ul></div>
+<div><h3>배선 폭</h3><table><thead><tr><th>전류</th><th>계산값</th><th>권장</th></tr></thead><tbody><tr><td>0.5A</td><td>0.12mm</td><td>0.3mm 이상</td></tr><tr><td>1A</td><td>0.3mm</td><td>0.6mm 이상</td></tr><tr><td>2A</td><td>0.8mm</td><td>1.5mm 이상</td></tr></tbody></table><p class="note" style="margin-top:10px">IPC-2221 식으로 바깥층, 동박 두께 35µm, 온도 상승 10°C를 계산한 값입니다. 권장 폭은 제조 편차와 전압 강하를 고려해 약 2배로 잡았습니다.</p></div>
+<div><h3>주문 전 확인</h3><ul><li>전기 규칙 검사(ERC)와 설계 규칙 검사(DRC)를 통과시킵니다.</li><li>1:1로 인쇄한 종이에 실제 부품을 올려 크기와 핀 순서를 비교합니다.</li><li>전원과 주요 신호에 측정용 패드를 넣습니다.</li><li>극성, 1번 핀, 버전 번호를 기판에 표시합니다.</li></ul></div>
+<div><h3>상자 설계</h3><ul><li>발열 부품과 온도 센서를 떨어뜨리고 통풍구를 냅니다.</li><li>케이블을 당겨도 납땜 부위에 힘이 가지 않게 고정합니다.</li><li>무선 기기와 AM 라디오에는 금속 상자를 쓰지 않습니다.</li><li>건전지를 교체하고 프로그램을 다시 넣을 수 있게 만듭니다.</li></ul></div></div></div></section>
+<section class="band" id="safety"><div class="in"><h2>안전과 규정 검토</h2>
+<p>부품 하나가 고장 나도 화재나 부상으로 이어지지 않게 설계합니다. 부품마다 단락, 단선, 잘못된 연결이 생겼을 때의 결과를 표로 정리합니다.</p>
+<table class="stack"><thead><tr><th>고장 상황</th><th>결과</th><th>대책</th></tr></thead><tbody>
+<tr><td>전원 단락</td><td>전선과 부품 과열</td><td>전원 입구에 퓨즈를 넣고, 허용 전류가 퓨즈 정격보다 큰 전선을 씁니다.</td></tr>
+<tr><td>전원 역접속</td><td>IC와 전해 커패시터 파손</td><td>방향이 정해진 커넥터나 역접속 보호 회로를 씁니다.</td></tr>
+<tr><td>모터 정지</td><td>정격의 몇 배인 구속 전류</td><td>구속 전류를 기준으로 MOSFET과 퓨즈를 고릅니다.</td></tr>
+<tr><td>제어 신호 단선</td><td>모터나 히터가 켜진 채 유지</td><td>신호가 없을 때 꺼지도록 풀다운 저항을 넣습니다.</td></tr>
+<tr><td>프로그램 정지</td><td>출력이 마지막 상태로 고정</td><td>워치독 타이머를 켜고, 위험한 출력에는 하드웨어 차단 장치를 더합니다.</td></tr></tbody></table>
+<div class="cols" style="margin-top:28px"><div><h3>첫 설계에서 제외할 회로</h3><p>220V에 직접 연결하는 회로, 보호 회로가 없는 리튬 전지의 충전, 인체에 전극을 붙이는 기기, 화재나 가스 경보처럼 생명과 관련된 기기는 전문 지식과 인증이 필요합니다. 전원은 인증받은 USB 충전기나 건전지로 한정하세요.</p></div>
+<div><h3>전파와 전기용품 규정</h3><p>무선 기능에는 KC 인증을 받은 모듈을 쓰고 안테나와 출력을 바꾸지 않습니다. 모듈이 인증을 받았어도 완성품을 판매하거나 나눠 주려면 별도의 적합성평가나 안전인증이 필요할 수 있습니다. <a href="https://www.rra.go.kr/">국립전파연구원</a>과 <a href="https://www.safetykorea.kr/">제품안전정보센터</a>에서 대상인지 확인하세요.</p></div></div></div></section>
+<section class="band panel" id="example"><div class="in"><h2>설계 예제: 화분 수분 알림이</h2>
+<p>흙이 마르면 LED를 깜박이는 건전지 기기를 앞의 절차대로 설계합니다. 데이터시트 값으로 계산한 예제이며, 실물을 제작해 측정하지는 않았습니다.</p>
+<ol class="steps wide"><li><div><h3>요구 사양</h3><ul><li>흙의 수분이 기준보다 낮으면 LED가 4초마다 한 번 깜박입니다.</li><li>수분 변화를 10분 안에 반영합니다.</li><li>AA 건전지로 1년 이상 동작합니다.</li><li>실내에서 쓰고, 기준값은 화분에 맞게 바꿀 수 있습니다.</li></ul></div></li>
+<li><div><h3>평균 전류 한도 계산</h3><p>AA 건전지 용량을 2,000mAh로 보고 70%만 쓰면 1,400mAh입니다. 1년은 8,760시간이므로 평균 전류는 <strong>1,400 ÷ 8,760 = 약 0.16mA</strong> 이하여야 합니다. 이 값이 부품 선정의 기준이 됩니다.</p></div></li>
+<li><div><h3>블록도와 부품 후보</h3><p>입력은 토양 수분 센서, 처리는 마이크로컨트롤러, 출력은 LED입니다. 전극이 드러난 저항식 센서는 전기 분해로 부식되므로 정전용량식 SEN0193(3.3~5.5V, 5mA)을 고릅니다. ESP32 개발 보드는 무선 기능이 필요 없는 이 기기에는 과하고, 보드의 레귤레이터와 USB 칩이 대기 중에도 전류를 소비합니다. 1.8~5.5V에서 동작하고 절전 중 최대 10µA(3V, 워치독 사용)를 쓰는 ATtiny85V를 고릅니다.</p></div></li>
+<li><div><h3>전원 검토와 수정</h3><p>AA 2개는 새것일 때 약 3.0V라서 센서의 최소 전압 3.3V보다 낮습니다. AA 3개로 바꾸면 처음에는 약 4.5V이고, 한 개가 1.1V로 떨어질 때까지 3.3V를 유지합니다. 새 건전지가 1.6V여도 합계 4.8V로 두 부품의 최대 동작 전압 5.5V보다 낮습니다.</p></div></li>
+<li><div><h3>소비 전류 계산</h3><table class="stack"><thead><tr><th>항목</th><th>계산</th><th>평균 전류</th></tr></thead><tbody><tr><td>절전 중인 ATtiny85V</td><td>4.5V를 고려해 15µA로 가정</td><td>0.015mA</td></tr><tr><td>센서</td><td>5mA × 0.1초 ÷ 600초</td><td>0.001mA</td></tr><tr><td>깨어 있는 ATtiny85V</td><td>1mA × 0.1초 ÷ 600초</td><td>0.001mA 미만</td></tr><tr><td>깜박이는 LED</td><td>5mA × 0.02초 ÷ 4초</td><td>0.025mA</td></tr></tbody></table><p style="margin-top:12px">합계는 약 0.041mA로 한도의 4분의 1 수준입니다. 계산상 약 3.9년이고, 건전지의 자기 방전을 고려해도 1년 사양에 여유가 있습니다. 센서를 계속 켜 두면 5mA가 흘러 12일 만에 1,400mAh를 모두 쓰므로 측정할 때만 전원을 공급해야 합니다.</p></div></li>
+<li><div><h3>회로 설계</h3><ul><li>센서의 전원은 ATtiny85V의 출력 핀으로 공급합니다. 5mA는 핀의 절대 최대 정격 40mA보다 충분히 작습니다.</li><li>LED 저항은 (4.5V − 1.8V) ÷ 5mA = 540Ω이므로 표준값 560Ω을 씁니다. 3.3V에서는 약 2.7mA가 흐릅니다.</li><li>센서 출력은 최대 3.0V이고 건전지 전압은 변합니다. 내부 1.1V 기준 전압으로 건전지 전압을 측정해 ADC 값을 보정합니다.</li><li>ATtiny85V의 전원 핀 옆에 100nF, 건전지 단자에 100µF를 넣습니다.</li></ul></div></li>
+<li><div><h3>위험 항목 시험</h3><p>센서가 전원을 켠 뒤 안정되는 시간은 계산에서 0.1초로 가정했습니다. 회로를 완성하기 전에 센서만 연결해 이 시간을 측정하고, 길어지면 5단계의 전류를 다시 계산합니다. 마른 흙과 젖은 흙에서 출력 전압을 측정해 기준값도 정합니다.</p></div></li>
+<li><div><h3>검증 계획</h3><table class="stack"><thead><tr><th>요구 사양</th><th>시험 방법</th><th>합격 기준</th></tr></thead><tbody><tr><td>건조 알림</td><td>기준보다 마른 흙에 센서를 꽂음</td><td>10분 안에 LED가 깜박임</td></tr><tr><td>1년 동작</td><td>절전, 측정, 점멸 상태의 전류를 각각 측정해 평균 계산</td><td>평균 0.16mA 이하</td></tr><tr><td>낮은 전압 동작</td><td>전원 장치로 3.3V 공급</td><td>4.5V일 때와 판정이 같음</td></tr><tr><td>센서 단선</td><td>신호선을 뽑음</td><td>정상 상태와 구분되는 점멸</td></tr></tbody></table></div></li></ol>
+<h3 style="margin-top:36px">다음에 설계해 볼 기기</h3><ul><li>입문: 어두워지면 켜지는 무드등. 빛 센서, 비교기, LED 구동</li><li>초급: 문 열림 알림이. 자석 스위치, 저전력 대기, 부저</li><li>중급: 온도에 따라 속도가 바뀌는 환기팬. 온도 센서, PWM, 고장 대책</li></ul>
+<h3 style="margin-top:28px">참고 자료</h3><ul><li><a href="https://www.espressif.com/sites/default/files/documentation/esp32-wroom-32e_esp32-wroom-32ue_datasheet_en.pdf">ESP32-WROOM-32E 데이터시트</a>: 전원 조건, 송신 전류, 핀 기능</li><li><a href="https://ww1.microchip.com/downloads/en/devicedoc/atmel-2586-avr-8-bit-microcontroller-attiny25-attiny45-attiny85_datasheet.pdf">ATtiny25/45/85 데이터시트</a>: 동작 전압, 절전 전류, 핀 정격</li><li><a href="https://wiki.dfrobot.com/sen0193/">DFRobot SEN0193</a>: 센서의 전압, 전류, 출력 범위</li><li><a href="https://cdn.sparkfun.com/assets/9/7/5/7/0/Sensirion_SCD4x_Datasheet.pdf">SCD4x 데이터시트</a>: 최대 전류와 측정 정확도</li><li><a href="https://www.ti.com/lit/an/slva689/slva689.pdf">TI SLVA689</a>: I2C 풀업 저항 계산</li></ul></div></section>
+</main>
+<footer class="band sign"><div class="in"><p style="margin:0"><a href="../index.html">설계도 목록으로</a></p></div></footer>
+<script src="design.js"></script><script src="../assets/blueprints.js"></script><script src="../assets/nav.js"></script></body></html>

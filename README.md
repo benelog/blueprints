@@ -5,7 +5,8 @@
 https://benelog.github.io/electronics-blueprints/
 
 - 설계도: AM 라디오, 무전기, CO₂·온습도 측정기, 전자 오르간, 탁상 선풍기, 블루투스 스피커, 금속 탐지기
-- 교과서: 모든 설계도에 공통으로 쓰이는 전자회로의 기초
+- 공통 기초: 모든 설계도에 쓰이는 회로 이론, 부품, 측정과 납땜
+- 설계 방법: 요구 사양부터 검증까지 새 기기를 설계하는 절차, 계산기, 예제
 - 3D 조립 게임: 브레드보드에 부품을 순서대로 꽂아 보는 연습
 
 ## 로컬에서 보기
@@ -18,7 +19,7 @@ python3 -m http.server 8000
 
 ## 설계도 추가하기
 
-1. 제품 폴더를 만들고 `index.html`, `game.html`, `cover.svg`를 넣습니다.
+1. 제품 폴더를 만들고 `index.html`, `game.html`, `cover.svg`, 공유 미리보기용 `og.png`(1200×630)를 넣습니다. `<head>`의 `og:` 태그도 제품에 맞게 바꿉니다.
 2. `assets/blueprints.js`에 항목을 추가합니다. 첫 페이지 목록, 상단의 설계도 메뉴, 이전/다음 링크에 함께 나타납니다.
 3. 페이지 끝에서 `assets/blueprints.js`와 `assets/nav.js`를 차례로 불러옵니다.
 

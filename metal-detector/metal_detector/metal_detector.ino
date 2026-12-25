@@ -1,4 +1,4 @@
-// 금속 탐지기: 코일이 떨리는 빠르기의 변화를 측정해 소리로 알린다.
+// 금속 탐지기: 코일의 발진 주파수 변화를 측정해 소리로 알린다.
 // 보드: "ESP32 Dev Module", Arduino ESP32 코어 4.0.0. 추가 라이브러리는 필요 없다.
 #include <driver/mcpwm_cap.h>
 
@@ -8,14 +8,14 @@ const float SENSITIVITY = 100;  // 이만큼(100만분의 1 단위) 변하면 �
 // ── 핀 ──
 const int SIGNAL = 27, BUZZER = 25, LED = 26, BUTTON = 23;
 
-const int CYCLES = 256;  // 떨림 256번마다 시각을 한 번 기록한다
+const int CYCLES = 256;  // 발진 256번마다 시각을 한 번 기록한다
 const int GROUP = 16;    // 16번을 묶어 평균낸다 (약 0.07초)
 uint32_t ticksPerSecond = 80000000;
 volatile uint32_t firstTick = 0, groupTicks = 0;
 volatile int captures = -1;
 volatile bool ready = false;
 
-// 떨림이 256번 지날 때마다 불린다. 그 순간의 시각은 회로가 이미 기록해 두었다.
+// 발진이 256번 지날 때마다 불린다. 그 순간의 시각은 회로가 이미 기록해 두었다.
 bool IRAM_ATTR onCapture(mcpwm_cap_channel_handle_t, const mcpwm_capture_event_data_t *e, void *) {
   if (captures < 0) {
     firstTick = e->cap_value;
@@ -105,7 +105,7 @@ void loop() {
     digitalWrite(LED, LOW);
     base = learn();
     if (!base) {
-      Serial.println("떨림이 없습니다: 코일과 Q1, Q2 배선을 확인하세요");
+      Serial.println("발진이 없습니다: 코일과 Q1, Q2 배선을 확인하세요");
       delay(500);
       return;
     }
@@ -116,7 +116,7 @@ void loop() {
     base = 0;
     return;
   }
-  float change = (base - g) / base * 1e6f;  // +면 떨림이 빨라졌다는 뜻
+  float change = (base - g) / base * 1e6f;  // +면 주파수가 올라갔다는 뜻
   bool found = fabsf(change) > SENSITIVITY;
   digitalWrite(LED, found);
   if (found) {

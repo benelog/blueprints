@@ -1,14 +1,28 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><title>탁상 선풍기 만들기</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="손잡이로 바람 세기를 부드럽게 바꾸는 선풍기. 모터를 1초에 2만 번 껐다 켭니다.">
+<link rel="canonical" href="https://benelog.github.io/electronics-blueprints/desk-fan/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="전자공작 설계도">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="탁상 선풍기 만들기">
+<meta property="og:description" content="손잡이로 바람 세기를 부드럽게 바꾸는 선풍기. 모터를 1초에 2만 번 껐다 켭니다.">
+<meta property="og:url" content="https://benelog.github.io/electronics-blueprints/desk-fan/">
+<meta property="og:image" content="https://benelog.github.io/electronics-blueprints/desk-fan/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="탁상 선풍기 그림">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;700&display=swap">
 <link rel="stylesheet" href="../assets/style.css">
 </head><body>
 <a class="skip" href="#main">본문으로 건너뛰기</a>
-<header class="sitebar"><a class="home" href="../index.html">전자공작 설계도</a><nav aria-label="사이트"><a data-menu href="../index.html#blueprints">설계도</a><a href="../textbook/index.html">교과서</a></nav></header>
+<header class="sitebar"><a class="home" href="../index.html">전자공작<span> 설계도</span></a><nav aria-label="사이트"><a data-menu href="../index.html#blueprints">설계도</a><a href="../basics/index.html">공통 기초</a><a href="../design/index.html">설계 방법</a></nav></header>
 <div class="band sign top"><div class="in">
 <div class="hero"><div><h1>탁상 선풍기 만들기</h1>
-<p>손잡이를 돌리면 바람 세기가 부드럽게 바뀌는 선풍기입니다. 전압을 낮추는 대신 모터를 1초에 2만 번 껐다 켜는 방법을 씁니다. 손잡이를 돌려 켜진 시간의 비율을 바꿔 보세요.</p>
+<p>손잡이로 바람 세기를 연속해서 조절하는 선풍기입니다. 모터 전원을 1초에 약 2만 번 켜고 끄는 PWM 방식으로 속도를 바꿉니다. 손잡이를 돌려 켜진 시간의 비율을 바꿔 보세요.</p>
 <div class="ctl"><label for="duty">속도 조절<input type="range" id="duty" min="2" max="98" value="55"></label><output id="du" for="duty"></output></div>
 <p id="say" class="note" style="color:inherit;margin-top:12px" aria-live="polite"></p></div>
 <svg viewBox="0 0 700 440" role="img" aria-label="보호망이 있는 탁상 선풍기와 켜짐 꺼짐 파형 그림"><path d="M60 400h270l18 22H42z" fill="#00000030"/><rect x="184" y="250" width="22" height="90" fill="#0b5560"/><rect x="76" y="318" width="238" height="86" rx="18" fill="#0f6f7c"/><circle cx="130" cy="360" r="24" fill="#17160f"/><g id="fk"><path d="M130 360v-17" stroke="#fff6d6" stroke-width="5" stroke-linecap="round"/></g><rect x="236" y="350" width="44" height="20" rx="4" fill="#17160f"/><rect x="258" y="353" width="19" height="14" rx="2" fill="#d8d4c4"/>
@@ -18,12 +32,12 @@
 </div></div>
 <nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#before">시작 전 확인</a><a href="#schematic">회로도</a><a href="#board">배선도</a><a href="#view">3D 모습</a><a href="#parts">부품</a><a href="#build">조립</a><a href="#fix">문제 해결</a><a href="#why">원리</a><a class="out" href="game.html">3D 조립 게임</a></div></nav>
 <main id="main" tabindex="-1">
-<section class="band" id="before"><div class="in"><h2>모터와 날개를 고르는 일이 회로보다 중요합니다</h2>
+<section class="band" id="before"><div class="in"><h2>모터와 날개의 규격을 먼저 확인하세요</h2>
 <div class="two"><div><p>모터는 막혀서 돌지 못할 때 가장 큰 전류가 흐릅니다. 브레드보드의 접점과 USB 전원이 견딜 수 있게 <strong>막혔을 때 전류가 1A 이하인 소형 모터</strong>를 고르세요. 상품 설명에 '구속 전류'나 'stall current'로 나옵니다. 정보가 없으면 저항 모드로 모터 두 단자 사이를 측정해 5Ω 이상인 것을 쓰세요. 5V ÷ 5Ω = 1A입니다.</p>
 <p>날개는 휴대용 선풍기에 쓰는 부드러운 재질을 고릅니다.</p></div><div><p>돌아가는 날개는 부드러워도 눈과 머리카락에 위험합니다. 보호망 없이 얼굴 가까이에서 돌리지 마세요. 어린이가 만들 때는 날개를 끼우는 단계부터 어른이 함께하세요.</p>
 <p>퓨즈 F1은 날개가 막혔을 때를 대비한 부품이니 빼지 마세요. 자리를 비울 때는 스위치를 끕니다.</p></div></div>
-<div class="facts"><div><b>5V</b>USB 충전기나 보조배터리(2A 이상)</div><div><b>0.75A</b>퓨즈가 계속 허용하는 전류</div><div><b>약 22kHz</b>켜고 끄는 빠르기(계산값)</div><div><b>프로그램 없음</b>컴퓨터가 필요 없습니다</div></div>
-<p class="note" style="margin-top:20px">켜고 끄는 빠르기는 데이터시트의 식과 다이오드 전압을 넣어 계산했고 배선은 회로도와 자동 대조했습니다. 실물을 제작해 측정하지는 않았습니다. 바람 세기와 소비 전류는 고른 모터와 날개에 따라 달라집니다.</p></div></section>
+<div class="facts"><div><b>5V</b>USB 충전기나 보조배터리(2A 이상)</div><div><b>0.75A</b>퓨즈가 계속 허용하는 전류</div><div><b>약 22kHz</b>스위칭 주파수(계산값)</div><div><b>프로그램 없음</b>컴퓨터가 필요 없습니다</div></div>
+<p class="note" style="margin-top:20px">스위칭 주파수는 데이터시트의 식과 다이오드 전압을 넣어 계산했고 배선은 회로도와 자동 대조했습니다. 실물을 제작해 측정하지는 않았습니다. 바람 세기와 소비 전류는 고른 모터와 날개에 따라 달라집니다.</p></div></section>
 
 <section class="band panel" id="schematic"><div class="in"><h2>회로도</h2>
 <p>왼쪽의 555가 켜짐과 꺼짐을 반복하는 신호를 만들고, 오른쪽의 Q1이 그 신호대로 모터를 켜고 끕니다. 부품을 누르면 아래에 역할이 나오고, 배선도에서도 같은 부품이 표시됩니다. 점이 찍힌 교차점만 연결된 곳입니다.</p>
@@ -60,7 +74,7 @@
 <div class="ok" style="margin-top:24px"><p><strong>납땜이 꼭 필요한가요?</strong> 선이 달린 모터를 사면 1~4단계는 필요 없습니다. 선이 없는 모터는 단자에 선을 납땜하거나 악어클립으로 물립니다. 진동으로 선이 빠지기 쉬우니 오래 쓸 때는 만능기판에 납땜하는 편이 좋습니다.</p></div>
 <ol class="steps">
 <li><div><h3>전원과 퓨즈 연결</h3><ul><li>T−1과 B−1, T+3과 B+3을 점퍼선으로 잇습니다.</li><li>F1을 b26과 b29에 꽂고 a29를 T+29에 연결합니다. F1은 방향이 없습니다.</li><li>C4는 +를 T+ 쪽으로 꽂습니다.</li><li>USB 단자의 5V는 SW1을 거쳐 a26에, GND는 T−28에 연결합니다.</li></ul></div><div class="ok"><p><strong>확인</strong> USB를 꽂고 스위치를 켜 T+와 T− 사이가 4.75~5.25V인지 측정합니다. C to C 케이블에서만 0V가 나오면 CC 저항이 없는 단자 기판입니다.</p></div><figure class="stepfig" data-step="0"></figure><div class="figs"><figure data-fig="polar"></figure><figure data-fig="volt"></figure></div></li>
-<li><div><h3>켜고 끄는 신호 만들기</h3><ul><li>U1을 홈이 왼쪽을 향하게 꽂습니다. 1번 핀이 f8입니다.</li><li>8~13열의 점퍼선과 R1, C1, C2를 꽂습니다.</li><li>D1은 띠가 c5를, D2는 띠가 d9를 향하게 꽂습니다. 두 개의 방향이 반대입니다.</li><li>속도 조절 볼륨의 1번을 a5에, 2번을 c13에, 3번을 a3에 연결합니다.</li></ul></div><div class="ok"><p><strong>확인</strong> j10과 GND 사이를 직류 전압으로 측정하며 볼륨을 끝까지 돌립니다. 0.2V 근처에서 3.6V 근처까지 부드럽게 변하면 정상입니다. 멀티미터가 평균값을 보여 주는 것입니다.</p></div><figure class="stepfig" data-step="1"></figure><div class="figs"><figure data-fig="dip"></figure><figure data-fig="diode"></figure><figure data-fig="pot"></figure></div></li>
+<li><div><h3>PWM 신호 만들기</h3><ul><li>U1을 홈이 왼쪽을 향하게 꽂습니다. 1번 핀이 f8입니다.</li><li>8~13열의 점퍼선과 R1, C1, C2를 꽂습니다.</li><li>D1은 띠가 c5를, D2는 띠가 d9를 향하게 꽂습니다. 두 개의 방향이 반대입니다.</li><li>속도 조절 볼륨의 1번을 a5에, 2번을 c13에, 3번을 a3에 연결합니다.</li></ul></div><div class="ok"><p><strong>확인</strong> j10과 GND 사이를 직류 전압으로 측정하며 볼륨을 끝까지 돌립니다. 0.2V 근처에서 3.6V 근처까지 부드럽게 변하면 정상입니다. 멀티미터가 평균값을 보여 주는 것입니다.</p></div><figure class="stepfig" data-step="1"></figure><div class="figs"><figure data-fig="dip"></figure><figure data-fig="diode"></figure><figure data-fig="pot"></figure></div></li>
 <li><div><h3>모터 스위치 조립</h3><ul><li>Q1의 글자 면이 아래쪽(j열)을 향하게 f17, f18, f19에 꽂습니다.</li><li>R2, R3과 19열 점퍼선을 꽂습니다.</li><li>D3은 <strong>은색 띠가 h22(5V 쪽)</strong>를 향하게 꽂습니다. 거꾸로 꽂으면 모터를 켜는 순간 5V와 GND가 단락됩니다.</li><li>C3과 22열 점퍼선을 꽂고 모터의 두 선을 j18과 B+24에 연결합니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 날개 없이 전원을 켜고 속도를 올리면 모터가 돕니다. 1분 뒤 Q1을 살짝 만져 미지근하거나 차가우면 정상입니다. 뜨거우면 바로 끄고 부품 이름을 확인하세요.</p></div><figure class="stepfig" data-step="2"></figure><div class="figs"><figure data-fig="to220:G,D,S"></figure><figure data-fig="cont"></figure></div></li>
 <li><div><h3>날개와 보호망 달기</h3><ul><li>전원을 끄고 날개를 축에 끼웁니다.</li><li>모터를 기둥에 고정하고 보호망을 씌웁니다.</li><li>바람이 뒤로 가면 모터의 두 선을 서로 바꿉니다. D3은 그대로 둡니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 손으로 날개를 돌려 보호망에 닿지 않는지 확인한 뒤 켭니다. 최대로 켜고 T+ 전압이 4.75V 아래로 떨어지면 충전기나 케이블을 바꾸세요.</p></div><div class="figs"><figure data-fig="blade"></figure></div></li>
 <li><div><h3>상자에 넣기, 원하면 납땜하기</h3><ul><li>브레드보드째로 상자에 붙여도 됩니다. 진동으로 빠지지 않게 선을 테이프로 고정하세요.</li><li>만능기판에 같은 칸 번호로 옮깁니다. 일반 만능기판이면 <a href="#board">뒷면 납땜도</a>를 함께 보세요.</li><li>모터 전류가 지나는 Q1, D3, F1과 레일 사이는 굵은 선으로 납땜합니다.</li><li>모터 선은 기둥 안쪽이나 뒤쪽으로 보내 날개에 닿지 않게 묶습니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 전원을 켜기 전에 5V와 GND가 단락되지 않았는지 확인합니다. 10분 동안 돌린 뒤 모터와 Q1이 만질 수 없을 만큼 뜨겁지 않은지 확인하세요.</p></div><div class="figs"><figure data-fig="perf"></figure><figure data-fig="solder"></figure></div></li>
@@ -73,16 +87,16 @@
 <tr><td>손잡이를 돌리는 방향이 반대</td><td>볼륨 1번과 3번이 바뀜</td><td>두 선을 서로 바꿉니다.</td></tr>
 <tr><td>약하게 두면 윙 소리만 나고 돌지 않음</td><td>처음 돌 때 필요한 힘이 모자람</td><td>속도를 올려 돌게 한 뒤 줄입니다. 정상적인 현상입니다.</td></tr>
 <tr><td>돌다가 저절로 멈추고 잠시 뒤 다시 돎</td><td>F1이 전류를 제한함</td><td>날개가 걸리는지 보고, 모터의 막혔을 때 전류가 1A 이하인지 확인합니다.</td></tr>
-<tr><td>'삐' 하는 높은 소리</td><td>C1 용량이 너무 큼</td><td>C1의 표시가 471인지 확인합니다. 472나 102면 귀에 들리는 빠르기가 됩니다.</td></tr>
+<tr><td>'삐' 하는 높은 소리</td><td>C1 용량이 너무 큼</td><td>C1의 표시가 471인지 확인합니다. 472나 102면 귀에 들리는 주파수가 됩니다.</td></tr>
 <tr><td>Q1이 뜨거움</td><td>로직 레벨이 아닌 MOSFET</td><td>이름이 IRL로 시작하는지 확인합니다. IRFZ44N이나 IRF540N은 바꾸세요.</td></tr>
 </tbody></table></div></section>
 
-<section class="band panel" id="why"><div class="in"><h2>껐다 켜서 세기를 바꾸는 방법</h2>
-<p>수도꼭지를 반만 여는 대신, 활짝 열었다 잠그기를 아주 빨리 반복해도 평균 물의 양은 절반이 됩니다. 모터는 무거워서 1초에 2만 번 바뀌는 힘을 따라가지 못하고 평균만큼 돕니다. 이 방법을 <strong>PWM(펄스 폭 변조)</strong>이라고 합니다.</p>
-<div class="two" style="margin-top:32px"><div><h3>전압을 낮추지 않는 이유</h3><p>저항으로 전압을 낮추면 남는 힘이 모두 열이 됩니다. Q1은 켜지면 저항이 거의 0이고 꺼지면 전류가 0이라, 어느 쪽이든 열이 거의 나지 않습니다. 전기자동차와 LED 조명도 같은 방법을 씁니다.</p></div>
-<div><h3>D1과 D2: 길을 둘로 나누기</h3><p>C1을 채우는 전류는 D1을 지나 볼륨의 1번 쪽으로, 비우는 전류는 3번 쪽에서 D2를 지나갑니다. 손잡이를 돌리면 한쪽이 길어진 만큼 다른 쪽이 짧아지므로 비율만 바뀌고 빠르기는 그대로입니다.</p></div>
-<div><h3>D3: 코일의 고집 달래기</h3><p>모터의 코일은 흐르던 전류를 계속 흘리려 합니다. Q1이 갑자기 끊으면 코일이 전압을 수십 V까지 올려서라도 흘리려 해 Q1이 망가집니다. D3이 되돌아갈 길을 만들어 줍니다. <a href="../textbook/index.html#motor">교과서의 모터와 스위치</a>에서 더 볼 수 있습니다.</p></div>
-<div><h3>2만 번보다 빨라야 하는 이유</h3><p>모터의 코일은 켜고 끌 때마다 조금씩 움찔합니다. 1초에 수백~수천 번이면 그 떨림이 '삐' 소리로 들립니다. 사람이 들을 수 있는 가장 높은 음이 약 2만 Hz라서 그보다 빠르게 했습니다.</p></div></div>
+<section class="band panel" id="why"><div class="in"><h2>PWM으로 속도를 조절하는 원리</h2>
+<p>모터의 전원을 빠르게 켜고 끄면 모터에 걸리는 평균 전압은 켜진 시간의 비율(듀티비)에 비례합니다. 모터는 회전 관성이 있어 1초에 2만 번 바뀌는 전압을 따라가지 못하고 평균 전압에 맞는 속도로 돕니다. 이 방법을 <strong>PWM(펄스 폭 변조)</strong>이라고 합니다.</p>
+<div class="two" style="margin-top:32px"><div><h3>전압을 낮추지 않는 이유</h3><p>저항으로 전압을 낮추면 남는 전력이 모두 열이 됩니다. Q1은 켜지면 저항이 거의 0이고 꺼지면 전류가 0이라, 어느 쪽이든 열이 거의 나지 않습니다. 전기자동차와 LED 조명도 같은 방법을 씁니다.</p></div>
+<div><h3>D1과 D2: 충전과 방전 경로 분리</h3><p>C1을 채우는 전류는 D1을 지나 볼륨의 1번 쪽으로, 비우는 전류는 3번 쪽에서 D2를 지나갑니다. 손잡이를 돌리면 한쪽이 길어진 만큼 다른 쪽이 짧아지므로 비율만 바뀌고 주파수는 거의 그대로입니다.</p></div>
+<div><h3>D3: 코일의 유도 전압 억제</h3><p>모터의 코일은 흐르던 전류를 유지하려는 성질이 있습니다. Q1이 전류를 갑자기 끊으면 코일에 수십 V의 유도 전압이 생겨 Q1이 망가질 수 있습니다. D3은 이 전류가 되돌아갈 경로를 만들어 전압 상승을 막습니다. <a href="../basics/index.html#motor">공통 기초의 모터와 스위치</a>에서 더 볼 수 있습니다.</p></div>
+<div><h3>스위칭 주파수를 20kHz보다 높게 정한 이유</h3><p>모터의 코일은 켜고 끌 때마다 미세하게 진동합니다. 1초에 수백~수천 번이면 그 진동이 '삐' 소리로 들립니다. 사람이 들을 수 있는 가장 높은 음이 약 2만 Hz라서 그보다 높게 정했습니다.</p></div></div>
 <h3 style="margin-top:40px">참고 자료</h3><ul>
 <li><a href="https://www.ti.com/lit/gpn/NE555">TI NE555 데이터시트</a>: 출력 전압, 주파수 식</li>
 <li><a href="https://www.infineon.com/assets/row/public/documents/24/49/infineon-irlz44npbf-datasheet-en.pdf">Infineon IRLZ44N 데이터시트</a>: 게이트 전압, 핀 배열</li></ul></div></section>
@@ -124,7 +138,7 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;let a=0,v=0,las
 const show=()=>{const d=+$('duty').value/100;$('du').textContent=Math.round(d*100)+'%';$('fk').setAttribute('transform',`rotate(${-135+d*270} 130 360)`);
  let p='M396 240';for(let i=0;i<4;i++){const x=396+i*64;p+=`V140H${x+64*d}V240H${x+64}`}
  $('pw').innerHTML=`<text x="396" y="122" font-size="16" fill="#fff6d6">Q1이 켜진 시간</text><path d="M396 ${240-100*d}H652" stroke="#ff9a52" stroke-width="4" stroke-dasharray="9 7"/><path d="${p}" fill="none" stroke="#ffd21f" stroke-width="5"/><text x="396" y="284" font-size="18" fill="#ff9a52">평균 ${(5*d).toFixed(1)}V</text><text x="652" y="284" text-anchor="end" font-size="16" fill="#fff6d6">한 번에 약 0.045ms</text>`;
- $('say').textContent=d<.25?'평균 힘이 약해 멈춰 있던 모터는 돌지 못할 수 있습니다.':d<.7?'켜진 시간만큼만 힘을 받아 중간 빠르기로 돕니다.':'거의 계속 켜져 있어 센 바람이 나옵니다.'};
+ $('say').textContent=d<.25?'평균 힘이 약해 멈춰 있던 모터는 돌지 못할 수 있습니다.':d<.7?'평균 전압에 맞춰 중간 속도로 돕니다.':'거의 계속 켜져 있어 센 바람이 나옵니다.'};
 $('duty').oninput=show;show();
 const spin=n=>{const dt=Math.min(50,n-last);last=n;v+=(Math.max(0,$('duty').value-20)*.011-v)*.03;a=(a+v*dt)%360;$('fb').setAttribute('transform',`rotate(${a} 195 150)`);requestAnimationFrame(spin)};if(!calm)requestAnimationFrame(spin);
 }</script><script src="../assets/blueprints.js"></script><script src="../assets/nav.js"></script></body></html>

@@ -1,4 +1,4 @@
-// 교과서의 움직이는 그림들
+// 공통 기초의 움직이는 그림들
 {
 const line=(f,n,x0,x1)=>'M'+Array.from({length:n+1},(_,i)=>`${(x0+(x1-x0)*i/n).toFixed(1)} ${f(i/n).toFixed(1)}`).join('L');
 const tx=(x,y,s,a='middle',z=16,c='--ink')=>`<text x="${x}" y="${y}" text-anchor="${a}" font-size="${z}" fill="var(${c})">${s}</text>`;
@@ -16,7 +16,7 @@ const hero=n=>{const K='stroke="#17160f" stroke-width="7" fill="none" stroke-lin
   s+=`<path d="M496 214V166a34 34 0 0 1 68 0v48z" fill="${on?'#ff3b2c':'#9c2a25'}"/><rect x="488" y="210" width="84" height="18" rx="4" fill="${on?'#d8221a':'#6e1b18'}"/>`;
   if(on)for(let i=0;i<13;i++){const[x,y]=at((calm?0:n/9)+i*100);if((x>240&&x<390&&y>270)||(x<150&&y>115&&y<250)||(x>480&&y>125&&y<235))continue;s+=`<circle cx="${x}" cy="${y}" r="7" fill="#ffd21f" stroke="#17160f" stroke-width="2"/>`}
   $('hs').innerHTML=s;if(on&&!calm)requestAnimationFrame(hero)};
-const flip=()=>{on=!on;$('sw').textContent=on?'스위치 끄기':'스위치 켜기';$('sw').setAttribute('aria-pressed',on);$('hsay').textContent=on?'고리가 이어져 전류가 흐릅니다. 저항이 전류를 알맞게 줄여 LED가 타지 않습니다.':'고리가 끊겨 있어 아무 데도 전류가 흐르지 않습니다.';hero(0)};
+const flip=()=>{on=!on;$('sw').textContent=on?'스위치 끄기':'스위치 켜기';$('sw').setAttribute('aria-pressed',on);$('hsay').textContent=on?'회로가 닫혀 전류가 흐릅니다. 저항이 전류를 제한해 LED가 타지 않습니다.':'회로가 열려 있어 전류가 흐르지 않습니다.';hero(0)};
 $('sw').onclick=$('hs').onclick=flip;on=true;flip();
 // ── 옴의 법칙 ──
 const RS=[100,220,470,1000,2200,4700,10000,47000,100000];
@@ -27,9 +27,9 @@ $('oV').oninput=$('oR').oninput=ohm;ohm();
 // ── 기호 ──
 const sym=[['R1','저항',rv('R','',48,8,88),'전류를 제한한다. 방향 없음.'],['C1','커패시터',cv('C','',48,8,88),'변하는 신호만 통과시킨다. 방향 없음.'],['C4','전해 커패시터',cv('CE','',48,8,88,1),'많이 담는다. +와 −가 있다.'],
  ['L1','코일',`<path ${I} d="M48 8v10${'a9 9 0 0 1 0 18'.repeat(3)}v16"/>`+w([36,16],[36,74])+w([30,16],[30,74]),'변화를 막는다. 옆의 두 줄은 막대 심.'],['LED1','LED',w([48,8],[48,34])+`<path ${I} d="M34 34h28l-14 24zM34 58h28M66 38l12-9M69 48l12-9"/>`+w([48,58],[48,88]),'화살표 방향으로만 흐르며 빛난다.'],
- ['SW1','스위치',w([8,56],[28,56])+dot(28,56)+w([28,56],[64,36])+dot(68,56)+w([68,56],[88,56]),'고리를 잇고 끊는다.'],['VR1','볼륨(가변저항)',w([40,8],[40,26])+box(32,26,16,44)+w([40,70],[40,88])+`<path d="M50 48l11-5v10z" fill="var(--ink)"/>`+w([60,48],[88,48]),'가운데 다리가 저항 위를 움직인다.'],
+ ['SW1','스위치',w([8,56],[28,56])+dot(28,56)+w([28,56],[64,36])+dot(68,56)+w([68,56],[88,56]),'회로를 닫고 연다.'],['VR1','볼륨(가변저항)',w([40,8],[40,26])+box(32,26,16,44)+w([40,70],[40,88])+`<path d="M50 48l11-5v10z" fill="var(--ink)"/>`+w([60,48],[88,48]),'가운데 다리가 저항 위를 움직인다.'],
  ['VC1','바리콘',w([44,8],[44,43])+w([28,43],[60,43])+w([28,53],[60,53])+w([44,53],[44,88])+w([24,70],[68,26])+`<path d="M68 26l-12 3 9 9z" fill="var(--ink)"/>`,'손으로 용량을 바꾸는 커패시터.'],['U2','증폭기 IC',`<path ${I} d="M22 14L78 48L22 82Z"/>`+w([4,34],[22,34])+w([4,62],[22,62])+w([78,48],[94,48]),'왼쪽으로 들어온 신호를 키워 오른쪽으로.'],
- ['SP1','스피커',box(26,30,18,36)+`<path ${I} d="M44 30l26-20v76l-26-20"/>`+w([6,40],[26,40])+w([6,56],[26,56]),'전기를 공기의 떨림으로 바꾼다.'],['BT1','건전지',w([48,8],[48,42])+w([28,42],[68,42])+w([38,54],[58,54])+w([48,54],[48,88])+tx(22,38,'+'),'긴 선이 +, 짧은 선이 −.'],['공통','GND',w([48,16],[48,50])+gnd(48,50),'모두 이어진 0V. 브레드보드의 − 레일.']];
+ ['SP1','스피커',box(26,30,18,36)+`<path ${I} d="M44 30l26-20v76l-26-20"/>`+w([6,40],[26,40])+w([6,56],[26,56]),'전기를 공기의 진동으로 바꾼다.'],['BT1','건전지',w([48,8],[48,42])+w([28,42],[68,42])+w([38,54],[58,54])+w([48,54],[48,88])+tx(22,38,'+'),'긴 선이 +, 짧은 선이 −.'],['공통','GND',w([48,16],[48,50])+gnd(48,50),'모두 이어진 0V. 브레드보드의 − 레일.']];
 $('syms').innerHTML=sym.map(([r,n,s,d])=>`<div><svg viewBox="0 0 96 96" aria-hidden="true">${s.replace(/<text[^>]*font-weight="700"[^>]*>.*?<\/text>/g,'').replace(/tabindex="0" role="button"/g,'').replace(/data-ref="[^"]*"/g,'')}</svg><canvas class="pic" data-pic="${r}" width="256" height="208" tabindex="0" role="img" aria-label="${n} 3D 그림"></canvas><strong>${n}</strong><p>${d}</p></div>`).join('');
 // ── 브레드보드 ──
 const rows=['+','−','a','b','c','d','e','f','g','h','i','j','+ ','− '],ry=r=>{const i=rows.indexOf(r);return 26+i*20+(i>1?10:0)+(i>6?18:0)+(i>11?10:0)},cx=c=>44+c*32;let sel=['c',5];
@@ -64,7 +64,7 @@ const wave=()=>{const f=10**$('wF').value,l=299792458/f,L=x=>x>=1?`${x>=10?Math.
   $('wt').textContent=`${eng(f,'Hz')}, 파장 ${L(l)}`;$('wd').textContent=`4분의 1 파장 안테나는 ${L(l/4)}입니다. `+(f<3e6?'AM 방송이 쓰는 대역입니다. 멀리 휘어 가지만 안테나를 그만큼 길게 할 수 없어 페라이트 막대를 씁니다.':f<3e7?'단파입니다. 하늘 높은 층에 반사되어 지구 반대편까지 가기도 합니다.':f<3e8?'FM 방송(88~108MHz)과 항공 통신이 있는 대역입니다.':f<2e9?'TV, 휴대전화가 있는 대역입니다.':'와이파이, 블루투스, 무전기 프로젝트가 쓰는 2.4GHz 부근입니다. 안테나가 작아지는 대신 벽과 물에 약합니다.')};
 $('wF').oninput=wave;wave();
 // ── 변조 ──
-const M={am:['소리에 맞춰 전파의 <strong>크기</strong>를 바꿉니다. 받는 회로가 아주 단순하지만, 번개나 전등이 만드는 잡음도 크기의 변화라서 그대로 들립니다.',(u,a)=>(.55+.4*a)*Math.sin(u*2*Math.PI*30)],fm:['소리에 맞춰 전파의 <strong>빠르기</strong>를 바꿉니다. 크기는 일정하므로 크기에 섞인 잡음을 잘라낼 수 있어 소리가 깨끗합니다. 대신 넓은 주파수 폭이 필요합니다.',u=>.8*Math.sin(u*2*Math.PI*30-5.5*Math.cos(u*4*Math.PI))],dig:['소리를 숫자로 바꾸고 <strong>0과 1</strong>을 전파의 상태로 나타냅니다. 그림은 1일 때 전파의 위상을 뒤집는 방식입니다. 조금 흐려져도 완벽하게 되살리지만 한계를 넘으면 뚝 끊깁니다.',u=>.8*Math.sin(u*2*Math.PI*30)*([0,1,1,0,1,0,0,1,1,0][Math.min(9,Math.floor(u*10))]?-1:1)]};
+const M={am:['소리에 맞춰 전파의 <strong>크기</strong>를 바꿉니다. 받는 회로가 아주 단순하지만, 번개나 전등이 만드는 잡음도 크기의 변화라서 그대로 들립니다.',(u,a)=>(.55+.4*a)*Math.sin(u*2*Math.PI*30)],fm:['소리에 맞춰 전파의 <strong>주파수</strong>를 바꿉니다. 크기는 일정하므로 크기에 섞인 잡음을 잘라낼 수 있어 소리가 깨끗합니다. 대신 넓은 주파수 폭이 필요합니다.',u=>.8*Math.sin(u*2*Math.PI*30-5.5*Math.cos(u*4*Math.PI))],dig:['소리를 숫자로 바꾸고 <strong>0과 1</strong>을 전파의 상태로 나타냅니다. 그림은 1일 때 전파의 위상을 뒤집는 방식입니다. 잡음이 섞여도 0과 1만 구분되면 원래 값으로 복원되지만, 한계를 넘으면 수신이 끊깁니다.',u=>.8*Math.sin(u*2*Math.PI*30)*([0,1,1,0,1,0,0,1,1,0][Math.min(9,Math.floor(u*10))]?-1:1)]};
 const mod=k=>{document.querySelectorAll('#mm button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===k));const a=u=>Math.sin(u*4*Math.PI);
   $('mv').innerHTML=tx(20,24,k==='dig'?'보낼 숫자':'소리','start',14)+(k==='dig'?[0,1,1,0,1,0,0,1,1,0].map((b,i)=>tx(46+i*52,62,b,'middle',24,'--red')).join('')+Array.from({length:9},(_,i)=>`<path d="M${72+i*52} 34V245" stroke="var(--line)"/>`).join(''):`<path d="${line(u=>60-24*a(u),200,20,540)}" fill="none" stroke="var(--red)" stroke-width="3"/>`)+tx(20,112,'전파','start',14)+`<path d="${line(u=>180-60*M[k][1](u,a(u)),1000,20,540)}" fill="none" stroke="var(--ink)" stroke-width="1.8"/>`;$('mt').innerHTML=M[k][0]};
 $('mm').onclick=e=>{if(e.target.dataset.m)mod(e.target.dataset.m)};mod('am');
@@ -87,7 +87,7 @@ $('mD').oninput=pwm;pwm();
 // ── I2C ──
 const i2c=k=>{document.querySelectorAll('#im button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.m===k));const D=[['센서',320,'0x62'],['화면',450,'0x3C']],col=k<2?'var(--red)':'var(--soft)';
   $('iv').innerHTML=`<path d="M150 90H510M150 130H510" stroke="${col}" stroke-width="4"/>`+tx(230,80,'SDA','middle',15)+tx(230,152,'SCL','middle',15)+`<rect x="40" y="60" width="110" height="100" rx="8" fill="var(--panel)" stroke="var(--ink)" stroke-width="2.5"/>`+tx(95,115,'ESP32')+D.map(([n,x,a],i)=>`<path d="M${x-14} 90V180M${x+14} 130V180" stroke="${i===k?'var(--red)':'var(--ink)'}" stroke-width="${i===k?4:2.4}"/><circle cx="${x-14}" cy="90" r="5" fill="var(--ink)"/><circle cx="${x+14}" cy="130" r="5" fill="var(--ink)"/><rect x="${x-50}" y="180" width="100" height="62" rx="8" fill="${i===k?'var(--sign)':'var(--panel)'}" stroke="var(--ink)" stroke-width="2.5"/><text x="${x}" y="206" text-anchor="middle" font-size="16" font-weight="700" fill="${i===k?'var(--onsign)':'var(--ink)'}">${n}</text><text x="${x}" y="229" text-anchor="middle" font-size="14" fill="${i===k?'var(--onsign)':'var(--soft)'}">주소 ${a}</text>`).join('')+tx(95,40,['0x62, 대답하세요','0x3C, 대답하세요','0x50, 대답하세요'][k],'middle',15,'--red');
-  $('it').textContent=['센서가 대답합니다','화면이 대답합니다','아무도 대답하지 않습니다'][k];$('id2').textContent=['ESP32가 주소를 먼저 부르면 모두가 듣지만, 그 주소를 가진 부품만 대답합니다. 센서는 측정한 숫자를 보냅니다.','같은 두 선으로 이번에는 화면에 그릴 점을 보냅니다. 센서는 자기 주소가 아니므로 가만히 있습니다.','대답이 없으면 선이 빠졌거나 주소가 다른 것입니다. 프로그램은 이 방법으로 배선 실수를 찾아냅니다.'][k]};
+  $('it').textContent=['센서가 대답합니다','화면이 대답합니다','아무도 대답하지 않습니다'][k];$('id2').textContent=['ESP32가 주소를 먼저 보내면 모든 부품이 받지만, 그 주소를 가진 부품만 응답합니다. 센서는 측정한 숫자를 보냅니다.','같은 두 선으로 이번에는 화면에 그릴 점을 보냅니다. 센서는 주소가 달라 응답하지 않습니다.','응답이 없으면 선이 빠졌거나 주소가 다른 것입니다. 프로그램은 이 방법으로 배선 실수를 찾아냅니다.'][k]};
 $('im').onclick=e=>{if(e.target.dataset.m)i2c(+e.target.dataset.m)};i2c(0);
 partPictures(window.THREE&&partStudio(PARTS,LAYOUT,radioBuild));
 }

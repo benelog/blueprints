@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>전자공작 공통 기초</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="전압과 전류, 회로도와 브레드보드 읽는 법, 저항·커패시터·코일의 역할, 발진, PWM, 센서, 전파의 원리를 직접 조작하며 익힙니다.">
+<link rel="canonical" href="https://benelog.github.io/electronics-blueprints/basics/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="전자공작 설계도">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="전자공작 공통 기초">
+<meta property="og:description" content="전압과 전류, 회로도와 브레드보드 읽는 법, 저항·커패시터·코일의 역할, 발진, PWM, 센서, 전파의 원리를 직접 조작하며 익힙니다.">
+<meta property="og:url" content="https://benelog.github.io/electronics-blueprints/basics/">
+<meta property="og:image" content="https://benelog.github.io/electronics-blueprints/basics/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="건전지, 스위치, 저항, LED로 이루어진 회로 그림">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+.used{color:var(--soft)}.sym{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr));gap:18px}
+.sym div{display:grid;grid-template-columns:96px 112px minmax(0,1fr);gap:4px 12px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:14px}.sym svg{width:96px;height:96px}.sym .pic{width:112px;height:91px}.sym p{grid-column:1/-1;margin:0;font-size:15.5px}
+#hs{cursor:pointer}
+</style></head><body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="sitebar"><a class="home" href="../index.html">전자공작<span> 설계도</span></a><nav aria-label="사이트"><a data-menu href="../index.html#blueprints">설계도</a><a href="../basics/index.html" aria-current="page">공통 기초</a><a href="../design/index.html">설계 방법</a></nav></header>
+<div class="band sign top"><div class="in">
+<div class="hero"><div><h1>전자공작 공통 기초</h1><p>어떤 제품을 만들든 똑같이 쓰이는 기초를 모았습니다. 순서대로 읽어도 되고, 만들다가 막힌 부분만 찾아봐도 됩니다. 오른쪽 회로의 스위치부터 눌러 보세요.</p>
+<button id="sw" aria-pressed="false">스위치 켜기</button><p id="hsay" class="note" style="color:inherit;margin-top:12px" aria-live="polite"></p></div>
+<svg id="hs" viewBox="0 0 640 380" role="img" aria-label="건전지, 스위치, 저항, LED가 고리로 이어진 회로"></svg></div></div></div>
+<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#ohm">전압·전류·저항</a><a href="#symbol">회로도 기호</a><a href="#bread">브레드보드</a><a href="#resistor">저항</a><a href="#capacitor">커패시터</a><a href="#resonance">코일과 공진</a><a href="#diode">다이오드·LED</a><a href="#ic">트랜지스터·IC</a><a href="#oscillator">발진</a><a href="#motor">모터와 스위치</a><a href="#sensor">센서와 I2C</a><a href="#wave">전파</a><a href="#sampling">샘플링</a><a href="#measure">측정과 납땜</a></div></nav>
+<main id="main" tabindex="-1">
+<section class="band" id="ohm"><div class="in"><h2>전압, 전류, 저항의 관계: 옴의 법칙</h2>
+<p>전압(V)은 두 점 사이의 전위차, 전류(A)는 1초 동안 흐르는 전하의 양, 저항(Ω)은 전류의 흐름을 방해하는 정도입니다. 셋의 관계는 옴의 법칙(V = I × R)으로 정해집니다. 전류는 닫힌 회로에서만 흐릅니다. 한 군데라도 끊기면 그 회로의 전류는 0이 됩니다.</p>
+<div class="lab"><svg id="ov" viewBox="0 0 560 220" role="img" aria-label="전류의 세기 그림"></svg><div><label for="oV">전압<input type="range" id="oV" min="1" max="12" step=".5" value="6"></label><label for="oR">저항<input type="range" id="oR" min="0" max="8" step="1" value="4"></label><p class="big" id="oI" aria-live="polite"></p><p id="oP"></p></div></div>
+<div class="cols"><div><h3>GND는 전압의 기준점</h3><p>전압은 두 점의 차이입니다. 회로에서는 한 점을 0V로 정하고 GND라고 부릅니다. '13열이 1.8V'라는 말은 GND와 비교해 1.8V라는 뜻입니다. 그래서 GND가 따로 떨어져 있으면 회로가 동작하지 않습니다.</p></div>
+<div><h3>전력과 발열</h3><p>전압과 전류를 곱하면 전력(W)입니다. 저항이 쓰는 전력은 모두 열로 바뀝니다. 흔한 저항은 1/4W용이므로 계산값이 0.12W를 넘으면 더 큰 저항을 쓰는 편이 안전합니다.</p></div></div>
+<details><summary>6V 전원에 1.8V LED를 달고 2.2kΩ을 넣으면 전류는?</summary><p>저항에 걸리는 전압은 6 − 1.8 = 4.2V입니다. 4.2 ÷ 2200 = 약 0.0019A, 1.9mA입니다. 라디오의 R2와 LED1이 이 값입니다.</p></details></div></section>
+
+<section class="band panel" id="symbol"><div class="in"><h2>회로도 기호와 연결 읽기</h2>
+<p>회로도는 부품 사이의 전기적 연결을 나타냅니다. 부품의 실제 위치와 크기는 배선도에서 확인합니다. 선이 만나는 곳에 점이 있으면 연결된 것이고, 점 없이 교차하면 연결되지 않은 것입니다. 3D 그림은 끌어서 돌려 볼 수 있습니다.</p><div class="sym" id="syms"></div></div></section>
+
+<section class="band" id="bread"><div class="in"><h2>브레드보드의 내부 연결 구조</h2>
+<p>다리를 꽂기만 하면 연결되므로 납땜이 필요 없습니다. 구멍 속 금속 집게가 세로로 5개씩 이어져 있고, 위아래 긴 줄은 가로로 이어져 있습니다. 아래 그림의 구멍을 눌러 확인하세요.</p>
+<div class="lab"><svg id="bv" viewBox="0 0 560 352" role="img" aria-label="브레드보드 연결 그림" style="touch-action:manipulation"></svg><div><p class="big" id="bt" aria-live="polite"></p><p id="bd"></p></div></div>
+<div class="cols"><div><h3>자주 하는 실수</h3><p>저항의 두 다리를 같은 세로줄에 꽂으면 저항을 건너뛴 것과 같습니다. IC는 반드시 가운데 홈을 걸쳐 꽂아야 마주 보는 다리끼리 이어지지 않습니다. 긴 레일이 가운데에서 끊긴 제품도 많습니다.</p></div>
+<div><h3>한계</h3><p>집게로 무는 구조라 흔들면 접촉이 나빠집니다. 전류도 대략 1A보다 훨씬 아래에서 쓰는 것이 좋습니다. 들고 다닐 완성품은 만능기판에 납땜하는 편이 오래갑니다.</p></div></div>
+<details><summary>a7과 e7에 꽂은 다리는 이어져 있을까? e7과 f7은?</summary><p>a7과 e7은 같은 묶음이라 이어져 있습니다. e7과 f7은 가운데 홈으로 나뉘어 이어져 있지 않습니다.</p></details></div></section>
+
+<section class="band panel" id="resistor"><div class="in"><h2>저항: 전류 제한과 전압 분배</h2>
+<p>저항은 전류를 제한하거나, 두 개를 이어 전압을 나누는 데 씁니다. 방향이 없어서 어느 쪽으로 꽂아도 됩니다. 크기가 작아 값은 색띠로 표시합니다.</p>
+<div class="lab"><svg id="rv" viewBox="0 0 560 200" role="img" aria-label="색띠가 있는 저항 그림"></svg><div><label for="r1">첫째 띠<select id="r1"></select></label><label for="r2">둘째 띠<select id="r2"></select></label><label for="r3">셋째 띠(0의 개수)<select id="r3"></select></label><p class="big" id="rt" aria-live="polite"></p></div></div>
+<div class="cols"><div><h3>읽는 법</h3><p>금색 띠를 오른쪽에 두고 왼쪽부터 읽습니다. 앞 두 띠는 숫자, 셋째 띠는 뒤에 붙는 0의 개수입니다. 금색은 오차 5%라는 뜻입니다. 띠가 다섯 개면 앞 세 띠가 숫자입니다. 헷갈리면 멀티미터로 측정하는 것이 가장 확실합니다.</p></div>
+<div><h3>전압 분배</h3><p>저항 두 개를 직렬로 이으면 전압이 저항 크기에 비례해 나뉩니다. 볼륨은 이 비율을 손으로 바꾸는 부품입니다. 가운데 다리(2번)가 나뉜 전압을 꺼내는 곳입니다.</p></div></div>
+<details><summary>빨강·빨강·빨강·금은 몇 Ω일까?</summary><p>2, 2, 그리고 0이 두 개이므로 2200Ω, 즉 2.2kΩ입니다.</p></details></div></section>
+
+<section class="band" id="capacitor"><div class="in"><h2>커패시터: 직류 차단과 교류 통과</h2>
+<p>커패시터는 전하를 저장하는 부품입니다. 충전이 끝나면 전류가 멈추므로 일정한 전압(직류)은 차단합니다. 계속 바뀌는 신호(교류)는 충전과 방전을 반복하며 통과하고, 주파수가 높을수록 더 잘 통과합니다.</p>
+<div class="lab"><svg id="cv" viewBox="0 0 560 260" role="img" aria-label="커패시터 충전 곡선"></svg><div><label for="cR">저항<input type="range" id="cR" min="0" max="4" step="1" value="2"></label><label for="cC">용량<input type="range" id="cC" min="0" max="4" step="1" value="2"></label><p class="big" id="ct" aria-live="polite"></p><p>저항과 용량을 곱한 시간을 시정수라고 합니다. 시정수만큼 지나면 약 63%, 그 다섯 배가 지나면 99% 넘게 충전됩니다.</p></div></div>
+<div class="cols"><div><h3>세 가지 쓰임</h3><p><strong>결합</strong>: 직류는 차단하고 소리 신호만 다음 단으로 전달합니다. <strong>바이패스</strong>: 전원에 섞인 고주파 잡음을 GND로 보냅니다. <strong>저장</strong>: 순간적으로 큰 전류가 필요할 때 가까이에서 공급합니다.</p></div>
+<div><h3>극성</h3><p>둥근 통 모양의 전해 커패시터에는 방향이 있습니다. 흰 줄 쪽이 −입니다. 거꾸로 연결하면 부풀거나 터질 수 있습니다. 납작한 세라믹과 필름 커패시터에는 방향이 없습니다.</p></div>
+<div><h3>숫자 표시 읽기</h3><p>104처럼 세 자리로 표시된 값은 앞 두 자리에 0을 셋째 숫자만큼 붙인 pF입니다.</p><label for="cc">표시<input type="number" id="cc" value="104" min="100" max="999"></label><p class="big" id="cct" aria-live="polite"></p></div>
+<div><h3>단위</h3><p>1µF = 1,000nF = 1,000,000pF입니다. 부품점에서는 100nF를 0.1µF라고도 부릅니다. 둘은 같은 값입니다.</p></div></div></div></section>
+
+<section class="band panel" id="resonance"><div class="in"><h2>코일과 커패시터의 공진</h2>
+<p>코일은 전류의 변화를 방해하는 부품으로, 주파수가 높을수록 전류가 흐르기 어려워 커패시터와 성질이 반대입니다. 둘을 이으면 에너지가 코일의 자기장과 커패시터의 전기장 사이를 오가며 진동합니다. 이 진동의 주파수는 코일의 인덕턴스(L)와 커패시터의 용량(C)으로 정해지고, 회로는 같은 주파수의 신호에 가장 크게 반응합니다. 이것이 공진이고, 방송 하나를 골라내는 원리입니다.</p>
+<div class="lab"><svg id="lv" viewBox="0 0 560 260" role="img" aria-label="공진 곡선"></svg><div><label for="lC">커패시터 용량<input type="range" id="lC" min="25" max="281" value="150"></label><label for="lQ">선택도(Q)<input type="range" id="lQ" min="10" max="120" value="60"></label><p class="big" id="lt" aria-live="polite"></p><p>f = 1 ÷ (2π√(L × C)). 코일은 333µH로 고정했습니다. 코일의 손실이 적을수록 Q가 높아 곡선이 뾰족해지고, 이웃 방송을 잘 가릅니다.</p></div></div>
+<p class="used">쓰인 곳: <a href="../am-radio/index.html#why">AM 라디오의 L1과 VC1</a>, <a href="../metal-detector/index.html#why">금속 탐지기의 코일</a></p>
+<details><summary>공진 주파수를 절반으로 낮추려면 용량을 몇 배로 해야 할까?</summary><p>제곱근에 반비례하므로 4배로 늘려야 합니다.</p></details></div></section>
+
+<section class="band" id="diode"><div class="in"><h2>다이오드: 한 방향으로만 흐르는 전류</h2>
+<p>다이오드는 전류를 한 방향으로만 흘립니다. LED는 전류가 흐를 때 빛을 내는 다이오드입니다. 켜지면 양 끝 전압(순방향 전압)이 거의 일정해지고, 전압을 조금만 더 높여도 전류가 급격히 늘어 타 버립니다. 그래서 전류를 제한하는 저항과 반드시 함께 씁니다.</p>
+<div class="lab"><svg id="dv" viewBox="0 0 560 220" role="img" aria-label="LED와 저항 회로"></svg><div><label for="dV">전원 전압 (V)<input type="number" id="dV" value="6" min="2" max="24" step=".1"></label><label for="dC">LED 색<select id="dC"><option value="1.8">빨강 (약 1.8V)</option><option value="2">노랑 (약 2.0V)</option><option value="3">파랑·흰색 (약 3.0V)</option></select></label><label for="dI">원하는 전류 (mA)<input type="number" id="dI" value="5" min="1" max="20"></label><p class="big" id="dt" aria-live="polite"></p><p id="dd"></p></div></div>
+<p>긴 다리가 +입니다. 다리를 잘랐다면 몸통 테두리가 평평하게 깎인 쪽이 −입니다. 한 방향으로만 전류를 흘리는 성질은 AM 전파에서 소리 신호를 추출하는 검파에도 쓰입니다.</p>
+<p class="used">쓰인 곳: <a href="../desk-fan/index.html#why">선풍기의 D1, D2, D3</a></p></div></section>
+
+<section class="band panel" id="ic"><div class="in"><h2>트랜지스터와 IC</h2>
+<div class="cols"><div><h3>트랜지스터: 작은 신호로 큰 전류 제어</h3><p>트랜지스터는 입력 단자의 작은 신호로 큰 전류를 제어합니다. 증폭에 필요한 에너지는 전원이 공급하므로 증폭기에는 항상 전원이 필요합니다.</p></div>
+<div><h3>IC: 칩 하나에 집적한 회로</h3><p>트랜지스터와 저항 등으로 이루어진 회로를 칩 하나에 만든 부품입니다. LM386은 소리 신호를 최대 200배로 증폭하는 회로, TA7642는 AM 전파를 증폭하고 검파하는 회로입니다. 바깥에 저항과 커패시터 몇 개만 달면 됩니다.</p></div>
+<div><h3>1번 핀 찾기</h3><p>홈이나 점이 있는 쪽을 왼쪽에 두면 왼쪽 아래가 1번입니다. 거기서 시계 반대 방향으로 번호가 늘어납니다. 세 다리 부품은 제조사마다 순서가 달라 반드시 데이터시트를 봅니다.</p></div>
+<div><h3>데이터시트에서 볼 세 가지</h3><p>핀 배열, 동작 전압, 절대 최대 정격입니다. 절대 최대 정격은 잠깐이라도 넘으면 망가질 수 있는 한계값입니다. 설계는 권장 동작 범위 안에서 합니다.</p></div></div>
+<p class="used" style="margin-top:22px">쓰인 곳: <a href="../am-radio/index.html#parts">라디오의 TA7642와 LM386</a>, <a href="../walkie-talkie/index.html#parts">무전기의 ESP32와 MAX98357A</a>, <a href="../metal-detector/index.html#why">금속 탐지기의 트랜지스터 Q1, Q2</a></p></div></section>
+
+<section class="band panel" id="oscillator"><div class="in"><h2>발진: 주기적인 신호 만들기</h2>
+<p>발진은 외부의 입력 신호 없이 회로가 일정한 주파수의 신호를 계속 만드는 동작입니다. 증폭한 출력의 일부를 같은 위상으로 입력에 되돌리면(양의 되먹임) 발진이 유지됩니다. 타이머 IC인 555는 커패시터의 전압이 전원의 3분의 2까지 오르면 방전하고, 3분의 1까지 내려가면 다시 충전하기를 반복해 발진합니다.</p>
+<div class="lab"><svg id="ob" viewBox="0 0 560 260" role="img" aria-label="커패시터 전압과 555 출력"></svg><div><label for="oRb">저항 RB<input type="range" id="oRb" min="4" max="100" value="17"></label><label for="oCc">커패시터<select id="oCc"><option value="10">10nF</option><option value="47" selected>47nF</option><option value="100">100nF</option></select></label><p class="big" id="obt" aria-live="polite"></p><p>주파수 = 1.44 ÷ ((R1 + 2 × RB) × C). R1은 1kΩ으로 고정했습니다. 저항이나 용량이 커지면 충전과 방전에 오래 걸려 주파수가 낮아집니다.</p></div></div>
+<div class="cols"><div><h3>발진 신호의 세 가지 쓰임</h3><p>스피커에 보내면 주파수가 <strong>음의 높이</strong>가 되고, 켜진 시간의 비율(듀티비)을 바꾸면 <strong>세기 조절</strong>이 되고, 주파수의 변화를 측정하면 <strong>센서</strong>가 됩니다.</p></div>
+<div><h3>원하지 않는 발진</h3><p>앰프의 출력이 입력으로 새어 들어가도 발진합니다. 마이크를 스피커에 가까이 댈 때 나는 '삐' 소리가 그 예입니다. 입력과 출력의 선을 멀리 떼고 전원에 커패시터를 다는 이유입니다.</p></div></div>
+<p class="used" style="margin-top:22px">쓰인 곳: <a href="../organ/index.html#why">전자 오르간의 음</a>, <a href="../desk-fan/index.html#why">선풍기의 속도 신호</a>, <a href="../metal-detector/index.html#why">금속 탐지기의 코일</a></p></div></section>
+
+<section class="band" id="motor"><div class="in"><h2>모터 구동과 PWM 제어</h2>
+<p>IC의 핀은 대개 수십 mA까지만 다룰 수 있는데 모터는 수백 mA를 씁니다. 그래서 IC는 제어 신호만 보내고, 모터 전류는 MOSFET이 스위칭합니다. 빠르게 켜고 끄면서 켜진 시간의 비율(듀티비)을 바꾸면 평균 전압이 달라져 모터의 속도가 조절됩니다. 이 방법이 PWM(펄스 폭 변조)입니다.</p>
+<div class="lab"><svg id="mw" viewBox="0 0 560 260" role="img" aria-label="PWM 파형과 평균 전압"></svg><div><label for="mD">켜진 시간의 비율<input type="range" id="mD" min="5" max="95" value="40"></label><p class="big" id="mdt" aria-live="polite"></p><p id="mdd"></p></div></div>
+<div class="cols"><div><h3>MOSFET의 세 다리</h3><p>게이트(G)에 전압을 걸면 드레인(D)에서 소스(S)로 전류가 흐릅니다. 게이트에는 전류가 거의 흐르지 않습니다. 3.3V나 5V 회로에서는 낮은 전압으로도 완전히 켜지는 '로직 레벨' 제품을 골라야 뜨거워지지 않습니다.</p></div>
+<div><h3>코일의 유도 전압과 보호 다이오드</h3><p>모터와 릴레이 속의 코일은 전류를 갑자기 끊으면 높은 전압을 만들어 스위치를 망가뜨립니다. 코일과 나란히 다이오드를 거꾸로 달면, 끊긴 전류가 그 길로 돌다가 사라집니다. 띠가 전원의 + 쪽입니다.</p></div></div>
+<details><summary>5V를 20%만 켜면 평균은 몇 V일까?</summary><p>5 × 0.2 = 1V입니다. 멈춰 있는 모터를 움직이기에는 모자랄 수 있습니다. 세게 돌린 뒤 줄이면 계속 도는 경우가 많습니다.</p></details>
+<p class="used" style="margin-top:22px">쓰인 곳: <a href="../desk-fan/index.html#schematic">탁상 선풍기의 Q1과 D3</a></p></div></section>
+
+<section class="band panel" id="sensor"><div class="in"><h2>센서와 I2C 통신</h2>
+<p>센서는 온도, 빛, 기체의 농도 같은 물리량을 전압이나 디지털 값으로 변환하는 부품입니다. 디지털 출력 센서와 데이터를 주고받으려면 통신 규격이 필요합니다. I2C는 신호선 두 가닥에 여러 부품을 연결하고 주소로 구분하는 규격입니다. 호출할 부품을 골라 보세요.</p>
+<div class="lab"><svg id="iv" viewBox="0 0 560 260" role="img" aria-label="I2C로 이어진 부품들"></svg><div><div class="modes" id="im"><button data-m="0" aria-pressed="true">센서 호출</button><button data-m="1" aria-pressed="false">화면 호출</button><button data-m="2" aria-pressed="false">없는 주소 호출</button></div><p class="big" id="it" aria-live="polite"></p><p id="id2"></p></div></div>
+<div class="cols"><div><h3>SDA와 SCL</h3><p>SDA는 데이터선, SCL은 전송 시점을 맞추는 클록선입니다. 같은 이름끼리 모두 이으면 됩니다. 선이 길면 정전 용량이 커져 신호 파형이 일그러지므로 20~30cm 안에서 쓰세요.</p></div>
+<div><h3>정확도와 분해능의 차이</h3><p>화면에 23.47°C가 나와도 실제 온도와 1°C 다를 수 있습니다. 소수점 자리수는 얼마나 잘게 나눠 보여 주는가이고, 참값과 얼마나 가까운가는 데이터시트의 '정확도'에 있습니다.</p></div>
+<div><h3>보정</h3><p>센서는 시간이 지나면 값이 조금씩 어긋납니다. 기준값을 아는 환경(예: 바깥 공기의 CO₂)에 두고 그 값에 맞추는 일을 보정이라고 합니다.</p></div>
+<div><h3>전압을 맞추기</h3><p>3.3V로 동작하는 ESP32의 핀에 5V 신호를 넣으면 망가질 수 있습니다. 센서 모듈을 살 때 3.3V에서 동작하는지 확인하세요.</p></div></div>
+<p class="used" style="margin-top:22px">쓰인 곳: <a href="../air-monitor/index.html#schematic">CO₂·온습도 측정기의 센서와 화면</a></p></div></section>
+
+<section class="band" id="wave"><div class="in"><h2>전파: 주파수와 파장</h2>
+<p>전선에 고주파 전류를 흘리면 전기장과 자기장의 변화가 공간으로 퍼져 나갑니다. 이것이 전파입니다. 1초에 진동하는 횟수가 주파수(Hz), 한 번 진동하는 동안 나아간 거리가 파장입니다. 둘을 곱하면 언제나 빛의 속도, 초속 약 30만 km입니다.</p>
+<div class="lab"><svg id="wv" viewBox="0 0 560 220" role="img" aria-label="파장 그림"></svg><div><label for="wF">주파수<input type="range" id="wF" min="5.7" max="9.8" step=".01" value="5.85"></label><p class="big" id="wt" aria-live="polite"></p><p id="wd"></p></div></div>
+<h3>소리 신호를 전파로 보내는 세 가지 변조 방식</h3><p>소리 신호는 주파수가 낮아 그대로 전파로 내보내려면 매우 긴 안테나가 필요합니다. 그래서 주파수가 높은 반송파의 크기, 주파수, 위상을 소리에 맞춰 바꿔 보냅니다. 이것을 변조라고 합니다.</p>
+<div class="lab"><svg id="mv" viewBox="0 0 560 260" role="img" aria-label="변조 파형"></svg><div><div class="modes" id="mm"><button data-m="am" aria-pressed="true">AM</button><button data-m="fm" aria-pressed="false">FM</button><button data-m="dig" aria-pressed="false">디지털</button></div><p id="mt" aria-live="polite"></p></div></div>
+<p class="used">쓰인 곳: <a href="../am-radio/index.html#why">AM 라디오</a>는 AM, <a href="../walkie-talkie/index.html#why">무전기</a>와 <a href="../bt-speaker/index.html#why">블루투스 스피커</a>는 디지털</p>
+<h3>송신에 적용되는 규정</h3><p>전파는 여러 사용자가 공유하는 자원이라 송신에는 법이 정한 주파수와 출력, 인증이 있습니다. 수신만 하는 라디오와 달리 송신기를 만들 때는 인증된 모듈을 쓰고 안테나나 출력을 바꾸지 마세요.</p></div></section>
+
+<section class="band panel" id="sampling"><div class="in"><h2>샘플링: 소리를 디지털 값으로 변환하기</h2>
+<p>마이크의 출력 전압을 일정한 간격으로 측정해 숫자로 기록하는 과정을 샘플링이라고 합니다. 디지털 신호는 잡음이 섞여도 0과 1만 구분되면 원래 값으로 복원할 수 있어 저장과 전송에 유리합니다.</p>
+<div class="lab"><svg id="sv" viewBox="0 0 560 260" role="img" aria-label="소리 파형과 측정한 점"></svg><div><label for="rate">1초에 측정하는 횟수<input type="range" id="rate" min="4" max="32" step="4" value="16"></label><p class="big" id="st" aria-live="polite"></p><p id="sd"></p></div></div>
+<div class="cols"><div><h3>샘플링 주파수: 1초에 측정하는 횟수</h3><p>기록하려는 가장 높은 주파수의 두 배보다 자주 측정해야 합니다. 그보다 드물게 측정하면 높은 음이 원래 없던 낮은 음으로 기록됩니다. 이 현상을 앨리어싱이라고 합니다. 말소리는 4kHz까지만 담아도 알아들을 수 있고, 음악 CD는 1초에 44,100번 측정합니다.</p></div>
+<div><h3>비트 수: 측정값의 단계 수</h3><p>한 번 측정할 때 쓰는 자릿수가 비트입니다. 16비트는 65,536단계로 나눕니다. 자릿수를 줄이면 보낼 양은 줄지만 '쉬' 하는 잡음이 늘어납니다.</p></div></div>
+<p class="used" style="margin-top:22px">쓰인 곳: <a href="../walkie-talkie/index.html#why">무전기의 마이크와 μ-law 압축</a>, <a href="../bt-speaker/index.html#why">블루투스 스피커의 좌우 소리</a></p></div></section>
+
+<section class="band" id="measure"><div class="in"><h2>측정, 고장 진단, 납땜</h2>
+<div class="cols"><div><h3>멀티미터로 전압 측정하기</h3><p>직류 전압(V⎓)에 맞추고 검은 막대를 GND에, 빨간 막대를 측정할 곳에 댑니다. 전원을 켠 채로 측정합니다. 막대 끝이 옆 다리에 함께 닿으면 단락되니 조심하세요.</p></div>
+<div><h3>저항과 연결 확인하기</h3><p>반드시 전원을 끄고 측정합니다. 소리가 나는 연결 확인 모드는 끊긴 선과 잘못 이어진 곳을 찾는 가장 빠른 방법입니다. 전류 모드로 전원 양 끝을 측정하면 단락이 되니 절대 하지 마세요.</p></div>
+<div><h3>안 될 때 찾는 순서</h3><p>전원이 들어오는가, 각 IC에 전원 전압이 도착하는가, 극성과 방향이 맞는가, 신호가 어디까지 오는가 순서로 봅니다. 한 번에 한 가지만 바꾸고 다시 측정하세요.</p></div>
+<div><h3>납땜은 언제 필요한가</h3><p>브레드보드로 시험할 때는 필요 없습니다. 선이 빠지지 않게 만능기판에 굳히거나, 핀이 따로 든 모듈에 핀을 붙이거나, 다리가 없는 부품에 선을 달 때 합니다.</p></div>
+<div><h3>납땜하는 법</h3><p>인두 끝을 다리와 동판에 함께 대고 2초쯤 데운 뒤, 데워진 다리와 동판에 납을 대어 녹입니다. 납이 산 모양으로 매끈하게 퍼지면 납을 먼저, 인두를 나중에 뗍니다. 둥글게 뭉쳤거나 거칠면 다시 데웁니다.</p></div>
+<div><h3>안전</h3><p>인두 끝은 300도가 넘습니다. 받침대에 두고, 환기하고, 끝나면 손을 씻으세요. 부품이나 전지가 뜨거워지면 바로 전원을 끊습니다. 220V 콘센트에 직접 연결하는 회로는 여기서 다루지 않으며, 기초를 익히기 전에는 손대지 마세요.</p></div></div>
+<div class="figs" style="margin-top:32px"><figure style="margin:0" data-fig="volt"></figure><figure style="margin:0" data-fig="cont"></figure><figure style="margin:0" data-fig="resistor"></figure><figure style="margin:0" data-fig="polar"></figure><figure style="margin:0" data-fig="solder"></figure><figure style="margin:0" data-fig="perf"></figure></div>
+<p style="margin-top:28px"><a class="cta" href="../am-radio/game.html">라디오 조립 게임으로 연습하기</a></p></div></section>
+</main>
+<footer class="band sign"><div class="in"><p style="margin:0"><a href="../index.html">설계도 목록으로</a></p></div></footer>
+<script src="../assets/vendor/three.min.js"></script><script src="../assets/vendor/OrbitControls.js"></script>
+<script src="../assets/diagram.js"></script><script src="../am-radio/radio.js"></script>
+<script src="../assets/viewer3d.js"></script><script src="../assets/parts3d.js"></script><script src="../am-radio/radio3d.js"></script>
+<script src="../assets/figures.js"></script><script src="basics.js"></script><script src="../assets/blueprints.js"></script><script src="../assets/nav.js"></script></body></html>

@@ -1,11 +1,25 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><title>CO₂·온습도 측정기 만들기</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="방 안의 CO₂를 숫자와 그래프로 보여 주고, 환기할 때를 LED 색으로 알려 줍니다.">
+<link rel="canonical" href="https://benelog.github.io/electronics-blueprints/air-monitor/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="전자공작 설계도">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="CO₂·온습도 측정기 만들기">
+<meta property="og:description" content="방 안의 CO₂를 숫자와 그래프로 보여 주고, 환기할 때를 LED 색으로 알려 줍니다.">
+<meta property="og:url" content="https://benelog.github.io/electronics-blueprints/air-monitor/">
+<meta property="og:image" content="https://benelog.github.io/electronics-blueprints/air-monitor/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="CO₂·온습도 측정기 그림">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;700&display=swap">
 <link rel="stylesheet" href="../assets/style.css">
 </head><body>
 <a class="skip" href="#main">본문으로 건너뛰기</a>
-<header class="sitebar"><a class="home" href="../index.html">전자공작 설계도</a><nav aria-label="사이트"><a data-menu href="../index.html#blueprints">설계도</a><a href="../textbook/index.html">교과서</a></nav></header>
+<header class="sitebar"><a class="home" href="../index.html">전자공작<span> 설계도</span></a><nav aria-label="사이트"><a data-menu href="../index.html#blueprints">설계도</a><a href="../basics/index.html">공통 기초</a><a href="../design/index.html">설계 방법</a></nav></header>
 <div class="band sign top"><div class="in">
 <div class="hero"><div><h1>CO₂·온습도 측정기 만들기</h1>
 <p>방 안의 CO₂ 농도를 숫자와 그래프로 보여 주고, 환기할 때가 되면 LED 색으로 알려 줍니다. 사람 수와 창문을 바꿔 두 시간 동안 농도가 어떻게 달라지는지 먼저 보세요.</p>
@@ -269,7 +283,7 @@ void loop() {
 
 <section class="band panel" id="fix"><div class="in"><h2>값이 이상할 때</h2>
 <table class="stack"><thead><tr><th>증상</th><th>원인</th><th>해결</th></tr></thead><tbody>
-<tr><td>화면이 켜지지 않음</td><td>VCC와 GND, SDA와 SCL이 바뀜</td><td>기판에 인쇄된 이름을 다시 확인합니다. 그래도 안 되면 화면이 SSD1306이 아니라 SH1106일 수 있습니다. 프로그램의 <code>SSD1306</code>을 <code>SH1106</code>으로 바꿔 보세요.</td></tr>
+<tr><td>화면이 켜지지 않음</td><td>VCC와 GND, SDA와 SCL이 바뀜</td><td>기판에 인쇄된 이름을 다시 확인합니다. 그래도 안 되면 화면의 제어 칩이 SH1106일 수 있습니다. 프로그램의 <code>SSD1306</code>을 <code>SH1106</code>으로 바꿔 보세요.</td></tr>
 <tr><td>'센서가 없습니다'가 계속 나옴</td><td>센서 배선, 납땜 불량</td><td>센서 VDD와 GND 사이가 3.3V인지 측정하고, SDA가 8열, SCL이 11열인지 확인합니다.</td></tr>
 <tr><td>'측정값이 없음'이 나옴</td><td>전원이 순간적으로 떨어짐</td><td>C1의 방향과 위치를 확인하고 센서 선을 20cm보다 짧게 합니다.</td></tr>
 <tr><td>숫자가 늘 400 근처에 머묾</td><td>측정 중 바깥 공기를 계속 만남</td><td>입김을 불어 값이 오르는지 봅니다. 오르면 정상입니다.</td></tr>
@@ -279,12 +293,12 @@ void loop() {
 </tbody></table></div></section>
 
 <section class="band" id="why"><div class="in"><h2>빛으로 CO₂를 측정하는 방법</h2>
-<p>CO₂ 분자는 특정한 적외선만 골라 흡수합니다. 흡수한 빛은 열이 되고, 열은 공기를 아주 조금 부풀립니다. SCD41은 빛을 깜박이며 이 팽창을 <strong>작은 소리</strong>로 듣습니다. CO₂가 많을수록 소리가 큽니다. 이 방식을 광음향 방식이라고 합니다.</p>
+<p>CO₂ 분자는 특정한 적외선만 골라 흡수합니다. 흡수한 빛은 열이 되고, 열은 공기를 아주 조금 부풀립니다. SCD41은 빛을 깜박여 생기는 <strong>압력 변화</strong>를 내장 마이크로 측정합니다. CO₂가 많을수록 압력 변화가 큽니다. 이 방식을 광음향 방식이라고 합니다.</p>
 <div class="two" style="margin-top:32px"><div><h3>ppm: 100만 개 중 몇 개</h3><p>1,000ppm은 공기 분자 100만 개 중 1,000개, 곧 0.1%가 CO₂라는 뜻입니다. 바깥 공기는 약 430ppm이고 사람의 날숨은 약 4만 ppm입니다.</p></div>
 <div><h3>환기의 신호로 쓰는 이유</h3><p>CO₂는 사람이 내쉰 공기가 얼마나 쌓였는지 알려 줍니다. 냄새, 습기, 바이러스가 든 작은 물방울도 함께 쌓이므로 CO₂가 높으면 환기가 부족하다고 볼 수 있습니다.</p></div>
-<div><h3>I2C: 두 선에 여러 부품</h3><p>센서와 화면은 주소가 다릅니다. ESP32가 주소를 먼저 부르면 그 부품만 대답하므로 같은 두 선을 함께 쓸 수 있습니다. 자세한 원리는 <a href="../textbook/index.html#sensor">교과서의 센서와 I2C</a>에 있습니다.</p></div>
+<div><h3>I2C: 두 선에 여러 부품</h3><p>센서와 화면은 주소가 다릅니다. ESP32가 주소를 먼저 보내면 그 부품만 응답하므로 같은 두 선을 함께 쓸 수 있습니다. 자세한 원리는 <a href="../basics/index.html#sensor">공통 기초의 센서와 I2C</a>에 있습니다.</p></div>
 <div><h3>첫 화면의 계산</h3><p>30m³(약 4평) 방, 한 사람이 1시간에 내쉬는 CO₂ 18L를 가정했습니다. 창문을 닫으면 1시간에 공기의 30%, 조금 열면 2배, 활짝 열면 8배가 바뀐다고 본 어림 계산입니다. 실제 값은 바람과 틈새에 따라 달라집니다.</p></div>
-<div><h3>검사값: 틀린 숫자 걸러내기</h3><p>센서는 숫자 두 바이트마다 검사값 한 바이트를 붙여 보냅니다. 받은 숫자로 같은 계산을 해서 다르면 전선에서 값이 바뀐 것이므로 버립니다.</p></div>
+<div><h3>검사값(CRC): 전송 오류 검출</h3><p>센서는 숫자 두 바이트마다 검사값 한 바이트를 붙여 보냅니다. 받은 숫자로 같은 계산을 해서 다르면 전선에서 값이 바뀐 것이므로 버립니다.</p></div>
 <div><h3>C1이 필요한 이유</h3><p>평소 센서가 쓰는 전류는 평균 15mA지만 빛을 켜는 순간에는 최대 205mA가 흐릅니다. 멀리 있는 전원보다 바로 옆의 커패시터가 먼저 전류를 공급합니다.</p></div></div>
 <h3 style="margin-top:40px">참고 자료</h3><ul>
 <li><a href="https://cdn.sparkfun.com/assets/9/7/5/7/0/Sensirion_SCD4x_Datasheet.pdf">Sensirion SCD4x 데이터시트</a>: 정확도, 전류, 명령, 보정 절차</li>

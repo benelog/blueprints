@@ -72,7 +72,7 @@ const BLUEPRINTS = [
     cover: "metal-detector/cover.svg",
     title: "금속 탐지기",
     category: "측정",
-    summary: "직접 감은 코일의 떨림이 바뀌는 것을 측정해 숨은 금속을 소리로 알려 줍니다.",
+    summary: "직접 감은 코일의 발진 주파수 변화를 측정해 숨은 금속을 소리로 알려 줍니다.",
     level: "중급. 프로그램 업로드와 코일 제작 필요",
     power: "USB 보조배터리 (5V)",
     chips: "BC547 2개, ESP32-WROOM-32E",

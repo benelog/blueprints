@@ -63,11 +63,11 @@ const queue=()=>{if(!wait){wait=true;requestAnimationFrame(onScroll)}};
 addEventListener('scroll',queue,{passive:true});addEventListener('resize',queue);addEventListener('load',queue);
 bar?.addEventListener('focusin',()=>doc.classList.remove('barup'));spy();
 
-// ── 이전/다음 설계도 ──
-const foot=document.querySelector('footer .in');
-if(foot&&(cur>=0||here===url('textbook/index.html'))){
-  const book={path:'textbook/index.html',title:'교과서'},prev=cur>0?BLUEPRINTS[cur-1]:cur===0?book:null,next=BLUEPRINTS[cur+1];
-  const card=(b,k,t)=>b?`<a class="${k}" href="${url(b.path)}"><small>${t}</small><b>${b.title}</b></a>`:'';
-  foot.insertAdjacentHTML('afterbegin',`<nav class="pager" aria-label="이전 다음 설계도">${card(prev,'prev',prev===book?'기초':'이전 설계도')}${card(next,'next',cur<0?'첫 설계도':'다음 설계도')}</nav>`);
+// ── 이전/다음: 공통 기초, 설계도, 설계 방법 순서 ──
+const foot=document.querySelector('footer .in'),book={path:'basics/index.html',title:'공통 기초',kind:'시작하기 전에'},design={path:'design/index.html',title:'새 기기 설계 방법',kind:'직접 설계하기'};
+const seq=[book,...BLUEPRINTS,design],at=seq.findIndex(b=>here===url(b.path));
+if(foot&&at>=0){
+  const card=(b,k,t)=>b?`<a class="${k}" href="${url(b.path)}"><small>${b.kind||t}</small><b>${b.title}</b></a>`:'';
+  foot.insertAdjacentHTML('afterbegin',`<nav class="pager" aria-label="이전 다음 문서">${card(seq[at-1],'prev','이전 설계도')}${card(seq[at+1],'next',at?'다음 설계도':'첫 설계도')}</nav>`);
 }
 }
