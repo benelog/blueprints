@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>스마트폰 현미경 만들기</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="초점 거리 10mm 렌즈를 스마트폰 카메라 앞에 놓은 현미경. 재물대의 높이로 초점을 맞추고, 눈금을 촬영해 실제 배율과 시료의 크기를 측정합니다.">
+<link rel="canonical" href="https://blueprints.benelog.net/microscope/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="공작 설계도">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="스마트폰 현미경 만들기">
+<meta property="og:description" content="초점 거리 10mm 렌즈를 스마트폰 카메라 앞에 놓은 현미경. 재물대의 높이로 초점을 맞추고, 눈금을 촬영해 실제 배율과 시료의 크기를 측정합니다.">
+<meta property="og:url" content="https://blueprints.benelog.net/microscope/">
+<meta property="og:image" content="https://blueprints.benelog.net/microscope/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="스마트폰 현미경 그림">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+.hero .ctl{margin:0}.hero .ctl output{min-width:4.6em}.chk{display:flex;gap:10px;align-items:center;margin:4px 0 10px}
+.nums td,.nums th{padding:8px 14px 8px 0}
+.calc label{display:flex;flex-direction:column;justify-content:space-between}
+</style>
+</head><body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="sitebar"><a class="home" href="../index.html">공작<span> 설계도</span></a><nav aria-label="사이트"><a data-menu href="../index.html#blueprints">설계도</a><a data-menu="basics" href="../basics/index.html">공통 기초</a><a href="../design/index.html">설계 방법</a></nav></header>
+<div class="band sign top"><div class="in">
+<div class="hero"><div><h1>스마트폰 현미경 만들기</h1>
+<p>초점 거리 10mm 렌즈를 스마트폰 카메라 앞에 놓아 양파의 세포와 인쇄물의 망점을 촬영하는 현미경입니다. 렌즈의 초점 거리와 재물대의 높이를 바꿔 배율, 시야, 초점을 확인해 보세요.</p>
+<div class="ctl"><label for="hF">렌즈의 초점 거리<input type="range" id="hF" min="6" max="20" step="1" value="10"></label><output id="hFo" for="hF"></output></div>
+<div class="ctl"><label for="hA">렌즈에서 시료까지의 거리 (재물대의 높이)<input type="range" id="hA" min="4" max="21" step=".1" value="10.3"></label><output id="hAo" for="hA"></output></div>
+<label class="chk" for="hN"><input type="checkbox" id="hN">카메라의 자동 초점 사용</label>
+<button id="hB">재물대를 초점에 맞추기</button>
+<p id="say" class="note" style="color:inherit;margin-top:12px" aria-live="polite"></p></div>
+<svg id="hs" viewBox="0 0 700 470" role="img" aria-label="시료에서 렌즈와 카메라를 지나 센서에 닿는 광선, 스마트폰 화면에 보이는 모습"></svg></div>
+</div></div>
+<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#before">시작 전 확인</a><a href="#drawing">부품 도면</a><a href="#assembly">조립도</a><a href="#view">3D 모습</a><a href="#parts">부품</a><a href="#order">제작 의뢰</a><a href="#build">조립</a><a href="#measure">배율 측정</a><a href="#fix">문제 해결</a><a href="#why">원리</a><a class="out" href="practice.html">3D 조립 실습</a></div></nav>
+<main id="main" tabindex="-1">
+<section class="band" id="before"><div class="in"><h2>작은 부품과 유리의 안전, 스마트폰의 조건</h2>
+<div class="two"><div><p><strong>삼킴 사고 예방.</strong> 지름 6mm 렌즈와 9.8mm 누름 링은 어린이가 삼킬 수 있습니다. 조립은 어른이 하고, 렌즈는 접착해 고정한 뒤에 쓰게 합니다. 이 설계는 자석과 동전형 전지를 쓰지 않습니다. 두 물건은 삼키면 장기를 손상시킬 수 있으므로 대신 쓰지 마세요.</p><p><strong>유리의 모서리.</strong> 슬라이드 유리와 덮개 유리는 모서리가 날카롭고 잘 깨집니다. 옆면을 잡고, 깨진 유리는 두꺼운 종이로 싸서 버립니다. 어린이는 플라스틱 슬라이드를 씁니다.</p></div>
+<div><p><strong>렌즈의 구입.</strong> 광학 부품 판매점의 렌즈 단품을 씁니다. 렌즈를 얻으려고 레이저 포인터나 광학 드라이브를 분해하지 마세요. 노출된 레이저 빛은 눈을 손상시킵니다.</p><p><strong>빛과 화재.</strong> 햇빛이 렌즈에 들어오면 초점의 종이가 탈 수 있습니다. 햇빛이 들지 않는 곳에서 쓰고, 보관할 때는 덮개를 씌웁니다. LED를 렌즈를 통해 눈으로 직접 보지 마세요.</p></div></div>
+<div class="facts"><div><b>0.54배</b>센서에서의 배율 (카메라 5.4mm ÷ 렌즈 10mm)</div><div><b>25배</b>디지털 줌 4배일 때 화면에서의 배율</div><div><b>약 0.01mm</b>가운데에서 구분할 수 있는 간격</div><div><b>160×144×108mm</b>전체 크기 (스마트폰 제외)</div></div>
+<p style="margin-top:22px"><strong>맞는 스마트폰.</strong> 폭이 80mm 이하이고, 주 카메라의 중심에서 옆면까지의 거리가 한쪽은 39mm, 다른 쪽은 69mm 이하이면 볼트에 걸리지 않습니다. 카메라가 가운데에 있는 제품과 모서리에 있는 제품을 모두 올릴 수 있습니다. 배율과 시야는 초점 거리 5.4mm, 35mm 환산 24mm, F1.8인 카메라를 대표값으로 가정해 계산했습니다. 자신의 스마트폰 값은 <a href="#why">계산기</a>에 넣어 구합니다.</p>
+<p class="note">치수의 간섭, 광선의 경로, 재물대의 조절 범위는 계산으로 검토했습니다. 실물을 제작해 시험하지는 않았습니다. 스마트폰 받침판까지 조립한 뒤 스마트폰을 올리기 전에 볼트와의 간격을 먼저 확인하세요.</p></div></section>
+
+<section class="band panel" id="drawing"><div class="in"><h2>부품 도면</h2>
+<p>단위는 mm입니다. 파란 선은 치수, 빨간 일점쇄선은 중심선입니다. 판은 위에서 본 모습이고 도면의 아래쪽이 현미경의 앞쪽입니다. 판과 종이 부품은 실제 크기로 인쇄해 재료에 붙이고 자를 수 있습니다.</p>
+<div id="sheets"></div></div></section>
+
+<section class="band" id="assembly"><div class="in"><h2>조립도</h2>
+<p>왼쪽은 전체를 옆에서 본 단면이고, 오른쪽은 렌즈 부근을 5배로 확대한 단면입니다. 주황색 선은 시료의 두 점에서 나온 광선입니다. 렌즈를 지나면 같은 점에서 나온 광선끼리 평행해집니다. 기호를 누르면 부품의 역할이 나옵니다.</p>
+<div class="asm scroll" id="asm" tabindex="0"></div><div class="pickbox" aria-live="polite"></div></div></section>
+
+<section class="band panel" id="view"><div class="in"><h2>3D로 보는 조립과 초점 조절</h2>
+<p>끌어서 돌려 보고, 분해 정도와 조립 단계를 바꿔 부품이 놓이는 자리를 확인하세요. 작동 시작을 누르면 앞쪽 손잡이가 돌면서 재물대가 뒤쪽 너트를 중심으로 기울고, 화면의 상이 흐려졌다가 선명해집니다. 슬라이드를 옮기면 상도 같은 방향으로 움직입니다.</p>
+<div class="v3" id="v3" role="img" aria-label="스마트폰 현미경의 3D 그림"></div>
+<div class="pickbox" aria-live="polite"></div></div></section>
+
+<section class="band" id="parts"><div class="in"><h2>부품 목록과 역할</h2>
+<p>준비한 부품에 표시하면 이 브라우저에 저장됩니다. STL 단추가 있는 부품 세 개는 3D 프린터로 만듭니다. 무광 검은색 PLA, 적층 높이 0.1mm, 벽 3겹, 내부 채움 40%를 기준으로 합니다. 볼트류를 모두 더하면 M6 너트 7개, 낮은 너트 3개, 캡 너트 3개, 나비 너트 2개, 와셔 15개입니다.</p>
+<div class="ctl"><button id="copy">구매 목록 복사</button><span id="cnt"></span></div><div id="plist"></div>
+<h3 style="margin-top:32px">필요한 공구</h3><p>드릴과 1.5mm·6.5mm·7mm 날, 16mm와 20mm 홀쏘, 톱, 줄, 사포, 10mm 스패너 두 개, 버니어 캘리퍼스, 가위, 핀셋, 렌즈용 극세사 천과 송풍기. 판을 레이저 절단으로 맡기면 큰 날과 톱은 필요하지 않습니다. 구멍을 뚫을 때는 보안경을 쓰고 판을 클램프로 고정하세요.</p>
+<h3 style="margin-top:24px">렌즈를 고르는 기준</h3><p>지름 6mm, 초점 거리 10mm인 평볼록 렌즈이면 제조사가 달라도 됩니다. 두께가 다르면 초점의 위치가 조금 달라지지만 재물대로 맞춥니다. 초점 거리 12mm와 15mm 렌즈도 지름이 6mm이면 같은 홀더에 들어가고, 배율은 0.45배와 0.36배로 낮아집니다. 초점 거리 8mm 렌즈는 재물대가 낮은 너트에 닿아 초점 높이까지 올라가지 못합니다.</p></div></section>
+
+<section class="band" id="order"><div class="in"><h2>제작을 맡길 곳</h2>
+<p>장비가 없거나 직접 가공하기 어려운 부품은 업체에 맡길 수 있습니다. 부품마다 보낼 자료와 업체를 정리했습니다.</p>
+<div id="olist"></div></div></section>
+
+<section class="band panel" id="build"><div class="in"><h2>높이를 확인하며 진행하는 조립 순서</h2>
+<p>렌즈부는 책상 위에서 따로 조립할 수 있습니다. 렌즈는 손가락이나 플라스틱 핀셋으로 옆면만 잡습니다. 단계마다 왜 필요한지와 관련된 이론은 <a href="practice.html">조립 실습</a>의 단계 해설에 자세히 있습니다.</p>
+<p><a class="cta" href="practice.html">3D로 먼저 조립해 보기</a></p>
+<ol class="steps">
+<li><div><h3>받침대 조립</h3><ul><li>같은 크기의 판 두 장을 겹쳐 6.5mm 구멍 세 개를 함께 뚫습니다. 16mm 구멍은 스마트폰 받침판에만 뚫습니다.</li><li>바닥판 아랫면에 고무발 네 개를 붙입니다.</li><li>전산볼트 아래쪽에 너트를 끼워 볼트 끝이 1.2mm 나오게 하고, 와셔를 대고 바닥판을 끼운 뒤 위에서 와셔와 너트로 조입니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 바닥판 윗면에서 볼트 끝까지 세 곳 모두 87mm이고, 직각자를 대면 볼트가 판과 직각이어야 합니다.</p></div><figure data-mstep="0"></figure></li>
+<li><div><h3>조명과 재물대 설치</h3><ul><li>조명을 렌즈가 놓일 자리의 아래에 놓고 확산지와 조리개를 겹쳐 올립니다.</li><li>뒤쪽 볼트에 나비 너트, 앞쪽 볼트에 초점 손잡이를 볼트 끝에서 26.3mm 아래까지 돌려 내립니다. 이 거리는 볼트 끝에서 너트 윗면까지입니다.</li><li>너트마다 와셔를 올리고 재물대를 내려놓습니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 볼트 끝에서 재물대 윗면까지 세 곳의 거리가 모두 약 19.7mm입니다. 재물대를 손가락으로 눌러도 흔들리지 않고, 손을 떼면 와셔에 다시 닿아야 합니다.</p></div><figure data-mstep="1"></figure></li>
+<li><div><h3>스마트폰 받침판 고정</h3><ul><li>낮은 너트를 윗면이 볼트 끝에서 14.6mm가 되게 돌려 내리고 와셔를 올립니다.</li><li>16mm 구멍이 재물대의 구멍과 겹치게 스마트폰 받침판을 끼웁니다.</li><li>위에 와셔를 놓고 캡 너트를 번갈아 조입니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 재물대 윗면과 스마트폰 받침판 아랫면의 간격이 세 곳 모두 6.7mm인지 봅니다. 위에서 보면 두 구멍의 중심과 조명 조리개가 한 줄에 놓입니다.</p></div><figure data-mstep="2"></figure></li>
+<li><div><h3>렌즈부 조립</h3><ul><li>홀더의 조리개 구멍을 1.5mm 드릴로 다듬고 찌꺼기를 불어 냅니다.</li><li>홀더를 뒤집어 놓고 렌즈의 볼록한 면을 조리개 쪽으로 하여 넣습니다. 누름 링을 렌즈에 닿을 때까지 넣습니다.</li><li>링의 바깥쪽 두 곳에 접착제를 이쑤시개로 조금 바릅니다. 순간접착제의 증기는 렌즈를 뿌옇게 하므로 에폭시를 씁니다.</li><li>윗면에 보호 링을 붙이고 홀더를 스마트폰 받침판 구멍에 끼웁니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 홀더를 조명에 비추면 구멍이 둥글고 가운데에 보여야 합니다. 홀더로 책의 글자를 1cm쯤 띄워 보면 크게 보입니다.</p></div><figure data-mstep="3"></figure></li>
+<li><div><h3>시료와 스마트폰 올리기</h3><ul><li>투명한 자나 시료를 재물대의 구멍 위에 놓습니다.</li><li>카메라 앱에서 배율 1배의 주 카메라를 고르고, 접사 모드로 자동 전환하는 기능을 끕니다.</li><li>주 카메라를 조리개 구멍 위에 맞춥니다. 화면에 둥글고 밝은 부분이 보이면 가운데로 옮깁니다. 반대쪽은 패드로 받쳐 수평을 맞춥니다.</li><li>옆에서 보면서 시료를 홀더 가까이 올린 다음, 화면을 보며 앞쪽 손잡이로 천천히 내려 초점을 맞춥니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 1mm 눈금이 선명하고, 슬라이드를 오른쪽으로 옮기면 상도 오른쪽으로 움직여야 합니다. 앞쪽 손잡이로 부족하면 세 너트를 같은 양만큼 돌립니다.</p></div><figure data-mstep="4"></figure></li>
+</ol></div></section>
+
+<section class="band" id="measure"><div class="in"><h2>눈금을 촬영해 측정하는 실제 배율</h2>
+<div class="two"><div><p>계산한 배율은 대표 카메라의 값입니다. 실제 배율은 길이를 아는 눈금을 촬영해 구합니다. 1mm 눈금이 있는 투명한 자를 쓰고, 더 정확하게 하려면 0.01mm 간격의 눈금이 새겨진 대물 마이크로미터를 씁니다.</p>
+<ol><li>자의 눈금이 있는 면을 위로 하여 재물대에 놓고 초점을 맞춥니다. 자가 슬라이드보다 두꺼운 만큼 재물대를 내립니다.</li><li>디지털 줌을 쓰지 않고 사진을 찍습니다. 줌을 쓰면 픽셀의 크기가 달라집니다.</li><li>사진 편집 프로그램에서 두 눈금의 왼쪽 가장자리의 가로 좌표를 읽고 차이를 구합니다. 가운데의 눈금 2~3개를 씁니다.</li><li>실제 길이를 픽셀 수로 나누면 1픽셀에 해당하는 길이가 나옵니다.</li></ol>
+<p class="note">같은 카메라, 같은 렌즈, 같은 초점 설정으로 찍은 사진에는 이 값을 그대로 씁니다. 자동 초점이 움직이면 배율이 최대 약 11% 달라지므로, 눈금과 시료를 찍을 때 모두 초점을 고정합니다.</p></div>
+<div><div class="calc"><label for="mL">눈금 사이의 실제 길이 (mm)<input type="number" id="mL" min=".01" step=".1" value="2"></label><label for="mN">사진에서의 길이 (픽셀)<input type="number" id="mN" min="1" value="555"></label><label for="mW">사진의 긴 변 (픽셀)<input type="number" id="mW" min="100" value="4000"></label><label for="mO">시료의 길이 (픽셀)<input type="number" id="mO" min="0" value="83"></label><label for="mC">카메라의 초점 거리 (mm)<input type="number" id="mC" min=".5" step=".1" value="5.4"></label><label for="mQ">35mm 환산 초점 거리 (mm)<input type="number" id="mQ" min="5" value="24"></label></div>
+<p class="big" id="mM" style="margin-top:18px" aria-live="polite"></p><p id="mT"></p><p class="note">카메라의 초점 거리와 환산 초점 거리는 갤러리 앱의 사진 상세 정보에 표시됩니다. 두 값은 배율과 렌즈의 초점 거리를 구할 때만 쓰이고, 1픽셀의 길이와 시료의 길이에는 영향을 주지 않습니다.</p></div></div></div></section>
+
+<section class="band" id="fix"><div class="in"><h2>상의 문제와 해결 방법</h2>
+<table class="stack"><thead><tr><th>증상</th><th>원인</th><th>해결</th></tr></thead><tbody>
+<tr><td>화면 전체가 검음</td><td>다른 카메라가 켜짐, 조리개 구멍과 카메라가 어긋남</td><td>카메라를 하나씩 손가락으로 가려 어느 카메라가 켜졌는지 확인합니다. 1배의 주 카메라를 구멍 위로 옮깁니다.</td></tr>
+<tr><td>가까이 가면 화면이 갑자기 바뀜</td><td>접사 모드로 자동 전환되어 초광각 카메라가 켜짐</td><td>카메라 설정에서 접사 자동 전환을 끕니다.</td></tr>
+<tr><td>어느 높이에서도 흐림</td><td>렌즈가 뒤집힘, 재물대가 너무 낮음, 렌즈의 지문</td><td>재물대와 스마트폰 받침판의 간격을 6.7mm로 맞춘 뒤 다시 찾습니다. 렌즈를 닦고 볼록한 면의 방향을 확인합니다.</td></tr>
+<tr><td>초점이 저절로 바뀜</td><td>자동 초점이 계속 작동함</td><td>화면을 길게 눌러 초점과 노출을 고정하거나 수동 모드에서 초점을 먼 거리로 둡니다.</td></tr>
+<tr><td>가운데는 선명하고 가장자리는 흐림</td><td>상면의 휨. 평볼록 렌즈 한 장의 특성</td><td>정상입니다. 가운데를 확대해 찍습니다. 가장자리를 볼 때는 손잡이로 재물대를 조금 올립니다.</td></tr>
+<tr><td>한쪽만 흐림</td><td>재물대나 슬라이드가 기울어짐</td><td>재물대와 스마트폰 받침판의 간격을 세 곳에서 같게 맞추고 앞쪽 손잡이는 두 바퀴 안에서만 돌립니다.</td></tr>
+<tr><td>시료의 윤곽이 희미함</td><td>투명한 시료에 비스듬한 빛이 많이 들어옴</td><td>조명 조리개를 끼우거나, 요오드 용액이나 식용 색소로 시료를 염색합니다.</td></tr>
+<tr><td>화면에 가로줄 무늬가 생김</td><td>LED가 빠르게 깜박임</td><td>밝기를 낮추는 기능이 없는 조명으로 바꾸거나 가장 밝은 단계로 씁니다.</td></tr>
+<tr><td>손잡이를 돌려도 재물대가 내려오지 않음</td><td>볼트 구멍의 거스러미에 재물대가 걸림</td><td>7mm 구멍을 사포로 다듬고 재물대의 앞쪽을 가볍게 누릅니다.</td></tr>
+</tbody></table></div></section>
+
+<section class="band panel" id="why"><div class="in"><h2>초점 거리의 비로 정해지는 배율</h2>
+<p>시료를 렌즈의 초점에 놓으면 한 점에서 퍼진 빛이 렌즈를 지나 평행해집니다. 먼 물체에서 오는 빛도 평행하므로, 먼 곳에 초점을 맞춘 카메라가 이 빛을 센서의 한 점에 모읍니다. 축에서 h만큼 떨어진 점의 빛은 각도 θ로 기울어 나가고, <code>tan θ = h ÷ f</code>입니다. 카메라는 이 빛을 센서의 가운데에서 <code>f카메라 × tan θ</code>만큼 떨어진 곳에 모읍니다. 그래서 센서에서의 배율은 <code>f카메라 ÷ f렌즈</code>, 이 설계에서는 5.4 ÷ 10 = 0.54배입니다.</p>
+<p><a href="../telescope/index.html#why">망원경</a>은 초점 거리가 긴 렌즈로 먼 물체의 상을 만들고, 현미경은 초점 거리가 짧은 렌즈로 가까운 물체의 빛을 평행하게 만듭니다. 망원경은 대물렌즈의 초점 거리가 길수록, 현미경은 짧을수록 배율이 높습니다. <a href="../optics/index.html#magnify">광학 기초의 각배율</a>에서 렌즈 한 장의 배율을 확인할 수 있습니다.</p>
+<h3 style="margin-top:28px">조건을 바꿔 계산하기</h3>
+<div class="lab two"><div class="calc"><label for="cC">카메라의 초점 거리 (mm)<input type="number" id="cC" min=".5" step=".1" value="5.4"></label><label for="cQ">35mm 환산 초점 거리 (mm)<input type="number" id="cQ" min="5" value="24"></label><label for="cF">렌즈의 초점 거리 (mm)<input type="number" id="cF" min="1" step=".5" value="10"></label><label for="cA">조리개 지름 (mm)<input type="number" id="cA" min=".1" step=".1" value="1.5"></label><label for="cN">사진의 긴 변 (픽셀)<input type="number" id="cN" min="100" value="4000"></label></div><div><p class="big" id="cM" aria-live="polite"></p><p id="cT"></p><p class="note">센서의 긴 변 = 0.8 × 43.27mm × 초점 거리 ÷ 환산 초점 거리(4:3 사진). 분해능 = 0.61λ ÷ NA, 피사계 심도 = λ ÷ NA² + e ÷ (배율 × NA). λ는 0.55μm, e는 센서의 2픽셀입니다.</p></div></div>
+<div class="two" style="margin-top:32px"><div><h3>화면에서의 배율과 시야</h3><p>대표 카메라의 센서는 가로 7.8mm이므로 시야의 폭은 7.8 ÷ 0.54 = 14.4mm입니다. 사진의 긴 변이 화면에서 92mm로 표시되면 화면에서의 배율은 92 ÷ 14.4 = 6.4배이고, 디지털 줌 4배에서는 약 25배입니다. 디지털 줌은 이미 찍힌 픽셀을 크게 표시하므로 새로운 세부가 늘지는 않습니다.</p></div>
+<div><h3>시야의 가장자리가 어두운 까닭</h3><p>렌즈의 조리개와 카메라의 입사 동공(카메라 안에서 빛이 지나는 구멍) 사이가 약 4.5mm 떨어져 있습니다. 비스듬한 빛은 이 거리에서 옆으로 옮겨 가 동공의 일부를 벗어납니다. 축에서 약 3.3mm 떨어진 점의 밝기는 가운데의 절반이므로, 밝은 시야는 지름 약 6.6mm입니다. 스마트폰이 렌즈에서 멀수록 시야가 좁아집니다. 카메라 유리에서 동공까지의 깊이 3mm는 가정한 값입니다.</p></div>
+<div><h3>조리개를 1.5mm로 정한 근거</h3><p>조리개가 크면 색수차와 구면 수차가 늘고, 작으면 회절이 늘어납니다. 초점이 가장 잘 맞은 높이에서 광선 추적으로 구한 번짐의 제곱평균제곱근 지름은 1.5mm에서 6.7μm, 2mm에서 9.4μm, 3mm에서 18μm입니다. 회절에 따른 분해능은 각각 4.5μm, 3.4μm, 2.3μm입니다. 센서의 2픽셀은 시료의 7.2μm입니다. 1.5mm에서는 세 값이 서로 비슷하고, 상면의 휨으로 생기는 번짐도 2mm일 때의 4분의 3으로 줄어듭니다.</p></div>
+<div><h3>선명한 범위와 상면의 휨</h3><p>렌즈 한 장은 평평한 시료의 상을 휜 면에 만듭니다. 축에서 h 떨어진 점의 초점은 약 1.3 × h² ÷ f만큼 렌즈에 가깝습니다. 1mm 떨어진 곳에서는 0.13mm로 피사계 심도 0.2mm의 안쪽이고, 2mm 떨어진 곳에서는 0.53mm로 흐려집니다. 한 번에 선명한 범위는 지름 약 2mm이고, 양파 세포 6개쯤의 길이입니다.</p></div>
+<div><h3>앞쪽 손잡이의 감속비</h3><p>M6 나사의 피치는 1mm입니다. 재물대는 뒤쪽 너트 두 개를 잇는 선을 중심으로 기울고, 렌즈는 이 선에서 45mm, 손잡이는 120mm 떨어져 있습니다. 손잡이 한 바퀴에 렌즈 아래의 시료는 1 × 45 ÷ 120 = 0.375mm 움직입니다. 홈 한 칸은 0.019mm이므로 피사계 심도 0.2mm 안에 멈추기 쉽습니다. 시료가 1mm 오르내릴 때 재물대는 1.3° 기울고, 1mm 옆의 높이는 0.02mm만 달라집니다.</p></div>
+<div><h3>렌즈의 방향</h3><p>카메라 쪽의 빛은 평행하고 시료 쪽의 빛은 퍼집니다. 볼록한 면을 평행한 빛 쪽에 두면 두 면에서 비슷한 각도로 꺾여 구면 수차가 작습니다. 반대로 놓으면 구면 수차의 번짐이 약 4배로 커지고, 색수차까지 더한 번짐은 6.7μm에서 9.2μm로 늘어납니다. <a href="../optics/index.html#aberration">광학 기초의 수차와 조리개</a>에서 방향을 바꿔 볼 수 있습니다.</p></div></div>
+<h3 style="margin-top:36px">배율의 검산: 얇은 렌즈 식과 광선 추적</h3>
+<p>얇은 렌즈 식은 렌즈의 두께와 수차를 무시합니다. 광선 추적은 렌즈의 두 면에서 스넬의 법칙을 계산해 조리개의 가운데를 지나는 광선을 따라갑니다. 아래 표는 렌즈의 실제 곡률 반지름 5.19mm, 두께 2mm로 두 값을 비교한 결과입니다. 카메라 렌즈는 왜곡이 없다고 가정했습니다.</p>
+<table class="stack nums"><thead><tr><th>시료의 위치</th><th>얇은 렌즈 식</th><th>광선 추적</th><th>차이</th></tr></thead><tbody id="vT"></tbody></table>
+<h3 style="margin-top:36px">재물대가 위로 움직여야 하는 거리</h3>
+<p>시료가 초점보다 낮으면 자동 초점으로 맞출 수 없으므로 재물대를 올려야 합니다. 위쪽 여유는 낮은 너트가 정합니다. 오차가 모두 같은 방향으로 생긴 경우에도 초점에 닿는지 확인했습니다. 아래쪽으로는 볼트를 따라 30mm 이상 내릴 수 있어 두꺼운 시료도 놓을 수 있습니다.</p>
+<table class="stack nums" style="max-width:680px"><thead><tr><th>항목</th><th>필요한 거리</th></tr></thead><tbody id="rT"></tbody></table>
+<p class="note" style="margin-top:12px">이 거리는 세 너트를 함께 돌릴 때의 값입니다. 앞쪽 손잡이만 돌리면 재물대의 앞쪽이 먼저 너트에 닿으므로 렌즈 아래의 시료는 약 0.7mm까지 올라갑니다.</p>
+<h3 style="margin-top:40px">참고 자료</h3><ul><li><a href="https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0095330">Switz 외, PLOS ONE (2014)</a>: 스마트폰 카메라 앞에 짧은 초점 거리의 렌즈를 놓은 현미경의 구조와 분해능</li><li><a href="https://jp.optosigma.com/html/en/page_pdf/W3185.pdf">OptoSigma S-SLB-P 카탈로그 (PDF)</a>: 지름 6mm, 초점 거리 10mm 평볼록 렌즈의 치수와 공차</li><li><a href="https://refractiveindex.info/?shelf=glass&amp;book=BK7&amp;page=SCHOTT">refractiveindex.info: SCHOTT N-BK7</a>: 파장에 따른 굴절률</li><li><a href="https://www.microscopyu.com/microscopy-basics/depth-of-field-and-depth-of-focus">Nikon MicroscopyU</a>: 피사계 심도의 식</li><li><a href="https://openstax.org/books/university-physics-volume-3/pages/4-5-circular-apertures-and-resolution">OpenStax University Physics 4.5</a>: 원형 조리개의 회절과 분해능</li><li><a href="https://www.dxomark.com/samsung-galaxy-s24-camera-test/">DXOMARK Galaxy S24 카메라</a>: 대표 카메라의 환산 초점 거리 24mm, F1.8, 화소 크기</li><li><a href="https://assets.thermofisher.com/TFS-Assets/APD/brochures/objekttraeger_uk_0715_0209.pdf">Thermo Scientific 슬라이드 유리 (PDF)</a>: ISO 8037-1의 76×26×1mm</li><li>나사 부품의 치수: <a href="https://www.fasten.it/Norms/Norm/DIN_934">M6 너트 DIN 934</a>, <a href="https://www.fasten.it/Norms/Norm/DIN_1587">캡 너트 DIN 1587</a>, <a href="https://www.fasten.it/Norms/Norm/DIN_315">나비 너트 DIN 315</a>, <a href="https://www.fasten.it/Norms/Norm/DIN_439-2">낮은 너트 DIN 439</a></li><li><a href="https://web.archive.org/web/2016/http://waynesword.palomar.edu/lmexer1.htm">Palomar College 현미경 실습</a>: 양파 표피 세포의 길이 0.25~0.4mm</li><li><a href="../optics/index.html">광학 기초</a>: 렌즈, 수차, 회절</li></ul></div></section>
+</main>
+<footer class="band sign"><div class="in"><p style="margin:0"><a href="../index.html">다른 설계도 보기</a></p></div></footer>
+<script src="../assets/vendor/three.min.js"></script><script src="../assets/vendor/OrbitControls.js"></script>
+<script src="../assets/diagram.js"></script><script src="../assets/viewer3d.js"></script><script src="../assets/mech3d.js"></script><script src="../assets/mechdraw.js"></script>
+<script src="data.js"></script><script src="optics.js"></script><script src="model.js"></script><script src="page.js"></script>
+<script src="../assets/blueprints.js"></script><script src="../assets/order.js"></script><script src="../assets/nav.js"></script></body></html>

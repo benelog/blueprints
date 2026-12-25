@@ -438,6 +438,22 @@ const BLUEPRINTS = [
       { k: "print", what: "경통, 렌즈 셀, 고정 링, 받침대", send: "stl", note: "무광 검은색 PLA로 요청합니다. 가장 긴 부품은 210mm입니다." },
     ],
   },
+  {
+    path: "microscope/index.html",
+    practice: "microscope/practice.html",
+    cover: "microscope/cover.svg",
+    title: "스마트폰 현미경",
+    fields: ["광학"],
+    category: "관측",
+    summary: "초점 거리 10mm 렌즈를 스마트폰 카메라 앞에 놓은 현미경. 재물대의 높이로 초점을 맞추고, 눈금을 촬영해 실제 배율과 시료의 크기를 측정합니다.",
+    level: "입문. 3D 프린터나 출력 대행 필요, 배선 없음",
+    power: "건전지식 LED 조명",
+    chips: "평볼록 렌즈 10mm, M6 전산볼트, 재물대",
+    make: [
+      { k: "laser", what: "바닥판, 스마트폰 받침판, 재물대, 합판 5mm", send: "pdf", note: "볼트 구멍 세 개의 위치는 세 판이 같아야 합니다. 가운데 구멍은 판마다 지름이 다르므로 도면의 설명을 함께 보냅니다." },
+      { k: "print", what: "렌즈 홀더, 렌즈 누름 링, 초점 손잡이", send: "stl", note: "무광 검은색 PLA와 적층 높이 0.1mm로 요청합니다. 누름 링은 지름 9.8mm, 높이 2.9mm로 작으므로 업체의 최소 크기를 먼저 확인하세요. 지름 1.5mm 구멍은 받은 뒤 드릴로 다듬습니다." },
+    ],
+  },
   // ── 토목·건축 ──
   {
     path: "truss-bridge/index.html",

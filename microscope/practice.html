@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>스마트폰 현미경 조립 실습</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="스마트폰 현미경의 부품을 3D 화면에서 순서대로 끼우며 조립을 연습합니다.">
+<link rel="canonical" href="https://blueprints.benelog.net/microscope/practice.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="공작 설계도">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="스마트폰 현미경 조립 실습">
+<meta property="og:description" content="스마트폰 현미경의 부품을 3D 화면에서 순서대로 끼우며 조립을 연습합니다.">
+<meta property="og:url" content="https://blueprints.benelog.net/microscope/practice.html">
+<meta property="og:image" content="https://blueprints.benelog.net/microscope/og-practice.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="스마트폰 현미경 조립 실습 화면">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/practice.css">
+</head><body>
+<noscript><p>이 화면에는 자바스크립트가 필요합니다. <a href="index.html">설계도 보기</a></p></noscript>
+<script src="../assets/vendor/three.min.js"></script><script src="../assets/vendor/OrbitControls.js"></script>
+<script src="../assets/diagram.js"></script><script src="../assets/viewer3d.js"></script><script src="../assets/mech3d.js"></script>
+<script src="data.js"></script><script src="model.js"></script><script src="lessons.js"></script><script src="../assets/mechpractice.js"></script>
+<script>{
+// 부품을 위에서 끼우되, 받침판의 아래에서 끼우는 부품은 앞쪽에서 가져온다
+const from={FT:[0,-30,60],LT:[0,20,120],IR:[0,20,120],LN:[-30,-6,60],RT:[-30,-6,60],SL:[-90,0,0]};
+mechPractice({id:'microscope',title:'스마트폰 현미경',dir:[-.7,.42,1],rate:.7,parts:PARTS.map(p=>({...p,ex:from[p.ref]||[0,70,0]})),steps:STEPS,build:microBuild,after:'실제로 만들 때는 스마트폰 받침판 아랫면과 재물대 윗면의 간격이 6.7mm인지 먼저 확인하세요. 지름 6mm 렌즈는 어린이의 손이 닿지 않는 곳에 보관합니다.'})
+}</script>
+<script src="../assets/blueprints.js"></script><script src="../assets/nav.js"></script>
+</body></html>
