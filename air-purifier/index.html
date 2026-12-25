@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>공기청정기 만들기</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="원통형 H13 필터에 140mm 팬을 얹은 공기청정기. 방의 크기와 풍량에 따라 먼지 농도가 줄어드는 시간을 계산합니다.">
+<link rel="canonical" href="https://benelog.github.io/maker-blueprints/air-purifier/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="공작 설계도">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="공기청정기 만들기">
+<meta property="og:description" content="원통형 H13 필터에 140mm 팬을 얹은 공기청정기. 방의 크기와 풍량에 따라 먼지 농도가 줄어드는 시간을 계산합니다.">
+<meta property="og:url" content="https://benelog.github.io/maker-blueprints/air-purifier/">
+<meta property="og:image" content="https://benelog.github.io/maker-blueprints/air-purifier/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="공기청정기 그림">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>.knobs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px}.knobs b,.lab label b{float:right}.steps ul+p{margin-top:8px}</style>
+</head><body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="sitebar"><a class="home" href="../index.html">공작<span> 설계도</span></a><nav aria-label="사이트"><a data-menu href="../index.html#blueprints">설계도</a><a data-menu="basics" href="../basics/index.html">공통 기초</a><a href="../design/index.html">설계 방법</a></nav></header>
+<div class="band sign top"><div class="in">
+<div class="hero"><div><h1>공기청정기 만들기</h1>
+<p>시중의 원통형 H13 필터에 140mm 팬을 얹은 공기청정기입니다. 방의 크기와 팬의 풍량을 바꿔 초미세먼지(PM2.5) 농도가 줄어드는 곡선을 비교해 보세요.</p>
+<div class="knobs"><label for="hA">바닥 면적 <b></b><input type="range" id="hA" min="5" max="40" value="15" data-u="m²"></label><label for="hK">풍량 조절기 <b></b><input type="range" id="hK" min="0" max="100" step="5" value="100" data-u="%"></label><label for="hC">처음 농도 <b></b><input type="range" id="hC" min="20" max="150" step="5" value="75" data-u="µg/m³"></label><label for="hT">경과 시간 <b></b><input type="range" id="hT" min="0" max="120" value="30" data-u="분"></label></div>
+<p class="big" id="hO" aria-live="polite" style="margin:6px 0"></p><p id="hS" class="note" style="color:inherit"></p></div>
+<svg id="hs" viewBox="0 0 700 600" role="img" aria-label="공기청정기가 놓인 방과 시간에 따른 먼지 농도 곡선"></svg></div>
+</div></div>
+<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#before">시작 전 확인</a><a href="#schematic">회로도</a><a href="#wiring">배선도</a><a href="#drawing">부품 도면</a><a href="#assembly">조립도</a><a href="#view">3D 모습</a><a href="#parts">부품</a><a href="#build">조립</a><a href="#test">효과 측정</a><a href="#fix">문제 해결</a><a href="#why">원리</a><a class="out" href="game.html">3D 조립 게임</a></div></nav>
+<main id="main" tabindex="-1">
+<section class="band" id="before"><div class="in"><h2>공기청정기로 줄일 수 없는 기체와 안전 수칙</h2>
+<div class="two"><div><p><strong>필터는 먼지만 제거합니다.</strong> 일산화탄소, 이산화탄소, 라돈은 필터를 그대로 통과합니다. 가스레인지나 난로를 쓸 때는 창문을 열어 환기하세요. 활성탄은 일부 냄새만 줄입니다.</p>
+<p><strong>전기는 KC 인증을 받은 12V 어댑터로만 공급합니다.</strong> 이 설계에는 220V를 다루는 작업이 없습니다. 어댑터를 분해하지 말고, 물이 튀는 곳이나 욕실에서 쓰지 않습니다. 처음 전원을 넣기 전에 12V와 GND의 합선 여부를 멀티미터로 확인합니다.</p></div>
+<div><p><strong>팬은 1분에 최대 약 2,400번 회전합니다.</strong> 보호망을 고정한 뒤에만 전원을 켜고, 긴 머리카락과 끈은 묶습니다. 팬의 아래쪽에는 보호망이 없으므로 윗판을 열기 전에 어댑터를 뽑고 날개가 멈출 때까지 기다립니다.</p>
+<p>합판을 자를 때는 보안경과 방진 마스크를 쓰고 판을 클램프로 고정합니다. 드릴을 쓰는 동안 장갑은 벗습니다. 인두의 끝은 300℃가 넘으므로 받침대를 쓰고 환기합니다. 다 쓴 필터는 마스크를 쓰고 봉지에 담아 버립니다.</p></div></div>
+<div class="facts"><div><b>240×240×385mm</b>조절기를 포함한 크기</div><div><b id="fC"></b>최대 청정화 능력 (계산)</div><div><b id="fA"></b>적용면적 (계산)</div><div><b id="fW"></b>최대 풍량에서 팬의 소비 전력</div></div>
+<p class="note" style="margin-top:20px">치수의 간섭, 풍량, 농도, 회로의 주파수와 전류는 계산으로 검토했습니다. 회로도와 배선도의 연결은 프로그램으로 대조했습니다. 실물을 제작해 시험하지는 않았습니다. 필터의 압력 손실은 제조사가 공개하지 않아 다른 제품의 측정값으로 가정했으므로 실제 풍량은 계산과 다를 수 있습니다. 의료용이나 분진 작업장의 보호 장비로 쓰지 마세요.</p></div></section>
+
+<section class="band panel" id="schematic"><div class="in"><h2>회로도: 팬의 회전수를 정하는 PWM 회로</h2>
+<p>PWM은 신호를 빠르게 켜고 끄면서 켜진 시간의 비율(듀티)로 세기를 조절하는 방식입니다. 타이머 IC가 1초에 약 25,000번 켜고 끄는 신호를 만들고, 팬은 이 듀티에 맞춰 회전수를 바꿉니다. 부품을 누르면 설명이 나옵니다.</p>
+<div class="asm scroll" id="sch" tabindex="0"></div><div class="pickbox" aria-live="polite"></div>
+<div class="two" style="margin-top:20px"><div><h3>듀티를 바꾸는 방법</h3><p>타이머의 3번 핀이 12V 쪽이면 전류가 조절기의 1번 쪽, R1, D2를 지나 C3을 충전합니다. 0V이면 C3이 D3, R2, 조절기의 3번 쪽을 지나 방전됩니다. C3의 전압은 전원의 1/3과 2/3 사이를 왕복합니다. 조절기를 돌리면 충전 저항이 커지는 만큼 방전 저항이 작아집니다. 그래서 주파수는 약 25kHz로 유지되고 듀티만 약 19%에서 95%까지 변합니다.</p></div>
+<div><h3>팬에 신호를 보내는 방법</h3><p>4핀 팬의 PWM 선은 팬 안에서 약 5V로 당겨져 있습니다. 바깥 회로는 이 선을 접지로 당기거나 놓기만 해야 합니다. 타이머의 7번 핀(방전)은 3번 핀이 0V일 때만 접지로 연결되므로 이 역할에 맞습니다. 팬이 요구하는 주파수는 21~28kHz입니다. 사람이 듣는 범위보다 높아 신호에 의한 소음이 들리지 않습니다.</p></div>
+<div><h3>보호 회로</h3><p>PTC 퓨즈 F1은 큰 전류가 계속 흐르면 저항이 커져 전류를 줄입니다. 다이오드 D1은 극성이 반대인 어댑터를 꽂았을 때 전류를 막습니다. 두 부품에서 약 0.5V가 낮아져 팬에는 약 11.5V가 걸립니다.</p></div>
+<div><h3>전류</h3><p>팬의 정격은 0.35A, 타이머와 LED는 합쳐 약 5mA입니다. 유지 전류가 0.5A인 퓨즈와 2A 어댑터로 충분합니다. 팬이 멈춘 상태에서 켜질 때 C1의 충전 전류가 잠깐 흐르지만 퓨즈가 작동하기 전에 끝납니다.</p></div></div></div></section>
+
+<section class="band" id="wiring"><div class="in"><h2>배선도: 40×60mm 만능기판의 구멍 위치</h2>
+<p>부품을 꽂는 면에서 본 그림입니다. 굵은 선은 아랫면의 땜납 선입니다. 빨강은 12V, 회색은 GND, 청록은 충전·방전 전압, 옅은 회색은 나머지 신호입니다. 보라색 W1만 부품 면에 놓는 점퍼선입니다.</p>
+<div class="asm scroll" id="wd" tabindex="0"></div><div class="pickbox" aria-live="polite"></div>
+<div class="two" style="margin-top:24px"><div><h3>부품별 구멍 (열-줄)</h3><table><thead><tr><th>부품</th><th>구멍</th></tr></thead><tbody id="posA"></tbody></table></div>
+<div><h3>기판 밖으로 나가는 선</h3><table><thead><tr><th>단자</th><th>연결할 곳</th></tr></thead><tbody id="posB"></tbody></table><p class="note" style="margin-top:12px">조절기는 축을 앞에서 보고 단자를 아래로 했을 때 왼쪽부터 1, 2, 3번입니다. 전원 잭은 가운데 핀에 연결된 단자가 +입니다. 단자가 세 개인 잭은 플러그를 꽂고 멀티미터로 +와 −를 확인합니다.</p></div></div>
+<h3 style="margin-top:32px;font-size:24px">납땜면</h3><p>기판을 뒤집어 본 그림이므로 좌우가 바뀌어 있습니다. 동그라미 안은 그 구멍으로 나온 부품의 다리입니다. IN+와 IN−는 스위치와 잭의 선, LD는 LED의 선, P1~P3은 조절기 1~3번의 선입니다. 굵은 선을 따라 주석도금선을 놓고 구멍마다 납땜합니다.</p>
+<div class="asm scroll" id="bk" tabindex="0"></div>
+<h3 style="margin-top:32px;font-size:24px">납땜 순서</h3>
+<ol class="steps"><li><div><h3>땜납 선과 낮은 부품</h3><ul><li>납땜면의 굵은 선부터 주석도금선으로 연결합니다.</li><li>기판의 부품 면에 W1을 놓고, 저항과 다이오드를 눕혀 꽂습니다.</li><li>다이오드의 띠 방향을 배선도와 비교한 뒤 납땜하고 남은 다리를 자릅니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 멀티미터의 다이오드 모드로 빨간 막대를 띠의 반대쪽에 대면 D1은 약 0.2~0.3V, D2와 D3은 약 0.6V가 나옵니다. 반대로 대면 값이 나오지 않습니다.</p></div><figure data-bstep="0"></figure></li>
+<li><div><h3>소켓, 콘덴서, 커넥터</h3><ul><li>8핀 소켓을 홈이 1열 쪽을 향하게 납땜합니다. 타이머 IC는 아직 끼우지 않습니다.</li><li>C2, C3, C4, F1, J2를 납땜하고, C1은 긴 다리를 6줄에 꽂습니다.</li><li>고정 구멍 두 개를 <a href="#drawing">윗판 도면</a>의 나사 위치에 맞춰 지름 3.2mm로 뚫습니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 12V 줄(9열)과 GND 줄(14줄) 사이의 저항을 측정합니다. C1이 충전되는 동안 값이 커지다가 수십 kΩ 이상에서 멈추면 정상입니다. 0Ω에 가까우면 합선된 곳을 찾습니다. 확인한 뒤 타이머 IC를 끼웁니다.</p></div><figure data-bstep="1"></figure></li></ol></div></section>
+
+<section class="band panel" id="drawing"><div class="in"><h2>부품 도면</h2>
+<p>단위는 mm입니다. 파란 선은 치수, 빨간 일점쇄선은 중심선입니다. 제어 상자의 STL 파일은 <a href="#parts">부품 목록</a>에서 내려받습니다. 1:1로 인쇄할 수 있는 개스킷은 폼 위에 대고 자릅니다.</p>
+<div id="sheets"></div></div></section>
+
+<section class="band" id="assembly"><div class="in"><h2>조립도</h2>
+<p>왼쪽은 앞에서 본 모습이고 필터의 왼쪽 절반은 단면입니다. 오른쪽은 위에서 본 모습입니다. 갈색 화살표는 방의 공기, 파란 화살표는 필터를 지난 공기입니다. 기호를 누르면 부품의 역할이 나옵니다.</p>
+<div class="asm scroll" id="asm" tabindex="0"></div><div class="pickbox" aria-live="polite"></div></div></section>
+
+<section class="band panel" id="view"><div class="in"><h2>3D로 보는 조립과 공기의 흐름</h2>
+<p>끌어서 돌려 보고, 분해 정도와 조립 단계를 바꿔 부품이 놓이는 자리를 확인하세요. 작동 시작을 누르면 팬이 회전하고 공기가 움직입니다. 갈색 점은 먼지가 섞인 공기, 파란 점은 필터를 지난 공기입니다. 날개의 회전은 눈으로 볼 수 있게 느리게 표시했습니다.</p>
+<div class="v3" id="v3" role="img" aria-label="공기청정기의 3D 그림"></div>
+<div class="pickbox" aria-live="polite"></div></div></section>
+
+<section class="band" id="parts"><div class="in"><h2>부품 목록과 역할</h2>
+<p>준비한 부품에 표시하면 이 브라우저에 저장됩니다. 필터와 팬은 치수가 정해져 있으므로 가장 먼저 구하고, 실제 치수를 측정해 도면과 비교하세요.</p>
+<div class="ctl"><button id="copy">구매 목록 복사</button><span id="cnt"></span></div><div id="plist"></div>
+<h3 style="margin-top:32px">필요한 공구와 재료</h3><p>톱이나 재단 서비스, 드릴과 4.5mm·6.5mm 날, 접시머리용 카운터싱크, 134mm 원을 자를 실톱(직소)이나 홀쏘, 쇠톱, 줄, 사포, 10mm 스패너, 드라이버, 가위, 자, 인두, 니퍼, 멀티미터. 재료는 양면테이프, 주석도금선, 실납, 수축 튜브, 나사못 3×14 2개와 3×10 2개, 5mm 나일론 스페이서 2개입니다.</p></div></section>
+
+<section class="band panel" id="build"><div class="in"><h2>틈을 막으며 조립하는 순서</h2>
+<p>공기는 저항이 작은 틈으로 먼저 흐릅니다. 개스킷이 필터의 위아래에 고르게 눌리는지 단계마다 확인합니다. 제어 기판은 <a href="#wiring">납땜 순서</a>에 따라 먼저 만들어 둡니다.</p>
+<p><a class="cta" href="game.html">3D 게임으로 먼저 조립해 보기</a></p>
+<ol class="steps">
+<li><div><h3>받침판과 기둥</h3><ul><li>합판 두 장을 겹쳐 고정하고 전산볼트 구멍 네 개를 한꺼번에 뚫습니다.</li><li>받침판의 아랫면에 고무 발을 나사로 고정합니다.</li><li>전산볼트를 세우고 받침판의 위아래를 와셔와 너트로 조입니다. 볼트의 끝은 받침판의 아랫면에서 9mm 나오게 맞춥니다.</li><li>윗판을 받칠 너트를 끼우고, 너트 위에 놓은 와셔의 윗면이 받침판에서 299mm가 되게 네 곳을 맞춥니다.</li><li>아래 개스킷을 가운데에 붙입니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 네 곳의 높이가 1mm 안에서 같아야 합니다. 볼트의 끝이 바닥에 닿지 않고, 받침판을 눌렀을 때 흔들리지 않아야 합니다.</p></div><figure data-mstep="0"></figure></li>
+<li><div><h3>윗판과 팬</h3><ul><li>윗판의 가운데에 지름 134mm 구멍을 뚫고 사포로 다듬습니다.</li><li>팬 고정 구멍의 아랫면에 접시머리 자리를 내고 M4×45 볼트를 아래에서 위로 넣습니다.</li><li>볼트 머리 위에 위 개스킷을 붙입니다.</li><li>팬을 놓고 보호망을 덮은 뒤 와셔와 너트로 조입니다. 팬 전선은 제어 상자 쪽으로 냅니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 볼트 머리가 판의 면보다 낮아야 합니다. 팬의 지지대(회전하지 않는 가는 살)가 위에 있는지 보고, 날개를 손으로 돌려 보호망과 윗판에 닿지 않는지 확인합니다.</p></div><figure data-mstep="1"></figure></li>
+<li><div><h3>제어 상자와 배선</h3><ul><li>스페이서를 끼워 제어 기판을 윗판에 고정합니다.</li><li>상자에 잭, 스위치, 조절기, LED를 고정하고 <a href="#wiring">배선도</a>대로 선을 납땜합니다. 단자마다 수축 튜브를 씌웁니다.</li><li>팬의 플러그를 J2에 꽂고, 전선을 상자의 홈에 맞춘 뒤 상자를 덮어 나사로 고정합니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 상자를 덮기 전에 어댑터를 꽂아 시험합니다. 스위치를 켜면 LED가 켜지고, 조절기를 시계 방향으로 돌리면 팬이 빨라집니다. J2의 2번과 1번 사이는 11~12V입니다. 얇은 휴지를 팬 위에 대면 위로 날려야 합니다. 시험이 끝나면 어댑터를 뽑습니다.</p></div><figure data-mstep="2"></figure></li>
+<li><div><h3>필터와 전원</h3><ul><li>윗판을 전산볼트에서 들어 올려 옆에 둡니다. 필터의 비닐 포장을 벗기고 아래 개스킷의 가운데에 세웁니다.</li><li>윗판을 다시 전산볼트에 끼워 내리고 와셔와 둥근머리 너트로 조입니다.</li><li>어댑터를 꽂고 벽에서 20cm 이상 떨어진 곳에 놓습니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 필터를 옆으로 밀어 움직이지 않아야 합니다. 최대 풍량에서 얇은 휴지 조각을 위아래 개스킷 둘레에 대어 봅니다. 휴지가 틈으로 빨려 들어가는 곳이 있으면 너트의 높이를 낮추거나 폼을 덧댑니다.</p></div><figure data-mstep="3"></figure></li>
+</ol></div></section>
+
+<section class="band" id="test"><div class="in"><h2>효과 측정: 농도의 감소 속도로 구하는 청정화 능력</h2>
+<p>청정화 능력(CADR)은 1시간에 깨끗하게 만드는 공기의 부피입니다. 먼지 농도 측정기로 공기청정기를 켰을 때와 껐을 때의 감소 속도를 비교하면 계산값이 맞는지 확인할 수 있습니다. 표시 단위가 µg/m³인 레이저 산란식 PM2.5 측정기를 씁니다.</p>
+<div class="two"><div><h3>측정 순서</h3><ol><li>창문과 문을 닫고 방의 가로, 세로, 높이로 부피를 구합니다. 큰 가구의 부피는 뺍니다.</li><li>공기청정기를 끈 채 농도를 1분마다 30분 동안 기록합니다.</li><li>창문을 열어 농도를 처음 수준으로 되돌리고 다시 닫습니다.</li><li>최대 풍량으로 켜고 같은 방법으로 30분 동안 기록합니다.</li><li>계속 켜 두고 농도가 더 내려가지 않을 때의 값을 바닥 농도로 기록합니다. 두 기록의 처음과 마지막 값을 함께 계산기에 넣습니다.</li></ol>
+<p class="note">바깥 공기가 나쁜 날 창문을 열었다 닫은 직후에 측정하면 먼지를 따로 만들지 않아도 됩니다. 양초나 향으로 연기를 만드는 방법은 화재와 연기 흡입의 위험이 있어 권하지 않습니다.</p>
+<h3 style="margin-top:20px">CO₂ 측정기의 활용</h3><p>필터는 CO₂를 줄이지 못하므로 <a href="../air-monitor/index.html">CO₂·온습도 측정기</a>의 값은 공기청정기를 켜도 변하지 않습니다. 이 성질을 이용해 환기량을 따로 구할 수 있습니다. 사람이 방에서 나간 뒤 CO₂가 바깥 농도를 향해 줄어드는 속도가 환기 횟수입니다.</p></div>
+<div><h3>측정값으로 청정화 능력 계산하기</h3><div class="calc"><label for="mV">방의 부피 (m³)<input type="number" id="mV" min="1" value="36"></label><label for="mB">켰을 때 바닥 농도 (µg/m³)<input type="number" id="mB" min="0" step=".1" value="5"></label><label for="m1">켰을 때 처음 농도<input type="number" id="m1" min="0" value="75"></label><label for="m2">켰을 때 마지막 농도<input type="number" id="m2" min="0" value="16"></label><label for="m3">껐을 때 처음 농도<input type="number" id="m3" min="0" value="75"></label><label for="m4">껐을 때 마지막 농도<input type="number" id="m4" min="0" value="57"></label><label for="mT">측정 시간 (분)<input type="number" id="mT" min="1" value="30"></label></div>
+<p class="big" id="mO" aria-live="polite" style="margin-top:14px"></p><p id="mS"></p><p class="note">처음의 숫자는 입력 방법을 보여 주는 예시이며 실제 측정값이 아닙니다.</p></div></div></div></section>
+
+<section class="band panel" id="fix"><div class="in"><h2>작동하지 않거나 효과가 작을 때</h2>
+<table class="stack"><thead><tr><th>증상</th><th>원인</th><th>해결</th></tr></thead><tbody>
+<tr><td>LED와 팬이 모두 꺼져 있음</td><td>극성이 반대인 어댑터, 끊어진 선, 작동한 퓨즈</td><td>잭의 +와 − 사이가 +12V인지 측정합니다. 퓨즈가 뜨거우면 전원을 끊고 합선된 곳을 찾은 뒤 식혀서 다시 켭니다.</td></tr>
+<tr><td>LED는 켜지는데 팬이 멈춰 있음</td><td>PWM 선이 접지에 붙음, 타이머의 방향</td><td>팬의 PWM 선만 빼 봅니다. 최대로 회전하면 팬은 정상입니다. 타이머의 홈 방향과 7번 핀의 연결을 확인합니다.</td></tr>
+<tr><td>항상 최대로 회전함</td><td>J2의 4번이 끊어짐, 타이머의 발진 정지</td><td>J2의 4번과 GND 사이의 전압을 측정합니다. 조절기를 돌리면 듀티에 비례해 변해야 합니다. 팬 안의 전압이 5V이면 약 1V에서 4.8V까지입니다. 변하지 않으면 C3과 D2, D3의 방향을 확인합니다.</td></tr>
+<tr><td>조절 방향이 반대임</td><td>조절기의 1번과 3번이 바뀜</td><td>전원을 끊고 보라색 선과 파란색 선을 서로 바꿉니다.</td></tr>
+<tr><td>팬에서 일정한 높은 소리가 남</td><td>낮은 PWM 주파수</td><td>C3의 표시가 392인지 확인합니다. 562나 103을 넣으면 주파수가 낮아져 귀에 들립니다.</td></tr>
+<tr><td>농도가 천천히 줄어듦</td><td>개스킷의 틈, 막힌 필터, 열린 창문, 넓은 방</td><td>휴지 조각으로 틈을 찾습니다. 프리필터의 먼지를 청소기로 빨아들이고, <a href="#why">계산기</a>로 방에 필요한 풍량을 확인합니다.</td></tr>
+<tr><td>윗판이 진동하는 소리</td><td>풀린 너트, 보호망의 접촉</td><td>팬 고정 볼트를 다시 조이고 보호망이 날개에 닿지 않는지 봅니다. 고무 와셔를 팬과 윗판 사이에 넣으면 진동이 줄어듭니다.</td></tr>
+</tbody></table>
+<h3 style="margin-top:28px">필터 교체</h3><p>하루 8시간 쓰면 6~12개월마다 바꿉니다. 여재가 회색으로 변하거나, 최대 풍량에서 팬 위의 바람이 새 필터일 때보다 뚜렷하게 약하면 먼저 바꿉니다. 어댑터를 뽑고 날개가 멈춘 뒤 둥근머리 너트 네 개를 풀어 윗판을 들어 올립니다. 여재를 물로 씻으면 정전기 성능이 떨어지므로 씻지 않습니다.</p></div></section>
+
+<section class="band" id="why"><div class="in"><h2>풍량, 필터의 저항, 농도의 계산</h2>
+<p>공기청정기의 성능은 필터의 효율과 풍량의 곱으로 정해집니다. 효율이 99.95%인 필터를 써도 풍량이 작으면 방 전체의 농도가 천천히 줄어듭니다. 여과의 원리는 <a href="../environment/index.html#filter">환경·에너지 기초의 여과 효율과 압력 손실</a>에 있습니다.</p>
+<h3 style="margin-top:28px">팬과 필터의 동작점</h3><p>팬은 풍량이 커질수록 만들 수 있는 압력이 작아지고, 필터는 풍량이 커질수록 압력 손실이 커집니다. 두 곡선이 만나는 점이 실제 풍량입니다. 조절기를 돌리고 필터의 막힘 정도를 바꿔 보세요.</p>
+<div class="lab"><svg id="ov" viewBox="0 0 560 380" role="img" aria-label="팬의 풍량-정압 곡선과 필터의 압력 손실 곡선"></svg><div><label for="oK">풍량 조절기 <b></b><input type="range" id="oK" min="0" max="100" step="5" value="100" data-u="%"></label><label for="oD">새 필터에 대한 저항의 비율 <b></b><input type="range" id="oD" min=".5" max="4" step=".1" value="1" data-u="배"></label><p class="big" id="oO" aria-live="polite"></p><p id="oS"></p></div></div>
+<h3 style="margin-top:32px">방에 필요한 풍량 계산하기</h3>
+<div class="lab"><div><div class="calc"><label for="cA">바닥 면적 (m²)<input type="number" id="cA" min="1" value="15"></label><label for="cH">천장 높이 (m)<input type="number" id="cH" min="1" step=".1" value="2.4"></label><label for="c0">처음 농도 (µg/m³)<input type="number" id="c0" min="1" value="75"></label><label for="cG">목표 농도 (µg/m³)<input type="number" id="cG" min="1" value="15"></label><label for="cM">목표 시간 (분)<input type="number" id="cM" min="1" value="30"></label><label for="cO">바깥 농도 (µg/m³)<input type="number" id="cO" min="0" value="35"></label><label for="cN">환기 횟수 (회/h)<input type="number" id="cN" min="0" step=".1" value="0.5"></label></div></div><div><p class="big" id="cR" aria-live="polite"></p><p id="cS"></p></div></div>
+<div class="two" style="margin-top:28px"><div><h3>농도의 변화식</h3><p>방의 먼지는 네 가지로 변합니다. 바깥에서 들어오는 양, 환기로 나가는 양, 바닥과 벽에 붙는 양, 필터가 제거하는 양입니다. 농도가 고르다고 보면 감소 속도 상수는 k = 환기 횟수 + 침착 속도 + CADR ÷ 부피입니다. 농도는 C = C<sub>끝</sub> + (C<sub>처음</sub> − C<sub>끝</sub>) × e<sup>−kt</sup>로 변합니다. C<sub>끝</sub>은 환기 횟수 × 바깥 농도 ÷ k입니다.</p></div>
+<div><h3>첫 화면의 조건과 검산</h3><p>천장 높이 2.4m, 환기 횟수 0.5회/h, 바깥 농도 35µg/m³, 침착 속도 0.3회/h로 계산했습니다. 침착 속도는 0.3~0.5µm 입자의 측정값입니다. 15m² 방에서 최대 풍량이면 k = 0.5 + 0.3 + 115 ÷ 36 = 4.0회/h입니다. <span id="vS"></span></p></div>
+<div><h3>적용면적</h3><p>한국공기청정협회의 단체표준은 1시간에 1회 환기하는 방에서 10분 만에 농도를 50%로 낮출 수 있는 면적을 적용면적으로 정합니다. 천장 높이가 2.4m일 때 적용면적(m²) = 7.92 × CADR(m³/min)입니다. 이 설계는 최대 <span id="aS"></span>입니다. 표준 시험을 거친 값이 아니므로 시판 제품과 비교할 때는 참고로만 쓰세요.</p></div>
+<div><h3>통과한 공기의 90%로 계산한 이유</h3><p>H13은 가장 잡기 어려운 크기의 입자를 99.95% 이상 거르는 등급입니다. 실제 제품에서는 개스킷의 틈으로 새는 공기와, 나온 공기를 바로 다시 빨아들이는 비율 때문에 효과가 줄어듭니다. 이 손실을 합쳐 10%로 가정했습니다.</p></div>
+<div><h3>필터 저항의 가정</h3><p>이 필터의 압력 손실은 공개된 자료를 찾지 못했습니다. 필터 세 겹을 쓰는 가정용 공기청정기의 측정값은 173m³/h에서 24Pa, 635m³/h에서 93Pa이었습니다. 1m³/h마다 약 0.14~0.15Pa이므로 0.145Pa로 정했습니다. 실제 저항이 절반이면 CADR은 약 141m³/h, 2배이면 약 82m³/h가 됩니다.</p></div>
+<div><h3>팬의 선정</h3><p>컴퓨터용 팬은 최대 풍량보다 정압을 먼저 비교합니다. 최대 풍량은 저항이 없을 때의 값입니다. 정압이 2.4mmH₂O인 일반형 140mm 팬은 필터를 붙이면 풍량이 크게 줄어듭니다. 이 설계는 정압이 5.2mmH₂O인 팬을 골랐습니다. 회전수를 절반으로 줄이면 풍량은 약 절반, 정압은 약 4분의 1, 공기에 전달하는 동력은 약 8분의 1이 됩니다. 이 관계를 팬의 상사 법칙이라고 합니다. 소비 전력에는 모터와 회로의 손실이 더해져 이 팬에서는 약 5분의 1로 줄어듭니다.</p></div>
+<div><h3>전기 요금</h3><p id="eS"></p></div>
+<div><h3>팬을 위에 두는 구조</h3><p>팬이 필터 안쪽의 공기를 위로 빼내면 안쪽의 압력이 방보다 낮아집니다. 방의 공기는 필터의 옆면 전체로 들어옵니다. 굵은 먼지는 바깥의 프리필터에 쌓여 청소기로 제거할 수 있습니다. 위로 나온 바람은 천장을 따라 퍼지므로 방의 공기가 고르게 섞입니다.</p></div></div>
+<h3 style="margin-top:40px">참고 자료</h3><ul>
+<li><a href="https://www.1foteam.com/ressources/site/document/product/fiche-technique-pour-arctic-p14-pro_14527.pdf">ARCTIC P14 Pro 데이터시트</a>: 치수, 풍량-정압 곡선, 핀 배치 (PDF)</li>
+<li><a href="https://support.arctic.de/products/p14-pro/techdocs/P14%20Pro%20Series_PWM%20curve.pdf">ARCTIC P14 Pro의 PWM 시험 성적</a>: 듀티와 전압에 따른 회전수와 소비 전력 (PDF)</li>
+<li><a href="https://support.arctic.de/products/p14-max/techdocs/140mm_fan-Mounting_hole_pattern.pdf">ARCTIC 140mm 팬의 고정 구멍 도면</a>: 구멍 간격 (PDF)</li>
+<li><a href="https://www.glkinst.com/cables/cable_pics/4_Wire_PWM_Spec.pdf">Intel 4-Wire PWM Controlled Fans Specification</a>: PWM 주파수와 신호 전압 (PDF)</li>
+<li><a href="https://www.ti.com/lit/ds/symlink/tlc555.pdf">TI TLC555 데이터시트</a>: 핀 배치, 최대 정격, 출력 특성 (PDF)</li>
+<li><a href="https://www.vishay.com/docs/88525/1n5817.pdf">Vishay 1N5819 데이터시트</a>: 순방향 전압과 역전압 (PDF)</li>
+<li><a href="https://sameskydevices.com/product/resource/pj-005a.pdf">Same Sky PJ-005A 도면</a>: 패널 고정형 전원 잭의 치수 (PDF)</li>
+<li><a href="https://koreascience.kr/article/JAKO201723839836912.pdf">2003년부터 2015년까지 CA 인증 공기청정기의 성능 시험 결과 분석</a>: 청정화 능력 시험과 적용면적 식 (PDF)</li>
+<li><a href="https://digital.lib.washington.edu/researchworks/items/1fb964f5-b848-4f85-8b2b-7df4122b0f25/full">Huang, Using Sensors to Investigate the Effectiveness of Portable Air Filtration (워싱턴대학교 박사 논문, 2024)</a>: 가정용 공기청정기의 풍량과 필터 압력 손실 측정값, 표 S2와 S3</li>
+<li><a href="https://nvlpubs.nist.gov/nistpubs/Legacy/IR/nistir7068.pdf">NIST NISTIR 7068</a>: 입자의 크기에 따른 실내 침착 속도 측정값 (PDF)</li>
+<li><a href="https://www.epa.gov/indoor-air-quality-iaq/guide-air-cleaners-home">미국 EPA, Guide to Air Cleaners in the Home</a>: 공기청정기의 선택과 한계</li>
+<li><a href="../environment/index.html">환경·에너지 기초</a>: 여과, 태양광, 열 손실, 물의 흐름</li></ul></div></section>
+</main>
+<footer class="band sign"><div class="in"><p style="margin:0"><a href="../index.html">다른 설계도 보기</a></p></div></footer>
+<script src="../assets/vendor/three.min.js"></script><script src="../assets/vendor/OrbitControls.js"></script>
+<script src="../assets/diagram.js"></script><script src="../assets/viewer3d.js"></script><script src="../assets/mech3d.js"></script><script src="../assets/mechdraw.js"></script>
+<script src="data.js"></script><script src="sim.js"></script><script src="circuit.js"></script><script src="model.js"></script><script src="page.js"></script>
+<script src="../assets/blueprints.js"></script><script src="../assets/nav.js"></script></body></html>

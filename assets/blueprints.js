@@ -59,6 +59,13 @@ const BASICS = [
     desc: "소리의 크기와 음속, 정재파, 줄과 관의 공명, 헬름홀츠 공명기, 음높이와 맥놀이, 흡음과 차음을 직접 조작하고 소리로 들으며 익힙니다.",
   },
   // 환경·에너지
+  {
+    path: "environment/index.html",
+    title: "환경·에너지 기초",
+    field: "환경·에너지",
+    small: "여과, 태양광 충전, 열 손실, 물의 흐름",
+    desc: "여과 효율과 압력 손실, 태양광 발전과 배터리 충전, 전도·대류·복사에 의한 열 손실, 물의 흐름과 수위 제어를 직접 조작하며 익힙니다.",
+  },
 ];
 
 // 제품. field는 FIELDS 가운데 하나다. 같은 분야의 제품을 이어서 둔다.
@@ -371,4 +378,16 @@ const BLUEPRINTS = [
     chips: "PVC관 8개, 마개, 고정대",
   },
   // ── 환경·에너지 ──
+  {
+    path: "air-purifier/index.html",
+    game: "air-purifier/game.html",
+    cover: "air-purifier/cover.svg",
+    title: "공기청정기",
+    field: "환경·에너지",
+    category: "공기",
+    summary: "원통형 H13 필터에 140mm 팬을 얹은 공기청정기. 방의 크기와 풍량에 따라 먼지 농도가 줄어드는 시간을 계산합니다.",
+    level: "초급. 합판 가공과 납땜, 3D 프린터 필요",
+    power: "직류 전원 어댑터 (12V 2A)",
+    chips: "H13 필터, 140mm 팬, TLC555",
+  },
 ];

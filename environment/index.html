@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>환경·에너지 기초</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="여과 효율과 압력 손실, 태양광 발전과 배터리 충전, 전도·대류·복사에 의한 열 손실, 물의 흐름과 수위 제어를 직접 조작하며 익힙니다.">
+<link rel="canonical" href="https://benelog.github.io/maker-blueprints/environment/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="공작 설계도">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="환경·에너지 기초">
+<meta property="og:description" content="여과 효율과 압력 손실, 태양광 발전과 배터리 충전, 전도·대류·복사에 의한 열 손실, 물의 흐름과 수위 제어를 직접 조작하며 익힙니다.">
+<meta property="og:url" content="https://benelog.github.io/maker-blueprints/environment/">
+<meta property="og:image" content="https://benelog.github.io/maker-blueprints/environment/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="환경·에너지 기초 그림">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css"><style>
+.used{color:var(--soft);margin-top:22px}.lab label b{float:right}.lab label:has([type=checkbox]){display:flex;gap:10px;align-items:center;min-height:44px}
+</style></head><body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="sitebar"><a class="home" href="../index.html">공작<span> 설계도</span></a><nav aria-label="사이트"><a data-menu href="../index.html#blueprints">설계도</a><a data-menu="basics" href="../basics/index.html">공통 기초</a><a href="../design/index.html">설계 방법</a></nav></header>
+<div class="band sign top"><div class="in">
+<div class="hero"><div><h1>환경·에너지 기초</h1><p>공기를 거르고, 햇빛으로 전기를 만들고, 열과 물의 흐름을 조절하는 원리를 모았습니다. 시각과 구름의 양을 바꿔 태양전지의 발전량과 집에서 빠져나가는 열을 비교해 보세요.</p>
+<div class="ctl"><label for="hH">시각<input type="range" id="hH" min="0" max="24" step=".5" value="11"></label><output id="hHo" for="hH"></output></div>
+<div class="ctl"><label for="hN">구름의 양<input type="range" id="hN" min="0" max="100" step="10" value="10"></label><output id="hNo" for="hN"></output></div>
+<div class="ctl"><label for="hI">벽의 단열재<input type="range" id="hI" min="0" max="200" step="10" value="50"></label><output id="hIo" for="hI"></output></div>
+<p id="hsay" class="note" style="color:inherit;margin-top:8px" aria-live="polite"></p></div>
+<svg id="hs" viewBox="0 0 640 400" role="img" aria-label="지붕의 태양전지가 배터리를 충전하고 벽으로 열이 빠져나가는 집"></svg></div></div></div>
+<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#filter">여과와 압력 손실</a><a href="#solar">태양광 발전과 충전</a><a href="#heat">열 손실</a><a href="#water">물의 흐름과 제어</a></div></nav>
+<main id="main" tabindex="-1">
+
+<section class="band" id="filter"><div class="in"><h2>여과 효율과 압력 손실: 섬유 여과지의 두 성질</h2>
+<p>공기 필터의 여과지는 가는 섬유가 엉킨 층입니다. 여과 효율은 들어온 입자 가운데 걸러진 비율입니다. 압력 손실은 여과지를 지나며 낮아진 압력이고, 팬이 이 압력을 만들어야 공기가 흐릅니다. 섬유를 가늘게 하거나 여과지를 두껍게 하면 효율과 압력 손실이 함께 커집니다.</p>
+<div class="lab"><svg id="fv" viewBox="0 0 560 360" role="img" aria-label="입자의 크기에 따른 여과 효율 곡선"></svg><div><label for="fD">섬유의 지름 <b></b><input type="range" id="fD" min=".5" max="10" step=".1" value="2" data-u="µm"></label><label for="fT">여과지의 두께 <b></b><input type="range" id="fT" min=".1" max="1" step=".05" value=".4" data-u="mm"></label><label for="fU">면속도 <b></b><input type="range" id="fU" min="1" max="20" step=".5" value="5" data-u="cm/s"></label><p class="big" id="ft" aria-live="polite"></p><p id="fd"></p></div></div>
+<p class="note">면속도는 풍량 ÷ 여과지의 넓이입니다. 섬유가 차지하는 부피의 비율은 8%로 두었습니다. 정전기를 띠지 않은 여과지를 계산한 값입니다. 정전기를 띤 여과지는 같은 압력 손실에서 효율이 더 높습니다.</p>
+<h3 style="margin-top:28px">여과지의 넓이와 풍량</h3><p>같은 여과지라도 주름을 많이 접어 넓이를 늘리면 면속도와 압력 손실이 작아집니다. 위에서 정한 여과지에 <a href="../air-purifier/index.html">공기청정기</a>의 140mm 팬을 붙였을 때의 풍량을 계산합니다. 넓이를 바꿔 청정화 능력을 비교하세요.</p>
+<div class="lab"><svg id="av" viewBox="0 0 560 340" role="img" aria-label="팬의 곡선과 여과지의 압력 손실 직선"></svg><div><label for="aS">여과지를 펼친 넓이 <b></b><input type="range" id="aS" min=".1" max="4" step=".1" value="1" data-u="m²"></label><p class="big" id="at" aria-live="polite"></p><p id="ad"></p></div></div>
+<div class="cols" style="margin-top:22px"><div><h3>입자를 잡는 세 가지 작용</h3><p>아주 작은 입자는 공기 분자와 부딪혀 불규칙하게 움직이다가 섬유에 닿습니다. 이것이 확산입니다. 큰 입자는 공기를 따라가다가 섬유의 표면에 스치거나(차단), 공기가 휠 때 곧게 나아가 부딪힙니다(관성 충돌). 닿은 입자는 분자 사이의 인력으로 붙습니다.</p></div>
+<div><h3>가장 잡기 어려운 크기</h3><p>지름 0.1~0.4µm 부근에서는 세 작용이 모두 약해 효율이 가장 낮습니다. 필터의 등급은 이 크기에서 시험합니다. H13은 가장 낮은 효율이 99.95% 이상이라는 뜻입니다. 섬유 사이의 틈보다 훨씬 작은 입자도 걸러집니다.</p></div>
+<div><h3>효율과 풍량의 곱</h3><p>방의 공기를 정화하는 능력은 효율 × 풍량입니다. 공기가 여러 번 통과하므로 효율이 80%인 필터가 풍량을 2배로 만들 수 있다면 99.95%인 필터보다 방을 빨리 정화합니다. 한 번에 모두 걸러야 하는 마스크에는 효율이 높은 여과지를 씁니다.</p></div>
+<div><h3>틈으로 새는 공기</h3><p>틈의 저항은 여과지보다 훨씬 작습니다. 압력 차이가 20Pa이면 틈을 지나는 공기의 속도는 약 √(2 × 20 ÷ 1.2) = 5.8m/s입니다. 유량 계수를 0.6으로 보면 길이 60cm, 폭 1mm인 틈으로 1시간에 약 7.5m³가 여과되지 않고 지나갑니다.</p></div></div>
+<details><summary>풍량이 120m³/h이고 여과지의 넓이가 1.5m²이면 면속도는?</summary><p>120 ÷ 3600 ÷ 1.5 = 0.0222m/s, 약 2.2cm/s입니다. 넓이를 2배로 하면 면속도와 압력 손실이 절반이 됩니다. 이 범위에서는 공기가 층류로 흐르므로 압력 손실이 면속도에 비례합니다.</p></details>
+<p class="used">쓰인 곳: <a href="../air-purifier/index.html#why">공기청정기의 팬과 필터</a></p></div></section>
+
+<section class="band panel" id="solar"><div class="in"><h2>태양광 발전과 충전: 전압에 따라 달라지는 출력</h2>
+<p>태양전지는 빛의 세기에 비례하는 전류를 만듭니다. 전압을 높여 가면 전류가 거의 일정하다가 어느 전압부터 급히 줄어듭니다. 전압 × 전류가 가장 큰 점이 최대 출력점입니다. 아래는 셀 36개를 직렬로 이은 10W급 패널입니다. 연결한 배터리의 전압을 바꿔 출력을 비교하세요.</p>
+<div class="lab"><svg id="sv" viewBox="0 0 560 380" role="img" aria-label="태양전지의 전류-전압 곡선과 출력 곡선"></svg><div><label for="sG">패널 면의 일사량 <b></b><input type="range" id="sG" min="50" max="1000" step="50" value="800" data-u="W/m²"></label><label for="sT">기온 <b></b><input type="range" id="sT" min="-10" max="40" value="20" data-u="℃"></label><label for="sV">배터리의 전압 <b></b><input type="range" id="sV" min="0" max="22" step=".1" value="12.8" data-u="V"></label><p class="big" id="st" aria-live="polite"></p><p id="sd"></p></div></div>
+<p class="note">일사량은 1m²에 도달하는 햇빛의 동력입니다. 셀의 온도는 기온보다 일사량 800W/m²마다 25℃ 높다고 계산했습니다. 패널의 정격 출력은 일사량 1000W/m², 셀 온도 25℃에서 측정한 값입니다.</p>
+<h3 style="margin-top:28px">패널과 배터리의 크기 정하기</h3><p>날씨가 다른 14일 동안 배터리의 잔량을 계산합니다. 흐린 날이 이어져도 잔량이 20% 아래로 내려가지 않는 조합을 찾아보세요.</p>
+<div class="lab"><svg id="bv" viewBox="0 0 560 340" role="img" aria-label="14일 동안의 일사량과 배터리 잔량"></svg><div><label for="bP">패널의 정격 출력 <b></b><input type="range" id="bP" min="5" max="100" step="5" value="20" data-u="W"></label><label for="bC">배터리의 용량 <b></b><input type="range" id="bC" min="20" max="400" step="10" value="100" data-u="Wh"></label><label for="bL">하루 사용량 <b></b><input type="range" id="bL" min="5" max="150" step="5" value="40" data-u="Wh"></label><p class="big" id="bt" aria-live="polite"></p><p id="bd"></p></div></div>
+<p class="note">일사량은 계산을 위해 정한 예시이며 14일 평균은 하루 3.6kWh/m²입니다. 배선, 충전 회로, 배터리의 손실을 합쳐 발전량의 70%만 쓸 수 있다고 가정했습니다. 서울의 수평면 일사량은 연평균 하루 3.9kWh/m², 12월 2.1kWh/m², 5월 5.6kWh/m²입니다.</p>
+<div class="cols" style="margin-top:22px"><div><h3>충전 방식: PWM과 MPPT</h3><p>PWM 충전 제어기는 패널을 배터리에 바로 연결했다가 끊기를 반복합니다. 패널의 전압이 배터리의 전압으로 끌려 내려가므로 최대 출력을 쓰지 못합니다. MPPT 제어기는 패널의 전압을 최대 출력점에 유지하고 남는 전압을 전류로 변환합니다.</p></div>
+<div><h3>기울기와 그늘</h3><p>빛이 비스듬히 들어오면 받는 동력이 입사각의 코사인에 비례해 줄어듭니다. 60°이면 절반입니다. 우리나라에서 일 년 내내 고정하는 패널은 남쪽으로 30~35° 기울입니다. 셀은 직렬이므로 셀 하나만 그늘져도 전체의 전류가 크게 줄어듭니다.</p></div>
+<div><h3>리튬 배터리의 충전</h3><p>일정한 전류로 충전하다가 정해진 전압(리튬 이온 셀은 보통 4.2V, 인산철 셀은 3.65V)에 이르면 전압을 유지하며 전류를 줄입니다. 패널을 셀에 바로 연결하지 말고, 배터리의 종류에 맞는 충전 제어기와 보호 회로를 씁니다. 0℃ 아래에서는 충전하지 않습니다.</p></div>
+<div><h3>배선의 안전</h3><p>패널은 햇빛이 있는 동안 전압을 끊을 수 없습니다. 연결할 때는 불투명한 천으로 덮고, 제어기에 배터리를 먼저 연결한 뒤 패널을 연결합니다. 배터리의 + 단자 가까이에 퓨즈를 넣습니다. 부풀거나 눌린 리튬 배터리는 쓰지 않습니다.</p></div></div>
+<details><summary>하루 40Wh를 쓰는 장치를 흐린 날 사흘 동안 작동시키려면 배터리는 얼마나 필요할까?</summary><p>40 × 3 = 120Wh이고, 잔량을 20% 남기려면 120 ÷ 0.8 = 150Wh입니다. 12.8V 배터리로는 150 ÷ 12.8 = 약 12Ah입니다. 일사량이 하루 2.1kWh/m²인 달에 하루치를 채우려면 패널은 40 ÷ (2.1 × 0.7) = 약 27W가 필요합니다.</p></details>
+<p class="used">관련 내용: <a href="../wind-turbine/index.html">소형 풍력 발전기</a>의 발전과 정류, <a href="../basics/index.html">전자 기초</a>의 전압과 전류</p></div></section>
+
+<section class="band" id="heat"><div class="in"><h2>전도, 대류, 복사에 의한 열 손실</h2>
+<p>열은 온도가 높은 곳에서 낮은 곳으로 이동합니다. 전도는 물체 안에서 분자의 진동과 전자를 통해, 대류는 움직이는 공기나 물과 함께, 복사는 적외선으로 열이 이동하는 현상입니다. 뜨거운 물 0.79kg이 든 지름 10cm, 높이 10cm의 용기에서 열이 빠져나가는 경로를 비교하세요.</p>
+<div class="lab"><svg id="kv" viewBox="0 0 560 400" role="img" aria-label="용기의 열 손실 경로와 물의 온도 변화"></svg><div><label for="kT">스티로폼 단열재의 두께 <b></b><input type="range" id="kT" min="0" max="50" step="1" value="0" data-u="mm"></label><label for="kV">바람의 속도 <b></b><input type="range" id="kV" min="0" max="8" step=".5" value="0" data-u="m/s"></label><label for="kA">기온 <b></b><input type="range" id="kA" min="-10" max="35" value="20" data-u="℃"></label><label for="kE">바깥 표면<select id="kE"><option value="0.9">페인트나 종이 (방사율 0.9)</option><option value="0.05">광택 알루미늄 포일 (방사율 0.05)</option></select></label><p class="big" id="kt" aria-live="polite"></p><p id="kd"></p></div></div>
+<p class="note">물의 온도가 90℃일 때의 열 손실과, 그 뒤 2시간 동안의 온도 변화입니다. 뚜껑을 덮어 증발은 없고, 용기 벽의 저항은 무시했습니다. 위, 아래, 옆면의 조건이 같다고 가정했습니다. 90℃의 물은 화상을 일으키므로 실제로 측정할 때는 어른과 함께 하고 용기를 넘어지지 않게 둡니다.</p>
+<div class="cols" style="margin-top:22px"><div><h3>전도와 단열재</h3><p>판을 지나는 열은 열전도율 × 넓이 × 온도 차이 ÷ 두께입니다. 열전도율은 구리 약 400, 유리 약 1, 나무 약 0.15, 스티로폼 약 0.035W/(m·K)입니다. 단열재는 대부분 갇힌 공기입니다. 공기는 열을 잘 전달하지 않고, 작은 칸에 갇히면 순환하지도 못합니다.</p></div>
+<div><h3>대류와 바람</h3><p>표면에서 빠져나가는 열은 대류 열전달 계수 × 넓이 × 온도 차이입니다. 이 계수는 바람이 없는 공기에서 약 3~10W/(m²·K)이고, 바람이 불면 수십까지 커집니다. 바람막이를 세우거나 유리를 덮으면 대류를 줄일 수 있습니다.</p></div>
+<div><h3>복사와 방사율</h3><p>표면은 방사율 × 5.67×10⁻⁸ × 넓이 × (절대 온도)⁴의 동력을 내보냅니다. 방사율은 0에서 1 사이의 값입니다. 페인트와 종이는 색에 관계없이 약 0.9이고, 광택이 있는 금속은 0.1보다 작습니다. 보온병은 안쪽 면을 은도금해 복사를 줄입니다.</p></div>
+<div><h3>열저항의 합</h3><p>열이 단열재와 공기를 차례로 지나면 저항이 더해집니다. 단열재를 처음 1cm 붙일 때 효과가 가장 크고, 두께를 더할수록 줄어드는 양이 작아집니다. 단열재가 있으면 바깥 면의 온도가 낮아져 바람과 표면 색의 영향도 작아집니다.</p></div>
+<div><h3>벽의 열관류율</h3><p>열관류율 U는 벽 1m²에서 온도 차이 1℃마다 빠져나가는 열입니다. 벽을 지나는 열은 U × 넓이 × 온도 차이입니다. U가 0.5W/(m²·K)인 벽 50m²에서 안팎의 온도 차이가 20℃이면 500W가 빠져나갑니다.</p></div>
+<div><h3>햇빛을 모으는 장치의 안전</h3><p>반사판으로 햇빛을 모으는 태양열 조리기는 초점에서 눈의 망막을 손상시키고 종이를 태울 수 있습니다. 차광 안경을 쓰고, 반사판을 들여다보지 않으며, 방향을 맞추는 동안 반사판을 천으로 덮습니다. 쓰지 않을 때도 덮어 두어 화재를 막습니다.</p></div></div>
+<details><summary>넓이 0.047m², 두께 10mm인 스티로폼의 안쪽이 90℃, 바깥쪽이 40℃이면 열 손실은?</summary><p>0.035 × 0.047 × 50 ÷ 0.01 = 약 8.2W입니다. 실험의 값과 다른 까닭은 바깥 면의 온도가 공기와의 평형으로 정해지고, 단열재를 붙이면 바깥 면의 넓이가 커지기 때문입니다.</p></details>
+<p class="used">쓰인 곳: <a href="../stirling-engine/index.html">스털링 엔진</a>의 가열판과 냉각판. 관련 내용: <a href="../mechanics/index.html">기계 기초의 열과 유체</a></p></div></section>
+
+<section class="band panel" id="water"><div class="in"><h2>물의 흐름과 제어: 관의 저항과 수위 조절</h2>
+<p>높은 수조의 물은 수면과 출구의 높이 차이만큼 에너지를 가집니다. 이 높이를 수두라고 합니다. 수두는 관 벽의 마찰, 입구에서 생기는 소용돌이, 나오는 물의 속도로 나뉩니다. 관의 굵기와 길이를 바꿔 유량을 비교하세요.</p>
+<div class="lab"><svg id="wv" viewBox="0 0 560 360" role="img" aria-label="수조에서 관을 지나 나오는 물과 수두의 분배"></svg><div><label for="wH">수면과 출구의 높이 차이 <b></b><input type="range" id="wH" min=".1" max="3" step=".1" value="1" data-u="m"></label><label for="wD">관의 안지름 <b></b><input type="range" id="wD" min="2" max="20" value="8" data-u="mm"></label><label for="wL">관의 길이 <b></b><input type="range" id="wL" min=".5" max="20" step=".5" value="5" data-u="m"></label><p class="big" id="wt" aria-live="polite"></p><p id="wd"></p></div></div>
+<p class="note">안쪽이 매끄러운 플라스틱 관과 20℃의 물입니다. 꺾이는 곳, 밸브, 필터의 손실은 넣지 않았습니다. 레이놀즈 수는 관성과 점성의 비율이며, 약 2,300보다 작으면 층류, 4,000보다 크면 난류입니다. 그 사이의 유량은 어림값입니다.</p>
+<h3 style="margin-top:28px">수위 센서로 펌프를 켜고 끄기</h3><p>물이 일정하게 빠져나가는 60L 물통에 펌프로 물을 채웁니다. 낮은 수위에서 켜고 높은 수위에서 끕니다. 두 수위의 간격을 바꿔 펌프가 켜지는 횟수를 비교하세요.</p>
+<div class="lab"><svg id="lv" viewBox="0 0 560 350" role="img" aria-label="시간에 따른 물통의 수위와 펌프의 작동"></svg><div><label for="lM">가운데 수위 <b></b><input type="range" id="lM" min="15" max="45" value="30" data-u="L"></label><label for="lG">켜는 수위와 끄는 수위의 간격 <b></b><input type="range" id="lG" min="1" max="24" value="12" data-u="L"></label><label for="lP">펌프의 유량 <b></b><input type="range" id="lP" min="1" max="12" step=".5" value="6" data-u="L/분"></label><label for="lU">사용량 <b></b><input type="range" id="lU" min=".5" max="8" step=".5" value="2" data-u="L/분"></label><label for="lF"><input type="checkbox" id="lF">위쪽 센서가 고장 남</label><p class="big" id="lt" aria-live="polite"></p><p id="ld"></p></div></div>
+<div class="cols" style="margin-top:22px"><div><h3>관의 굵기와 유량</h3><p>층류에서는 유량이 안지름의 네제곱에 비례합니다. 난류에서도 약 2.6제곱에 비례하므로 안지름을 2배로 하면 유량이 약 6배가 됩니다. 물이 적게 나오면 펌프를 바꾸기 전에 관의 굵기와 꺾인 곳을 먼저 확인합니다.</p></div>
+<div><h3>펌프의 양정</h3><p>양정은 펌프가 물을 올릴 수 있는 높이입니다. 표시된 최대 양정에서는 유량이 0이고, 최대 유량은 높이 차이가 0일 때의 값입니다. 필요한 높이와 관의 손실을 더한 수두에서 유량을 읽어야 합니다. 팬의 풍량-정압 곡선을 읽는 방법과 같습니다.</p></div>
+<div><h3>켜는 값과 끄는 값의 간격</h3><p>켜는 수위와 끄는 수위가 같으면 물결만 일어도 펌프가 켜지고 꺼지기를 반복합니다. 두 값 사이에 간격을 두는 방법을 히스테리시스라고 합니다. 모터는 켜질 때 큰 전류가 흐르므로 켜지는 횟수를 줄이면 수명이 길어집니다. 다른 제어 방법은 <a href="../control/index.html">제어 기초</a>에서 다룹니다.</p></div>
+<div><h3>화분의 물 주기</h3><p>흙은 물을 준 뒤 습도가 퍼지는 데 몇 분이 걸립니다. 센서의 값이 오를 때까지 계속 물을 주면 넘칩니다. 정해진 양을 준 뒤 10분 이상 기다렸다가 다시 측정합니다. 하루에 줄 수 있는 최대량도 제한합니다.</p></div>
+<div><h3>누수와 사이펀</h3><p>수면보다 낮은 곳에 관의 끝이 있으면 펌프를 꺼도 물이 계속 흐릅니다. 이것이 사이펀입니다. 관의 끝을 수면보다 높게 두거나 공기 구멍이 있는 밸브를 넣어 막습니다. 물통 아래에 받침 그릇을 두고, 센서가 고장 나도 넘치지 않게 최대 작동 시간을 정합니다.</p></div>
+<div><h3>물 가까이의 전기</h3><p>펌프와 센서에는 12V 이하의 직류를 씁니다. 220V 어댑터와 멀티탭은 물통보다 높고 물이 튀지 않는 곳에 두고, 전선은 콘센트보다 아래로 늘어뜨렸다가 올려 물방울이 콘센트로 흐르지 않게 합니다. 누전 차단기가 있는 콘센트를 씁니다.</p></div></div>
+<details><summary>펌프가 6L/분, 사용량이 2L/분, 두 수위의 간격이 12L이면 펌프는 몇 분마다 켜질까?</summary><p>채우는 시간은 12 ÷ (6 − 2) = 3분, 비는 시간은 12 ÷ 2 = 6분입니다. 9분마다 한 번 켜집니다. 간격을 1L로 줄이면 45초마다 켜집니다.</p></details>
+<p class="used">관련 내용: <a href="../hydraulic-arm/index.html">주사기 유압 로봇 팔</a>의 압력과 피스톤</p>
+<h3 style="margin-top:32px">참고 자료</h3><ul>
+<li><a href="https://www.epa.gov/indoor-air-quality-iaq/what-hepa-filter">미국 EPA, What is a HEPA filter?</a>: 가장 잡기 어려운 입자의 크기와 등급</li>
+<li><a href="https://en.wikipedia.org/wiki/HEPA">위키백과 HEPA</a>: 확산, 차단, 관성 충돌과 EN 1822 등급</li>
+<li><a href="https://www.pveducation.org/pvcdrom/solar-cell-operation/iv-curve">PVEducation, IV Curve</a>: 태양전지의 전류-전압 곡선</li>
+<li><a href="https://www.pveducation.org/pvcdrom/properties-of-sunlight/air-mass">PVEducation, Air Mass</a>: 태양의 고도와 일사량의 식</li>
+<li><a href="https://power.larc.nasa.gov/">NASA POWER</a>: 지역별 일사량. 서울의 값은 2001~2025년 평균</li>
+<li><a href="https://www.engineeringtoolbox.com/thermal-conductivity-d_429.html">Engineering ToolBox, Thermal Conductivity</a>: 재료의 열전도율</li>
+<li><a href="https://www.engineeringtoolbox.com/convective-heat-transfer-d_430.html">Engineering ToolBox, Convective Heat Transfer</a>: 대류 열전달 계수의 범위</li>
+<li><a href="https://www.engineeringtoolbox.com/emissivity-coefficients-d_447.html">Engineering ToolBox, Emissivity Coefficients</a>: 표면의 방사율</li>
+<li><a href="https://www.engineeringtoolbox.com/colebrook-equation-d_1031.html">Engineering ToolBox, Colebrook Equation</a>: 관 마찰 계수와 거칠기</li></ul>
+<p style="margin-top:28px"><a class="cta" href="../air-purifier/index.html">공기청정기 설계도 보기</a></p></div></section>
+</main>
+<footer class="band sign"><div class="in"><p style="margin:0"><a href="../index.html">설계도 목록으로</a></p></div></footer>
+<script src="../assets/diagram.js"></script><script src="../air-purifier/sim.js"></script><script src="calc.js"></script><script src="environment.js"></script>
+<script src="../assets/blueprints.js"></script><script src="../assets/nav.js"></script></body></html>
