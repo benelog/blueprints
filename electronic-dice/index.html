@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>전자 주사위 만들기</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="버튼을 떼는 순간의 카운터 값을 눈으로 표시하는 주사위. 클록, 카운터, 디코딩을 차례로 만듭니다.">
+<link rel="canonical" href="https://benelog.github.io/maker-blueprints/electronic-dice/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="공작 설계도">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="전자 주사위 만들기">
+<meta property="og:description" content="버튼을 떼는 순간의 카운터 값을 눈으로 표시하는 주사위. 클록, 카운터, 디코딩을 차례로 만듭니다.">
+<meta property="og:url" content="https://benelog.github.io/maker-blueprints/electronic-dice/">
+<meta property="og:image" content="https://benelog.github.io/maker-blueprints/electronic-dice/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="전자 주사위 그림">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>.sim{background:#fffdf4;border-radius:12px;color-scheme:light;--board:#fff;color:#17160f;padding:10px;overflow-x:auto}.sim svg{display:block;width:100%;height:auto}
+.keysrow{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.keysrow button{touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.tt{width:auto;min-width:min(100%,420px)}.tt th,.tt td{text-align:center;padding:5px 10px}.tt tr.now td{background:var(--sign);color:var(--onsign);font-weight:700}
+.calc label{display:block}.calc select{width:100%}.warn{border-left:6px solid var(--red);padding:4px 0 4px 16px;margin:20px 0}
+.steps details{margin-top:8px;padding:8px 0}</style></head><body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="sitebar"><a class="home" href="../index.html">공작<span> 설계도</span></a><nav aria-label="사이트"><a data-menu href="../index.html#blueprints">설계도</a><a data-menu="basics" href="../basics/index.html">공통 기초</a><a href="../design/index.html">설계 방법</a></nav></header>
+<div class="band sign top"><div class="in">
+<div class="hero"><div><h1>전자 주사위 만들기</h1>
+<p>버튼을 누르는 동안 카운터가 1~6을 1초에 약 240바퀴씩 반복하고, 떼는 순간의 값이 눈이 됩니다. 카운터의 상태를 게이트가 LED 일곱 개의 모양으로 바꿉니다. 굴려 보거나 클록을 한 번씩 넣어 보세요.</p>
+<div class="keysrow"><button id="roll">누르고 있다가 떼기</button><button id="one">클록 한 번</button><button id="zero">처음(눈 1)으로</button></div><p class="big" id="face" aria-live="polite"></p>
+<p id="say" class="note" style="color:inherit;margin-top:12px" aria-live="polite"></p></div>
+<div class="sim"><svg id="live" viewBox="0 0 670 430" role="group" aria-label="카운터와 디코딩 게이트의 논리 그림"></svg></div></div>
+</div></div>
+<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#before">시작 전 확인</a><a href="#schematic">회로도</a><a href="#board">배선도</a><a href="#view">3D 모습</a><a href="#parts">부품</a><a href="#build">조립</a><a href="#fix">문제 해결</a><a href="#why">원리</a><a class="out" href="game.html">3D 조립 게임</a></div></nav>
+<main id="main" tabindex="-1">
+<section class="band" id="before"><div class="in"><h2>클록, 카운터, 디코딩의 세 부분</h2>
+<div class="two"><div><p><strong>클록</strong>은 NE555가 만드는 반복 신호입니다. <strong>카운터</strong> CD4017은 클록이 한 번 들어올 때마다 HIGH인 출력을 다음 핀으로 옮깁니다. <strong>디코딩</strong>은 여섯 상태 가운데 지금 어느 것인지 읽어 켤 LED를 정하는 회로입니다.</p><p>세 부분을 차례로 만들며 하나씩 확인합니다.</p></div><div><p><strong>LED는 빨강을 쓰세요.</strong> 두 개를 직렬로 연결하므로 순방향 전압이 약 1.9V여야 5V에서 켜집니다. 파랑이나 흰색은 두 개의 합이 6V라 켜지지 않습니다.</p><p>부품 배치에 눈 9열, 카운터 8열, 트랜지스터 네 개와 다이오드가 필요해 30열에는 들어가지 않습니다. 63열인 830홀 브레드보드 한 장을 씁니다.</p></div></div>
+<div class="facts"><div><b>5V</b>USB 충전기, 약 25mA 이하</div><div><b>약 1,460Hz</b>클록 주파수</div><div><b>1~6</b>여섯 상태만 반복</div><div><b>프로그램 없음</b>컴퓨터가 필요 없습니다</div></div>
+<div class="warn"><p style="margin:0"><strong>안전</strong> 전원과 GND가 단락되면 USB 선과 점퍼선이 뜨거워집니다. USB를 꽂기 전에 멀티미터로 T+와 T− 사이가 단락되지 않았는지 확인하고, 뜨거워지거나 냄새가 나면 바로 뽑으세요. LED를 저항 없이 5V에 바로 연결하면 뜨거워지며 손상됩니다. CD4017은 정전기에 약하므로 핀을 만지기 전에 금속을 만져 방전하세요.</p></div>
+<p class="note">회로도, 연결 정보, 배선도를 프로그램으로 서로 대조했고 카운터의 상태 10개와 LED 7개의 진리표를 논리 시뮬레이션으로 확인했습니다. 계산과 시뮬레이션으로 검토했으며 실물을 제작해 시험하지는 않았습니다. 그래서 조립 순서마다 전압이나 LED를 확인하는 단계를 두었습니다.</p></div></section>
+
+<section class="band panel" id="schematic"><div class="in"><h2>회로도</h2>
+<p>왼쪽 위가 클록과 카운터, 오른쪽이 디코딩, 아래가 LED 네 묶음입니다. LED는 늘 함께 켜지는 것끼리 묶었습니다. Q1은 PNP라서 Q0이 LOW일 때 켜지고, Q2~Q4는 NPN이라서 입력이 HIGH일 때 켜집니다. 부품을 누르면 아래에 역할이 나오고, 배선도에서도 같은 부품이 표시됩니다. 점이 찍힌 교차점만 연결된 곳이고, 노란 이름표는 같은 이름끼리 연결된 곳입니다. 게이트 옆의 작은 숫자는 IC의 핀 번호입니다.</p>
+<div class="draw scroll" tabindex="0"><svg id="sch" viewBox="0 0 1330 960" role="group" aria-label="전자 주사위 회로도"></svg></div>
+<div class="pickbox" aria-live="polite"></div></div></section>
+
+<section class="band" id="board"><div class="in"><h2>브레드보드 배선도</h2>
+<p>63열(830홀) 브레드보드를 위에서 본 그림입니다. 왼쪽부터 클록(U1), 카운터(U2), 디코딩, 버튼, 주사위 눈입니다. 눈의 가운데 줄 LED 세 개는 가운데 홈을 건너 꽂습니다. 초록은 첫째 대각선, 보라는 둘째 대각선, 주황은 가운데 줄 양쪽, 청록은 가운데 LED의 배선입니다. 카운터에서 나오는 선의 색은 출력마다 다릅니다.</p>
+<div class="draw scroll" style="color-scheme:light" tabindex="0"><svg id="bb" style="min-width:1720px" viewBox="0 0 2033 560" role="group" aria-label="브레드보드 배선도"></svg></div>
+<p class="note">그림을 좌우로 밀어 전체를 볼 수 있습니다. 830홀 브레드보드는 위아래 긴 레일이 가운데에서 끊긴 제품이 많습니다. 끊긴 곳은 점퍼선으로 이으세요. 레일 구멍은 제품마다 위치가 조금 다르므로 같은 줄의 옆 구멍을 써도 됩니다.</p>
+<div class="two" style="margin-top:28px"><div><h3>부품별 꽂을 위치</h3><table><thead><tr><th>부품</th><th>구멍</th></tr></thead><tbody id="pos1"></tbody></table></div>
+<div><h3>점퍼선</h3><table><tbody id="pos2"></tbody></table><h3 style="margin-top:26px">기판 밖으로 나가는 선</h3><table><tbody id="pos3"></tbody></table></div></div>
+<p style="margin-top:24px"><strong>납땜으로 굳히려면</strong> 브레드보드와 구멍 배열이 같은 63열 브레드보드형 만능기판에 같은 칸 번호로 옮깁니다. IC는 소켓을 납땜한 뒤 마지막에 끼웁니다.</p>
+</div></section>
+
+<section class="band panel" id="view"><div class="in"><h2>3D로 보는 조립 모습</h2>
+<p>끌어서 돌려 보고, 앞판을 열어 부품이 놓이는 자리와 전선이 가는 길을 확인하세요. 부품을 누르면 역할이 나옵니다. 기판 위 부품은 위 배선도의 구멍 위치와 같습니다.</p>
+<div class="v3" id="v3" role="img" aria-label="전자 주사위 조립 모습 3D 그림"></div>
+<div class="pickbox" aria-live="polite"></div>
+<p class="note">바깥 222×84×28mm 상자를 가정한 배치 예시입니다. 앞판의 창은 눈 27×34mm, 버튼 11×11mm입니다. 창에 반투명 플라스틱을 대면 빛이 고르게 퍼집니다.</p></div></section>
+
+<section class="band" id="parts"><div class="in"><h2>부품 목록과 역할</h2>
+<p>장보기 목록으로 쓰세요. BC547B는 세 개, BC557B는 한 개입니다. 섞이지 않게 따로 담아 두세요. 산 부품에 표시하면 이 브라우저에 저장됩니다.</p>
+<div class="ctl"><button id="copy">구매 목록 복사</button><span id="cnt"></span></div><div id="plist"></div>
+<h3 style="margin-top:32px">필요한 공구</h3><p>멀티미터, 니퍼, 와이어 스트리퍼, 핀셋. 상자의 창을 뚫으려면 드릴과 줄이 더 필요합니다.</p></div></section>
+
+<section class="band panel" id="build"><div class="in"><h2>클록에서 눈까지 신호 순서대로 만듭니다</h2>
+<p>앞 단계의 출력을 확인한 뒤 다음 단계를 연결합니다. 부품을 꽂을 때는 항상 USB 선을 뽑으세요.</p>
+<p><a class="cta" href="game.html">3D 게임으로 먼저 조립해 보기</a></p>
+<ol class="steps">
+<li><div><h3>전원 레일 연결</h3><ul><li>T−1과 B−1, T+3과 B+3을 점퍼선으로 이어 위아래 레일을 하나로 만듭니다.</li><li>C5는 +(긴 다리)를 T+ 쪽으로 꽂습니다.</li><li>USB 단자 기판의 5V는 T+1, GND는 T−2에 연결합니다.</li></ul><details><summary>레일의 오른쪽 끝도 5V인지 측정하는 이유는?</summary><p>830홀 브레드보드는 긴 레일이 가운데에서 끊긴 제품이 많습니다. 끊겨 있으면 점퍼선으로 이어야 오른쪽의 LED에 전원이 들어갑니다.</p></details></div><div class="ok"><p><strong>확인</strong> USB를 꽂고 T+와 T− 사이가 4.75~5.25V인지 측정합니다.</p></div><figure class="stepfig" data-step="0"></figure><div class="figs"><figure data-fig="polar"></figure><figure data-fig="volt"></figure></div></li>
+<li><div><h3>클록</h3><ul><li>U1의 홈이 왼쪽을 향하게 꽂습니다. 1번 핀이 f6입니다.</li><li>R1, R2, C1이 주파수를 정합니다. 저항의 색띠를 확인하며 꽂습니다.</li><li>R3은 출력(8열 아래쪽)과 + 레일을 잇는 풀업 저항입니다.</li></ul><details><summary>R3이 필요한 이유는?</summary><p>NE555의 HIGH 출력은 5V 전원에서 전원보다 약 1.4V 낮습니다. CD4017은 3.5V 이상이어야 HIGH로 판정하므로 여유가 없습니다. R3이 5V까지 끌어올립니다.</p></details></div><div class="ok"><p><strong>확인</strong> 8열 아래쪽의 평균 전압이 약 2.6V입니다. 5V나 0V로 멈춰 있으면 C1과 12열의 점퍼선을 확인합니다. C1과 나란히 10µF를 임시로 꽂으면 약 7Hz로 느려져 LED로도 확인할 수 있습니다.</p></div><figure class="stepfig" data-step="1"></figure><div class="figs"><figure data-fig="dip"></figure><figure data-fig="resistor"></figure></div></li>
+<li><div><h3>카운터와 버튼</h3><ul><li>U2의 1번 핀이 f16입니다. 5번 핀(Q6)과 15번 핀(리셋)을 점퍼선으로 잇습니다.</li><li>SW1은 가운데 홈을 걸쳐 50열과 52열에 꽂습니다.</li><li>R4는 INH 핀을 HIGH로 유지합니다.</li></ul><details><summary>Q6을 리셋에 연결하지 않으면?</summary><p>0부터 9까지 열 상태를 반복합니다. 눈이 없는 상태가 네 개 생깁니다.</p></details></div><div class="ok"><p><strong>확인</strong> 버튼을 떼면 U2의 3, 2, 4, 7, 10, 1번 핀 가운데 하나만 5V입니다. 버튼을 눌렀다 뗄 때마다 5V인 핀이 바뀌는지 여러 번 확인합니다.</p></div><figure class="stepfig" data-step="2"></figure><div class="figs"><figure data-fig="tact"></figure></div></li>
+<li><div><h3>주사위 눈</h3><ul><li>LED의 긴 다리(+)를 표의 A 자리에 꽂습니다. LED6만 긴 다리가 아래쪽(f62)입니다.</li><li>위아래 줄 LED는 두 다리를 두 칸 벌려 꽂으면 세 줄의 세로 위치가 맞습니다.</li><li>저항 R9~R12와 LED 사이의 점퍼선을 꽂습니다.</li></ul><details><summary>가운데 LED의 저항만 470Ω인 이유는?</summary><p>LED가 하나면 저항에 걸리는 전압이 (5 − 1.9)V로 커집니다. 두 개 직렬일 때와 전류를 비슷하게 맞추려면 저항이 더 커야 합니다.</p></details></div><div class="ok"><p><strong>확인</strong> 점퍼선으로 44열 위쪽을 + 레일에 이으면 첫째 대각선이 켜집니다. 57열 아래쪽, 62열 위쪽, 59열 아래쪽을 차례로 − 레일에 이으면 나머지 묶음이 켜집니다.</p></div><figure class="stepfig" data-step="3"></figure></li>
+<li><div><h3>디코딩</h3><ul><li>다이오드 여섯 개의 띠가 모두 오른쪽을 향하게 꽂습니다.</li><li>BC557B(Q1)를 28~30열 위쪽에, BC547B 세 개를 나머지 자리에 꽂습니다. 글자 면이 모두 아래쪽을 향합니다.</li><li>카운터의 출력에서 다이오드와 저항으로 점퍼선을 연결합니다.</li></ul><details><summary>Q1에 BC547B를 잘못 꽂으면?</summary><p>NPN은 전류의 방향이 반대라 첫째 대각선이 제대로 켜지지 않습니다. 2~6에서 ①이 꺼져 있으면 Q1의 글자를 확인하세요.</p></details></div><div class="ok"><p><strong>확인</strong> 버튼을 여러 번 눌러 1~6의 모양이 모두 나오는지 봅니다. 눈 사이의 빈자리가 대칭이 아니면 아래 진리표와 비교합니다.</p></div><figure class="stepfig" data-step="4"></figure><div class="figs"><figure data-fig="diode"></figure><figure data-fig="to92:C,B,E"></figure></div></li>
+<li><div><h3>상자에 넣기</h3><ul><li>눈과 버튼의 위치에 맞춰 앞판에 창을 냅니다.</li><li>브레드보드를 상자 바닥에 붙이고 USB 단자 기판을 고정합니다.</li></ul><details><summary>20번 가운데 6이 한 번도 나오지 않을 확률은?</summary><p>(5/6)<sup>20</sup> = 약 2.6%입니다. 드물지만 정상인 주사위에서도 일어납니다.</p></details></div><div class="ok"><p><strong>확인</strong> 앞판을 닫고 20번 굴려 눈이 모두 나오는지 기록합니다.</p></div></li>
+</ol></div></section>
+
+<section class="band" id="fix"><div class="in"><h2>눈이 이상할 때</h2>
+<table class="stack"><thead><tr><th>증상</th><th>원인</th><th>해결</th></tr></thead><tbody>
+<tr><td>버튼을 눌러도 바뀌지 않음</td><td>클록, INH</td><td>U2의 14번 핀이 약 2.6V인지, 버튼을 누를 때 13번 핀이 0V가 되는지 측정합니다.</td></tr>
+<tr><td>첫째 대각선만 켜지는 때가 많음</td><td>리셋 연결</td><td>U2의 5번과 15번 핀을 잇는 점퍼선을 확인합니다. 끊겨 있으면 네 상태에서 ①만 켜집니다.</td></tr>
+<tr><td>2~6에서 첫째 대각선이 꺼짐</td><td>Q1의 종류, R5</td><td>Q1이 BC557인지, 28열이 컬렉터(C)인지 확인합니다.</td></tr>
+<tr><td>5와 6에서만 모양이 틀림</td><td>D3, D5, D6의 방향이나 열</td><td>다이오드의 띠가 31열과 43열 쪽인지 확인합니다.</td></tr>
+<tr><td>한 묶음이 어두움</td><td>LED의 순방향 전압이 큼</td><td>묶음의 두 LED 양 끝 전압을 측정합니다. 하나가 2.2V보다 높으면 같은 종류의 다른 LED로 바꿉니다.</td></tr>
+<tr><td>버튼을 떼도 계속 바뀜</td><td>R4</td><td>U2의 13번 핀이 5V인지 측정합니다.</td></tr>
+</tbody></table></div></section>
+
+<section class="band panel" id="why"><div class="in"><h2>카운터와 디코딩</h2>
+<p>CD4017은 출력이 열 개인 카운터입니다. 클록이 LOW에서 HIGH로 바뀔 때마다 HIGH인 출력이 Q0, Q1, Q2 순서로 옮겨 갑니다. 일곱째 출력 Q6을 리셋 핀에 연결하면, 6 다음 상태에 들어가자마자 Q0으로 돌아갑니다. 그래서 Q0~Q5의 여섯 상태만 반복하고, 각각을 눈 1~6으로 씁니다.</p>
+<h3>눈마다 켤 LED: 디코딩 진리표</h3>
+<p>눈 모양은 LED 일곱 개로 만들지만 늘 함께 켜지는 것끼리 묶으면 출력은 네 개면 됩니다.</p>
+<div class="scroll"><table class="tt" id="tt"><thead><tr><th>눈</th><th>HIGH인 출력</th><th>① 첫째 대각선</th><th>② 가운데</th><th>③ 둘째 대각선</th><th>④ 가운데 줄 양쪽</th></tr></thead><tbody></tbody></table></div>
+<div class="two" style="margin-top:24px"><div><h3>논리식으로 간소화</h3><p>①은 2, 3, 4, 5, 6에서 켜지므로 그대로 쓰면 입력이 다섯 개인 OR입니다. 여섯 출력 가운데 하나만 1이므로 '1이 아닐 때'와 같습니다. NOT 하나로 줄어듭니다.</p><p class="big">① = Q̅0 &nbsp; ② = Q0 + Q2 + Q4<br>③ = Q3 + Q4 + Q5 &nbsp; ④ = Q5</p></div>
+<div><h3>다이오드 OR와 트랜지스터</h3><p>다이오드 세 개의 K를 한 점에 모으면 어느 하나라도 HIGH일 때 그 점이 HIGH가 됩니다. OR 게이트와 같습니다. CD4017은 5V에서 0.51mA까지만 출력을 보장하므로 LED를 바로 켤 수 없습니다. 베이스 전류 0.17mA로 트랜지스터를 켜고, 트랜지스터가 LED 전류 6mA를 스위칭합니다. 눈 6에서 Q5가 내보내는 전류는 두 갈래를 합쳐 0.36mA입니다.</p></div>
+<div><h3>버튼을 떼면 멈추는 방법</h3><p>13번 핀(INH, 클록 금지)이 HIGH이면 클록이 들어와도 세지 않습니다. 버튼을 누르는 동안만 LOW로 내립니다. 접점이 튀어 클록이 몇 번 더 들어가도 결과를 예측할 수 없기는 마찬가지라 채터링 대책이 필요하지 않습니다.</p></div>
+<div><h3>전원을 켤 때 6보다 큰 상태라면</h3><p>카운터는 어떤 상태에서도 시작할 수 있습니다. 7~9에서 시작해도 클록 세 번 안에 0으로 돌아가고, 그 뒤로는 여섯 상태만 반복합니다. 정상 순서에서 벗어난 상태는 CD4017 안의 보정 회로가 바로잡습니다. 첫 번째 굴리기에서 바로 정상 상태가 됩니다.</p></div></div>
+<h3 style="margin-top:32px">눈마다 나오는 확률은 같은가</h3>
+<p>카운터는 정해진 순서로 돌 뿐 무작위로 바뀌지 않습니다. 무작위성은 사람이 버튼을 누르는 시간의 오차에서 나옵니다. 한 바퀴가 도는 시간이 이 오차보다 충분히 짧으면 어느 눈에서 멈출지가 고르게 섞입니다. 클록 주파수와 손의 시간 오차(표준편차)를 바꿔 보세요. 그래프는 가장 많이 치우친 경우입니다.</p>
+<div class="lab"><svg id="pb" viewBox="0 0 560 240" role="img" aria-label="눈마다의 확률"></svg><div><label for="pf">클록 주파수 (Hz)<input type="number" id="pf" value="1460" min="1" max="100000"></label><label for="ps">누르는 시간의 오차 (ms)<input type="number" id="ps" value="10" min="0.1" max="500" step="0.1"></label><p class="big" id="pt" aria-live="polite"></p><p id="pd"></p></div></div>
+<p>시간 오차 10ms는 가정입니다. 오차가 2ms보다 크면 이 회로의 치우침은 약 2% 이하입니다. 또 하나의 원인은 리셋에 걸리는 시간입니다. 눈 1은 리셋이 끝난 뒤에 시작하므로 데이터시트의 최댓값으로 1.18µs 짧습니다. 클록 한 주기 685µs의 0.17%라 무시할 수 있습니다.</p>
+<p>게이트와 진리표의 기초는 <a href="../basics/index.html#logic">전자 기초의 논리 게이트</a>에 있습니다. 주파수 식은 1.44 ÷ ((R1 + 2 × R2) × C1)입니다. <a href="../basics/index.html#oscillator">전자 기초의 발진</a>에서 값을 바꿔 볼 수 있습니다.</p>
+<h3 style="margin-top:32px">NE555의 내부 구조</h3><div class="figs" style="max-width:640px;grid-template-columns:minmax(0,1fr)"><figure data-fig="ne555" style="margin:0"></figure></div>
+<h3 style="margin-top:40px">참고 자료</h3><ul>
+<li><a href="https://www.ti.com/lit/ds/symlink/cd4017b.pdf">TI CD4017B 데이터시트</a>: 핀 배열, 출력 전류, 판정 전압, 지연 시간</li>
+<li><a href="https://www.ti.com/lit/gpn/NE555">TI NE555 데이터시트</a>: 주파수 식, 출력 전압, 내부 구조</li>
+<li><a href="https://www.onsemi.com/download/data-sheet/pdf/bc546-d.pdf">onsemi BC546~BC548 데이터시트</a>: 핀 배열, 전류 증폭률</li>
+<li><a href="https://www.onsemi.com/download/data-sheet/pdf/bc556b-d.pdf">onsemi BC556B~BC558B 데이터시트</a>: PNP의 핀 배열</li>
+<li><a href="https://www.vishay.com/docs/81857/1n4148.pdf">Vishay 1N4148 데이터시트</a>: 순방향 전압</li></ul></div></section>
+</main>
+<footer class="band sign"><div class="in"><p style="margin:0"><a href="../index.html">다른 설계도 보기</a></p></div></footer>
+<script src="../assets/diagram.js"></script><script src="../assets/logic.js"></script>
+<script src="parts.js"></script><script src="schematic.js"></script>
+<script src="../assets/figures.js"></script>
+<script src="../assets/vendor/three.min.js"></script><script src="../assets/vendor/OrbitControls.js"></script>
+<script src="../assets/viewer3d.js"></script><script src="../assets/parts3d.js"></script><script src="case3d.js"></script>
+<script>{
+const live=liveLogic($('live'),PARTS,NETS,drawLogic),sim=logicSim(PARTS,NETS),el=$('live'),GROUP={Q1:['LED1','LED2'],OA:['LED7'],OC:['LED3','LED4'],Q5:['LED5','LED6']};
+$('tt').tBodies[0].innerHTML=[0,1,2,3,4,5].map(i=>`<tr><td>${i+1}</td><td>Q${i}</td>${[i>0,i%2===0,i>2,i===5].map(v=>`<td>${+v}</td>`).join('')}</tr>`).join('');
+const show=()=>{live(sim);const L=sim.lit();for(const r in L)setLed(el.querySelector(`[data-led="${r}"]`),L[r],'#e02a24');
+  for(const g in GROUP){const p=el.querySelector(`[data-g="${g}"]`),h=L[GROUP[g][0]];p.setAttribute('stroke',h?'#d3271f':'#17160f');p.setAttribute('stroke-width',h?4:2.4)}
+  const k=sim.state()[0];$('face').textContent='눈 '+(k+1);[...$('tt').tBodies[0].rows].forEach((r,i)=>r.classList.toggle('now',i===k))};
+const pulse=()=>{sim.force('CLK',1).settle();sim.force('CLK',0).settle()};
+sim.force('CLK',0).sw('SW1',1);sim.setState([0]).settle();show();$('say').textContent='①~④는 함께 켜지는 LED의 묶음입니다.';
+$('one').onclick=()=>{pulse();show()};$('zero').onclick=()=>{sim.setState([0]).settle();show()};
+// 화면에서는 60ms마다 그리되 카운터는 실제 주파수로 흐른 시간만큼 진행한다
+let t0=0,tm;const down=()=>{if(tm)return;t0=performance.now();$('say').textContent='카운터가 돌고 있습니다. 실제 회로에서는 일곱 개가 모두 흐리게 켜져 보입니다.';const step=()=>{const n=performance.now(),c=Math.floor((n-t0)*1.46);t0+=c/1.46;for(let i=0;i<c%6;i++)pulse();show()};tm=setInterval(step,60)},up=()=>{if(!tm)return;clearInterval(tm);tm=0;const c=Math.floor((performance.now()-t0)*1.46);for(let i=0;i<c%6;i++)pulse();show();$('say').textContent=`멈췄습니다. 눈은 ${sim.state()[0]+1}입니다.`};
+const R=$('roll');R.onpointerdown=down;R.onpointerup=R.onpointerleave=R.onblur=up;R.onkeydown=e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();down()}};R.onkeyup=e=>{if(e.key===' '||e.key==='Enter')up()};
+// 확률: 누른 시간을 정규분포로 놓고 멈추는 눈의 확률을 구한다
+const cdf=x=>{const t=1/(1+.3275911*Math.abs(x)/Math.SQRT2),y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x/2);return x<0?(1-y)/2:(1+y)/2};
+const prob=()=>{const f=Math.max(1,+$('pf').value||1),s=Math.max(.1,+$('ps').value||.1)/1e3,t=1/f;let p=Array(6).fill(1/6),top=0;/* 누르는 평균 시간을 한 바퀴 안에서 옮기며 가장 치우친 경우를 찾는다 */if(s/t<=40)for(let k=0;k<60;k++){const m=Math.max(.5,9*s)+k*t/10,q=Array(6).fill(0);for(let i=Math.max(0,Math.floor((m-9*s)/t));i*t<m+9*s;i++)q[i%6]+=cdf(((i+1)*t-m)/s)-cdf((i*t-m)/s);const d=Math.max(...q.map(v=>Math.abs(v*6-1)));if(d>top){top=d;p=q}}
+  const w=Math.max(...p.map(x=>Math.abs(x*6-1)))*100;$('pb').innerHTML=`<path d="M40 200H540" stroke="var(--ink)" stroke-width="2"/><path d="M40 ${200-160/2}H540" stroke="var(--line)" stroke-dasharray="6 5"/><text x="34" y="125" text-anchor="end" font-size="14" fill="var(--soft)">1/6</text>`+p.map((x,i)=>{const h=Math.min(185,x*480);return`<rect x="${56+i*82}" y="${200-h}" width="54" height="${h}" fill="var(--red)"/><text x="${83+i*82}" y="224" text-anchor="middle" font-size="16" fill="var(--ink)">${i+1}</text><text x="${83+i*82}" y="${190-h<14?14:194-h}" text-anchor="middle" font-size="14" fill="var(--ink)">${(x*100).toFixed(1)}%</text>`}).join('');
+  $('pt').textContent=`한 바퀴 ${(6/f*1e3).toPrecision(3)}ms, 가장 큰 치우침 ${w<.01?'0.01% 미만':w.toFixed(w<1?2:0)+'%'}`;$('pd').textContent=w<1?'눈마다의 확률이 사실상 같습니다.':w<10?'많이 굴려야 드러나는 작은 차이입니다.':'누르는 시간을 맞춰 원하는 눈을 낼 수 있을 만큼 치우칩니다.'};
+$('pf').oninput=$('ps').oninput=prob;prob();
+logicPage({key:'electronic-dice-parts',extra:'반투명 플라스틱 판',first:'U2',build:diceBuild,view:dice3d});
+}</script><script src="../assets/blueprints.js"></script><script src="../assets/nav.js"></script></body></html>

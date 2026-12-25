@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>퀴즈 버저 만들기</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="먼저 누른 쪽의 LED만 켜지는 판정 장치. NAND 게이트 네 개로 래치와 상호 잠금을 만듭니다.">
+<link rel="canonical" href="https://benelog.github.io/maker-blueprints/quiz-buzzer/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="공작 설계도">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="퀴즈 버저 만들기">
+<meta property="og:description" content="먼저 누른 쪽의 LED만 켜지는 판정 장치. NAND 게이트 네 개로 래치와 상호 잠금을 만듭니다.">
+<meta property="og:url" content="https://benelog.github.io/maker-blueprints/quiz-buzzer/">
+<meta property="og:image" content="https://benelog.github.io/maker-blueprints/quiz-buzzer/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="퀴즈 버저 그림">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>.sim{background:#fffdf4;border-radius:12px;color-scheme:light;--board:#fff;color:#17160f;padding:10px;overflow-x:auto}.sim svg{display:block;width:100%;height:auto}
+.keysrow{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.keysrow button{touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.tt{width:auto;min-width:min(100%,420px)}.tt th,.tt td{text-align:center;padding:5px 10px}.tt tr.now td{background:var(--sign);color:var(--onsign);font-weight:700}
+.calc label{display:block}.calc select{width:100%}.warn{border-left:6px solid var(--red);padding:4px 0 4px 16px;margin:20px 0}
+.steps details{margin-top:8px;padding:8px 0}</style></head><body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="sitebar"><a class="home" href="../index.html">공작<span> 설계도</span></a><nav aria-label="사이트"><a data-menu href="../index.html#blueprints">설계도</a><a data-menu="basics" href="../basics/index.html">공통 기초</a><a href="../design/index.html">설계 방법</a></nav></header>
+<div class="band sign top"><div class="in">
+<div class="hero"><div><h1>퀴즈 버저 만들기</h1>
+<p>두 사람 가운데 먼저 누른 쪽의 LED만 켜지고, 진행자가 초기화할 때까지 유지되는 장치입니다. NAND 게이트 네 개가 든 IC 하나로 누가 먼저 눌렀는지 기억합니다. 버튼을 누르며 게이트의 출력이 어떻게 바뀌는지 보세요.</p>
+<div class="keysrow"><button data-sw="SW1">A 버튼</button><button data-sw="SW2">B 버튼</button><button data-sw="SW3">초기화</button></div>
+<label style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="hold">누른 상태로 고정</label>
+<p id="say" class="note" style="color:inherit;margin-top:12px" aria-live="polite"></p></div>
+<div class="sim"><svg id="live" viewBox="0 0 560 500" role="group" aria-label="NAND 게이트 네 개의 논리 그림"></svg></div></div>
+</div></div>
+<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#before">시작 전 확인</a><a href="#schematic">회로도</a><a href="#board">배선도</a><a href="#view">3D 모습</a><a href="#parts">부품</a><a href="#build">조립</a><a href="#fix">문제 해결</a><a href="#why">원리</a><a class="out" href="game.html">3D 조립 게임</a></div></nav>
+<main id="main" tabindex="-1">
+<section class="band" id="before"><div class="in"><h2>NAND 게이트 네 개로 만드는 판정 장치</h2>
+<div class="two"><div><p>참가자마다 NAND 두 개로 SR 래치를 만듭니다. 래치는 1비트를 기억하는 가장 간단한 회로입니다. 한쪽 래치가 켜지면 상대 버튼이 연결된 전압이 HIGH로 바뀌어, 상대가 버튼을 눌러도 래치가 바뀌지 않습니다. 이것이 상호 잠금입니다.</p><p>프로그램이 없고 IC 하나로 끝나므로 디지털 회로를 처음 만들 때 알맞습니다.</p></div><div><p><strong>전원을 켠 직후의 상태는 정해져 있지 않습니다.</strong> LED가 켜져 있으면 초기화를 한 번 누르고 시작하세요.</p><p><strong>초기화하기 전에 두 사람 모두 버튼에서 손을 떼야 합니다.</strong> 누른 채로 초기화하면 초기화 버튼을 떼는 순간 그 사람의 LED가 다시 켜집니다.</p></div></div>
+<div class="facts"><div><b>5V</b>USB 충전기</div><div><b>약 0.01µs</b>먼저 누른 쪽을 가리는 시간 차이</div><div><b>NAND 4개</b>74HC00 IC 하나</div><div><b>프로그램 없음</b>컴퓨터가 필요 없습니다</div></div>
+<div class="warn"><p style="margin:0"><strong>안전</strong> 전원과 GND가 단락되면 USB 선과 점퍼선이 뜨거워집니다. USB를 꽂기 전에 멀티미터로 T+와 T− 사이가 단락되지 않았는지 확인하고, 뜨거워지거나 냄새가 나면 바로 뽑으세요. 부저를 귀에 가까이 대지 마세요. 상자에 구멍을 뚫을 때는 보안경을 쓰고 상자를 고정합니다.</p></div>
+<p class="note">회로도, 연결 정보, 배선도를 프로그램으로 서로 대조했고 버튼 세 개를 누르고 떼는 모든 순서를 논리 시뮬레이션으로 확인했습니다. 계산과 시뮬레이션으로 검토했으며 실물을 제작해 시험하지는 않았습니다. 그래서 조립 순서마다 전압이나 LED를 확인하는 단계를 두었습니다.</p></div></section>
+
+<section class="band panel" id="schematic"><div class="in"><h2>회로도</h2>
+<p>왼쪽이 버튼, 가운데가 NAND 두 개씩으로 만든 래치 두 개, 오른쪽이 LED와 부저입니다. A 버튼의 한쪽은 B의 출력(QB)에, B 버튼의 한쪽은 A의 출력(QA)에 연결합니다. 부품을 누르면 아래에 역할이 나오고, 배선도에서도 같은 부품이 표시됩니다. 점이 찍힌 교차점만 연결된 곳이고, 노란 이름표는 같은 이름끼리 연결된 곳입니다. 게이트 옆의 작은 숫자는 IC의 핀 번호입니다.</p>
+<div class="draw scroll" tabindex="0"><svg id="sch" viewBox="0 0 1330 690" role="group" aria-label="퀴즈 버저 회로도"></svg></div>
+<div class="pickbox" aria-live="polite"></div></div></section>
+
+<section class="band" id="board"><div class="in"><h2>브레드보드 배선도</h2>
+<p>30열 하프 사이즈 브레드보드를 위에서 본 그림입니다. 세로로 놓인 5개 구멍(a~e, f~j)은 안에서 서로 이어져 있고, 위아래의 긴 줄은 전원 레일입니다. 버튼, LED, 부저는 악어클립 점퍼선으로 연결합니다.</p>
+<div class="draw scroll" style="color-scheme:light" tabindex="0"><svg id="bb" viewBox="0 0 1010 560" role="group" aria-label="브레드보드 배선도"></svg></div>
+<p class="note">긴 레일이 가운데에서 끊긴 제품은 점퍼선으로 이으세요. 레일 구멍은 제품마다 위치가 조금 다르므로 같은 줄의 옆 구멍을 써도 됩니다.</p>
+<div class="two" style="margin-top:28px"><div><h3>부품별 꽂을 위치</h3><table><thead><tr><th>부품</th><th>구멍</th></tr></thead><tbody id="pos1"></tbody></table></div>
+<div><h3>점퍼선</h3><table><tbody id="pos2"></tbody></table><h3 style="margin-top:26px">기판 밖으로 나가는 선</h3><table><tbody id="pos3"></tbody></table></div></div>
+<p style="margin-top:24px"><strong>납땜으로 굳히려면</strong> 브레드보드와 구멍 배열이 같은 30열 브레드보드형 만능기판에 같은 칸 번호로 옮깁니다. IC는 소켓을 납땜한 뒤 마지막에 끼웁니다.</p>
+</div></section>
+
+<section class="band panel" id="view"><div class="in"><h2>3D로 보는 조립 모습</h2>
+<p>끌어서 돌려 보고, 앞판을 열어 부품이 놓이는 자리와 전선이 가는 길을 확인하세요. 부품을 누르면 역할이 나옵니다. 기판 위 부품은 위 배선도의 구멍 위치와 같습니다.</p>
+<div class="v3" id="v3" role="img" aria-label="퀴즈 버저 조립 모습 3D 그림"></div>
+<div class="pickbox" aria-live="polite"></div>
+<p class="note">안쪽 204×122×50mm 상자를 가정한 배치 예시입니다. 참가자 버튼 사이를 120mm 이상 띄우면 손이 부딪치지 않습니다. 버튼의 나사 지름을 직접 측정한 뒤 구멍을 뚫으세요.</p></div></section>
+
+<section class="band" id="parts"><div class="in"><h2>부품 목록과 역할</h2>
+<p>장보기 목록으로 쓰세요. 74HC00은 전자상가의 부품 매장 대부분에서 살 수 있습니다. 산 부품에 표시하면 이 브라우저에 저장됩니다.</p>
+<div class="ctl"><button id="copy">구매 목록 복사</button><span id="cnt"></span></div><div id="plist"></div>
+<h3 style="margin-top:32px">필요한 공구</h3><p>멀티미터, 니퍼, 와이어 스트리퍼, 핀셋. 상자의 창을 뚫으려면 드릴과 줄이 더 필요합니다.</p></div></section>
+
+<section class="band panel" id="build"><div class="in"><h2>래치를 먼저 만들고 버튼과 부저를 더합니다</h2>
+<p>LED로 래치의 상태를 볼 수 있게 한 다음 버튼을 연결합니다. 부품을 꽂을 때는 항상 USB 선을 뽑으세요.</p>
+<p><a class="cta" href="game.html">3D 게임으로 먼저 조립해 보기</a></p>
+<ol class="steps">
+<li><div><h3>전원 레일 연결</h3><ul><li>T−1과 B−1, T+3과 B+3을 점퍼선으로 이어 위아래 레일을 하나로 만듭니다.</li><li>C2는 +(긴 다리)를 T+ 쪽으로 꽂습니다.</li><li>USB 단자 기판의 5V는 T+2, GND는 T−3에 연결합니다.</li></ul><details><summary>레일을 위아래로 이어 두는 이유는?</summary><p>IC의 전원 핀은 위쪽, GND 핀은 아래쪽에 있습니다. 두 레일을 이어 두면 가까운 레일에서 바로 연결할 수 있습니다.</p></details></div><div class="ok"><p><strong>확인</strong> USB를 꽂고 T+와 T− 사이가 4.75~5.25V인지 측정합니다.</p></div><figure class="stepfig" data-step="0"></figure><div class="figs"><figure data-fig="polar"></figure><figure data-fig="volt"></figure></div></li>
+<li><div><h3>래치와 LED</h3><ul><li>U1의 홈이 왼쪽을 향하게 꽂습니다. 1번 핀이 f12입니다.</li><li>VCC(14번)와 GND(7번)를 레일에 연결하고 C1을 14번 핀 열에 꽂습니다.</li><li>풀업 저항 R1~R3과 래치의 점퍼선을 꽂고, R4와 R5를 거쳐 LED를 연결합니다.</li></ul><details><summary>R1을 빼면 어떤 문제가 생길까?</summary><p>버튼을 누르지 않았을 때 1번 핀에 연결된 것이 없어 전압이 정해지지 않습니다. 손이 가까이 가거나 주변의 전기 잡음만으로도 A가 켜질 수 있습니다.</p></details></div><div class="ok"><p><strong>확인</strong> 전원을 켜고 14열(A의 Q)과 18열(B의 Q)을 측정합니다. 각각 0V 또는 약 5V이고, 5V인 쪽의 LED가 켜집니다. 약 2.5V처럼 중간 값이 나오면 배선을 다시 확인하세요.</p></div><figure class="stepfig" data-step="1"></figure><div class="figs"><figure data-fig="dip"></figure><figure data-fig="resistor"></figure></div></li>
+<li><div><h3>버튼 연결</h3><ul><li>초기화 버튼은 16열과 B− 레일에 연결합니다.</li><li>A 버튼은 6열과 14열 위쪽에, B 버튼은 16열 위쪽과 14열 아래쪽에 연결합니다.</li></ul><details><summary>A와 B를 모두 누른 채 초기화 버튼을 눌렀다 떼면?</summary><p>둘 가운데 하나만 켜집니다. 어느 쪽인지는 게이트의 지연 시간 차이로 정해지므로 예측할 수 없습니다.</p></details></div><div class="ok"><p><strong>확인</strong> 초기화를 누르면 둘 다 꺼집니다. A를 누르면 A만 켜지고, 그 뒤 B를 눌러도 바뀌지 않습니다. 순서를 바꿔 한 번 더 확인합니다.</p></div><figure class="stepfig" data-step="2"></figure><div class="figs"><figure data-fig="clip"></figure></div></li>
+<li><div><h3>부저</h3><ul><li>D1과 D2는 띠가 오른쪽을 향하게 꽂습니다.</li><li>Q1은 글자 면이 아래쪽(j열 방향)을 향하게 꽂습니다.</li><li>부저의 +는 T+, −는 27열에 연결합니다.</li></ul><details><summary>다이오드 대신 점퍼선으로 두 Q를 이으면?</summary><p>한쪽은 5V, 다른 쪽은 0V를 내보내려 하므로 두 출력이 단락됩니다. 전류가 한도를 넘어 IC가 손상될 수 있습니다.</p></details></div><div class="ok"><p><strong>확인</strong> 초기화하면 조용하고, 어느 쪽을 눌러도 소리가 납니다. 초기화하면 멈춥니다.</p></div><figure class="stepfig" data-step="3"></figure><div class="figs"><figure data-fig="diode"></figure><figure data-fig="to92:C,B,E"></figure></div></li>
+<li><div><h3>상자에 넣기</h3><ul><li>앞판에 버튼과 LED 구멍을 뚫고 부저 앞에는 작은 구멍을 여러 개 냅니다.</li><li>브레드보드 뒷면의 양면테이프로 상자 바닥에 붙입니다.</li><li>악어클립의 금속 부분이 서로 닿지 않게 절연 덮개를 씌웁니다.</li></ul><details><summary>참가자 버튼의 선을 5m로 늘려도 될까?</summary><p>선이 길면 주변의 전기 잡음이 실려 누르지 않아도 래치가 바뀔 수 있습니다. 1m보다 길게 쓰려면 풀업 저항을 1kΩ으로 낮추고 신호선과 되돌아오는 선을 꼬아 씁니다. 이 길이는 경험에 따른 가정이므로 직접 시험하세요.</p></details></div><div class="ok"><p><strong>확인</strong> 앞판을 닫기 전에 버튼 세 개와 LED 두 개를 모두 시험합니다.</p></div></li>
+</ol></div></section>
+
+<section class="band" id="fix"><div class="in"><h2>판정이 이상할 때</h2>
+<table class="stack"><thead><tr><th>증상</th><th>원인</th><th>해결</th></tr></thead><tbody>
+<tr><td>LED가 하나도 켜지지 않음</td><td>전원, LED 방향</td><td>U1의 14번 핀이 5V인지 측정합니다. Q가 5V인데 꺼져 있으면 LED의 긴 다리가 저항 쪽인지 확인합니다.</td></tr>
+<tr><td>누르지 않아도 켜짐</td><td>풀업 저항의 접촉 불량</td><td>U1의 1번과 10번 핀이 5V인지 측정합니다. 아니면 R1과 R2의 양 끝을 확인합니다.</td></tr>
+<tr><td>두 LED가 함께 켜짐</td><td>버튼 선을 GND에 연결함</td><td>A 버튼은 B의 Q(U1의 8번 핀), B 버튼은 A의 Q(3번 핀)에 연결해야 합니다. GND에 연결하면 상호 잠금이 동작하지 않습니다.</td></tr>
+<tr><td>버튼을 떼면 LED가 꺼짐</td><td>래치의 되먹임이 끊김</td><td>13열과 17열(아래쪽), 15열과 17열(위쪽)의 점퍼선을 확인합니다.</td></tr>
+<tr><td>초기화가 되지 않음</td><td>한쪽 R̅가 연결되지 않음</td><td>초기화를 누르고 U1의 5번과 13번 핀이 모두 0V인지 측정합니다.</td></tr>
+<tr><td>부저 소리가 작거나 없음</td><td>수동형 부저, 방향</td><td>부저를 5V에 직접 연결해 소리가 나는지 확인합니다. 소리가 없으면 수동형입니다.</td></tr>
+</tbody></table></div></section>
+
+<section class="band panel" id="why"><div class="in"><h2>SR 래치와 상호 잠금</h2>
+<p>NAND는 두 입력이 모두 1일 때만 0을 출력합니다. NAND 두 개의 출력을 서로의 입력에 연결하면, 입력이 모두 1로 돌아와도 출력이 그대로 유지됩니다. 이 회로가 <strong>SR 래치</strong>입니다. S̅(세트)를 0으로 만들면 Q가 1이 되고, R̅(리셋)를 0으로 만들면 Q가 0이 됩니다. 이름 위의 줄은 0일 때 동작한다는 뜻입니다.</p>
+<div class="two" style="margin-top:24px"><div><h3>SR 래치의 진리표</h3><table class="tt"><thead><tr><th>S̅</th><th>R̅</th><th>Q</th><th>Q̅</th><th>동작</th></tr></thead><tbody><tr><td>1</td><td>1</td><td colspan="2">이전 값</td><td>유지</td></tr><tr><td>0</td><td>1</td><td>1</td><td>0</td><td>세트</td></tr><tr><td>1</td><td>0</td><td>0</td><td>1</td><td>리셋</td></tr><tr><td>0</td><td>0</td><td>1</td><td>1</td><td>쓰지 않음</td></tr></tbody></table></div>
+<div><h3>상대의 출력을 버튼에 연결한 이유</h3><p>보통은 세트 버튼을 GND에 연결합니다. 여기서는 A 버튼의 반대쪽을 B의 Q에 연결했습니다. B가 켜지지 않았으면 Q가 0V라서 GND와 같은 역할을 합니다. B가 켜지면 Q가 5V가 되어 A가 버튼을 눌러도 S̅는 1 그대로입니다. 게이트를 더 쓰지 않고 상호 잠금이 됩니다.</p></div>
+<div><h3>채터링의 영향을 받지 않는 이유</h3><p>버튼의 접점은 닿는 순간 수 ms 동안 여러 번 붙었다 떨어집니다. 래치는 첫 접촉에서 세트되고 그 뒤의 접촉은 이미 세트된 상태를 다시 세트할 뿐이므로 결과가 바뀌지 않습니다.</p></div>
+<div><h3>동시에 누르면</h3><p>A가 누른 뒤 QA가 1로 바뀌기까지 게이트 한 단의 지연이 있습니다. 데이터시트의 값은 대표 9ns, 최대 23ns입니다. 두 사람의 차이가 이보다 짧으면 둘 다 켜집니다. 사람이 누르는 시각의 차이는 대개 수 ms 이상이라 실제로는 거의 일어나지 않습니다.</p></div></div>
+<h3 style="margin-top:32px">LED 저항 계산</h3><p>74HC00의 출력 전류는 4mA에서 전압이 보장됩니다. Q는 상대 버튼과 부저 회로에도 연결되므로 전압이 충분히 높아야 합니다. 이 회로는 LED에 약 2.9mA, 부저 회로에 약 0.7mA를 보냅니다. HIGH 출력은 4.8V로 가정했습니다.</p>
+<div class="calc"><label for="cF">LED<select id="cF"><option value="1.9">빨강·노랑 (약 1.9V)</option><option value="2.1">황록 (약 2.1V)</option><option value="3">파랑·흰색 (약 3.0V)</option></select></label><label for="cR">저항 (Ω)<input type="number" id="cR" value="1000" min="100" max="10000" step="10"></label></div><p class="big" id="cO" aria-live="polite" style="margin-top:12px"></p>
+<h3 style="margin-top:32px">참가자를 늘리는 방법</h3>
+<p>참가자마다 NAND 두 개로 래치를 하나씩 늘립니다. 모든 Q를 OR로 합친 <strong>잠금선</strong>을 만들고, 모든 참가자 버튼의 반대쪽을 이 선에 연결합니다. 아무도 누르지 않았으면 잠금선이 0V이고, 누군가 켜지면 5V가 되어 나머지 버튼이 모두 무효가 됩니다.</p>
+<table class="tt"><thead><tr><th>참가자</th><th>래치</th><th>잠금선</th><th>IC</th></tr></thead><tbody><tr><td>2명</td><td>NAND 4개</td><td>상대의 Q를 바로 사용</td><td>74HC00 1개</td></tr><tr><td>3명</td><td>NAND 6개</td><td>OR 2개</td><td>74HC00 2개, 74HC32 1개</td></tr><tr><td>4명</td><td>NAND 8개</td><td>OR 3개</td><td>74HC00 2개, 74HC32 1개</td></tr></tbody></table>
+<p>먼저 누른 사람의 잠금선도 5V가 되지만, 그때는 래치의 되먹임이 끝나 상태가 유지됩니다. OR을 두 단으로 연결해 잠금선이 래치보다 늦게 바뀌게 합니다. 3명과 4명 회로도 누르는 순서 전부를 시뮬레이션했습니다. 쓰지 않는 게이트의 입력은 GND에 연결하세요.</p>
+<p>래치와 게이트의 기초는 <a href="../basics/index.html#logic">전자 기초의 논리 게이트</a>에서 직접 바꿔 볼 수 있습니다.</p>
+<h3 style="margin-top:40px">참고 자료</h3><ul>
+<li><a href="https://www.ti.com/lit/ds/symlink/sn74hc00.pdf">TI SN74HC00 데이터시트</a>: 핀 배열, 출력 전류와 전압, 지연 시간</li>
+<li><a href="https://www.onsemi.com/download/data-sheet/pdf/bc546-d.pdf">onsemi BC546~BC548 데이터시트</a>: 핀 배열, 전류 증폭률</li>
+<li><a href="https://www.vishay.com/docs/81857/1n4148.pdf">Vishay 1N4148 데이터시트</a>: 순방향 전압</li></ul></div></section>
+</main>
+<footer class="band sign"><div class="in"><p style="margin:0"><a href="../index.html">다른 설계도 보기</a></p></div></footer>
+<script src="../assets/diagram.js"></script><script src="../assets/logic.js"></script>
+<script src="parts.js"></script><script src="schematic.js"></script>
+<script src="../assets/figures.js"></script>
+<script src="../assets/vendor/three.min.js"></script><script src="../assets/vendor/OrbitControls.js"></script>
+<script src="../assets/viewer3d.js"></script><script src="../assets/parts3d.js"></script><script src="case3d.js"></script>
+<script>{
+const live=liveLogic($('live'),PARTS,NETS,drawLogic),sim=logicSim(PARTS,NETS);
+const show=()=>{sim.settle();live(sim);const L=sim.lit(),a=L.LED1,b=L.LED2;setLed($('la'),a,'#e02a24');setLed($('lb'),b,'#e0a800');
+  for(const x of document.querySelectorAll('[data-sw]'))x.setAttribute('aria-pressed',sim.on(x.dataset.sw));
+  $('say').textContent=a&&b?'둘 다 켜졌습니다. 초기화를 누른 상태에서 두 버튼을 함께 누르고 있습니다.':a?'A가 먼저 눌렀습니다. B 버튼의 반대쪽이 1이라 B를 눌러도 바뀌지 않습니다.':b?'B가 먼저 눌렀습니다. A 버튼의 반대쪽이 1이라 A를 눌러도 바뀌지 않습니다.':'둘 다 꺼져 있습니다. 먼저 누르는 쪽이 켜집니다.'};
+const set=(k,v)=>{sim.sw(k,v);show()};
+sim.sw('SW3',1);sim.settle();sim.sw('SW3',0);show();
+document.querySelectorAll('[data-sw]').forEach(b=>{const k=b.dataset.sw,off=()=>{if(!$('hold').checked&&sim.on(k))set(k,0)};
+  b.onpointerdown=()=>set(k,$('hold').checked?!sim.on(k):1);b.onpointerup=b.onpointerleave=b.onblur=off;b.onkeydown=e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();set(k,$('hold').checked?!sim.on(k):1)}};b.onkeyup=e=>{if(e.key===' '||e.key==='Enter')off()}});
+$('hold').onchange=()=>{if(!$('hold').checked){for(const k of['SW1','SW2','SW3'])sim.sw(k,0);show()}};
+const calc=()=>{const r=+$('cR').value,f=+$('cF').value,i=(4.8-f)/r*1e3;$('cO').textContent=r>0?`(4.8 − ${f}) ÷ ${r} = ${i.toFixed(1)}mA. `+(i+.75>4?'부저 회로의 0.7mA를 더하면 4mA를 넘습니다. 저항을 키우세요.':i<1?'한도 안이지만 어둡습니다.':'부저 회로를 더해도 4mA 안입니다.'):'저항을 입력하세요.'};$('cF').onchange=$('cR').oninput=calc;calc();
+logicPage({key:'quiz-buzzer-parts',extra:'악어클립 절연 덮개',first:'U1',build:buzzerBuild,view:buzzer3d});
+}</script><script src="../assets/blueprints.js"></script><script src="../assets/nav.js"></script></body></html>

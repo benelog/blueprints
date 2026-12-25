@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>4비트 덧셈기 만들기</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="스위치로 입력한 두 수의 합을 LED로 표시하는 계산기. 게이트 20개로 전가산기 네 개를 만듭니다.">
+<link rel="canonical" href="https://benelog.github.io/maker-blueprints/binary-adder/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="공작 설계도">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="4비트 덧셈기 만들기">
+<meta property="og:description" content="스위치로 입력한 두 수의 합을 LED로 표시하는 계산기. 게이트 20개로 전가산기 네 개를 만듭니다.">
+<meta property="og:url" content="https://benelog.github.io/maker-blueprints/binary-adder/">
+<meta property="og:image" content="https://benelog.github.io/maker-blueprints/binary-adder/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="4비트 덧셈기 그림">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>.sim{background:#fffdf4;border-radius:12px;color-scheme:light;--board:#fff;color:#17160f;padding:10px;overflow-x:auto}.sim svg{display:block;width:100%;height:auto}
+.keysrow{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.keysrow button{touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.tt{width:auto;min-width:min(100%,420px)}.tt th,.tt td{text-align:center;padding:5px 10px}.tt tr.now td{background:var(--sign);color:var(--onsign);font-weight:700}
+.calc label{display:block}.calc select{width:100%}.warn{border-left:6px solid var(--red);padding:4px 0 4px 16px;margin:20px 0}
+.steps details{margin-top:8px;padding:8px 0}
+@media(min-width:861px){.hero{grid-template-columns:minmax(0,4fr) minmax(0,7fr)}}</style></head><body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="sitebar"><a class="home" href="../index.html">공작<span> 설계도</span></a><nav aria-label="사이트"><a data-menu href="../index.html#blueprints">설계도</a><a data-menu="basics" href="../basics/index.html">공통 기초</a><a href="../design/index.html">설계 방법</a></nav></header>
+<div class="band sign top"><div class="in">
+<div class="hero"><div><h1>4비트 덧셈기 만들기</h1>
+<p>스위치로 0~15의 두 수를 입력하면 LED 다섯 개가 합을 이진수로 표시합니다. 게이트 20개로 자리마다 전가산기를 만들고 자리올림을 다음 자리로 보냅니다. 그림의 A와 B를 누르거나 숫자를 바꿔 보세요.</p>
+<div class="ctl"><label for="iA">A <output id="oA"></output><input type="range" id="iA" min="0" max="15" value="11"></label><label for="iB">B <output id="oB"></output><input type="range" id="iB" min="0" max="15" value="6"></label></div><p class="big" id="sum" aria-live="polite"></p>
+<p id="say" class="note" style="color:inherit;margin-top:12px" aria-live="polite"></p></div>
+<div class="sim"><svg id="live" viewBox="0 0 740 590" role="group" aria-label="전가산기 네 개의 논리 그림" style="min-width:560px"></svg></div></div>
+</div></div>
+<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#before">시작 전 확인</a><a href="#schematic">회로도</a><a href="#board">배선도</a><a href="#view">3D 모습</a><a href="#parts">부품</a><a href="#build">조립</a><a href="#fix">문제 해결</a><a href="#why">원리</a><a class="out" href="game.html">3D 조립 게임</a></div></nav>
+<main id="main" tabindex="-1">
+<section class="band" id="before"><div class="in"><h2>한 자리를 완성하고 네 자리로 늘리기</h2>
+<div class="two"><div><p>전가산기 하나는 같은 자리의 두 비트와 아랫자리에서 올라온 자리올림을 더합니다. 게이트는 XOR 2개, AND 2개, OR 1개입니다. 네 자리면 XOR 8개, AND 8개, OR 4개이고, IC로는 74HC86 2개, 74HC08 2개, 74HC32 1개가 됩니다.</p><p>IC마다 게이트가 네 개이므로 첫째 게이트는 1의 자리, 둘째는 2의 자리처럼 자리마다 하나씩 씁니다.</p></div><div><p><strong>30열 브레드보드에는 들어가지 않습니다.</strong> 14핀 IC는 7열을 차지하고 사이를 한 열씩 띄워야 하므로 IC 다섯 개에 39열, 스위치에 9열, LED 다섯 개에 14열이 필요합니다. IC와 LED 사이의 한 열까지 더하면 63열이라 830홀 브레드보드 한 장에 맞습니다.</p><p>점퍼선이 69개로 많습니다. 자리마다 시험하며 진행하면 틀린 곳을 쉽게 찾을 수 있습니다.</p></div></div>
+<div class="facts"><div><b>0~30</b>15 + 15까지의 합</div><div><b>게이트 20개</b>IC 다섯 개</div><div><b>약 80ns</b>자리올림이 끝까지 전달되는 시간(대표값)</div><div><b>프로그램 없음</b>컴퓨터가 필요 없습니다</div></div>
+<div class="warn"><p style="margin:0"><strong>안전</strong> 전원과 GND가 단락되면 USB 선과 점퍼선이 뜨거워집니다. USB를 꽂기 전에 멀티미터로 T+와 T− 사이가 단락되지 않았는지 확인하고, 뜨거워지거나 냄새가 나면 바로 뽑으세요. IC를 거꾸로 꽂으면 전원이 반대로 걸려 뜨거워지고 손상됩니다. 다섯 개 모두 홈이 왼쪽인지 확인하세요.</p></div>
+<p class="note">회로도, 연결 정보, 배선도를 프로그램으로 서로 대조했고 두 수의 조합 256개와 입력이 바뀌는 65,536가지를 논리 시뮬레이션으로 확인했습니다. 계산과 시뮬레이션으로 검토했으며 실물을 제작해 시험하지는 않았습니다. 그래서 조립 순서마다 전압이나 LED를 확인하는 단계를 두었습니다.</p></div></section>
+
+<section class="band panel" id="schematic"><div class="in"><h2>회로도</h2>
+<p>위쪽이 입력 스위치, 가운데 네 칸이 자리마다 하나씩인 전가산기, 아래쪽이 LED와 IC의 전원입니다. CY1~CY4는 다음 자리로 가는 자리올림입니다. 1의 자리에는 올라오는 자리올림이 없으므로 GND에 연결합니다. 부품을 누르면 아래에 역할이 나오고, 배선도에서도 같은 부품이 표시됩니다. 점이 찍힌 교차점만 연결된 곳이고, 노란 이름표는 같은 이름끼리 연결된 곳입니다. 게이트 옆의 작은 숫자는 IC의 핀 번호입니다.</p>
+<div class="draw scroll" tabindex="0"><svg id="sch" viewBox="0 0 1330 1270" role="group" aria-label="4비트 덧셈기 회로도"></svg></div>
+<div class="pickbox" aria-live="polite"></div></div></section>
+
+<section class="band" id="board"><div class="in"><h2>브레드보드 배선도</h2>
+<p>63열(830홀) 브레드보드를 위에서 본 그림입니다. 왼쪽부터 스위치, 첫째 XOR(U1), 첫째 AND(U2), 둘째 XOR(U3), 둘째 AND(U4), OR(U5), LED입니다. 1과 2의 자리는 아래쪽 핀, 4와 8의 자리는 위쪽 핀을 쓰므로 가운데 홈을 건너는 신호선이 적습니다. 파랑은 A, 초록은 B, 주황은 A⊕B, 노랑과 회색은 AND의 출력, 보라는 자리올림, 청록은 합입니다.</p>
+<div class="draw scroll" style="color-scheme:light" tabindex="0"><svg id="bb" style="min-width:1720px" viewBox="0 0 2033 560" role="group" aria-label="브레드보드 배선도"></svg></div>
+<p class="note">그림을 좌우로 밀어 전체를 볼 수 있습니다. 830홀 브레드보드는 위아래 긴 레일이 가운데에서 끊긴 제품이 많습니다. 끊긴 곳은 점퍼선으로 이으세요. 레일 구멍은 제품마다 위치가 조금 다르므로 같은 줄의 옆 구멍을 써도 됩니다.</p>
+<div class="two" style="margin-top:28px"><div><h3>부품별 꽂을 위치</h3><table><thead><tr><th>부품</th><th>구멍</th></tr></thead><tbody id="pos1"></tbody></table></div>
+<div><h3>점퍼선</h3><table><tbody id="pos2"></tbody></table><h3 style="margin-top:26px">기판 밖으로 나가는 선</h3><table><tbody id="pos3"></tbody></table></div></div>
+<p style="margin-top:24px"><strong>납땜으로 굳히려면</strong> 브레드보드와 구멍 배열이 같은 63열 브레드보드형 만능기판에 같은 칸 번호로 옮깁니다. IC는 소켓을 납땜한 뒤 마지막에 끼웁니다.</p>
+</div></section>
+
+<section class="band panel" id="view"><div class="in"><h2>3D로 보는 조립 모습</h2>
+<p>끌어서 돌려 보고, 앞판을 열어 부품이 놓이는 자리와 전선이 가는 길을 확인하세요. 부품을 누르면 역할이 나옵니다. 기판 위 부품은 위 배선도의 구멍 위치와 같습니다.</p>
+<div class="v3" id="v3" role="img" aria-label="4비트 덧셈기 조립 모습 3D 그림"></div>
+<div class="pickbox" aria-live="polite"></div>
+<p class="note">바깥 222×84×28mm 상자를 가정한 배치 예시입니다. 앞판의 창은 스위치 25×14mm, LED 39×13mm입니다. 브레드보드의 크기를 직접 측정한 뒤 뚫으세요.</p></div></section>
+
+<section class="band" id="parts"><div class="in"><h2>부품 목록과 역할</h2>
+<p>장보기 목록으로 쓰세요. 74HC 계열은 한 개씩 더 사 두면 고장을 확인할 때 편합니다. 산 부품에 표시하면 이 브라우저에 저장됩니다.</p>
+<div class="ctl"><button id="copy">구매 목록 복사</button><span id="cnt"></span></div><div id="plist"></div>
+<h3 style="margin-top:32px">필요한 공구</h3><p>멀티미터, 니퍼, 와이어 스트리퍼, 핀셋. 상자의 창을 뚫으려면 드릴과 줄이 더 필요합니다.</p></div></section>
+
+<section class="band panel" id="build"><div class="in"><h2>한 자리마다 덧셈을 시험합니다</h2>
+<p>1의 자리를 먼저 완성하고 진리표를 확인한 다음 나머지 자리를 연결합니다. 부품을 꽂을 때는 항상 USB 선을 뽑으세요.</p>
+<p><a class="cta" href="game.html">3D 게임으로 먼저 조립해 보기</a></p>
+<ol class="steps">
+<li><div><h3>전원과 입력 스위치</h3><ul><li>T−9와 B−9, T+17과 B+17을 이어 위아래 레일을 하나로 만듭니다.</li><li>DSW1은 1번이 왼쪽 아래(f1)로 가게 꽂습니다.</li><li>스위치마다 한쪽은 + 레일에, 반대쪽은 10kΩ으로 − 레일에 연결합니다. A3, A2, B3, B2는 위쪽이 신호이고 A1, A0, B1, B0은 아래쪽이 신호입니다.</li></ul><details><summary>풀다운 저항 없이 스위치만 연결하면?</summary><p>스위치를 내렸을 때 게이트의 입력이 어디에도 연결되지 않아 0인지 1인지 정해지지 않습니다. CMOS 입력은 반드시 HIGH나 LOW에 연결합니다.</p></details></div><div class="ok"><p><strong>확인</strong> 스위치를 하나씩 올리며 신호 쪽 핀이 5V, 내리면 0V인지 측정합니다. 여덟 개를 모두 확인합니다.</p></div><figure class="stepfig" data-step="0"></figure><div class="figs"><figure data-fig="dip"></figure><figure data-fig="resistor"></figure></div></li>
+<li><div><h3>1의 자리: 전가산기 하나</h3><ul><li>IC 다섯 개를 홈이 왼쪽을 향하게 꽂고 14번 핀은 +, 7번 핀은 −에 연결합니다. 14번 핀 열마다 100nF를 꽂습니다.</li><li>1의 자리 점퍼선을 A0, B0, P0 순서로 꽂습니다.</li><li>LED1과 LED5를 저항과 함께 꽂습니다.</li><li>시험용 점퍼선 하나를 44열 아래쪽(자리올림)에서 50열 위쪽(LED5)에 꽂습니다.</li></ul><table class="tt"><thead><tr><th>A</th><th>B</th><th>Cin</th><th>자리올림 (LED5)</th><th>합 (LED1)</th></tr></thead><tbody><tr><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td>0</td><td>0</td><td>1</td><td>0</td><td>1</td></tr><tr><td>0</td><td>1</td><td>0</td><td>0</td><td>1</td></tr><tr><td>0</td><td>1</td><td>1</td><td>1</td><td>0</td></tr><tr><td>1</td><td>0</td><td>0</td><td>0</td><td>1</td></tr><tr><td>1</td><td>0</td><td>1</td><td>1</td><td>0</td></tr><tr><td>1</td><td>1</td><td>0</td><td>1</td><td>0</td></tr><tr><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td></tr></tbody></table><p class="note">아직 연결하지 않은 게이트의 입력은 떠 있어 IC의 전류가 조금 늘 수 있습니다. 짧은 시험에는 문제가 없고, 네 자리를 완성하면 모든 입력이 연결됩니다.</p><details><summary>A=1, B=0, Cin=1일 때 켜지는 LED는?</summary><p>1 + 0 + 1 = 2이므로 합은 0, 자리올림은 1입니다. LED5만 켜집니다.</p></details></div><div class="ok"><p><strong>확인</strong> 아래 진리표의 8줄을 모두 시험합니다. Cin은 j27 점퍼선의 아래쪽 끝을 − 레일에 꽂으면 0, + 레일에 꽂으면 1입니다. 끝나면 − 레일로 되돌리고 시험용 점퍼선을 뽑습니다.</p></div><figure class="stepfig" data-step="1"></figure></li>
+<li><div><h3>2의 자리</h3><ul><li>U5의 3번 핀(44열)에서 나온 자리올림 CY1을 U3과 U4의 5번 핀에 연결합니다.</li><li>2의 자리 점퍼선과 LED2, R10을 꽂습니다.</li></ul><details><summary>1 + 1에서 LED1이 꺼지는 이유는?</summary><p>1의 자리의 합은 1⊕1 = 0이고, 1·1 = 1인 자리올림이 2의 자리로 넘어갑니다.</p></details></div><div class="ok"><p><strong>확인</strong> 1 + 1을 입력하면 LED2만 켜집니다. 1 + 2는 LED1과 LED2가 켜집니다. 3 + 1은 두 LED가 모두 꺼지고 47열 아래쪽(CY2)이 5V입니다.</p></div><figure class="stepfig" data-step="2"></figure></li>
+<li><div><h3>4와 8의 자리</h3><ul><li>위쪽 핀을 쓰는 두 자리를 같은 방법으로 연결합니다. 자리올림 CY2의 점퍼선은 아래쪽에서 위쪽으로 IC를 넘어갑니다.</li><li>LED3, LED4와 저항을 꽂습니다.</li></ul><details><summary>두 수를 바꿔 9 + 7을 입력해도 같을까?</summary><p>같습니다. XOR, AND, OR은 두 입력을 바꿔도 결과가 같으므로 A와 B를 바꿔도 합이 같습니다.</p></details></div><div class="ok"><p><strong>확인</strong> 5 + 3 = 8(01000), 7 + 9 = 16(10000), 15 + 15 = 30(11110)을 입력해 확인합니다. 7 + 9는 자리올림이 네 자리를 모두 지나가는 경우입니다.</p></div><figure class="stepfig" data-step="3"></figure></li>
+<li><div><h3>상자에 넣기</h3><ul><li>스위치와 LED 위치에 맞춰 앞판에 창을 냅니다.</li><li>브레드보드를 상자 바닥에 붙이고 USB 단자 기판을 고정합니다.</li><li>창 옆에 자리의 값 8, 4, 2, 1과 16을 표기합니다.</li></ul><details><summary>점퍼선이 눌려 빠지면 어떻게 찾을까?</summary><p>1, 2, 4, 8을 A에만 하나씩 입력합니다. 틀린 결과가 처음 나오는 자리의 점퍼선부터 확인합니다.</p></details></div><div class="ok"><p><strong>확인</strong> 앞판을 닫은 뒤 0 + 0과 15 + 15를 한 번 더 확인합니다.</p></div></li>
+</ol></div></section>
+
+<section class="band" id="fix"><div class="in"><h2>합이 틀릴 때</h2>
+<table class="stack"><thead><tr><th>증상</th><th>원인</th><th>해결</th></tr></thead><tbody>
+<tr><td>한 자리만 항상 틀림</td><td>그 자리의 점퍼선</td><td>A와 B에 그 자리의 값만 넣고 P, G, S를 게이트 순서대로 측정합니다. 진리표와 다른 첫 게이트의 입력을 확인합니다.</td></tr>
+<tr><td>어떤 자리부터 위가 모두 틀림</td><td>자리올림이 끊김</td><td>U5의 출력 핀과 다음 자리의 U3, U4 입력 핀 전압이 같은지 확인합니다.</td></tr>
+<tr><td>스위치를 건드리지 않아도 LED가 깜박임</td><td>떠 있는 입력</td><td>풀다운 저항과 AND, XOR의 입력 점퍼선이 모두 꽂혔는지 봅니다. 손을 가까이 댈 때 바뀌는 자리가 원인입니다.</td></tr>
+<tr><td>IC가 뜨거움</td><td>방향이 반대, 출력끼리 연결</td><td>바로 전원을 끊습니다. 홈의 방향과 3, 6, 8, 11번 핀이 다른 출력과 이어지지 않았는지 확인합니다.</td></tr>
+<tr><td>XOR과 AND의 결과가 바뀜</td><td>U1과 U2를 바꿔 꽂음</td><td>1 + 1에서 U1의 3번 핀은 0, U2의 3번 핀은 1이어야 합니다. IC 윗면의 글자를 확인합니다.</td></tr>
+</tbody></table></div></section>
+
+<section class="band panel" id="why"><div class="in"><h2>전가산기와 자리올림</h2>
+<p>한 자리의 덧셈에는 입력이 세 개 있습니다. 두 비트 A, B와 아랫자리에서 올라온 자리올림 Cin입니다. 1의 개수가 홀수면 합 S가 1이고, 두 개 이상이면 자리올림 Cout이 1입니다.</p>
+<p class="big">S = A ⊕ B ⊕ Cin</p><p class="big">Cout = A·B + Cin·(A ⊕ B)</p>
+<div class="two" style="margin-top:24px"><div><h3>반가산기: 입력이 두 개인 덧셈</h3><p>A⊕B와 A·B만 계산하는 회로입니다. 자리올림을 받지 못하므로 1의 자리에만 쓸 수 있습니다. 반가산기 두 개와 OR 하나를 이으면 전가산기가 됩니다. 이 회로의 U1과 U2가 첫째 반가산기, U3과 U4가 둘째 반가산기입니다.</p></div>
+<div><h3>XOR의 결과를 두 번 쓰는 이유</h3><p>Cout은 A·B + B·Cin + A·Cin으로도 쓸 수 있습니다. 이 식은 AND 3개와 OR 2개가 필요합니다. A⊕B를 S의 계산과 함께 쓰면 AND 2개와 OR 1개로 줄어듭니다.</p></div>
+<div><h3>74HC의 출력으로 LED를 켜는 조건</h3><p>LED 저항 1kΩ에서 전류는 (4.8 − 1.9) ÷ 1000 = 2.9mA로 출력 한도 4mA 안입니다. HIGH 출력 전압은 4.8V로 가정했습니다. 합 S는 다른 게이트의 입력으로 가지 않으므로 LED 때문에 전압이 조금 낮아져도 계산에 영향이 없습니다.</p></div>
+<div><h3>뺄셈으로 바꾸는 방법</h3><p>B를 모두 뒤집고 1의 자리의 Cin을 1로 하면 A − B가 됩니다. 2의 보수를 더하는 방법입니다. XOR 네 개를 더 써서 B를 뒤집고 Cin과 같은 신호로 제어하면 덧셈과 뺄셈을 스위치 하나로 바꿀 수 있습니다. <a href="../basics/index.html#logic">전자 기초의 논리 게이트</a>에 2의 보수 실험이 있습니다.</p></div></div>
+<h3 style="margin-top:32px">자리올림이 전달되는 지연 시간</h3>
+<p>게이트는 입력이 바뀐 뒤 출력이 바뀌기까지 시간이 걸립니다. 이것이 지연 시간입니다. 윗자리는 아랫자리의 자리올림이 도착해야 답이 정해지므로, 자리올림이 1의 자리에서 끝까지 전달될 때 가장 오래 걸립니다. 한 자리마다 AND와 OR 두 단을 지나 4비트에서는 여덟 단입니다. 이렇게 자리올림을 차례로 전달하는 구조를 리플 캐리 가산기라고 합니다.</p>
+<div class="calc"><label for="cN">비트 수<input type="number" id="cN" value="4" min="1" max="64"></label><label for="cT">게이트 지연 시간<select id="cT"><option value="10,10,12">대표값 (AND 10, OR 10, XOR 12ns)</option><option value="20,20,20">25°C 최댓값 (모두 20ns)</option></select></label></div>
+<p class="big" id="cO" aria-live="polite" style="margin-top:12px"></p><p id="cO2"></p>
+<p>컴퓨터의 가산기는 32비트나 64비트를 짧은 시간 안에 더해야 하므로 여러 자리의 자리올림을 한꺼번에 계산하는 회로(자리올림 예측)를 씁니다.</p>
+<h3 style="margin-top:40px">참고 자료</h3><ul>
+<li><a href="https://www.ti.com/lit/ds/symlink/sn74hc86.pdf">TI SN74HC86 데이터시트</a>: XOR의 핀 배열, 지연 시간</li>
+<li><a href="https://www.ti.com/lit/ds/symlink/sn74hc08.pdf">TI SN74HC08 데이터시트</a>: AND의 핀 배열, 지연 시간</li>
+<li><a href="https://www.ti.com/lit/ds/symlink/sn74hc32.pdf">TI SN74HC32 데이터시트</a>: OR의 핀 배열, 지연 시간</li></ul></div></section>
+</main>
+<footer class="band sign"><div class="in"><p style="margin:0"><a href="../index.html">다른 설계도 보기</a></p></div></footer>
+<script src="../assets/diagram.js"></script><script src="../assets/logic.js"></script>
+<script src="parts.js"></script><script src="schematic.js"></script>
+<script src="../assets/figures.js"></script>
+<script src="../assets/vendor/three.min.js"></script><script src="../assets/vendor/OrbitControls.js"></script>
+<script src="../assets/viewer3d.js"></script><script src="../assets/parts3d.js"></script><script src="case3d.js"></script>
+<script>{
+const live=liveLogic($('live'),PARTS,NETS,drawLogic),sim=logicSim(PARTS,NETS),SWS={A:[4,3,2,1],B:[8,7,6,5]};
+const show=()=>{const v={};for(const k of['A','B']){v[k]=+$('i'+k).value;SWS[k].forEach((c,i)=>sim.sw('DSW1:'+c,v[k]>>i&1));$('o'+k).textContent=v[k]}sim.settle();live(sim);const L=sim.lit();let s=0;
+  [['S0','LED1'],['S1','LED2'],['S2','LED3'],['S3','LED4'],['CY4','LED5']].forEach(([n,r],i)=>{setLed($('live').querySelector(`[data-led="${n}"]`),L[r],n==='CY4'?'#e02a24':'#2e9e5b');if(L[r])s+=2**i});
+  const b=(x,n)=>x.toString(2).padStart(n,'0');$('sum').textContent=`${v.A} + ${v.B} = ${s}`;const c=[1,2,3,4].filter(i=>sim.net('CY'+i)).length;$('say').textContent=`${b(v.A,4)} + ${b(v.B,4)} = ${b(s,5)}. 자리올림이 생긴 자리는 ${c}곳입니다.`};
+const flip=e=>{const g=e.target.closest('[data-in]');if(!g)return;const k=g.dataset.in[0];$('i'+k).value=+$('i'+k).value^(1<<+g.dataset.in[1]);show()};
+$('live').onclick=flip;$('live').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flip(e)}};$('iA').oninput=$('iB').oninput=show;show();
+const calc=()=>{const n=Math.min(64,Math.max(1,Math.round(+$('cN').value||0))),[a,o,x]=$('cT').value.split(',').map(Number),c=n*(a+o),s=(n-1)*(a+o)+x;$('cO').textContent=`마지막 자리올림 ${c}ns, 맨 윗자리의 합 ${n>1?s:2*x}ns`;$('cO2').textContent=`게이트 ${2*n}단을 지납니다. 결과가 정해진 뒤 다음 덧셈을 시작한다면 1초에 약 ${Math.round(1e3/Math.max(c,s)*10)/10}백만 번 더할 수 있습니다.`};$('cN').oninput=$('cT').onchange=calc;calc();
+logicPage({key:'binary-adder-parts',extra:'점퍼선 여분 10개',first:'U1',build:adderBuild,view:adder3d});
+}</script><script src="../assets/blueprints.js"></script><script src="../assets/nav.js"></script></body></html>

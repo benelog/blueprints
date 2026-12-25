@@ -28,6 +28,7 @@ python3 -m http.server 8000
 ```sh
 node tools/check.mjs <폴더 이름>    # 화면 저장, 3D, 조립 게임까지 자세히
 node tools/check.mjs --part 1/6     # 전체 페이지를 나눠서: 링크, 넘침, 스크립트 오류
+node tools/logic-check.mjs          # 논리 회로 제품: 회로도와 배선도 대조, 진리표와 누르는 순서 전체 시뮬레이션
 ```
 
 ## 이슈로 작업하기
@@ -43,5 +44,7 @@ Claude Code에서는 `/issue`로 열린 이슈를 처리하고 `/file-issues`로
 | `assets/mech3d.js` | 기어·축·볼트 모형, 분해와 작동을 보여 주는 3D 뷰어, 단계 그림, STL 내려받기 |
 | `assets/mechdraw.js` | 치수가 있는 부품 도면과 조립도, 1:1 인쇄 |
 | `assets/mechgame.js` | 3D 조립 게임 |
+
+논리 회로 제품은 `assets/logic.js`를 함께 씁니다. 연결 정보(`NETS`)로 돌리는 논리 시뮬레이션, 게이트 기호 회로도, 63열 브레드보드용 상자가 들어 있습니다.
 
 `main` 브랜치에 push하면 GitHub Pages로 배포됩니다.

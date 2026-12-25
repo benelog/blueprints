@@ -61,14 +61,14 @@ const bubble=document.createElement('span');bubble.className='bub';bubble.hidden
 let ghost=null;const clearGhost=()=>{if(ghost){S.remove(ghost);ghost=null}};
 const fade=o=>{o.traverse(m=>{if(m.isMesh){m.material=m.material.clone();m.material.transparent=true;m.material.opacity=.6;m.castShadow=false}});return o};
 // ── 구멍 ──
-const holes=Object.keys(ROW).flatMap(r=>Array.from({length:30},(_,i)=>r+(i+1))),node=h=>/^[TB]/.test(h)?h.slice(0,2):('abcde'.includes(h[0])?'U':'L')+h.slice(1);
+const holes=Object.keys(ROW).flatMap(r=>Array.from({length:BCOLS},(_,i)=>r+(i+1))),node=h=>/^[TB]/.test(h)?h.slice(0,2):('abcde'.includes(h[0])?'U':'L')+h.slice(1);
 const tied=items.some(i=>i.id==='w:T-1'); // 위아래 GND를 이은 제품인지
 const same=(a,b)=>node(a)===node(b)||(tied&&cur().id!=='w:T-1'&&/^[TB]-/.test(a)&&/^[TB]-/.test(b));
 const say=h=>/^[TB]/.test(h)?`${h[0]==='T'?'위쪽':'아래쪽'} ${h[1]==='+'?'+':'−'} 레일`:`${h.slice(1)}열 ${'abcde'.includes(h[0])?'위쪽(a~e)':'아래쪽(f~j)'} 묶음`;
 const ray=new THREE.Raycaster(),plane=new THREE.Plane(V3(0,0,1),0);
 const aim=(x,y)=>{const r=R.domElement.getBoundingClientRect(),n=new THREE.Vector2((x-r.left)/r.width*2-1,1-(y-r.top)/r.height*2);cam.updateMatrixWorld();
   if(it0()?.to){let b=null,bd=26;for(const k in pads){const q=pads[k].clone().project(cam),d=Math.hypot((q.x-n.x)*r.width/2,(q.y-n.y)*r.height/2);if(d<bd){bd=d;b=k}}return b&&{pad:b}}
-  ray.setFromCamera(n,cam);const p=ray.ray.intersectPlane(plane,V3());if(!p||Math.abs(p.x)>41||Math.abs(p.y)>26)return null;let b,bd=1e9;for(const h of holes){const q=holeAt(h),d=(q.x-p.x)**2+(q.y-p.y)**2;if(d<bd){bd=d;b=h}}return{hole:b}};
+  ray.setFromCamera(n,cam);const p=ray.ray.intersectPlane(plane,V3());if(!p||Math.abs(p.x)>BCOLS*1.27+3||Math.abs(p.y)>26)return null;let b,bd=1e9;for(const h of holes){const q=holeAt(h),d=(q.x-p.x)**2+(q.y-p.y)**2;if(d<bd){bd=d;b=h}}return{hole:b}};
 // ── 진행 상태 ──
 let held=null,done=[],turned=false,checking=false,hinted=false,t0=Date.now(),leg=null;
 const cur=()=>items[sv.i],it0=()=>held&&cur();
@@ -118,7 +118,7 @@ let q=false;const draw=()=>{if(!q){q=true;requestAnimationFrame(()=>{q=false;R.r
 const look=(x,y,d)=>{ctl.target.set(x,y,0);cam.position.set(x,y-d*.5,d*.87);ctl.update();draw()};
 const wide=()=>el.clientWidth/el.clientHeight;
 const home=()=>{const[a,b,w]=GAME.view;look(a,b,w/2/Math.tan(15*Math.PI/180)/Math.min(1.5,wide()))};
-const near=()=>look(0,-1,92/2/Math.tan(15*Math.PI/180)/Math.min(1.3,wide()));
+const near=()=>look(0,-1,(BCOLS*2.54+16)/2/Math.tan(15*Math.PI/180)/Math.min(1.3,wide()));
 let zoomed=false;const focus=()=>{ // 좁은 화면에서는 따라 하기에서 꽂을 곳을 가까이 보여준다
   if(el.clientWidth>=700||checking)return;const it=cur();if(held&&show()&&!it.to){const h=holeAt(leg[1]);look(h.x,h.y,52/2/Math.tan(15*Math.PI/180)/wide());zoomed=true}else if(held&&it.to&&show()){const p=pads[it.to];look(p.x,p.y,80/2/Math.tan(15*Math.PI/180)/wide());zoomed=true}else if(zoomed){near();zoomed=false}};
 const cv=R.domElement;let down=null,many=false;
@@ -168,6 +168,7 @@ const FX={ // 각 확인 활동. ok()를 부르면 다음 단계로 갈 수 있�
   ptt:(b,ok)=>{b.innerHTML='<button id="fx1" class="pttb">누르고 있기 (송신)</button><p id="fxt">버튼을 누르는 동안 표시등이 켜집니다.</p>';const B=$('fx1');let on=0;const dn=e=>{if(on||e.repeat)return;on=1;led(true);$('fxt').textContent='송신 중. 말하세요.'},up=()=>{if(!on)return;on=0;led(false);tone(1200,0,.12);$('fxt').textContent='삑! 상대가 말할 차례입니다.';ok()};B.onpointerdown=dn;B.onpointerup=B.onpointerleave=B.onblur=up;B.onkeydown=e=>{if(e.key===' '||e.key==='Enter')dn(e)};B.onkeyup=up},
 };
 let quiet=null;
+Object.assign(FX,GAME.fx?.({tone,led,onQuiet:f=>{quiet=()=>{f();quiet=null}}})); // 제품에만 있는 확인 활동
 const check=si=>{const c=GAME.stages[si].check;checking=true;stats();clearGhost();glow.visible=strip.visible=false;$('tray').innerHTML='';home();good();
   $('card').hidden=false;$('ctitle').textContent=`${si+1}단계 확인`;$('ctext').textContent=c.text;$('cnext').disabled=true;$('cdone').textContent='';$('cfx').innerHTML='';
   $('cnext').textContent=si+1<GAME.stages.length?'다음 단계':'상자에 넣기';

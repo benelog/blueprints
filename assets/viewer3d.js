@@ -3,7 +3,8 @@
 if(window.THREE)THREE.ColorManagement.legacyMode=false; // CSS 색을 그대로 쓴다
 const V3=(...a)=>new THREE.Vector3(...a);
 const ROW={'T+':21.84,'T-':19.3,a:13.97,b:11.43,c:8.89,d:6.35,e:3.81,f:-3.81,g:-6.35,h:-8.89,i:-11.43,j:-13.97,'B+':-19.3,'B-':-21.84};
-const holeAt=h=>{const m=h.match(/^(T[+-]|B[+-]|[a-j])(\d+)$/);return V3((m[2]-15.5)*2.54,ROW[m[1]],0)};
+const BCOLS=typeof BOARD_COLS==='undefined'?30:BOARD_COLS; // 브레드보드의 열 수. diagram.js의 boardCols 참고
+const holeAt=h=>{const m=h.match(/^(T[+-]|B[+-]|[a-j])(\d+)$/);return V3((m[2]-(BCOLS+1)/2)*2.54,ROW[m[1]],0)};
 
 const mats={};
 const mat=(color,o={})=>mats[color+JSON.stringify(o)]??=new THREE.MeshStandardMaterial({color,roughness:.6,metalness:0,...o});
@@ -21,22 +22,22 @@ const label3=(text,w,h,{bg='#fff6d6',fg='#17160f',size=40,draw}={})=>{const c=do
 
 // 빈 브레드보드
 function boardBase(){
-  const top=label3('',83,55,{draw(x,W,H){
+  const BL=BCOLS*2.54+6.8,mid=(BCOLS+1)/2,top=label3('',BL,55,{draw(x,W,H){
     x.fillStyle='#f3f1e8';x.fillRect(0,0,W,H);const q=(X,Y)=>[W/2+X*12,H/2-Y*12];
     x.fillStyle='#d8d4c4';x.fillRect(0,H/2-16,W,32);
     for(const[y,c]of[[23.6,'#d3271f'],[17.6,'#1550a8'],[-17.6,'#d3271f'],[-23.6,'#1550a8']]){x.fillStyle=c;x.fillRect(20,q(0,y)[1]-2,W-40,4)}
-    x.fillStyle='#4a483e';for(const y of Object.values(ROW))for(let i=1;i<=30;i++){const[a,b]=q((i-15.5)*2.54,y);x.fillRect(a-5,b-5,10,10)}
-    x.font='17px sans-serif';for(let i=1;i<=30;i+=i==1?4:5)x.fillText(i,q((i-15.5)*2.54,0)[0],H/2);
-    for(const k of 'abcdefghij')for(const X of[-39.6,39.6])x.fillText(k,q(X,0)[0],q(0,ROW[k])[1]);
+    x.fillStyle='#4a483e';for(const y of Object.values(ROW))for(let i=1;i<=BCOLS;i++){const[a,b]=q((i-mid)*2.54,y);x.fillRect(a-5,b-5,10,10)}
+    x.font='17px sans-serif';for(let i=1;i<=BCOLS;i+=i==1?4:5)x.fillText(i,q((i-mid)*2.54,0)[0],H/2);
+    for(const k of 'abcdefghij')for(const X of[1.9-BL/2,BL/2-1.9])x.fillText(k,q(X,0)[0],q(0,ROW[k])[1]);
   }});
-  top.castShadow=false;return group('공통',block(83,55,8.5,'#eceadf',0,0,-4.3),top);
+  top.castShadow=false;return group('공통',block(BL,55,8.5,'#eceadf',0,0,-4.3),top);
 }
 
 // 배선 데이터 한 줄을 부품 모형으로 바꾼다. 원점은 기판 가운데, z가 위쪽이다.
 function comp3d(c,P){
   const leg=(a,b,z=2)=>tube([a.clone(),V3(a.x,a.y,z*.7),V3(a.x+(b.x-a.x)*.12,a.y+(b.y-a.y)*.12,z),V3(a.x+(b.x-a.x)*.88,a.y+(b.y-a.y)*.88,z),V3(b.x,b.y,z*.7),b.clone()],.28,mat('#b9babb',METAL));
     const q=(Array.isArray(c.p)?c.p:Object.values(c.p)).map(holeAt),a=q[0],b=q[1],m=b?a.clone().add(b).multiplyScalar(.5):a;let o;
-    if(c.k==='wire'){const l=a.distanceTo(b),h=Math.min(12,2.5+l*.25);return group('공통',tube([a,V3(a.x,a.y,h*.6),V3(m.x,m.y,h),V3(b.x,b.y,h*.6),b],.65,mat(c.c)))}
+    if(c.k==='wire'){const l=a.distanceTo(b),h=c.h||Math.min(12,2.5+l*.25);return group('공통',tube([a,V3(a.x,a.y,h*.6),V3(m.x,m.y,h),V3(b.x,b.y,h*.6),b],.65,mat(c.c)))}
     if(c.k==='res'){const body=group('',rod(1.05,6.4,'#e3c48c',0,0,0,'y'),rod(1.3,1.5,'#e3c48c',0,2.6,0,'y'),rod(1.3,1.5,'#e3c48c',0,-2.6,0,'y'),...P[c.ref].b.map((x,i)=>rod(i==0||i==3?1.36:1.12,.6,x,0,[2.6,1.1,-.3,-2.6][i],0,'y')));body.position.set(m.x,m.y,2);body.rotation.z=Math.atan2(b.y-a.y,b.x-a.x)+Math.PI/2;o=group(c.ref,leg(a,b),body)}
     if(c.k==='cap'){const d=rod(2.5,1.9,P[c.ref].col||'#d9801c',0,0,0,'y');const h=group('',d);h.position.set(m.x,m.y,4.6);h.rotation.z=Math.atan2(b.y-a.y,b.x-a.x);o=group(c.ref,rod(.28,4,mat('#b9babb',METAL),(a.x+m.x)/2,(a.y+m.y)/2,2),rod(.28,4,mat('#b9babb',METAL),(b.x+m.x)/2,(b.y+m.y)/2,2),h)}
     if(c.k==='elec'){const big=parseInt(P[c.ref].s)>=100,r=big?3.1:2.4,h=big?10:7.5,ang=Math.atan2(b.y-a.y,b.x-a.x);
@@ -46,7 +47,7 @@ function comp3d(c,P){
     if(c.k==='led'){const e=mat(P[c.ref].col||'#ff2a20',{emissive:P[c.ref].col||'#c01008',emissiveIntensity:.7,transparent:true,opacity:.9,roughness:.2});const s=mesh(new THREE.SphereGeometry(2.4,24,16),e,m.x,m.y,7.4);o=group(c.ref,leg(a,b,1.4),rod(2.9,1,e,m.x,m.y,2.4),rod(2.4,4.6,e,m.x,m.y,5),s)}
     if(c.k==='to92'){const s=new THREE.Shape();s.moveTo(-2.2,-1.3);s.lineTo(2.2,-1.3);s.absarc(0,0,2.5,-.55,Math.PI+.55);const body=mesh(new THREE.ExtrudeGeometry(s,{depth:4.8,bevelEnabled:false,curveSegments:16}),'#22211a',q[1].x,q[1].y,4);o=group(c.ref,body,...q.map((h,i)=>tube([h,V3(h.x,h.y,2),V3(q[1].x+(i-1)*1.3,h.y,4.2)],.28,mat('#b9babb',METAL))))}
     if(c.k==='trim')o=group(c.ref,block(9.5,4.8,10,'#1f6fd1',q[1].x,q[1].y,5.2),rod(1.1,.8,mat('#d9b64a',METAL),q[2].x+.9,q[2].y+.9,10.5));
-    if(c.k==='dip'){const x=(q[0].x+q[3].x)/2;o=group(c.ref,block(10.4,8.6,2.6,'#3a3a36',x,0,1.4),block(9.8,6.3,3.3,'#1c1b16',x,0,4.6),rod(.5,.1,'#cfcab2',q[0].x+.2,-2.1,6.3),...q.map(h=>block(1.1,1.2,3.2,mat('#b9babb',METAL),h.x,h.y*.98,3)));const l=label3(c.l||'LM386',7,2.6,{bg:'#1c1b16',fg:'#d8d4c0',size:22});l.position.set(x+.6,.2,6.3);o.add(l)}
+    if(c.k==='dip'){const n=q.length/2,x=(q[0].x+q[n-1].x)/2,L=(n-1)*2.54+2.18;o=group(c.ref,block(L+.6,8.6,2.6,'#3a3a36',x,0,1.4),block(L,6.3,3.3,c.sw?'#b3201b':'#1c1b16',x,0,4.6),rod(.5,.1,'#cfcab2',q[0].x+.2,-2.1,6.3),...q.map(h=>block(1.1,1.2,3.2,mat('#b9babb',METAL),h.x,h.y*.98,3)));const l=label3(c.l||'LM386',7,2.6,{bg:'#1c1b16',fg:'#d8d4c0',size:22});l.position.set(x+.6,.2,6.3);if(c.sw)q.slice(0,n).forEach(h=>o.add(block(1.3,3.2,.2,'#5a0f0c',h.x,.4,6.3),block(1.1,1.2,1,'#fff',h.x,-.6,6.7)));else o.add(l)}
     if(c.k==='mod'){const x=(q[0].x+q[q.length-1].x)/2,y=q[0].y;o=group(c.ref,block(18.5,19,1.5,'#243a78',x,y-8,5),block(18,2.4,2.6,'#1c1b16',x,y,2.9),block(4,4,1,'#1c1b16',x,y-7,6.2),block(9,6.5,8,'#2e9e5b',x,y-14,9.6),rod(1.2,.6,mat('#cfd0d0',METAL),x-2.4,y-14,13.7),rod(1.2,.6,mat('#cfd0d0',METAL),x+2.4,y-14,13.7),...q.map(h=>rod(.4,8,mat('#d9b64a',METAL),h.x,h.y,3)))}
     if(c.k==='diode'){const big=P[c.ref].big,R=big?1.35:.95,L=big?5.2:4,body=group('',rod(R,L,big?'#1c1b16':mat('#c8622b',{transparent:true,opacity:.85}),0,0,0,'y'),rod(R+.05,.8,big?'#e8e5d5':'#17160f',0,-L/2+.9,0,'y'));body.position.set(m.x,m.y,2);body.rotation.z=Math.atan2(b.y-a.y,b.x-a.x)+Math.PI/2;o=group(c.ref,leg(a,b),body)}
     if(c.k==='to220'){const x=q[1].x,y=q[1].y,l=label3(P[c.ref].s.split(' ')[0],9,3,{bg:'#1c1b16',fg:'#d8d4c0',size:20});l.rotation.x=Math.PI/2;l.position.set(x,y-2.35,11);o=group(c.ref,block(10,4.4,9,'#1c1b16',x,y,10.5),block(10,1.3,15.5,mat('#b9babb',METAL),x,y+1.9,13.8),l,...q.map(h=>block(.9,.6,7,mat('#b9babb',METAL),h.x,h.y,3)))}
