@@ -28,7 +28,7 @@
 <svg viewBox="0 0 700 440" role="img" aria-label="휴대전화와 스테레오 스피커 그림"><path d="M20 396h660l16 22H4z" fill="#00000030"/><rect x="20" y="150" width="660" height="246" rx="30" fill="#8a5a2b"/><rect x="36" y="166" width="628" height="214" rx="18" fill="#2b2a26"/><g id="sp"></g><circle cx="350" cy="304" r="34" fill="#17160f" stroke="#57543f" stroke-width="4"/><path d="M350 304l-14-20" stroke="#fff6d6" stroke-width="6" stroke-linecap="round"/><circle cx="350" cy="206" r="8" fill="#5aa2ff"/>
 <rect x="306" y="14" width="88" height="112" rx="12" fill="#17160f"/><rect x="313" y="24" width="74" height="92" rx="4" fill="#5aa2ff"/><path d="M340 90V52l26-7v38" stroke="#17160f" stroke-width="6" fill="none"/><circle cx="333" cy="91" r="8" fill="#17160f"/><circle cx="359" cy="84" r="8" fill="#17160f"/><path d="M296 56q-16 14 0 28M280 44q-30 26 0 52M404 56q16 14 0 28M420 44q30 26 0 52" stroke="#17160f" stroke-width="5" fill="none" stroke-linecap="round"/></svg></div>
 </div></div>
-<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#before">시작 전 확인</a><a href="#schematic">회로도</a><a href="#board">배선도</a><a href="#view">3D 모습</a><a href="#parts">부품</a><a href="#code">프로그램</a><a href="#build">조립</a><a href="#fix">문제 해결</a><a href="#why">원리</a><a class="out" href="game.html">3D 조립 게임</a></div></nav>
+<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#before">시작 전 확인</a><a href="#schematic">회로도</a><a href="#board">배선도</a><a href="#view">3D 모습</a><a href="#housing">하우징</a><a href="#parts">부품</a><a href="#code">프로그램</a><a href="#build">조립</a><a href="#fix">문제 해결</a><a href="#why">원리</a><a class="out" href="game.html">3D 조립 게임</a></div></nav>
 <main id="main" tabindex="-1">
 <section class="band" id="before"><div class="in"><h2>ESP32 모듈의 종류를 꼭 확인하세요</h2>
 <div class="two"><div><p>휴대전화가 음악을 보낼 때는 '블루투스 클래식'을 씁니다. ESP32 가운데 <strong>ESP32-WROOM-32E처럼 이름에 S3, C3 등이 붙지 않은 처음 종류에만</strong> 이 기능이 있습니다. 나중에 나온 모델에는 없는 기능이니 이름을 꼭 확인하세요.</p>
@@ -60,6 +60,13 @@
 <div class="v3" id="v3" role="img" aria-label="블루투스 스피커 조립 모습 3D 그림"></div>
 <div class="pickbox" aria-live="polite"></div>
 <p class="note">안쪽 264×110×70mm 나무 상자를 가정한 배치 예시입니다. 상자의 틈을 막을수록 저음이 좋아집니다. ESP32의 안테나 쪽 끝은 스피커 자석과 전선에서 떨어뜨리세요.</p></div></section>
+
+<section class="band" id="housing"><div class="in"><h2>하우징 도면과 제작 파일</h2>
+<p>앞의 3D 모습은 배치 예시이고, 여기서는 그대로 제작할 수 있는 치수로 다시 설계했습니다. 몸체, 앞판, 스피커 고정 고리 2개로 이루어지며 칸막이 두 개가 왼쪽 스피커, 회로, 오른쪽 스피커의 방을 나눕니다.</p>
+<p>3D 미리보기, 도면, STL, DXF는 같은 치수 데이터에서 만들어집니다. 제작 방법, 업체, 견적 항목, 받은 뒤의 검사는 <a href="../housing/index.html">하우징 제작 안내</a>에 정리했습니다.</p>
+<div class="ok" style="margin:20px 0"><p><strong>실물로 검증하지 않은 설계입니다.</strong> STL의 오류와 부품 사이의 간섭은 프로그램으로 검사했고, 출력해 조립하지는 않았습니다. 전체를 주문하기 전에 1:1 구멍 도면을 인쇄해 부품을 대 보고, 앞판만 먼저 시험 제작해 구멍 위치를 확인하세요.</p></div>
+<div id="housing-app"></div>
+<div class="two" style="margin-top:36px"><div><h3>설계 조건과 주의</h3><ul><li>스피커 방 하나의 용적은 약 0.6L입니다. 폭을 바꾸면 용적을 다시 계산합니다.</li><li>테두리와 칸막이 윗면에 두께 1mm 폼 테이프를 끊기지 않게 붙입니다. 틈이 있으면 스피커 앞뒤의 소리가 상쇄되어 저음이 약해집니다.</li><li>스피커 선은 칸막이의 지름 5mm 구멍으로 보내고 실리콘이나 글루건으로 막습니다.</li><li>금속 상자는 쓸 수 없습니다. ESP32의 안테나 쪽 끝을 스피커 자석에서 떨어뜨렸습니다.</li><li>합판 앞판은 레이저 절단으로, 몸체는 3D 프린팅으로 만드는 조합이 알맞습니다.</li></ul></div><div><h3>하우징 조립 순서</h3><ol><li>USB-C 단자 기판을 세워 홈에 끼우고 뒷면 구멍으로 케이블을 꽂아 확인한 뒤 글루건으로 고정합니다.</li><li>ESP32와 브레드보드를 가운데 칸에 붙입니다. 프로그램은 뚜껑을 닫기 전에 넣습니다.</li><li>스피커를 고정 고리에 넣어 앞판 뒤에 볼트 4개씩으로 조입니다.</li><li>볼륨과 LED를 앞판에 고정합니다.</li><li>스피커 선을 칸막이 구멍으로 통과시켜 연결하고 구멍을 막습니다.</li><li>폼 테이프를 붙이고 앞판을 나사 8개로 대각선 순서로 조입니다.</li></ol></div></div></div></section>
 
 <section class="band" id="parts"><div class="in"><h2>부품 목록과 역할</h2>
 <p>장보기 목록으로 쓰세요. 산 부품에 표시하면 이 브라우저에 저장됩니다. 스피커와 앰프 모듈은 두 개씩 필요합니다. 좌우 소리가 같으려면 스피커는 같은 제품으로 사세요.</p>
@@ -177,6 +184,7 @@ void loop() {
 <script src="../assets/figures.js"></script>
 <script src="../assets/vendor/three.min.js"></script><script src="../assets/vendor/OrbitControls.js"></script>
 <script src="../assets/viewer3d.js"></script><script src="../assets/parts3d.js"></script><script src="speaker3d.js"></script>
+<script src="../assets/mechdraw.js"></script><script src="../assets/housing.js"></script><script src="housing.js"></script>
 <script>{
 // ── 회로도 ──
 {
@@ -202,6 +210,7 @@ drawParts(PARTS,'bt-speaker-parts','볼륨 손잡이, 스피커 고정용 나사
 const pick=setupPick(PARTS,'U1');
 bt3d($('v3'),pick);
 partPictures(partStudio(PARTS,LAYOUT,speakerBuild));
+housingPage(HOUSING);
 $('cc').onclick=async()=>{const s=$('src').textContent;try{await navigator.clipboard.writeText(s)}catch{const r=document.createRange();r.selectNodeContents($('src'));getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand('copy')}$('cc').textContent='복사했습니다';setTimeout(()=>$('cc').textContent='프로그램 복사',1800)};
 // ── 소리의 위치 ──
 let ac,pn,tm;const show=()=>{const p=+$('pan').value/100,L=Math.cos((p+1)*Math.PI/4),R=Math.sin((p+1)*Math.PI/4);

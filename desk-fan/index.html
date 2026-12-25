@@ -30,7 +30,7 @@
 <g fill="none" stroke="#17160f"><circle cx="195" cy="150" r="124" stroke-width="7"/><circle cx="195" cy="150" r="82" stroke-width="2.5"/><circle cx="195" cy="150" r="42" stroke-width="2.5"/><path d="M195 150L195 26" stroke-width="2.5" transform="rotate(0 195 150)"/><path d="M195 150L195 26" stroke-width="2.5" transform="rotate(30 195 150)"/><path d="M195 150L195 26" stroke-width="2.5" transform="rotate(60 195 150)"/><path d="M195 150L195 26" stroke-width="2.5" transform="rotate(90 195 150)"/><path d="M195 150L195 26" stroke-width="2.5" transform="rotate(120 195 150)"/><path d="M195 150L195 26" stroke-width="2.5" transform="rotate(150 195 150)"/><path d="M195 150L195 26" stroke-width="2.5" transform="rotate(180 195 150)"/><path d="M195 150L195 26" stroke-width="2.5" transform="rotate(210 195 150)"/><path d="M195 150L195 26" stroke-width="2.5" transform="rotate(240 195 150)"/><path d="M195 150L195 26" stroke-width="2.5" transform="rotate(270 195 150)"/><path d="M195 150L195 26" stroke-width="2.5" transform="rotate(300 195 150)"/><path d="M195 150L195 26" stroke-width="2.5" transform="rotate(330 195 150)"/></g>
 <rect x="378" y="96" width="292" height="210" rx="12" fill="#17160f"/><g id="pw"></g></svg></div>
 </div></div>
-<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#before">시작 전 확인</a><a href="#schematic">회로도</a><a href="#board">배선도</a><a href="#view">3D 모습</a><a href="#parts">부품</a><a href="#build">조립</a><a href="#fix">문제 해결</a><a href="#why">원리</a><a class="out" href="game.html">3D 조립 게임</a></div></nav>
+<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#before">시작 전 확인</a><a href="#schematic">회로도</a><a href="#board">배선도</a><a href="#view">3D 모습</a><a href="#housing">하우징</a><a href="#parts">부품</a><a href="#build">조립</a><a href="#fix">문제 해결</a><a href="#why">원리</a><a class="out" href="game.html">3D 조립 게임</a></div></nav>
 <main id="main" tabindex="-1">
 <section class="band" id="before"><div class="in"><h2>모터와 날개의 규격을 먼저 확인하세요</h2>
 <div class="two"><div><p>모터는 막혀서 돌지 못할 때 가장 큰 전류가 흐릅니다. 브레드보드의 접점과 USB 전원이 견딜 수 있게 <strong>막혔을 때 전류가 1A 이하인 소형 모터</strong>를 고르세요. 상품 설명에 '구속 전류'나 'stall current'로 나옵니다. 정보가 없으면 저항 모드로 모터 두 단자 사이를 측정해 5Ω 이상인 것을 쓰세요. 5V ÷ 5Ω = 1A입니다.</p>
@@ -62,6 +62,13 @@
 <div class="v3" id="v3" role="img" aria-label="탁상 선풍기 조립 모습 3D 그림"></div>
 <div class="pickbox" aria-live="polite"></div>
 <p class="note">안쪽 144×72×62mm 상자 위에 기둥을 세운 배치 예시입니다. 받침이 가벼우면 넘어지니 상자 바닥에 무게를 더하세요. 기둥은 모터 지름에 맞춰 파이프나 나무로 만들고 케이블타이로 모터를 고정합니다.</p></div></section>
+
+<section class="band" id="housing"><div class="in"><h2>하우징 도면과 제작 파일</h2>
+<p>앞의 3D 모습은 배치 예시이고, 여기서는 그대로 제작할 수 있는 치수로 다시 설계했습니다. 회로 상자 위에 모터 기둥을 세우고, 뒤 보호판과 날개 틀과 앞 보호망을 긴 볼트 4개로 함께 조입니다. 앞 보호망은 PC용 120mm 팬의 금속망을 삽니다.</p>
+<p>3D 미리보기, 도면, STL, DXF는 같은 치수 데이터에서 만들어집니다. 제작 방법, 업체, 견적 항목, 받은 뒤의 검사는 <a href="../housing/index.html">하우징 제작 안내</a>에 정리했습니다.</p>
+<div class="ok" style="margin:20px 0"><p><strong>실물로 검증하지 않은 설계입니다.</strong> STL의 오류와 부품 사이의 간섭은 프로그램으로 검사했고, 출력해 조립하지는 않았습니다. 전체를 주문하기 전에 1:1 구멍 도면을 인쇄해 부품을 대 보고, 앞판만 먼저 시험 제작해 구멍 위치를 확인하세요.</p></div>
+<div id="housing-app"></div>
+<div class="two" style="margin-top:36px"><div><h3>설계 조건과 주의</h3><ul><li><strong>앞 보호망과 뒤 보호판을 모두 달기 전에는 전원을 켜지 마세요.</strong> 뒤 보호판의 틈은 폭 7.5mm입니다. 어린이의 가는 손가락은 들어갈 수 있으므로 손이 닿지 않는 곳에서 씁니다.</li><li>날개 끝과 틀 사이는 6mm입니다. 손으로 돌려 닿지 않는지 먼저 확인합니다.</li><li>질량을 가정해 계산하면 무게추 없이 뒤로 약 19° 기울 때까지 넘어지지 않습니다. 상자 아래쪽 벽 안에 절연 테이프로 싼 150g 무게추를 붙이면 약 25°로 늘어납니다.</li><li>바닥에는 고무발을 네 모서리에 붙입니다. 진동과 미끄럼을 줄입니다.</li><li>모터가 뜨거워질 수 있으므로 뒤 보호판과 모터 덮개는 PLA보다 내열 온도가 높은 PETG나 ABS로 만듭니다.</li></ul></div><div><h3>하우징 조립 순서</h3><ol><li>모터를 뒤 보호판의 자리에 넣고 덮개를 나사 2개로 조입니다. 축이 앞으로 나오고 선은 덮개의 아래 틈으로 나옵니다.</li><li>모터 기둥을 상자 윗면에 볼트 4개로 고정하고 모터 선을 윗면의 구멍으로 넣습니다.</li><li>축에 날개를 끼우고 손으로 돌려 흔들림을 확인합니다.</li><li>뒤 보호판, 날개 틀, 앞 보호망을 겹쳐 M4 볼트로 조입니다. 아래쪽 두 개는 모터 기둥까지 통과합니다.</li><li>USB-C 단자 기판, 브레드보드, 볼륨, 전원 스위치를 상자에 고정합니다.</li><li>가장 느린 속도부터 돌려 소리와 진동을 확인한 뒤 앞판을 닫습니다.</li></ol></div></div></div></section>
 
 <section class="band" id="parts"><div class="in"><h2>부품 목록과 역할</h2>
 <p>장보기 목록으로 쓰세요. 산 부품에 표시하면 이 브라우저에 저장됩니다. 이름이 비슷한 MOSFET이 많으니 IRLZ44N이라는 이름을 그대로 보여 주고 사세요. 모터, 날개, 보호망은 휴대용 선풍기를 분해해 함께 쓰면 서로 크기가 맞아 편합니다.</p>
@@ -108,6 +115,7 @@
 <script src="../assets/figures.js"></script>
 <script src="../assets/vendor/three.min.js"></script><script src="../assets/vendor/OrbitControls.js"></script>
 <script src="../assets/viewer3d.js"></script><script src="../assets/parts3d.js"></script><script src="fan3d.js"></script>
+<script src="../assets/mechdraw.js"></script><script src="../assets/housing.js"></script><script src="housing.js"></script>
 <script>{
 // ── 회로도 ──
 {
@@ -133,6 +141,7 @@ drawParts(PARTS,'desk-fan-parts','속도 조절 손잡이, 보호망 고정용 �
 const pick=setupPick(PARTS,'Q1');
 fan3d($('v3'),pick);
 partPictures(partStudio(PARTS,LAYOUT,fanBuild));
+housingPage(HOUSING);
 
 // ── 켜진 시간의 비율과 날개 ──
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;let a=0,v=0,last=0;

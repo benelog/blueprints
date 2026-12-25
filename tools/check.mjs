@@ -24,7 +24,7 @@ for(const b of [...BASICS,...BLUEPRINTS]){if(want.length&&!want.includes(dir(b.p
 for(const p of mine){if(!has(p))continue;const s=read(p),u='https://benelog.github.io/maker-blueprints/'+(p.endsWith('game.html')?p:p.replace(/index\.html$/,''));
   if(s.includes('<!--META-->'))fail(p,'node tools/meta.mjs를 실행하지 않음');
   for(const t of [`rel="canonical" href="${u}"`,`property="og:url" content="${u}"`,'property="og:title"','property="og:image"','name="description"'])if(!s.includes(t))fail(p,'메타 태그 없음',t);
-  if(p!=='index.html'&&!p.startsWith('design/')&&!listed.includes(p))console.log('note',p,'blueprints.js 목록에 없는 페이지')}
+  if(p!=='index.html'&&!/^(design|housing)\//.test(p)&&!listed.includes(p))console.log('note',p,'blueprints.js 목록에 없는 페이지')}
 
 // ── 서버와 Chrome ──
 const TYPE={'.html':'text/html;charset=utf-8','.js':'text/javascript;charset=utf-8','.css':'text/css;charset=utf-8','.svg':'image/svg+xml','.png':'image/png'};

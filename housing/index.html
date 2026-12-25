@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>하우징 제작 안내</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="전자 제품의 하우징을 3D 프린팅, 레이저 절단, 기성품 케이스 가공으로 만드는 방법을 비교하고 파일 준비, 끼움 여유 계산, 업체 선정, 견적 요청, 받은 뒤의 검사 방법을 설명합니다.">
+<link rel="canonical" href="https://benelog.github.io/maker-blueprints/housing/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="공작 설계도">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="하우징 제작 안내">
+<meta property="og:description" content="전자 제품의 하우징을 3D 프린팅, 레이저 절단, 기성품 케이스 가공으로 만드는 방법을 비교하고 파일 준비, 끼움 여유 계산, 업체 선정, 견적 요청, 받은 뒤의 검사 방법을 설명합니다.">
+<meta property="og:url" content="https://benelog.github.io/maker-blueprints/housing/">
+<meta property="og:image" content="https://benelog.github.io/maker-blueprints/housing/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="앞판, 고정틀, 기판, 몸체로 분해한 하우징 그림">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>.cols ul,.cols ol{margin:6px 0;padding-left:22px}#hsvg{color:#17160f}.vend td:first-child{white-space:nowrap}.plist{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:12px}.plist a{display:block;border:2px solid var(--ink);border-radius:8px;padding:12px 16px;text-decoration:none;color:inherit}.plist a:hover b{text-decoration:underline}.plist small{display:block;color:var(--soft);font-size:14.5px;line-height:1.5}@media(max-width:640px){.vend td:first-child{white-space:normal}}</style>
+</head><body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="sitebar"><a class="home" href="../index.html">공작<span> 설계도</span></a><nav aria-label="사이트"><a data-menu href="../index.html#blueprints">설계도</a><a data-menu="basics" href="../basics/index.html">공통 기초</a><a href="../design/index.html">설계 방법</a></nav></header>
+<div class="band sign top"><div class="in"><div class="hero"><div><h1>하우징 제작 안내</h1>
+<p>전자 제품 설계도의 하우징 파일로 상자를 만드는 과정을 설명합니다. 제작 방법을 고르고, 파일의 단위와 끼움 여유를 확인하고, 견적을 요청하고, 받은 부품을 검사하는 순서입니다.</p>
+<p>제품별 도면과 STL, DXF는 <a href="#products">제품별 하우징</a>에서 내려받습니다. 실물로 검증하지 않은 설계이므로 앞판부터 시험 제작하세요.</p></div>
+<svg id="hsvg" viewBox="0 0 640 400" role="img" aria-label="앞판, 화면 고정틀, 기판, 몸체로 분해한 하우징 그림"><g stroke="#17160f" stroke-width="4" stroke-linejoin="round"><path d="M24 96l150-56 0 236-150 64z" fill="#1d7a5a"/><path d="M174 40l78 22 0 232-78-18z" fill="#125440"/><path d="M50 116l108-40 0 178-108 46z" fill="#0d4433"/><path d="M70 208l70-28 0 66-70 29z" fill="#f3f1e8"/><path d="M70 130l48-18 0 46-48 19z" fill="#2a4d3a"/></g><g stroke="#17160f" stroke-width="4" stroke-linejoin="round"><path d="M296 122l62-24 0 74-62 26z" fill="#e9a21b"/><path d="M308 132l38-15 0 44-38 16z" fill="#1b3f8a"/><path d="M296 238l50-20 0 58-50 21z" fill="#e9a21b"/><path d="M307 247l28-11 0 32-28 12z" fill="#5b2a86"/></g><g stroke="#17160f" stroke-width="4" stroke-linejoin="round"><path d="M420 104l170-64 0 240-170 74z" fill="#fff6d6"/><path d="M452 134l64-24 0 48-64 26z" fill="#0a0f14"/><g fill="#d5d1bd" stroke-width="3"><ellipse cx="540" cy="112" rx="5" ry="6"/><ellipse cx="560" cy="104" rx="5" ry="6"/><ellipse cx="540" cy="134" rx="5" ry="6"/><ellipse cx="560" cy="126" rx="5" ry="6"/></g><ellipse cx="462" cy="258" rx="8" ry="10" fill="#2fae4e"/><ellipse cx="494" cy="245" rx="8" ry="10" fill="#e9b800"/><ellipse cx="526" cy="232" rx="8" ry="10" fill="#e0241c"/><g fill="#8b8778" stroke-width="2.5"><ellipse cx="434" cy="118" rx="4" ry="5"/><ellipse cx="576" cy="64" rx="4" ry="5"/><ellipse cx="434" cy="330" rx="4" ry="5"/><ellipse cx="576" cy="270" rx="4" ry="5"/></g></g><g fill="none" stroke="#c8201c" stroke-width="3" stroke-dasharray="10 7"><path d="M174 62L434 118M174 270L434 330"/></g></svg></div></div></div>
+<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#method">제작 방법</a><a href="#print">출력 방식</a><a href="#files">파일 준비</a><a href="#fit">끼움 여유</a><a href="#vendor">업체</a><a href="#quote">견적 요청</a><a href="#order">진행 순서</a><a href="#inspect">받은 뒤 검사</a><a href="#products">제품별 하우징</a></div></nav>
+<main id="main" tabindex="-1">
+<section class="band" id="method"><div class="in"><h2>제작 방법 비교: 출력, 절단, 가공, 사출</h2>
+<p>한두 개를 만들 때는 몸체를 3D 프린팅하고 앞판을 레이저로 절단하는 조합이 알맞습니다. 기성품 케이스가 크기에 맞으면 1:1 구멍 도면을 붙여 직접 구멍을 뚫는 방법이 가장 단순합니다.</p>
+<table class="stack"><thead><tr><th>방법</th><th>알맞은 경우</th><th>한계</th><th>필요한 파일</th></tr></thead><tbody>
+<tr><td>3D 프린팅 대행</td><td>1~수십 개. 기판 가이드, 나사 기둥, 칸막이처럼 입체 형상이 있는 몸체와 고정틀</td><td>층 무늬나 서포트 자국이 남습니다. 넓은 판은 휠 수 있습니다.</td><td>STL. 업체에 따라 STEP, 3MF, OBJ</td></tr>
+<tr><td>레이저 절단</td><td>1~수백 개. 앞판과 건반 판처럼 두께가 일정한 평판. 아크릴은 표면이 매끈하고 투명하게 만들 수 있습니다.</td><td>평면 형상만 됩니다. 절단 폭(kerf)만큼 구멍이 커지고 윤곽이 작아지므로 업체가 보정해야 합니다.</td><td>DXF 또는 DWG</td></tr>
+<tr><td>기성품 케이스 가공</td><td>1~몇 개. 안쪽 크기가 맞는 ABS나 나무 상자를 구했을 때</td><td>기판 가이드가 없어 접착이나 지지대로 고정합니다. 드릴 구멍의 위치 오차가 큽니다.</td><td>1:1 구멍 도면(종이)</td></tr>
+<tr><td>사출 성형</td><td>같은 부품을 대량으로 생산할 때. 개당 제작비가 낮고 품질이 균일합니다.</td><td>금형을 먼저 만들어야 하므로 초기 비용이 큽니다. 빼기 구배와 일정한 살 두께에 맞춰 다시 설계해야 합니다.</td><td>STEP과 공차 도면</td></tr></tbody></table>
+<p class="note" style="margin-top:14px">이 사이트의 STL은 3D 프린팅에 맞춘 형상입니다. 빼기 구배가 없어 사출 성형에는 그대로 쓸 수 없습니다.</p>
+<div class="ok" style="margin-top:20px"><p><strong>금속을 쓰면 안 되는 제품</strong> AM 라디오, 무전기, 블루투스 스피커는 금속 상자가 전파를 막고, 금속 탐지기는 하우징의 금속까지 감지합니다. 탄소 섬유나 금속 가루가 든 필라멘트, 금속 도료도 피하세요.</p></div></div></section>
+
+<section class="band panel" id="print"><div class="in"><h2>3D 프린팅 방식과 최소 두께</h2>
+<table class="stack"><thead><tr><th>방식</th><th>재료와 특징</th><th>하우징에 쓸 때</th><th>권장 벽 두께(부품 크기 100mm / 200mm)</th></tr></thead><tbody>
+<tr><td>FDM</td><td>PLA, PETG, ABS, ASA 필라멘트를 녹여 쌓습니다. 층 무늬가 보입니다.</td><td>몸체와 고정틀의 기본 선택입니다. PLA는 약 60°C부터 물러지므로 모터 주변이나 여름철 차 안에는 PETG나 ABS를 씁니다.</td><td>2.0mm / 2.5mm</td></tr>
+<tr><td>SLA</td><td>액체 레진을 빛으로 굳힙니다. 표면이 매끈하고 작은 구멍이 선명합니다.</td><td>앞판과 작은 고정틀에 알맞습니다. 충격에 약한 레진이 많고 태핑 나사를 세게 조이면 기둥이 갈라질 수 있습니다.</td><td>1.5mm / 2.0mm</td></tr>
+<tr><td>MJF, SLS</td><td>나일론 분말을 굳힙니다. 서포트가 필요 없고 질깁니다.</td><td>나사를 자주 풀고 조이는 몸체, 손에 드는 기기에 알맞습니다. 표면은 고운 모래 질감입니다.</td><td>2.0mm / 2.0mm</td></tr></tbody></table>
+<p class="note" style="margin-top:14px">권장 벽 두께는 <a href="https://jlc3dp.com/kr/help/article/3D-Printing-Design-Guideline">JLC3DP 디자인 가이드라인</a>의 값입니다(2026-12-25 확인). 이 사이트의 하우징은 벽과 바닥 2.5mm, 앞판 3mm를 기준으로 하고, 모듈을 잡는 낮은 가이드만 2mm입니다.</p>
+<div class="cols" style="margin-top:28px"><div><h3>출력 방향</h3><p>내려받은 STL은 출력할 방향으로 놓여 있습니다. 몸체는 뒷면을 바닥에 두고 앞쪽이 열린 자세이며, 옆벽 구멍의 윗부분은 폭 14mm 이하의 다리(bridge)로 출력됩니다. 방향을 바꾸면 서포트가 필요하고 나사 기둥의 강도가 달라집니다.</p></div>
+<div><h3>나사 체결</h3><p>몸체의 나사 기둥은 M3 플라스틱용 태핑 나사에 맞춘 지름 2.7mm 밑구멍입니다. 뚜껑을 자주 연다면 밑구멍을 4.0mm로 바꾸고 황동 인서트를 인두로 눌러 넣습니다. 인서트의 권장 구멍은 제품마다 다르므로 자료를 확인하세요.</p></div></div></div></section>
+
+<section class="band" id="files"><div class="in"><h2>파일 준비: STL, STEP, DXF와 단위 확인</h2>
+<table class="stack"><thead><tr><th>형식</th><th>담긴 내용</th><th>용도</th></tr></thead><tbody>
+<tr><td>STL</td><td>표면을 삼각형으로 나눈 모형. 단위 정보가 없습니다.</td><td>3D 프린팅. 이 사이트에서 내려받습니다.</td></tr>
+<tr><td>STEP</td><td>면과 모서리를 수식으로 표현한 입체. 단위와 정확한 원통 면을 포함합니다.</td><td>절삭 가공, 사출 금형, CAD에서 수정할 때. 이 사이트는 제공하지 않습니다. 필요하면 치수 도면을 보고 CAD로 다시 그리세요.</td></tr>
+<tr><td>DXF</td><td>선, 원호, 원으로 된 2D 도면. 단위를 파일에 표시하지만 무시하는 프로그램이 있습니다.</td><td>레이저 절단. 바깥선은 OUTLINE, 구멍은 HOLES 레이어에 있습니다. DWG만 받는 업체에는 변환해서 보냅니다.</td></tr></tbody></table>
+<div class="cols" style="margin-top:28px"><div><h3>보내기 전 단위 확인</h3><ol><li>업체의 견적 화면이나 슬라이서에 STL을 올려 표시되는 크기를 읽습니다.</li><li>제품 페이지의 파일 표에 있는 크기와 비교합니다. 예를 들어 176mm가 6.9로 나오면 단위가 인치로, 17.6으로 나오면 cm로 바뀐 것입니다.</li><li>DXF는 바깥선의 가로 길이를 측정해 같은 방법으로 비교합니다.</li><li>메일에 단위 mm와 바깥 치수를 함께 표기합니다. 주문 사양서에 들어 있습니다.</li></ol></div>
+<div><h3>STL 오류 확인</h3><p>모든 모서리를 두 삼각형이 공유해야 안과 밖이 구분됩니다. 이 사이트의 기준 치수 파일은 모서리, 법선 방향, 부피, 부품 간섭을 프로그램으로 검사했습니다. 치수를 바꾸면 페이지가 간섭과 구멍 사이의 살을 다시 계산해 표시합니다. 슬라이서에서 열어 확인하지는 않았으므로, 주문하기 전에 <a href="https://www.prusa3d.com/p/prusaslicer/">PrusaSlicer</a> 같은 무료 슬라이서나 업체의 점검 화면에서 경고가 없는지 확인하세요.</p></div></div></div></section>
+
+<section class="band panel" id="fit"><div class="in"><h2>끼움 여유 계산</h2>
+<p>모듈 자리는 모듈보다 조금 크게 만듭니다. 출력물의 치수가 공차만큼 작아져도 모듈이 들어가려면 여유의 합이 공차보다 커야 합니다. 업체의 공차를 넣어 확인하세요.</p>
+<div class="lab"><svg id="fsvg" viewBox="0 0 560 250" role="img" aria-label="모듈과 자리의 크기 비교"></svg><div>
+<label for="fm">모듈의 크기(mm)<input type="number" id="fm" value="84" min="5" max="300" step="0.1" inputmode="decimal"></label>
+<label for="fc">한쪽 여유(mm)<input type="number" id="fc" value="0.3" min="0" max="2" step="0.05" inputmode="decimal"></label>
+<label for="ft">출력 공차<select id="ft"><option value="0.3,0.4">±0.3mm와 ±0.4% 중 큰 값</option><option value="0.2,0.3">±0.2mm와 ±0.3% 중 큰 값</option><option value="0.5,0.5">±0.5mm와 ±0.5% 중 큰 값</option></select></label>
+<label for="fd">모듈 자체의 편차(±mm)<input type="number" id="fd" value="0.2" min="0" max="2" step="0.05" inputmode="decimal"></label>
+<p class="big" id="fo" aria-live="polite"></p><p id="fs"></p></div></div>
+<p class="note">계산: 자리 = 모듈 + 2 × 여유, 가장 작은 틈 = 자리 − 공차 − (모듈 + 편차). 가정한 공차는 업체의 자료나 견적으로 확인한 값으로 바꾸세요. 구멍 안쪽 모서리는 출력할 때 둥글어지므로 네모난 모듈은 모서리도 확인합니다.</p></div></section>
+
+<section class="band" id="vendor"><div class="in"><h2>업체를 고르는 기준과 후보</h2>
+<div class="cols"><div><h3>비교할 항목</h3><ul><li>받는 파일 형식과 최대 출력 크기</li><li>공정과 재료, 색상, 최소 벽 두께</li><li>보장하는 치수 공차와 휨 기준</li><li>기본료, 배송비, 부가세를 포함한 총액</li><li>제작 기간과 불량일 때의 재제작 조건</li></ul></div>
+<div><h3>이 하우징에 필요한 조건</h3><ul><li>몸체 한 변이 최대 270mm이므로 출력 크기가 이보다 커야 합니다. 여러 조각으로 나누면 접착면이 생깁니다.</li><li>모듈 자리의 공차 ±0.3mm 안팎</li><li>레이저 절단은 3mm 아크릴이나 합판, 지름 2.5mm 구멍</li><li>앞판 1개만 먼저 주문할 수 있는지</li></ul></div></div>
+<h3 style="margin-top:32px">업체 후보</h3>
+<p>각 업체의 공개 페이지에서 <strong>2026-12-25에 확인한 내용</strong>입니다. 특정 업체를 추천하는 순서가 아니며, 가격과 조건은 바뀔 수 있으므로 주문하기 전에 다시 확인하세요.</p>
+<table class="stack vend"><thead><tr><th>업체</th><th>공정과 재료</th><th>파일과 크기</th><th>공개된 가격과 기간</th><th>견적으로 확인할 것</th></tr></thead><tbody>
+<tr><td><a href="https://3dfarm.co.kr/">와이하우스 3DFARM</a></td><td>FDM. PLA, PETG, ABS, TPU</td><td>STL, 3MF, OBJ. 파일당 100MB. 최대 325×320×325mm</td><td>주문당 기본료 5,000원 + 출력비 + 배송비. 결제 후 7영업일 이내, 4~6영업일은 출력비 5~30% 가산</td><td>치수 공차, 휨. 이용약관과 환불 규정이 2027-01-04부터 바뀐다는 공지가 있으므로 새 규정을 확인합니다.</td></tr>
+<tr><td><a href="https://www.eyecontact.kr/">아이컨택</a></td><td>SLA, SLS, MJF, FDM, 금속 SLM, CNC</td><td>STL, STP, STEP, OBJ. 파일당 200MB. SLA 780×780×530mm, FDM 580×480×480mm</td><td>최소 출력비 SLA 3,400원, SLS 4,400원, MJF 5,500원, FDM 6,600원부터. 기본 허용오차 ±0.30mm와 ±0.4% 중 큰 값</td><td>제작 기간, 배송비, 끼움 면의 공차 지정</td></tr>
+<tr><td><a href="https://www.wow3dp.co.kr/">와우쓰리디</a></td><td>FDM, SLA, DLP는 자동 견적. SLS, MJF, 금속은 전문가 견적</td><td>STL, OBJ, 3MF, PLY. STEP, STP는 자동 변환. 100MB</td><td>평균 3~7일 안에 수령. 가격은 파일을 올려 확인</td><td>최대 출력 크기, 치수 공차, 총액</td></tr>
+<tr><td><a href="https://jlc3dp.com/kr">JLC3DP</a></td><td>SLA, MJF, SLS, FDM, 금속 SLM. 해외 발송</td><td>STL, STEP, 3MF, OBJ. 최대 780×780×530mm</td><td>SLA 0.30달러, MJF 1.00달러부터. 표준 제작 48~120시간. 공차 SLA ±0.2mm(100mm 이내), MJF ±0.3mm(100mm 이내)</td><td>배송비, 배송 기간, 관세와 부가세</td></tr>
+<tr><td><a href="https://www.devicemart.co.kr/goods/maker">디바이스마트</a></td><td>레이저 절단과 절곡(금속 판재), 목재 절단. 견적 게시판에 아크릴·포맥스 항목이 있음</td><td>절단 도면은 DWG로 통일하고 ZIP으로 압축해 달라고 안내. 이미지 파일은 도면 제작비가 추가될 수 있음</td><td>공개된 단가 없음</td><td>3mm 아크릴의 절단 여부, DXF 접수 여부, 최소 수량, 절단 폭 보정. 3D 프린팅 대행은 확인하지 못했습니다.</td></tr></tbody></table></div></section>
+
+<section class="band panel" id="quote"><div class="in"><h2>견적 요청 항목: 보낼 내용과 받을 답변</h2>
+<p>제품 페이지의 '주문 사양서'에서 재료, 색상, 수량을 고르고 복사하면 아래 항목이 채워집니다. 여러 업체에 같은 내용을 보내야 금액을 비교할 수 있습니다.</p>
+<div class="cols"><div><h3>보내는 내용</h3><ul><li>부품 이름, 바깥 치수, 수량, 파일 이름, 단위 mm</li><li>공정, 재료, 색상, 두께</li><li>공차가 필요한 부분: 모듈 자리, 구멍 지름과 위치</li><li>출력 방향, 서포트를 두면 안 되는 면</li><li>앞판을 먼저 시험 제작한다는 조건</li></ul></div>
+<div><h3>답변에서 받을 내용</h3><ul><li>부품별 단가와 기본료, 후가공비</li><li>배송비와 부가세를 포함한 총액</li><li>제작 시작일과 발송일</li><li>그 재료의 최소 두께, 보장 공차, 휨</li><li>불량의 기준과 재제작, 환불 조건</li></ul></div></div></div></section>
+
+<section class="band" id="order"><div class="in"><h2>전체를 주문하기 전에 확인하는 순서</h2>
+<ol class="steps">
+<li><div><h3>모듈 측정</h3><p>부품을 모두 산 뒤 버니어 캘리퍼스로 가로, 세로, 두께, 나사 구멍 간격을 측정합니다. ESP32 보드와 OLED 화면은 이름이 같아도 제조사마다 크기와 구멍 위치가 다릅니다.</p></div><div class="ok"><p><strong>확인</strong> 제품 페이지의 '모듈 치수 바꾸기'에 측정값을 넣어 간섭이 없다고 나옵니다.</p></div></li>
+<li><div><h3>종이로 구멍 위치 확인</h3><p>1:1 구멍 도면을 배율 100%로 인쇄합니다. 프린터 설정의 '용지에 맞춤'을 끕니다. 부품을 종이 위에 올려 축, 창, 볼트 구멍이 맞는지 봅니다.</p></div><div class="ok"><p><strong>확인</strong> 도면 아래의 기준선이 자로 50mm입니다.</p></div></li>
+<li><div><h3>앞판만 시험 제작</h3><p>앞판과 작은 고정틀을 1개씩 먼저 주문하거나 출력합니다. 화면, 볼륨, 스위치를 실제로 끼워 봅니다.</p></div><div class="ok"><p><strong>확인</strong> 부품이 힘을 주지 않아도 들어가고, 너트로 조였을 때 흔들리지 않습니다.</p></div></li>
+<li><div><h3>치수를 고쳐 전체 주문</h3><p>맞지 않은 구멍의 치수를 바꾸고 파일을 다시 내려받습니다. 파일 이름이 같으므로 이전 파일을 다른 폴더로 옮겨 섞이지 않게 합니다.</p></div><div class="ok"><p><strong>확인</strong> 업체 화면에 나온 크기가 파일 표의 크기와 같습니다.</p></div></li></ol></div></section>
+
+<section class="band panel" id="inspect"><div class="in"><h2>받은 뒤 검사 항목</h2>
+<p>조립하기 전에 검사하고 사진과 측정값을 남깁니다. 문제가 있으면 부품을 갈거나 깎기 전에 업체에 알립니다.</p>
+<table class="stack"><thead><tr><th>항목</th><th>검사 방법</th><th>기준</th><th>벗어났을 때</th></tr></thead><tbody>
+<tr><td>바깥 치수</td><td>가로, 세로, 깊이를 캘리퍼스로 두 곳씩 측정</td><td>도면 치수 ±0.4% 또는 ±0.3mm 중 큰 값</td><td>모든 방향이 같은 비율로 다르면 단위나 축척 오류입니다.</td></tr>
+<tr><td>구멍 위치와 지름</td><td>1:1 도면에 앞판을 겹쳐 보고, 축과 볼트를 끼움</td><td>볼트가 네 구멍에 함께 들어감</td><td>지름이 작으면 드릴로 넓힙니다. 위치가 0.5mm 넘게 다르면 재제작을 요청합니다.</td></tr>
+<tr><td>휨</td><td>앞판과 몸체를 평평한 유리판에 놓고 틈새 게이지나 종이로 틈을 측정</td><td>대각선 방향 0.5mm 이하(A4 종이 약 5장)</td><td>나사로 조여 펴지는 정도인지 확인합니다. 블루투스 스피커는 틈으로 공기가 새므로 폼 테이프를 두껍게 합니다.</td></tr>
+<tr><td>나사 체결</td><td>기둥 하나에 나사를 넣고 손 드라이버로 조임</td><td>기둥이 갈라지지 않고 나사가 헛돌지 않음</td><td>뻑뻑하면 밑구멍을 0.1mm씩 넓힙니다. 헛돌면 인서트로 바꿉니다.</td></tr>
+<tr><td>모듈 끼움</td><td>브레드보드, ESP32, 화면, 스피커를 순서대로 넣음</td><td>손으로 눌러 들어가고 흔들림이 1mm 이하</td><td>걸리는 모서리를 사포로 다듬습니다. 헐거우면 폼 테이프를 붙입니다.</td></tr>
+<tr><td>표면과 이물</td><td>서포트 자국, 분말, 굳지 않은 레진 확인</td><td>통풍구와 소리 구멍이 막히지 않음</td><td>레진이 끈적이면 만지지 말고 업체에 후경화를 요청합니다.</td></tr></tbody></table>
+<p class="note" style="margin-top:14px">기준값은 공개된 출력 공차와 이 설계의 끼움 여유 0.3mm를 바탕으로 정한 것입니다.</p></div></section>
+
+<section class="band" id="products"><div class="in"><h2>제품별 하우징</h2>
+<p>제품마다 3D 미리보기, STL, DXF, 치수 도면, 1:1 구멍 도면, 주문 사양서가 있습니다.</p>
+<ul class="plist">
+<li><a href="../air-monitor/index.html#housing"><b>CO₂·온습도 측정기</b><small>센서 자리를 칸막이로 나눈 통풍 구조</small></a></li>
+<li><a href="../am-radio/index.html#housing"><b>AM 라디오</b><small>막대 안테나를 자석과 건전지에서 분리</small></a></li>
+<li><a href="../walkie-talkie/index.html#housing"><b>무전기</b><small>안테나 여유, 옆면 송신 버튼, 마이크 구멍</small></a></li>
+<li><a href="../bt-speaker/index.html#housing"><b>블루투스 스피커</b><small>좌우 스피커 방과 회로 칸의 분리, 기밀</small></a></li>
+<li><a href="../organ/index.html#housing"><b>전자 오르간</b><small>건반 판과 펜 걸이</small></a></li>
+<li><a href="../desk-fan/index.html#housing"><b>탁상 선풍기</b><small>모터 기둥, 앞뒤 보호망, 전도 방지</small></a></li>
+<li><a href="../metal-detector/index.html#housing"><b>금속 탐지기</b><small>코일 하우징과 손잡이 고정대</small></a></li></ul>
+<h3 style="margin-top:36px">참고 자료</h3><ul>
+<li><a href="https://jlc3dp.com/kr/help/article/3D-Printing-Design-Guideline">JLC3DP 3D 프린팅 디자인 가이드라인</a>: 공정별 벽 두께, 조립 여유</li>
+<li><a href="https://www.wow3dp.co.kr/guides/3d-printing-tolerances">와우쓰리디 공차 가이드</a>: FDM은 면마다 0.2~0.4mm, SLA는 0.1~0.25mm에서 시작</li>
+<li><a href="https://github.com/elalish/manifold">Manifold</a>: STL을 만드는 데 쓴 입체 연산 라이브러리(Apache-2.0)</li>
+<li><a href="../design/index.html#tolerance">설계 방법의 공차</a>, <a href="../design/index.html#tools">설계 도구</a>: 치수를 정하는 방법과 CAD, 슬라이서</li></ul></div></section>
+</main>
+<footer class="band sign"><div class="in"><p style="margin:0"><a href="../index.html">설계도 목록으로</a></p></div></footer>
+<script>{
+const $=i=>document.getElementById(i),n=v=>String(+v.toFixed(2));
+const calc=()=>{const m=+$('fm').value,c=+$('fc').value,d=+$('fd').value,[a,p]=$('ft').value.split(',').map(Number);if(!(m>0)||!(c>=0)||!(d>=0))return;
+  const s=m+2*c,t=Math.max(a,s*p/100),lo=s-t-m-d,hi=s+t-m+d,k=lo>=0;
+  $('fo').textContent=`자리 ${n(s)}mm, 틈 ${n(lo)}~${n(hi)}mm`;$('fs').textContent=k?`자리가 가장 작게 나와도 모듈이 들어갑니다. 가장 헐거우면 양쪽 합해 ${n(hi)}mm 움직이므로 폼 테이프로 잡습니다.`:`조건이 겹치면 모듈이 ${n(-lo)}mm 걸립니다. 한쪽 여유를 ${n(Math.ceil((c-lo/2)*20)/20)}mm로 늘리거나 공차가 작은 공정을 고르세요.`;
+  // 틈은 실제보다 크게 그린다: 1mm를 60칸으로
+  const z=60,W=300,x=130,bar=(y,v,f,l)=>{const w=W+v*z;return`<rect x="${x-v*z/2}" y="${y}" width="${w}" height="40" rx="4" fill="${f}" stroke="var(--ink)" stroke-width="2"/><text x="280" y="${y+26}" text-anchor="middle" font-size="15" fill="#17160f">${l}</text>`};
+  $('fsvg').innerHTML=`<text x="280" y="24" text-anchor="middle" font-size="14" fill="var(--soft)">크기의 차이를 확대한 그림</text>`+bar(44,2*c+t,'#cfe3d6',`가장 큰 자리 ${n(s+t)}`)+bar(94,2*c-t,k?'#cfe3d6':'#f3b9b2',`가장 작은 자리 ${n(s-t)}`)+bar(154,d,'#ffd98a',`가장 큰 모듈 ${n(m+d)}`)+`<path d="M${x-d*z/2} 84v124M${x+W+d*z/2} 84v124" stroke="var(--red)" stroke-width="2" stroke-dasharray="8 5"/><text x="280" y="232" text-anchor="middle" font-size="15" fill="var(--ink)">${k?'가장 작은 자리가 가장 큰 모듈보다 큽니다':'가장 작은 자리가 가장 큰 모듈보다 작습니다'}</text>`};
+for(const i of['fm','fc','ft','fd'])$(i).addEventListener('input',calc);calc();
+}</script>
+<script src="../assets/blueprints.js"></script><script src="../assets/nav.js"></script></body></html>

@@ -32,7 +32,7 @@
 <g transform="translate(40 0)"><rect id="pa" x="-14" y="130" width="18" height="70" rx="7" fill="#c8201c"/><use href="#hs"/><circle id="la" cx="136" cy="214" r="7"/></g><g transform="translate(500 0)"><rect id="pb" x="156" y="130" width="18" height="70" rx="7" fill="#c8201c"/><use href="#hs"/><circle id="lb" cx="136" cy="214" r="7"/></g>
 <g id="sky"></g><g id="snd" fill="none" stroke="#17160f" stroke-width="6" stroke-linecap="round"></g></svg></div>
 </div></div>
-<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#before">시작 전 확인</a><a href="#schematic">회로도</a><a href="#board">배선도</a><a href="#view">3D 모습</a><a href="#parts">부품</a><a href="#code">프로그램</a><a href="#build">조립</a><a href="#fix">문제 해결</a><a href="#why">원리</a><a class="out" href="game.html">3D 조립 게임</a></div></nav>
+<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#before">시작 전 확인</a><a href="#schematic">회로도</a><a href="#board">배선도</a><a href="#view">3D 모습</a><a href="#housing">하우징</a><a href="#parts">부품</a><a href="#code">프로그램</a><a href="#build">조립</a><a href="#fix">문제 해결</a><a href="#why">원리</a><a class="out" href="game.html">3D 조립 게임</a></div></nav>
 <main id="main" tabindex="-1">
 <section class="band" id="before"><div class="in"><h2>전파를 내보내는 기기라서 인증된 모듈을 씁니다</h2>
 <div class="two"><div><p>라디오와 달리 무전기는 전파를 쏩니다. 전파법 시행령 제25조에 따라 신고 없이 쓸 수 있는 생활무전기나 소출력 기기는 적합성평가를 받은 기기를 전제로 합니다. 그래서 27MHz나 400MHz 송신 회로를 직접 만드는 방식은 싣지 않았습니다.</p>
@@ -64,6 +64,13 @@
 <div class="v3" id="v3" role="img" aria-label="무전기 조립 모습 3D 그림"></div>
 <div class="pickbox" aria-live="polite"></div>
 <p class="note">안쪽 78×186×53mm 상자를 가정한 배치 예시입니다. ESP32의 안테나 쪽 끝은 위를 향하게 하고 스피커 자석, 배터리, 전선에서 떨어뜨리세요. 실제 부품 크기를 측정한 뒤 구멍을 뚫으세요.</p></div></section>
+
+<section class="band" id="housing"><div class="in"><h2>하우징 도면과 제작 파일</h2>
+<p>앞의 3D 모습은 배치 예시이고, 여기서는 그대로 제작할 수 있는 치수로 다시 설계했습니다. 몸체, 앞판, 기판 받침판, 스피커 고정 고리, 마이크 고정틀로 이루어지며 보조배터리 위에 기판 받침판을 얹습니다. 두 대를 만들려면 수량을 2세트로 주문하세요.</p>
+<p>3D 미리보기, 도면, STL, DXF는 같은 치수 데이터에서 만들어집니다. 제작 방법, 업체, 견적 항목, 받은 뒤의 검사는 <a href="../housing/index.html">하우징 제작 안내</a>에 정리했습니다.</p>
+<div class="ok" style="margin:20px 0"><p><strong>실물로 검증하지 않은 설계입니다.</strong> STL의 오류와 부품 사이의 간섭은 프로그램으로 검사했고, 출력해 조립하지는 않았습니다. 전체를 주문하기 전에 1:1 구멍 도면을 인쇄해 부품을 대 보고, 앞판만 먼저 시험 제작해 구멍 위치를 확인하세요.</p></div>
+<div id="housing-app"></div>
+<div class="two" style="margin-top:36px"><div><h3>설계 조건과 주의</h3><ul><li><strong>금속 상자와 금속 앞판은 쓸 수 없습니다.</strong> 2.4GHz 전파가 나가지 못합니다. 탄소 섬유가 든 필라멘트도 피하세요.</li><li>ESP32의 안테나는 위쪽 끝을 향하고, 스피커 자석과 볼륨에서 떨어뜨렸습니다. 안테나 주변에 전선을 모으거나 금속 스티커를 붙이지 마세요.</li><li>송신 버튼은 왼쪽 옆면의 가운데, 엄지손가락이 닿는 높이에 있습니다.</li><li>마이크 구멍은 지름 2.5mm이고 스피커에서 멀리 떨어진 아래쪽에 있습니다.</li><li>보조배터리가 눌리거나 뜨거워지지 않게 가이드 사이에 여유를 두었습니다. 부풀거나 손상된 배터리는 넣지 마세요.</li></ul></div><div><h3>하우징 조립 순서</h3><ol><li>ESP32를 받침대에 양면테이프로 붙이고 짧은 USB 케이블을 연결합니다.</li><li>보조배터리를 가이드 사이에 넣고 케이블을 꽂습니다. 분리할 수 있게 벨크로로 고정합니다.</li><li>브레드보드를 기판 받침판에 붙이고 받침판을 기둥 4개에 나사로 고정합니다.</li><li>송신 버튼과 볼륨을 옆면과 윗면의 구멍에 너트로 고정합니다.</li><li>마이크의 소리 구멍이 앞판의 구멍과 맞는지 확인하고 고정틀로 조입니다. 스피커는 고정 고리로 조입니다.</li><li>배선을 연결해 송신과 수신을 확인한 뒤 앞판을 닫습니다.</li></ol></div></div></div></section>
 
 <section class="band" id="parts"><div class="in"><h2>부품 목록과 역할</h2>
 <p>아래는 <strong>한 대 분량</strong>입니다. 두 대를 만들려면 모두 두 배로 사세요. ESP32, INMP441, MAX98357A는 아두이노 부품을 파는 매장이나 온라인 부품점에서 찾으면 됩니다.</p>
@@ -326,6 +333,7 @@ void loop() {
 <script src="parts.js"></script><script src="../assets/figures.js"></script>
 <script src="../assets/vendor/three.min.js"></script><script src="../assets/vendor/OrbitControls.js"></script>
 <script src="../assets/viewer3d.js"></script><script src="../assets/parts3d.js"></script><script src="walkie3d.js"></script>
+<script src="../assets/mechdraw.js"></script><script src="../assets/housing.js"></script><script src="housing.js"></script>
 <script>{
 // ── 회로도 ──
 {
@@ -362,6 +370,7 @@ drawParts(PARTS,'walkie-talkie-parts','(위 부품은 한 대 분량)');
 const pick=setupPick(PARTS,'U1');
 walkie3d($('v3'),pick);
 partPictures(partStudio(PARTS,LAYOUT,walkieBuild));
+housingPage(HOUSING);
 $('cc').onclick=async()=>{const s=$('src').textContent;try{await navigator.clipboard.writeText(s)}catch{const a=document.createElement('textarea');a.value=s;document.body.append(a);a.select();document.execCommand('copy');a.remove()}$('cc').textContent='복사했습니다';setTimeout(()=>$('cc').textContent='프로그램 복사',1800)};
 // ── 첫 그림: 패킷이 오간다 ──
 let left=true;const still=matchMedia('(prefers-reduced-motion:reduce)').matches;

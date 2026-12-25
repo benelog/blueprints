@@ -28,7 +28,7 @@
 <svg viewBox="0 0 700 440" role="img" aria-label="구리 건반과 펜이 있는 전자 오르간 그림"><path d="M30 394h640l20 24H10z" fill="#00000030"/><rect x="30" y="60" width="640" height="334" rx="30" fill="#b8322b"/><rect x="48" y="78" width="604" height="298" rx="18" fill="#fff6d6"/><circle cx="140" cy="164" r="66" fill="#17160f"/><g fill="none" stroke="#57543f" stroke-width="7"><circle cx="140" cy="164" r="52"/><circle cx="140" cy="164" r="34"/><circle cx="140" cy="164" r="16"/></g>
 <rect x="236" y="100" width="388" height="118" rx="10" fill="#17160f"/><g id="wv"></g><g id="hk"></g><g id="pn"></g></svg></div>
 </div></div>
-<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#before">시작 전 확인</a><a href="#schematic">회로도</a><a href="#board">배선도</a><a href="#view">3D 모습</a><a href="#parts">부품</a><a href="#build">조립</a><a href="#fix">문제 해결</a><a href="#why">원리</a><a class="out" href="game.html">3D 조립 게임</a></div></nav>
+<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#before">시작 전 확인</a><a href="#schematic">회로도</a><a href="#board">배선도</a><a href="#view">3D 모습</a><a href="#housing">하우징</a><a href="#parts">부품</a><a href="#build">조립</a><a href="#fix">문제 해결</a><a href="#why">원리</a><a class="out" href="game.html">3D 조립 게임</a></div></nav>
 <main id="main" tabindex="-1">
 <section class="band" id="before"><div class="in"><h2>조율은 음 사이의 간격(음정)을 기준으로 합니다</h2>
 <div class="two"><div><p>음의 높이는 C1의 실제 용량에 따라 통째로 조금 오르내립니다. 필름 커패시터의 오차가 5%라면 약 반음 가까이 달라질 수 있습니다. 대신 <strong>음과 음 사이의 간격은 저항이 정하므로</strong> 그대로 유지됩니다. 혼자 연주하면 자연스럽게 들립니다.</p>
@@ -60,6 +60,13 @@
 <div class="v3" id="v3" role="img" aria-label="전자 오르간 조립 모습 3D 그림"></div>
 <div class="pickbox" aria-live="polite"></div>
 <p class="note">안쪽 230×122×42mm 상자를 가정한 배치 예시입니다. 건반은 두꺼운 종이나 아크릴 판에 구리 테이프를 붙여 앞판에 고정합니다. 부품 크기를 직접 측정한 뒤 구멍을 뚫으세요.</p></div></section>
+
+<section class="band" id="housing"><div class="in"><h2>하우징 도면과 제작 파일</h2>
+<p>앞의 3D 모습은 배치 예시이고, 여기서는 그대로 제작할 수 있는 치수로 다시 설계했습니다. 몸체, 앞판, 건반 판, 스피커 고정 고리, 펜 걸이 2개로 이루어집니다. 건반 판과 앞판은 레이저 절단으로도 만들 수 있습니다.</p>
+<p>3D 미리보기, 도면, STL, DXF는 같은 치수 데이터에서 만들어집니다. 제작 방법, 업체, 견적 항목, 받은 뒤의 검사는 <a href="../housing/index.html">하우징 제작 안내</a>에 정리했습니다.</p>
+<div class="ok" style="margin:20px 0"><p><strong>실물로 검증하지 않은 설계입니다.</strong> STL의 오류와 부품 사이의 간섭은 프로그램으로 검사했고, 출력해 조립하지는 않았습니다. 전체를 주문하기 전에 1:1 구멍 도면을 인쇄해 부품을 대 보고, 앞판만 먼저 시험 제작해 구멍 위치를 확인하세요.</p></div>
+<div id="housing-app"></div>
+<div class="two" style="margin-top:36px"><div><h3>설계 조건과 주의</h3><ul><li>건반은 폭 20mm 구리 테이프를 26mm 간격으로 붙입니다. 테이프 사이가 6mm 떨어져 펜이 두 건반에 동시에 닿지 않습니다.</li><li>테이프의 위쪽 끝을 틈으로 넣어 상자 안에서 전선을 납땜합니다. 앞판과 건반 판의 틈은 같은 위치에 있습니다.</li><li>펜 걸이에 펜을 얹어 보관합니다. 펜의 지름을 바꾸면 고리의 크기도 바뀝니다.</li><li>전기가 통하는 금속판이나 탄소 섬유 재료로 건반 판을 만들면 건반이 서로 단락됩니다.</li></ul></div><div><h3>하우징 조립 순서</h3><ol><li>건반 판을 앞판에 볼트 4개로 고정합니다.</li><li>구리 테이프를 붙이고 위쪽 끝을 틈으로 넣어 뒤로 접습니다. 전선은 앞판에 닿지 않게 띄워 2초 안에 납땜합니다.</li><li>옆 건반과 단락되지 않았는지 멀티미터로 확인합니다.</li><li>스피커, 볼륨, 전원 스위치, 펜 걸이를 앞판에 고정합니다.</li><li>건전지 홀더와 브레드보드를 몸체에 붙이고 건반 선을 낮은 도부터 차례로 연결합니다.</li><li>모든 음을 확인한 뒤 앞판을 닫습니다.</li></ol></div></div></div></section>
 
 <section class="band" id="parts"><div class="in"><h2>부품 목록과 역할</h2>
 <p>장보기 목록으로 쓰세요. 산 부품에 표시하면 이 브라우저에 저장됩니다. NE555, LM386, 저항, 커패시터는 전자상가의 부품 매장 대부분에서 살 수 있습니다. 구리 테이프는 공예용이나 전자파 차폐용으로 팝니다.</p>
@@ -109,6 +116,7 @@
 <script src="../assets/figures.js"></script>
 <script src="../assets/vendor/three.min.js"></script><script src="../assets/vendor/OrbitControls.js"></script>
 <script src="../assets/viewer3d.js"></script><script src="../assets/parts3d.js"></script><script src="organ3d.js"></script>
+<script src="../assets/mechdraw.js"></script><script src="../assets/housing.js"></script><script src="housing.js"></script>
 <script>{
 // ── 회로도 ──
 {
@@ -141,6 +149,7 @@ drawParts(PARTS,'organ-parts','볼륨 손잡이, 고무줄이나 펜 고리');
 const pick=setupPick(PARTS,'U1');
 organ3d($('v3'),pick);
 partPictures(partStudio(PARTS,LAYOUT,organBuild));
+housingPage(HOUSING);
 
 // ── 건반: 배선도의 저항 값으로 음을 계산한다. RV1은 4.2kΩ ──
 const N='도레미파솔라시도'.split(''),STEP=[3300,2700,1500,2200,2200,1800,1000],RB=N.map((_,i)=>14200+STEP.slice(i).reduce((a,b)=>a+b,0)),HZ=RB.map(r=>1/(Math.log(2)*(1000+2*r)*47e-9));

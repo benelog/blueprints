@@ -35,7 +35,7 @@
 <circle cx="548" cy="292" r="42" fill="#17160f"/><circle cx="548" cy="292" r="30" fill="#33312a"/><path id="knob" d="M548 292v-28" stroke="#fff6d6" stroke-width="6" stroke-linecap="round"/>
 <g fill="#fff6d6" font-size="17" text-anchor="middle" font-family="sans-serif"><text x="410" y="362">볼륨</text><text x="548" y="362">선국</text></g><circle cx="480" cy="250" r="7" fill="#ff9d8f"/></svg></div>
 </div></div>
-<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#before">시작 전 확인</a><a href="#schematic">회로도</a><a href="#board">배선도</a><a href="#view">3D 모습</a><a href="#parts">부품</a><a href="#build">조립</a><a href="#fix">문제 해결</a><a href="#why">원리</a><a class="out" href="game.html">3D 조립 게임</a></div></nav>
+<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#before">시작 전 확인</a><a href="#schematic">회로도</a><a href="#board">배선도</a><a href="#view">3D 모습</a><a href="#housing">하우징</a><a href="#parts">부품</a><a href="#build">조립</a><a href="#fix">문제 해결</a><a href="#why">원리</a><a class="out" href="game.html">3D 조립 게임</a></div></nav>
 <main id="main" tabindex="-1">
 <section class="band" id="before"><div class="in"><h2>AM 방송은 줄고 있으니 수신부터 확인하세요</h2>
 <div class="two"><div><p>방송미디어통신위원회는 2026년 12월 9일 AM 방송국 13곳(KBS 11곳, MBC 2곳)의 폐지 및 변경 처리 방침을 정했습니다. 보도에 따르면 2027년 상반기에 마무리되고, 이후 KBS 16곳, MBC 1곳, 극동방송 2곳, CBS 1곳이 남습니다.</p>
@@ -67,6 +67,13 @@
 <div class="v3" id="v3" role="img" aria-label="AM 라디오 조립 모습 3D 그림"></div>
 <div class="pickbox" aria-live="polite"></div>
 <p class="note">상자는 안쪽 200×114×60mm 크기의 플라스틱이나 나무 상자를 가정한 배치 예시입니다. 부품 크기는 흔한 규격에 맞춘 것이니 구멍을 뚫기 전에 산 부품의 크기를 직접 측정하세요. 안테나 막대는 스피커 자석과 건전지에서 멀리 둡니다.</p></div></section>
+
+<section class="band" id="housing"><div class="in"><h2>하우징 도면과 제작 파일</h2>
+<p>앞의 3D 모습은 배치 예시이고, 여기서는 그대로 제작할 수 있는 치수로 다시 설계했습니다. 몸체, 앞판, 스피커 고정 고리, 바리콘 고정틀로 이루어지며 막대 안테나를 얹는 받침이 몸체에 붙어 있습니다.</p>
+<p>3D 미리보기, 도면, STL, DXF는 같은 치수 데이터에서 만들어집니다. 제작 방법, 업체, 견적 항목, 받은 뒤의 검사는 <a href="../housing/index.html">하우징 제작 안내</a>에 정리했습니다.</p>
+<div class="ok" style="margin:20px 0"><p><strong>실물로 검증하지 않은 설계입니다.</strong> STL의 오류와 부품 사이의 간섭은 프로그램으로 검사했고, 출력해 조립하지는 않았습니다. 전체를 주문하기 전에 1:1 구멍 도면을 인쇄해 부품을 대 보고, 앞판만 먼저 시험 제작해 구멍 위치를 확인하세요.</p></div>
+<div id="housing-app"></div>
+<div class="two" style="margin-top:36px"><div><h3>설계 조건과 주의</h3><ul><li><strong>금속 상자와 금속 앞판은 쓸 수 없습니다.</strong> 금속은 전파의 자기장을 막고 코일의 인덕턴스를 바꿉니다. 금속 가루나 탄소 섬유가 든 필라멘트와 금속성 도료도 피하세요.</li><li>막대 안테나는 스피커 자석과 건전지에서 50mm 이상 떨어뜨렸습니다. 치수를 바꾸면 이 거리도 다시 계산합니다.</li><li>막대는 플라스틱 케이블타이로 묶습니다. 금속 띠를 감으면 단락 고리가 되어 감도가 떨어집니다.</li><li>바리콘은 제품마다 크기와 축이 다릅니다. 먼저 사서 측정한 뒤 값을 바꾸세요.</li></ul></div><div><h3>하우징 조립 순서</h3><ol><li>건전지 홀더와 브레드보드를 몸체의 가이드 안에 양면테이프로 붙입니다.</li><li>막대 안테나를 받침의 홈에 얹고 홈 양옆의 구멍에 케이블타이를 걸어 묶습니다.</li><li>스피커를 고정 고리에 넣어 앞판 뒤에 볼트 4개로 조입니다.</li><li>바리콘을 고정틀에 넣어 앞판에 조입니다. 틀의 네모난 벽이 몸통의 회전을 막습니다.</li><li>볼륨과 전원 스위치를 너트로 고정하고 손잡이를 끼웁니다.</li><li>배선을 연결해 방송을 확인한 뒤 앞판을 닫습니다. 눈금판은 종이에 인쇄해 앞판에 붙입니다.</li></ol></div></div></div></section>
 
 <section class="band" id="parts"><div class="in"><h2>부품 목록과 역할</h2>
 <p>장보기 목록으로 쓰세요. 산 부품에 표시하면 이 브라우저에 저장됩니다. TA7642, 바리콘, 페라이트 안테나는 취급하는 가게가 적으니 전화로 먼저 확인하고, 없으면 온라인 부품점에서 구하세요. 고장 난 휴대용 AM 라디오에서 바리콘과 안테나 코일을 함께 떼어 쓰면 서로 값이 맞아 가장 편합니다.</p>
@@ -122,6 +129,7 @@
 <script src="radio.js"></script><script src="../assets/figures.js"></script>
 <script src="../assets/vendor/three.min.js"></script><script src="../assets/vendor/OrbitControls.js"></script>
 <script src="../assets/viewer3d.js"></script><script src="../assets/parts3d.js"></script><script src="radio3d.js"></script>
+<script src="../assets/mechdraw.js"></script><script src="../assets/housing.js"></script><script src="housing.js"></script>
 <script>{
 // ── 회로도 ──
 {
@@ -168,6 +176,7 @@ drawParts(PARTS,'am-radio-parts','8핀 IC 소켓, 바리콘·볼륨 손잡이');
 const pick=setupPick(PARTS,'U1');
 radio3d($('v3'),pick);
 partPictures(partStudio(PARTS,LAYOUT,radioBuild));
+housingPage(HOUSING);
 // ── 선국 다이얼: L=333µH, C=10~266pF + 배선 용량 15pF ──
 const L=333e-6,F=c=>1/(2*Math.PI*Math.sqrt(L*c*1e-12))/1e3,X=f=>345+(Math.log(f/520)/Math.log(1760/520))*268;
 $('scale').innerHTML=`<path d="M345 176h268" stroke="#17160f" stroke-width="3"/>`+[531,700,900,1200,1602].map(f=>`<path d="M${X(f)} 160v16" stroke="#17160f" stroke-width="3"/><text x="${X(f)}" y="150">${f}</text>`).join('')+'<text x="479" y="206">kHz</text>';

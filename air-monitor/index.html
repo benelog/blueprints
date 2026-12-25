@@ -30,7 +30,7 @@
 <rect x="76" y="86" width="420" height="230" rx="16" fill="#0a0f14"/><g id="scr"></g><g fill="#0d4433"><circle cx="548" cy="110" r="8"/><circle cx="548" cy="136" r="8"/><circle cx="548" cy="162" r="8"/><circle cx="548" cy="188" r="8"/><circle cx="574" cy="110" r="8"/><circle cx="574" cy="136" r="8"/><circle cx="574" cy="162" r="8"/><circle cx="574" cy="188" r="8"/><circle cx="600" cy="110" r="8"/><circle cx="600" cy="136" r="8"/><circle cx="600" cy="162" r="8"/><circle cx="600" cy="188" r="8"/><circle cx="626" cy="110" r="8"/><circle cx="626" cy="136" r="8"/><circle cx="626" cy="162" r="8"/><circle cx="626" cy="188" r="8"/></g>
 <g id="lamps"></g><circle cx="586" cy="286" r="24" fill="#0d4433"/><circle cx="586" cy="286" r="16" fill="#ffd21f"/></svg></div>
 </div></div>
-<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#before">시작 전 확인</a><a href="#schematic">회로도</a><a href="#board">배선도</a><a href="#view">3D 모습</a><a href="#parts">부품</a><a href="#code">프로그램</a><a href="#build">조립</a><a href="#fix">문제 해결</a><a href="#why">원리</a><a class="out" href="game.html">3D 조립 게임</a></div></nav>
+<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#before">시작 전 확인</a><a href="#schematic">회로도</a><a href="#board">배선도</a><a href="#view">3D 모습</a><a href="#housing">하우징</a><a href="#parts">부품</a><a href="#code">프로그램</a><a href="#build">조립</a><a href="#fix">문제 해결</a><a href="#why">원리</a><a class="out" href="game.html">3D 조립 게임</a></div></nav>
 <main id="main" tabindex="-1">
 <section class="band" id="before"><div class="in"><h2>CO₂를 직접 측정하는 센서인지 먼저 확인하세요</h2>
 <div class="two"><div><p>싼 공기질 센서 중에는 CO₂를 측정하지 않으면서 'eCO₂'라는 숫자를 내는 것이 많습니다. CCS811이나 SGP30은 알코올이나 화장품에도 반응하는 센서로, CO₂는 추정값일 뿐입니다. 이 설계는 CO₂가 흡수하는 빛을 이용해 직접 측정하는 SCD41을 씁니다.</p>
@@ -62,6 +62,13 @@
 <div class="v3" id="v3" role="img" aria-label="CO₂·온습도 측정기 조립 모습 3D 그림"></div>
 <div class="pickbox" aria-live="polite"></div>
 <p class="note">안쪽 170×104×44mm 상자를 가정한 배치 예시입니다. LED와 버튼은 브레드보드에 꽂은 것을 앞판으로 선을 늘여 옮긴 모습입니다. 센서는 ESP32에서 떨어뜨리고 구멍 바로 안쪽에 둡니다.</p></div></section>
+
+<section class="band" id="housing"><div class="in"><h2>하우징 도면과 제작 파일</h2>
+<p>앞의 3D 모습은 배치 예시이고, 여기서는 그대로 제작할 수 있는 치수로 다시 설계했습니다. 몸체, 앞판, 화면 고정틀, 센서 고정틀로 이루어지며 센서 자리를 칸막이로 나눠 ESP32의 열이 온도 측정값에 주는 영향을 줄입니다.</p>
+<p>3D 미리보기, 도면, STL, DXF는 같은 치수 데이터에서 만들어집니다. 제작 방법, 업체, 견적 항목, 받은 뒤의 검사는 <a href="../housing/index.html">하우징 제작 안내</a>에 정리했습니다.</p>
+<div class="ok" style="margin:20px 0"><p><strong>실물로 검증하지 않은 설계입니다.</strong> STL의 오류와 부품 사이의 간섭은 프로그램으로 검사했고, 출력해 조립하지는 않았습니다. 전체를 주문하기 전에 1:1 구멍 도면을 인쇄해 부품을 대 보고, 앞판만 먼저 시험 제작해 구멍 위치를 확인하세요.</p></div>
+<div id="housing-app"></div>
+<div class="two" style="margin-top:36px"><div><h3>설계 조건과 주의</h3><ul><li>센서는 앞판 통풍구 바로 뒤의 작은 방에 들어갑니다. 방의 뒤쪽은 센서 기판이 막아 상자 안의 공기와 섞이지 않습니다.</li><li>ESP32 위쪽 벽과 왼쪽 벽에 통풍 틈이 있습니다. 벽이나 물건으로 막지 마세요.</li><li>화면의 창은 보이는 영역보다 조금 크게 뚫었습니다. 투명 아크릴로 앞판을 만들면 창과 통풍구의 보호 필름을 떼고 조립합니다.</li><li>센서의 흰 막에 접착제와 플라스틱 가루가 닿지 않게 합니다.</li></ul></div><div><h3>하우징 조립 순서</h3><ol><li>몸체의 받침대에 ESP32의 은색 덮개를 양면테이프로 붙입니다. USB 단자가 왼쪽 벽의 구멍과 맞는지 케이블을 꽂아 확인합니다.</li><li>브레드보드를 가이드 안에 붙입니다.</li><li>화면을 고정틀에 넣어 앞판 뒤에 볼트로 조입니다.</li><li>센서 기판을 센서 고정틀 뒤에 나사로 고정하고 앞판에 볼트로 조입니다.</li><li>버튼은 너트로, LED는 뒤에서 글루건으로 고정합니다.</li><li>센서 선을 칸막이의 홈으로 통과시키고 앞판을 나사로 닫습니다.</li></ol></div></div></div></section>
 
 <section class="band" id="parts"><div class="in"><h2>부품 목록과 역할</h2>
 <p>장보기 목록으로 쓰세요. 산 부품에 표시하면 이 브라우저에 저장됩니다. ESP32, SCD41, OLED 모듈은 아두이노 부품을 파는 매장이나 온라인 부품점에서 찾으면 됩니다.</p>
@@ -312,6 +319,7 @@ void loop() {
 <script src="../assets/figures.js"></script>
 <script src="../assets/vendor/three.min.js"></script><script src="../assets/vendor/OrbitControls.js"></script>
 <script src="../assets/viewer3d.js"></script><script src="../assets/parts3d.js"></script><script src="air3d.js"></script>
+<script src="../assets/mechdraw.js"></script><script src="../assets/housing.js"></script><script src="housing.js"></script>
 <script>{
 // ── 회로도 ──
 {
@@ -334,6 +342,7 @@ drawParts(PARTS,'air-monitor-parts','핀 헤더, 상자 고정용 나사나 양�
 const pick=setupPick(PARTS,'U2');
 air3d($('v3'),pick);
 partPictures(partStudio(PARTS,LAYOUT,airBuild));
+housingPage(HOUSING);
 $('cc').onclick=async()=>{const s=$('src').textContent;try{await navigator.clipboard.writeText(s)}catch{const r=document.createRange();r.selectNodeContents($('src'));getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand('copy')}$('cc').textContent='복사했습니다';setTimeout(()=>$('cc').textContent='프로그램 복사',1800)};
 // ── 두 시간 동안의 CO2 계산: 30m³, 한 사람 18L/h, 바깥 430ppm ──
 let air=.3;const calc=()=>{const n=+$('ppl').value,eq=430+n*600/air,f=h=>eq+(600-eq)*Math.exp(-air*h),v=Math.round(f(2)),k=v<1000?0:v<1500?1:2;

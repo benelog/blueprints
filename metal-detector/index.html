@@ -28,7 +28,7 @@
 <p id="say" class="note" style="color:inherit;margin-top:12px" aria-live="polite"></p></div>
 <svg viewBox="0 0 700 440" role="img" aria-label="코일과 금속, 발진 파형을 보여 주는 화면 그림"><path d="M60 330L250 60" stroke="#8a5a2b" stroke-width="24" stroke-linecap="round"/><g transform="rotate(35 214 110)"><rect x="166" y="40" width="96" height="150" rx="16" fill="#3f7d3a"/><rect x="178" y="52" width="72" height="50" rx="6" fill="#17160f"/><g id="lp"></g></g><g id="fl"></g><ellipse cx="78" cy="340" rx="72" ry="20" fill="#e9e2cf" stroke="#17160f" stroke-width="4"/><ellipse cx="78" cy="337" rx="56" ry="12" fill="none" stroke="#b8622b" stroke-width="7"/><path d="M0 412h700v28H0z" fill="#8a5a2b"/><g id="ob"></g><rect x="350" y="50" width="320" height="206" rx="14" fill="#17160f"/><g id="os"></g></svg></div>
 </div></div>
-<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#before">시작 전 확인</a><a href="#schematic">회로도</a><a href="#board">배선도</a><a href="#view">3D 모습</a><a href="#parts">부품</a><a href="#code">프로그램</a><a href="#build">조립</a><a href="#fix">문제 해결</a><a href="#why">원리</a><a class="out" href="game.html">3D 조립 게임</a></div></nav>
+<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#before">시작 전 확인</a><a href="#schematic">회로도</a><a href="#board">배선도</a><a href="#view">3D 모습</a><a href="#housing">하우징</a><a href="#parts">부품</a><a href="#code">프로그램</a><a href="#build">조립</a><a href="#fix">문제 해결</a><a href="#why">원리</a><a class="out" href="game.html">3D 조립 게임</a></div></nav>
 <main id="main" tabindex="-1">
 <section class="band" id="before"><div class="in"><h2>손바닥만 한 거리에서 찾는 학습용 탐지기입니다</h2>
 <div class="two"><div><p>이 크기의 코일은 동전은 몇 cm, 냄비 뚜껑만 한 금속은 그보다 조금 더 먼 거리에서 반응하는 것이 보통입니다. 벽 속의 못이나 잃어버린 열쇠를 찾는 정도로 생각하세요. 땅속 깊은 곳을 찾는 시판 제품과는 방식이 다릅니다.</p>
@@ -60,6 +60,13 @@
 <div class="v3" id="v3" role="img" aria-label="금속 탐지기 조립 모습 3D 그림"></div>
 <div class="pickbox" aria-live="polite"></div>
 <p class="note">안쪽 98×160×42mm 상자에 나무 손잡이를 단 배치 예시입니다. 코일은 상자와 보조배터리에서 20cm 이상 떨어뜨리고, 코일 근처의 고정에는 금속 나사 대신 접착제나 플라스틱을 쓰세요.</p></div></section>
+
+<section class="band" id="housing"><div class="in"><h2>하우징 도면과 제작 파일</h2>
+<p>앞의 3D 모습은 배치 예시이고, 여기서는 그대로 제작할 수 있는 치수로 다시 설계했습니다. 회로 상자의 몸체와 앞판, 부저 고정틀, 손잡이 고정대 2개, 코일 하우징과 덮개로 이루어집니다. 손잡이 봉이 상자 뒤를 지나 코일까지 이어집니다.</p>
+<p>3D 미리보기, 도면, STL, DXF는 같은 치수 데이터에서 만들어집니다. 제작 방법, 업체, 견적 항목, 받은 뒤의 검사는 <a href="../housing/index.html">하우징 제작 안내</a>에 정리했습니다.</p>
+<div class="ok" style="margin:20px 0"><p><strong>실물로 검증하지 않은 설계입니다.</strong> STL의 오류와 부품 사이의 간섭은 프로그램으로 검사했고, 출력해 조립하지는 않았습니다. 전체를 주문하기 전에 1:1 구멍 도면을 인쇄해 부품을 대 보고, 앞판만 먼저 시험 제작해 구멍 위치를 확인하세요.</p></div>
+<div id="housing-app"></div>
+<div class="two" style="margin-top:36px"><div><h3>설계 조건과 주의</h3><ul><li><strong>코일 쪽에는 금속 나사를 쓰지 않습니다.</strong> 코일 하우징은 M6 나일론 볼트와 나일론 너트로 봉에 연결하고 덮개는 접착합니다.</li><li>상자의 나사와 보조배터리는 코일 바깥에서 200mm 이상 떨어뜨렸습니다. 봉의 길이를 바꾸면 이 거리도 다시 계산합니다.</li><li>봉은 나무나 PVC로 만듭니다. 알루미늄 봉은 쓸 수 없습니다. 봉 끝은 둥글게 갈아야 코일의 각도를 바꿀 수 있습니다.</li><li>금속 가루나 탄소 섬유가 든 필라멘트를 쓰지 마세요.</li><li>방수 구조가 아닙니다. 젖은 땅이나 비 오는 날에는 쓰지 마세요.</li></ul></div><div><h3>하우징 조립 순서</h3><ol><li>코일을 홈에 넣고 움직이지 않게 접착제로 채웁니다. 코일이 흔들리면 소리가 잘못 납니다.</li><li>코일 선 두 가닥을 꼬아 홈 안쪽 벽의 틈으로 빼고 덮개를 접착합니다.</li><li>봉 끝에 지름 6.5mm 구멍을 뚫어 코일 하우징의 귀 사이에 넣고 나일론 볼트로 조입니다.</li><li>손잡이 고정대 2개로 봉을 상자 뒤에 볼트로 고정합니다. 너트는 상자 안쪽입니다.</li><li>ESP32, 브레드보드, 보조배터리를 상자에 넣고 코일 선을 오른쪽 벽의 구멍으로 넣어 연결합니다.</li><li>앞판에 부저, 버튼, LED를 고정하고 닫습니다. 코일 선은 봉에 테이프로 묶어 흔들리지 않게 합니다.</li></ol></div></div></div></section>
 
 <section class="band" id="parts"><div class="in"><h2>부품 목록과 역할</h2>
 <p>장보기 목록으로 쓰세요. 산 부품에 표시하면 이 브라우저에 저장됩니다. 에나멜선은 전동기 수리점이나 온라인 부품점에서 무게나 길이 단위로 팝니다. BC547은 한 봉지 단위로 사면 저렴합니다.</p>
@@ -250,6 +257,7 @@ void loop() {
 <script src="../assets/figures.js"></script>
 <script src="../assets/vendor/three.min.js"></script><script src="../assets/vendor/OrbitControls.js"></script>
 <script src="../assets/viewer3d.js"></script><script src="../assets/parts3d.js"></script><script src="detector3d.js"></script>
+<script src="../assets/mechdraw.js"></script><script src="../assets/housing.js"></script><script src="housing.js"></script>
 <script>{
 // ── 회로도 ──
 {
@@ -276,6 +284,7 @@ drawParts(PARTS,'metal-detector-parts','절연 테이프, 케이블타이, 100mm
 const pick=setupPick(PARTS,'L1');
 detector3d($('v3'),pick);
 partPictures(partStudio(PARTS,LAYOUT,detectorBuild));
+housingPage(HOUSING);
 $('cc').onclick=async()=>{const s=$('src').textContent;try{await navigator.clipboard.writeText(s)}catch{const r=document.createRange();r.selectNodeContents($('src'));getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand('copy')}$('cc').textContent='복사했습니다';setTimeout(()=>$('cc').textContent='프로그램 복사',1800)};
 // ── 거리와 재질에 따른 변화(경향을 보여 주는 예시) ──
 let m='cu',ac,os,gn;const K={cu:['구리 파이프',9000],fe:['페라이트',-11000],wd:['나무',0]};
