@@ -503,6 +503,23 @@ const BLUEPRINTS = [
       { k: "laser", what: "고정대 4개, 합판 5mm", send: "pdf", note: "15×172mm 띠에 볼트 구멍까지 함께 절단합니다." },
     ],
   },
+  {
+    path: "kalimba/index.html",
+    practice: "kalimba/practice.html",
+    cover: "kalimba/cover.svg",
+    title: "칼림바",
+    fields: ["음향", "기계"],
+    category: "소리",
+    summary: "강철 건반 여덟 개를 엄지로 튕기는 악기. 건반의 길이로 음높이를 정하고, 밀고 당겨 조율합니다.",
+    level: "초급. 강철 절단과 목공 접착 필요, 배선 없음",
+    power: "엄지손가락",
+    chips: "스프링강 건반 8개, 받침봉, 울림통",
+    make: [
+      { k: "laser", what: "앞판과 뒤판, 합판 3mm", send: "pdf", note: "앞판은 울림구멍과 볼트 구멍까지 함께 절단합니다. 뒤판은 같은 윤곽에 구멍이 없습니다." },
+      { k: "wood", what: "옆판, 끝판, 버팀목, 나무 10mm", send: "size", note: "버팀목은 업체가 구멍을 뚫을 수 있는 최소 크기보다 작으므로 구멍은 직접 뚫습니다. 옆판의 폭 25mm를 재단할 수 있는지 먼저 문의합니다." },
+      { k: "metal", what: "건반 8개, 열처리한 스프링강 1mm", send: "dim", note: "스프링강(SK85, 65Mn)과 폭 5mm를 취급하는지 먼저 문의합니다. 일반 강판이나 알루미늄으로 바꾸면 휜 채로 굳거나 음이 달라집니다." },
+    ],
+  },
   // ── 환경·에너지 ──
   {
     path: "air-purifier/index.html",

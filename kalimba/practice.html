@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>칼림바 조립 실습</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="칼림바의 부품을 3D 화면에서 순서대로 끼우며 조립을 연습합니다.">
+<link rel="canonical" href="https://blueprints.benelog.net/kalimba/practice.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="공작 설계도">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="칼림바 조립 실습">
+<meta property="og:description" content="칼림바의 부품을 3D 화면에서 순서대로 끼우며 조립을 연습합니다.">
+<meta property="og:url" content="https://blueprints.benelog.net/kalimba/practice.html">
+<meta property="og:image" content="https://blueprints.benelog.net/kalimba/og-practice.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="칼림바 조립 실습 화면">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/practice.css">
+</head><body>
+<noscript><p>이 화면에는 자바스크립트가 필요합니다. <a href="index.html">설계도 보기</a></p></noscript>
+<script src="../assets/vendor/three.min.js"></script><script src="../assets/vendor/OrbitControls.js"></script>
+<script src="../assets/diagram.js"></script><script src="../assets/viewer3d.js"></script><script src="../assets/mech3d.js"></script>
+<script src="../acoustics/sound.js"></script><script src="beam.js"></script><script src="data.js"></script><script src="model.js"></script><script src="lessons.js"></script><script src="../assets/mechpractice.js"></script>
+<script>/* 건반이 보이도록 위쪽에서 비스듬히 본다. 실습에서는 소리를 내지 않는다 */
+mechPractice({id:'kalimba',title:'칼림바',dir:[-.5,.6,1],rate:1,parts:PARTS,steps:STEPS,build:kalBuild,after:'실제로 만들 때는 보안경을 쓰고, 건반의 모서리를 다듬은 뒤 끼우세요. 조율은 볼트를 반 바퀴 조인 다음 건반을 조금씩 밀어 넣으며 합니다.'})</script>
+<script src="../assets/blueprints.js"></script><script src="../assets/nav.js"></script>
+</body></html>
