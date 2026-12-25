@@ -1,7 +1,7 @@
 // 페이지를 Chrome에서 열어 점검한다. Chrome과 Node.js 22 이상이 필요하다. 실패가 있으면 종료 코드가 1이다.
 //   node tools/check.mjs                       전체: 목록 데이터, 파일, 메타 태그, 링크와 앵커, 가로 넘침, 스크립트 오류
-//   node tools/check.mjs line-tracer optics    이름을 준 폴더만 자세히: 위 항목에 더해 절마다 화면 저장, 3D 분해와 작동, 조립 게임 완주
-//   --page, --game                             이름을 준 폴더에서 화면만, 또는 게임만 점검한다. 두 명령을 동시에 실행하면 빨리 끝난다
+//   node tools/check.mjs line-tracer optics    이름을 준 폴더만 자세히: 위 항목에 더해 절마다 화면 저장, 3D 분해와 작동, 조립 실습 완주
+//   --page, --practice                             이름을 준 폴더에서 화면만, 또는 실습만 점검한다. 두 명령을 동시에 실행하면 빨리 끝난다
 //   --part 1/6                                 전체 점검을 나눈 조각. 여섯 조각을 동시에 실행하면 1분 안에 끝난다
 //   --lang en                                  영어 사이트(/en/)를 점검한다. 기본값은 ko. 번역이 빠졌거나 한글이 남았거나 그림 속 글자가 넘치면 실패다
 //   --shots DIR                                화면을 저장할 폴더 (기본값: 임시 폴더의 maker-check)
@@ -9,31 +9,31 @@ import {spawn} from 'node:child_process';import fs from 'node:fs';import os from
 import {build,serve,BASE,LANGS} from './build.mjs';import {problems} from './i18n.mjs';
 const root=path.resolve(import.meta.dirname,'..'),args=process.argv.slice(2);
 const flag=n=>{const i=args.indexOf(n);return i>=0&&!!args.splice(i,1)},opt=n=>{const i=args.indexOf(n);return i>=0?args.splice(i,2)[1]:null};
-const only=flag('--page')?'page':flag('--game')?'game':'',[part,parts]=(opt('--part')||'1/1').split('/').map(Number),lang=opt('--lang')||'ko',shots=path.resolve(opt('--shots')||path.join(os.tmpdir(),'maker-check'),lang==='ko'?'':lang),want=args.map(a=>a.replace(/\/$/,'')),sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const only=flag('--page')?'page':flag('--practice')?'practice':'',[part,parts]=(opt('--part')||'1/1').split('/').map(Number),lang=opt('--lang')||'ko',shots=path.resolve(opt('--shots')||path.join(os.tmpdir(),'maker-check'),lang==='ko'?'':lang),want=args.map(a=>a.replace(/\/$/,'')),sleep=ms=>new Promise(r=>setTimeout(r,ms));
 let bad=0;const fail=(...m)=>{bad++;console.log('FAIL',...m)},ok=(n,v,x='')=>v?console.log('ok  ',n):fail(n,x);
 const read=p=>fs.readFileSync(path.join(root,p),'utf8'),has=p=>fs.existsSync(path.join(root,p)),dir=p=>p.split('/')[0];
 const {FIELDS,BASICS,BLUEPRINTS}=new Function(read('assets/blueprints.js')+';return {FIELDS,BASICS,BLUEPRINTS}')();
 const {MAKERS,SENDS}=new Function('document',read('assets/order.js')+';return {MAKERS,SENDS}')({getElementById:()=>null});
 
 // ── 목록 데이터와 파일 ──
-const pages=['index.html',...BASICS.map(b=>b.path),...BLUEPRINTS.flatMap(b=>[b.path,b.game].filter(Boolean)),...fs.readdirSync(root,{withFileTypes:true}).filter(d=>d.isDirectory()&&!/^[._]/.test(d.name)&&has(d.name+'/index.html')).map(d=>d.name+'/index.html')].filter((p,i,a)=>a.indexOf(p)===i);
+const pages=['index.html',...BASICS.map(b=>b.path),...BLUEPRINTS.flatMap(b=>[b.path,b.practice].filter(Boolean)),...fs.readdirSync(root,{withFileTypes:true}).filter(d=>d.isDirectory()&&!/^[._]/.test(d.name)&&has(d.name+'/index.html')).map(d=>d.name+'/index.html')].filter((p,i,a)=>a.indexOf(p)===i);
 for(const n of want)if(!pages.some(p=>dir(p)===n))fail('폴더에 index.html이 없음',n);
-const mine=want.length?pages.filter(p=>want.includes(dir(p))&&(!only||(only==='game')===p.endsWith('game.html'))):pages.filter((p,i)=>i%parts===part-1),home=read('index.html'),listed=[...BASICS,...BLUEPRINTS].flatMap(b=>[b.path,b.game]);
+const mine=want.length?pages.filter(p=>want.includes(dir(p))&&(!only||(only==='practice')===p.endsWith('practice.html'))):pages.filter((p,i)=>i%parts===part-1),home=read('index.html'),listed=[...BASICS,...BLUEPRINTS].flatMap(b=>[b.path,b.practice]);
 for(const b of [...BASICS,...BLUEPRINTS]){if(want.length&&!want.includes(dir(b.path)))continue;
   const fs_=b.fields||[b.field];if(!fs_.length||fs_.some(f=>!FIELDS.includes(f))||new Set(fs_).size!==fs_.length)fail(b.path,'분야가 비었거나 겹치거나 FIELDS에 없음',fs_.join());
   if(BLUEPRINTS.includes(b)){if(!b.make?.length)fail(b.path,'제작을 맡길 부품(make)이 없음');for(const m of b.make||[])if(!MAKERS[m.k]||!SENDS[m.send]||!m.what)fail(b.path,'make의 k, send, what 오류',JSON.stringify(m));
     const s=read(b.path);for(const x of['id="olist"','href="#order"','assets/order.js'])if(!s.includes(x))fail(b.path,'제작 의뢰 절에 필요한 요소 없음',x);
     for(const f of b.fields)if(!home.split('\n').some(l=>l.startsWith(`<li>${f}: `)&&l.includes(`href="${b.path}"`)))fail(b.path,'noscript 목록의 분야에 없음',f)}
   for(const k of BLUEPRINTS.includes(b)?['title','category','summary','level','power','chips','cover']:['title','small','desc'])if(!b[k])fail(b.path,'빈 항목',k);
-  for(const f of [b.path,b.game,b.cover,dir(b.path)+'/og.png'])if(f&&!has(f))fail(b.path,'파일 없음',f);
+  for(const f of [b.path,b.practice,b.cover,dir(b.path)+'/og.png'])if(f&&!has(f))fail(b.path,'파일 없음',f);
   if(!home.includes(`href="${b.path}"`))fail(b.path,'index.html의 noscript 목록에 없음')}
-for(const p of mine){if(!has(p))continue;const s=read(p),u=BASE+(p.endsWith('game.html')?p:p.replace(/index\.html$/,''));
+for(const p of mine){if(!has(p))continue;const s=read(p),u=BASE+(p.endsWith('practice.html')?p:p.replace(/index\.html$/,''));
   if(s.includes('<!--META-->'))fail(p,'node tools/meta.mjs를 실행하지 않음');
   for(const t of [`rel="canonical" href="${u}"`,`property="og:url" content="${u}"`,'property="og:title"','property="og:image"','name="description"'])if(!s.includes(t))fail(p,'메타 태그 없음',t);
   if(p!=='index.html'&&!/^(design|housing)\//.test(p)&&!listed.includes(p))console.log('note',p,'blueprints.js 목록에 없는 페이지')}
 
-// ── 조립 게임의 단계 해설: 단계마다 의미 하나, 이론 둘 이상, 관련 페이지 링크 하나 이상 ──
-for(const p of mine)if(p.endsWith('game.html')){const f=dir(p)+'/lessons.js';if(!has(f)){fail(p,'단계 해설(lessons.js)이 없음');continue}
+// ── 조립 실습의 단계 해설: 단계마다 의미 하나, 이론 둘 이상, 관련 페이지 링크 하나 이상 ──
+for(const p of mine)if(p.endsWith('practice.html')){const f=dir(p)+'/lessons.js';if(!has(f)){fail(p,'단계 해설(lessons.js)이 없음');continue}
   const L=new Function(read(f)+';return LESSONS')(),plain=t=>String(t||'').replace(/<[^>]*>/g,'');if(!L.length)fail(p,'단계 해설이 비었음');
   L.forEach((l,i)=>{if(plain(l.why).length<80)fail(p,`${i+1}단계 해설의 의미가 짧음`);if(!(l.theory?.length>=2)||l.theory.some(([h,t])=>!h||plain(t).length<100))fail(p,`${i+1}단계 해설의 이론이 둘 미만이거나 짧음`);if(!l.more?.length)fail(p,`${i+1}단계 해설에 관련 페이지 링크가 없음`)})}
 if(lang==='en')for(const n of want.length?want:part===1?['home','assets']:[])for(const b of problems(n))fail(n,...b);
@@ -61,15 +61,15 @@ try{
   const look=()=>ev(`({over:document.documentElement.scrollWidth-innerWidth,ids:[...document.querySelectorAll('[id]')].map(e=>e.id),h1:document.querySelectorAll('h1').length,menu:!!document.querySelector('.menubtn'),pager:!!document.querySelector('.pager'),links:[...document.querySelectorAll('a[href]')].map(a=>a.href),lang:[...document.querySelectorAll('.lang a')].map(a=>a.href),imgs:[...document.images].filter(i=>i.complete&&!i.naturalWidth).map(i=>i.src)})`);
   // 영어 화면: 남은 한글, 그림 밖으로 나가거나 서로 겹친 글자
   const left=`(()=>{const o=[],H=/[가-힣]/,w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);for(let n;n=w.nextNode();)if(H.test(n.data)&&!n.parentElement.closest('[lang=ko],script,style,noscript${want.length?',.menupanel,.pager':''}'))o.push(['한글이 남음',n.data.trim().slice(0,60)]);
-    for(const e of document.querySelectorAll('[aria-label],[title],[alt],[placeholder],[content]'))for(const a of ['aria-label','title','alt','placeholder','content'])if(H.test(e.getAttribute(a)||''))o.push(['속성에 한글이 남음',a+'='+e.getAttribute(a).slice(0,60)]);
+    for(const e of document.querySelectorAll('[aria-label],[title],[alt],[placeholder],[content]'))if(!e.closest('[lang=ko]${want.length?',.menupanel,.pager':''}'))for(const a of ['aria-label','title','alt','placeholder','content'])if(H.test(e.getAttribute(a)||''))o.push(['속성에 한글이 남음',a+'='+e.getAttribute(a).slice(0,60)]);
     for(const s of document.querySelectorAll('svg')){const b=s.getBoundingClientRect();if(!b.width||getComputedStyle(s).overflow==='visible')continue;const t=[...s.querySelectorAll('text')].filter(x=>x.textContent.trim()&&x.checkVisibility()).map(x=>[x,x.getBoundingClientRect()]).filter(([,r])=>r.width);
       for(const [x,r] of t)if(r.left<b.left-3||r.right>b.right+3)o.push(['그림 밖으로 나간 글자',(s.id||s.closest('[id]')?.id||'')+': '+x.textContent.slice(0,60)+' ('+Math.round(Math.max(b.left-r.left,r.right-b.right))+'px)']);
       for(let i=0;i<t.length;i++)for(let j=i+1;j<t.length;j++){const p=t[i][1],q=t[j][1],x=Math.min(p.right,q.right)-Math.max(p.left,q.left),y=Math.min(p.bottom,q.bottom)-Math.max(p.top,q.top);if(x>4&&y>.45*Math.min(p.height,q.height)&&!t[i][0].closest('[transform*=rotate]')&&!t[j][0].closest('[transform*=rotate]'))o.push(['그림 속 글자가 겹침',(s.id||s.closest('[id]')?.id||'')+': '+t[i][0].textContent.slice(0,40)+' / '+t[j][0].textContent.slice(0,40)])}}
     return o.slice(0,25)})()`;
   for(const p of mine){if(!has(p))continue;let n=bad;
-    for(const w of [1280,390,320]){await size(w);if(w===320||(w===390&&p.endsWith('game.html')))await sleep(300);else await go(p);const v=await look();
+    for(const w of [1280,390,320]){await size(w);if(w===320||(w===390&&p.endsWith('practice.html')))await sleep(300);else await go(p);const v=await look();
       if(v.over>0)fail(p,w+'px에서 가로 넘침',v.over+'px');
-      if(w===1280){ids[p]=v.ids;links.push(...v.links.map(l=>[p,l]));const dup=v.ids.filter((x,i)=>v.ids.indexOf(x)!==i);if(dup.length)fail(p,'중복 id',dup.join());if(v.h1!==1&&!p.endsWith('game.html'))fail(p,'h1 개수',v.h1);if(!v.menu)fail(p,'메뉴 없음');if(v.lang.join()!==LANGS.map(l=>W+l+'/'+p).join())fail(p,'언어 선택 링크 오류',v.lang.join());if(!v.pager&&listed.includes(p)&&!p.endsWith('game.html'))fail(p,'이전/다음 없음');if(v.imgs.length)fail(p,'읽지 못한 그림',v.imgs.join())}
+      if(w===1280){ids[p]=v.ids;links.push(...v.links.map(l=>[p,l]));const dup=v.ids.filter((x,i)=>v.ids.indexOf(x)!==i);if(dup.length)fail(p,'중복 id',dup.join());if(v.h1!==1&&!p.endsWith('practice.html'))fail(p,'h1 개수',v.h1);if(!v.menu)fail(p,'메뉴 없음');if(v.lang.join()!==LANGS.map(l=>W+l+'/'+p).join())fail(p,'언어 선택 링크 오류',v.lang.join());if(!v.pager&&listed.includes(p)&&!p.endsWith('practice.html'))fail(p,'이전/다음 없음');if(v.imgs.length)fail(p,'읽지 못한 그림',v.imgs.join())}
       if(lang==='en'&&w===1280)for(const x of await ev(left))fail(p,...x);
       clean(p)}
     if(n===bad)console.log('ok  ',p)}
@@ -77,9 +77,9 @@ try{
     if(!seen.has(k)){seen.set(k,has(k));if(!has(k))fail(p,'없는 파일로 가는 링크',k)}
     if(h&&seen.get(k)&&k.endsWith('.html')){if(!ids[k]){await size(1280);await go(k);ids[k]=(await look()).ids}if(!ids[k].includes(decodeURIComponent(h)))fail(p,'없는 앵커',k+'#'+h)}}
 
-  // ── 이름을 준 폴더: 화면 저장, 3D, 조립 게임 ──
+  // ── 이름을 준 폴더: 화면 저장, 3D, 조립 실습 ──
   for(const d of want){
-    if(only!=='game'&&has(d+'/index.html')){
+    if(only!=='practice'&&has(d+'/index.html')){
       await size(390);await go(d+'/index.html',500);await shot(d+'-hero-m');await size(1280);await go(d+'/index.html',500);await shot(d+'-hero-d');
       for(const s of await ev(`[...document.querySelectorAll('main section[id]')].map(s=>s.id)`)){const [y,h]=await ev(`(()=>{const e=document.getElementById('${s}');e.scrollIntoView();return [scrollY,e.offsetHeight]})()`);
         for(let k=0;k*760<h&&k<12;k++){await ev(`scrollTo(0,${y+k*760})`);await sleep(350);await shot(`${d}-${s}${k?'-'+(k+1):''}`)}}
@@ -87,20 +87,20 @@ try{
         await ev(`document.getElementById('v3').scrollIntoView({block:'center'})`);const c=s=>ev(`document.querySelector('.v3bar ${s}')?.click()`);
         await c('[data-a=ex]');await sleep(1300);await shot(d+'-3d-ex');await c('[data-a=ex]');await c('[data-a=run]');await sleep(1800);await shot(d+'-3d-run');await c('[data-a=run]')}
       clean(d+'/index.html')}
-    if(only==='page'||!has(d+'/game.html'))continue;
+    if(only==='page'||!has(d+'/practice.html'))continue;
     const L=new Function(read(d+'/lessons.js')+';return LESSONS')();
-    const key=`assembly-${d}`;await size(480,400);await go(d+'/game.html',400);await ev(`localStorage.removeItem('${key}')`);await go(d+'/game.html',400);
+    const key=`assembly-${d}`;await size(480,400);await go(d+'/practice.html',400);await ev(`localStorage.removeItem('${key}')`);await go(d+'/practice.html',400);
     // 그리기 부담을 줄이려고 작은 화면에서 진행한다. 마지막 화면이 나올 때까지 '대신 끼우기'와 확인 카드를 차례로 누른다
     const done=await ev(`(async()=>{const $=i=>document.getElementById(i),w=ms=>new Promise(r=>setTimeout(r,ms));
       const t0=performance.now();while($('final').hidden&&performance.now()-t0<40000){
         if(!$('card').hidden){for(const x of document.querySelectorAll('#cans button')){if(!$('cnext').hidden)break;x.click()}for(const x of document.querySelectorAll('#cfx button')){if(!$('cnext').disabled)break;x.click()}$('cnext').hidden=$('cnext').disabled=false;$('cnext').click();await w(20);continue}
         const n=document.querySelector('#tray .next');if($('put').hidden&&n)n.click();if(!$('put').hidden)$('put').click();await w(25)}
-      return $('final').hidden?$('stname').textContent+' '+$('count').textContent:true})()`);ok(d+' 조립 게임 완주',done===true,done);
+      return $('final').hidden?$('stname').textContent+' '+$('count').textContent:true})()`);ok(d+' 조립 실습 완주',done===true,done);
     const stages=+(await ev(`$('stname').textContent`)).match(/\d+\D+(\d+)/)?.[1];ok(d+' 단계 해설의 개수',stages===L.length,`단계 ${stages}, 해설 ${L.length}`);
-    for(const [u] of L.flatMap(l=>l.more||[]))if(!/^https?:/.test(u)){const [f,h]=u.split('#'),k=path.posix.join(d,f||'game.html');if(!has(k))fail(d,'단계 해설의 링크에 파일이 없음',u);else if(h){if(!ids[k]){await size(1280);await go(k);ids[k]=(await look()).ids}if(!ids[k].includes(h))fail(d,'단계 해설의 링크에 앵커가 없음',u)}}
-    await go(d+'/game.html',400);await size(1280);await shot(d+'-game-end');
-    await ev(`localStorage.removeItem('${key}')`);await go(d+'/game.html',400);await ev(`document.querySelector('#tray .next')?.click()`);await sleep(300);await shot(d+'-game');
-    await size(390,800);await go(d+'/game.html',400);await shot(d+'-game-m');clean(d+'/game.html')}
+    for(const [u] of L.flatMap(l=>l.more||[]))if(!/^https?:/.test(u)){const [f,h]=u.split('#'),k=path.posix.join(d,f||'practice.html');if(!has(k))fail(d,'단계 해설의 링크에 파일이 없음',u);else if(h){if(!ids[k]){await size(1280);await go(k);ids[k]=(await look()).ids}if(!ids[k].includes(h))fail(d,'단계 해설의 링크에 앵커가 없음',u)}}
+    await go(d+'/practice.html',400);await size(1280);await shot(d+'-practice-end');
+    await ev(`localStorage.removeItem('${key}')`);await go(d+'/practice.html',400);await ev(`document.querySelector('#tray .next')?.click()`);await sleep(300);await shot(d+'-practice');
+    await size(390,800);await go(d+'/practice.html',400);await shot(d+'-practice-m');clean(d+'/practice.html')}
   ws.close();
 }finally{chrome.kill();srv.close();srv.closeAllConnections();await sleep(300);for(const x of [prof,site])fs.rmSync(x,{recursive:true,force:true,maxRetries:5})}
 if(want.length)console.log('화면',shots);console.log(bad?`실패 ${bad}건`:'모두 통과');process.exit(bad?1:0);

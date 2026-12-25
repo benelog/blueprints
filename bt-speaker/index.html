@@ -28,7 +28,7 @@
 <svg viewBox="0 0 700 440" role="img" aria-label="휴대전화와 스테레오 스피커 그림"><path d="M20 396h660l16 22H4z" fill="#00000030"/><rect x="20" y="150" width="660" height="246" rx="30" fill="#8a5a2b"/><rect x="36" y="166" width="628" height="214" rx="18" fill="#2b2a26"/><g id="sp"></g><circle cx="350" cy="304" r="34" fill="#17160f" stroke="#57543f" stroke-width="4"/><path d="M350 304l-14-20" stroke="#fff6d6" stroke-width="6" stroke-linecap="round"/><circle cx="350" cy="206" r="8" fill="#5aa2ff"/>
 <rect x="306" y="14" width="88" height="112" rx="12" fill="#17160f"/><rect x="313" y="24" width="74" height="92" rx="4" fill="#5aa2ff"/><path d="M340 90V52l26-7v38" stroke="#17160f" stroke-width="6" fill="none"/><circle cx="333" cy="91" r="8" fill="#17160f"/><circle cx="359" cy="84" r="8" fill="#17160f"/><path d="M296 56q-16 14 0 28M280 44q-30 26 0 52M404 56q16 14 0 28M420 44q30 26 0 52" stroke="#17160f" stroke-width="5" fill="none" stroke-linecap="round"/></svg></div>
 </div></div>
-<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#before">시작 전 확인</a><a href="#schematic">회로도</a><a href="#board">배선도</a><a href="#view">3D 모습</a><a href="#housing">하우징</a><a href="#parts">부품</a><a href="#order">제작 의뢰</a><a href="#code">프로그램</a><a href="#build">조립</a><a href="#fix">문제 해결</a><a href="#why">원리</a><a class="out" href="game.html">3D 조립 게임</a></div></nav>
+<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#before">시작 전 확인</a><a href="#schematic">회로도</a><a href="#board">배선도</a><a href="#view">3D 모습</a><a href="#housing">하우징</a><a href="#parts">부품</a><a href="#order">제작 의뢰</a><a href="#code">프로그램</a><a href="#build">조립</a><a href="#fix">문제 해결</a><a href="#why">원리</a><a class="out" href="practice.html">3D 조립 실습</a></div></nav>
 <main id="main" tabindex="-1">
 <section class="band" id="before"><div class="in"><h2>ESP32 모듈의 종류를 꼭 확인하세요</h2>
 <div class="two"><div><p>휴대전화가 음악을 보낼 때는 '블루투스 클래식'을 씁니다. ESP32 가운데 <strong>ESP32-WROOM-32E처럼 이름에 S3, C3 등이 붙지 않은 처음 종류에만</strong> 이 기능이 있습니다. 나중에 나온 모델에는 없는 기능이니 이름을 꼭 확인하세요.</p>
@@ -145,7 +145,7 @@ void loop() {
 
 <section class="band" id="build"><div class="in"><h2>왼쪽을 먼저 완성하고 오른쪽을 더합니다</h2>
 <p>배선을 바꿀 때는 전원을 먼저 뽑으세요. 켤 때마다 왼쪽과 오른쪽에서 한 음씩 나므로 귀로 배선을 확인할 수 있습니다.</p>
-<p><a class="cta" href="game.html">3D 게임으로 먼저 조립해 보기</a></p>
+<p><a class="cta" href="practice.html">3D로 먼저 조립해 보기</a></p>
 <div class="ok" style="margin-top:24px"><p><strong>납땜이 꼭 필요한가요?</strong> 모듈은 핀이 이미 납땜된 제품을 사면 납땜 없이 할 수 있습니다. 핀이 따로 든 제품은 그 핀만큼은 납땜해야 접촉이 확실합니다. 완성품을 오래 쓰려고 굳힐 때만 만능기판에 옮겨 납땜합니다.</p></div>
 <ol class="steps">
 <li><div><h3>ESP32에 프로그램 넣기</h3><ul><li>아무것도 연결하지 않은 ESP32에 프로그램을 넣습니다.</li><li>시리얼 모니터를 115200으로 열고 보드의 EN(리셋) 버튼을 누릅니다.</li></ul></div><div class="ok"><p><strong>확인</strong> '준비 완료'가 나오고, 휴대전화의 블루투스 목록에 '내가 만든 스피커'가 보입니다. 확인했으면 컴퓨터에서 뽑습니다.</p></div></li>

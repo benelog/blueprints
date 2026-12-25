@@ -35,7 +35,7 @@ node tools/check.mjs gear-winch --lang en           # 영어 화면 점검
 | 설계도 / 공통 기초 / 설계 방법 | blueprint / Basics / Design guide |
 | 입문 / 초급 / 중급 / 고급 | Starter / Beginner / Intermediate / Advanced |
 | ○○ 만들기 (페이지 제목) | Build a ○○ |
-| ○○ 조립 게임 (페이지 제목) | ○○: assembly game |
+| ○○ 조립 실습 (페이지 제목) | ○○: assembly practice |
 | 원리 / 문제 해결 / 시작 전 확인 | How it works / Troubleshooting / Before you start |
 | 하우징 / 앞판 / 몸체 | enclosure / front panel / body |
 | 회로도 / 배선도 / 납땜도 | schematic / wiring diagram / solder map |

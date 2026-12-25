@@ -96,7 +96,7 @@
 "사이트":"Site",
 "설계도 보기":"Blueprint",
 "다른 제품":"Other projects",
-"${0} 조립 게임":"${0}: assembly game",
+"${0} 조립 실습":"${0}: assembly practice",
 "따라 하기":"Guided",
 "도전":"Challenge",
 "3D 조립판":"3D breadboard",
@@ -441,7 +441,7 @@
 "다시 생각해 보세요.":"Think again.",
 "${0} 최고 기록은 감점 ${1}점입니다. 실수는 2점, 도움은 1점입니다.":"${0} best: ${1} penalty points. A mistake costs 2 points and a hint costs 1.",
 "언어":"Language",
-"게임":"Game",
+"실습":"Practice",
 "분야로 고르기":"Filter by field",
 "설계도 목록 전체 보기":"See all blueprints",
 "목차":"Contents",
@@ -496,7 +496,7 @@
 "이 브라우저에서는 3D(WebGL)를 표시할 수 없습니다. 위의 배선도를 이용하세요.":"This browser cannot show 3D (WebGL). Use the wiring diagram above.",
 "앞판 열기":"Open the front panel",
 "앞판 각도":"Front panel angle",
-"game3d.js::홈":"Home",
-"mechgame.js::홈":"Home",
+"practice3d.js::홈":"Home",
+"mechpractice.js::홈":"Home",
 "housing.js::부품":"Part"
 }

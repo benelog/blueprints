@@ -70,7 +70,7 @@ const draw=()=>{
   if(!of(field,cat).length)cat=ALL;
   chips($('fields'),uniq('field'),field,c=>of(c,ALL).length,'#');
   chips($('filters'),uniq('category').filter(c=>of(field,c).length),cat,c=>of(field,c).length);
-  $('list').innerHTML=of(field,cat).map(b=>`<article><a href="${b.path}" tabindex="-1" aria-hidden="true"><img src="${b.cover}" alt="" loading="lazy"></a><div class="t"><h3><a href="${b.path}">${b.title}</a></h3><p>${b.summary}</p><dl><dt>분야</dt><dd class="tags">${b.fields.map(f=>`<button data-f="${f}">#${f}</button>`).join('')}</dd><dt>분류</dt><dd>${b.category}</dd><dt>난이도</dt><dd>${b.level}</dd><dt>동력원</dt><dd>${b.power}</dd><dt>핵심 부품</dt><dd>${b.chips}</dd></dl><p class="links"><a class="cta" href="${b.path}">설계도 보기</a>${b.game?`<a class="cta alt" href="${b.game}">3D 조립 게임</a>`:''}</p></div></article>`).join('');
+  $('list').innerHTML=of(field,cat).map(b=>`<article><a href="${b.path}" tabindex="-1" aria-hidden="true"><img src="${b.cover}" alt="" loading="lazy"></a><div class="t"><h3><a href="${b.path}">${b.title}</a></h3><p>${b.summary}</p><dl><dt>분야</dt><dd class="tags">${b.fields.map(f=>`<button data-f="${f}">#${f}</button>`).join('')}</dd><dt>분류</dt><dd>${b.category}</dd><dt>난이도</dt><dd>${b.level}</dd><dt>동력원</dt><dd>${b.power}</dd><dt>핵심 부품</dt><dd>${b.chips}</dd></dl><p class="links"><a class="cta" href="${b.path}">설계도 보기</a>${b.practice?`<a class="cta alt" href="${b.practice}">3D 조립 실습</a>`:''}</p></div></article>`).join('');
 };
 const save=()=>{const u=new URL(location);for(const[k,v]of[['field',field],['category',cat]])v===ALL?u.searchParams.delete(k):u.searchParams.set(k,v);history.replaceState(null,'',u);draw()};
 const on=(id,set)=>$(id).onclick=e=>{const b=e.target.closest('button');if(b){set(b.dataset.c);save()}};

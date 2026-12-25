@@ -74,7 +74,7 @@ const BASICS = [
 const BLUEPRINTS = [
   {
     path: "am-radio/index.html",
-    game: "am-radio/game.html",
+    practice: "am-radio/practice.html",
     cover: "am-radio/cover.svg",
     title: "AM 라디오",
     fields: ["전자"],
@@ -91,7 +91,7 @@ const BLUEPRINTS = [
   },
   {
     path: "walkie-talkie/index.html",
-    game: "walkie-talkie/game.html",
+    practice: "walkie-talkie/practice.html",
     cover: "walkie-talkie/cover.svg",
     title: "무전기",
     fields: ["전자", "컴퓨터"],
@@ -108,7 +108,7 @@ const BLUEPRINTS = [
   },
   {
     path: "air-monitor/index.html",
-    game: "air-monitor/game.html",
+    practice: "air-monitor/practice.html",
     cover: "air-monitor/cover.svg",
     title: "CO₂·온습도 측정기",
     fields: ["전자", "환경·에너지"],
@@ -125,7 +125,7 @@ const BLUEPRINTS = [
   },
   {
     path: "organ/index.html",
-    game: "organ/game.html",
+    practice: "organ/practice.html",
     cover: "organ/cover.svg",
     title: "전자 오르간",
     fields: ["전자", "음향"],
@@ -142,7 +142,7 @@ const BLUEPRINTS = [
   },
   {
     path: "desk-fan/index.html",
-    game: "desk-fan/game.html",
+    practice: "desk-fan/practice.html",
     cover: "desk-fan/cover.svg",
     title: "탁상 선풍기",
     fields: ["전자", "기계"],
@@ -159,7 +159,7 @@ const BLUEPRINTS = [
   },
   {
     path: "bt-speaker/index.html",
-    game: "bt-speaker/game.html",
+    practice: "bt-speaker/practice.html",
     cover: "bt-speaker/cover.svg",
     title: "블루투스 스피커",
     fields: ["전자", "음향"],
@@ -176,7 +176,7 @@ const BLUEPRINTS = [
   },
   {
     path: "metal-detector/index.html",
-    game: "metal-detector/game.html",
+    practice: "metal-detector/practice.html",
     cover: "metal-detector/cover.svg",
     title: "금속 탐지기",
     fields: ["전자"],
@@ -194,7 +194,7 @@ const BLUEPRINTS = [
   // ── 전자, 논리 회로 ──
   {
     path: "quiz-buzzer/index.html",
-    game: "quiz-buzzer/game.html",
+    practice: "quiz-buzzer/practice.html",
     cover: "quiz-buzzer/cover.svg",
     title: "퀴즈 버저",
     fields: ["전자", "컴퓨터"],
@@ -209,7 +209,7 @@ const BLUEPRINTS = [
   },
   {
     path: "binary-adder/index.html",
-    game: "binary-adder/game.html",
+    practice: "binary-adder/practice.html",
     cover: "binary-adder/cover.svg",
     title: "4비트 덧셈기",
     fields: ["전자", "컴퓨터"],
@@ -224,7 +224,7 @@ const BLUEPRINTS = [
   },
   {
     path: "electronic-dice/index.html",
-    game: "electronic-dice/game.html",
+    practice: "electronic-dice/practice.html",
     cover: "electronic-dice/cover.svg",
     title: "전자 주사위",
     fields: ["전자", "컴퓨터"],
@@ -239,7 +239,7 @@ const BLUEPRINTS = [
   },
   {
     path: "code-lock/index.html",
-    game: "code-lock/game.html",
+    practice: "code-lock/practice.html",
     cover: "code-lock/cover.svg",
     title: "번호 자물쇠",
     fields: ["전자", "컴퓨터"],
@@ -255,7 +255,7 @@ const BLUEPRINTS = [
   // ── 기계 ──
   {
     path: "rubber-car/index.html",
-    game: "rubber-car/game.html",
+    practice: "rubber-car/practice.html",
     cover: "rubber-car/cover.svg",
     title: "고무줄 자동차",
     fields: ["기계"],
@@ -270,7 +270,7 @@ const BLUEPRINTS = [
   },
   {
     path: "catapult/index.html",
-    game: "catapult/game.html",
+    practice: "catapult/practice.html",
     cover: "catapult/cover.svg",
     title: "투석기",
     fields: ["기계"],
@@ -285,7 +285,7 @@ const BLUEPRINTS = [
   },
   {
     path: "automata/index.html",
-    game: "automata/game.html",
+    practice: "automata/practice.html",
     cover: "automata/cover.svg",
     title: "오토마타",
     fields: ["기계"],
@@ -300,7 +300,7 @@ const BLUEPRINTS = [
   },
   {
     path: "gear-winch/index.html",
-    game: "gear-winch/game.html",
+    practice: "gear-winch/practice.html",
     cover: "gear-winch/cover.svg",
     title: "기어 감속 윈치",
     fields: ["기계"],
@@ -317,7 +317,7 @@ const BLUEPRINTS = [
   },
   {
     path: "hydraulic-arm/index.html",
-    game: "hydraulic-arm/game.html",
+    practice: "hydraulic-arm/practice.html",
     cover: "hydraulic-arm/cover.svg",
     title: "주사기 유압 로봇 팔",
     fields: ["기계", "제어·로봇"],
@@ -333,7 +333,7 @@ const BLUEPRINTS = [
   },
   {
     path: "pendulum-clock/index.html",
-    game: "pendulum-clock/game.html",
+    practice: "pendulum-clock/practice.html",
     cover: "pendulum-clock/cover.svg",
     title: "진자시계",
     fields: ["기계"],
@@ -349,7 +349,7 @@ const BLUEPRINTS = [
   },
   {
     path: "stirling-engine/index.html",
-    game: "stirling-engine/game.html",
+    practice: "stirling-engine/practice.html",
     cover: "stirling-engine/cover.svg",
     title: "스털링 엔진",
     fields: ["기계", "환경·에너지"],
@@ -365,7 +365,7 @@ const BLUEPRINTS = [
   },
   {
     path: "wind-turbine/index.html",
-    game: "wind-turbine/game.html",
+    practice: "wind-turbine/practice.html",
     cover: "wind-turbine/cover.svg",
     title: "소형 풍력 발전기",
     fields: ["기계", "전자", "환경·에너지"],
@@ -382,7 +382,7 @@ const BLUEPRINTS = [
   },
   {
     path: "pen-plotter/index.html",
-    game: "pen-plotter/game.html",
+    practice: "pen-plotter/practice.html",
     cover: "pen-plotter/cover.svg",
     title: "펜 플로터",
     fields: ["기계", "전자", "제어·로봇"],
@@ -399,7 +399,7 @@ const BLUEPRINTS = [
   // ── 제어·로봇 ──
   {
     path: "line-tracer/index.html",
-    game: "line-tracer/game.html",
+    practice: "line-tracer/practice.html",
     cover: "line-tracer/cover.svg",
     title: "라인 트레이서",
     fields: ["제어·로봇", "전자", "기계"],
@@ -417,7 +417,7 @@ const BLUEPRINTS = [
   // ── 광학 ──
   {
     path: "telescope/index.html",
-    game: "telescope/game.html",
+    practice: "telescope/practice.html",
     cover: "telescope/cover.svg",
     title: "갈릴레이·케플러 망원경",
     fields: ["광학"],
@@ -433,7 +433,7 @@ const BLUEPRINTS = [
   // ── 토목·건축 ──
   {
     path: "truss-bridge/index.html",
-    game: "truss-bridge/game.html",
+    practice: "truss-bridge/practice.html",
     cover: "truss-bridge/cover.svg",
     title: "트러스 다리",
     fields: ["토목·건축"],
@@ -449,7 +449,7 @@ const BLUEPRINTS = [
   // ── 항공우주 ──
   {
     path: "glider/index.html",
-    game: "glider/game.html",
+    practice: "glider/practice.html",
     cover: "glider/cover.svg",
     title: "글라이더",
     fields: ["항공우주"],
@@ -466,7 +466,7 @@ const BLUEPRINTS = [
   // ── 음향 ──
   {
     path: "panpipe/index.html",
-    game: "panpipe/game.html",
+    practice: "panpipe/practice.html",
     cover: "panpipe/cover.svg",
     title: "팬파이프",
     fields: ["음향"],
@@ -482,7 +482,7 @@ const BLUEPRINTS = [
   // ── 환경·에너지 ──
   {
     path: "air-purifier/index.html",
-    game: "air-purifier/game.html",
+    practice: "air-purifier/practice.html",
     cover: "air-purifier/cover.svg",
     title: "공기청정기",
     fields: ["환경·에너지", "전자"],

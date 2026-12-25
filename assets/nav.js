@@ -10,7 +10,7 @@ if(!CSS.supports('color','light-dark(red,red)')){
 {
 const root=new URL('../',document.currentScript.src).href,url=p=>root+p;
 const doc=document.documentElement,here=location.href.replace(/[?#].*/,'').replace(/\/$/,'/index.html');
-const cur=BLUEPRINTS.findIndex(b=>here===url(b.path)||here===url(b.game));
+const cur=BLUEPRINTS.findIndex(b=>here===url(b.path)||here===url(b.practice));
 
 // ── 펼침 메뉴: 바깥을 누르거나 Esc를 누르거나 초점이 나가면 닫힌다 ──
 const menus=[];
@@ -39,7 +39,7 @@ const toButton=(html,id)=>{const b=document.createElement('button');b.type='butt
 
 // ── 설계도 전환 메뉴, 공통 기초 메뉴 ──
 const at0=p=>here===url(p)?' aria-current="page"':'',has=f=>BLUEPRINTS.some(b=>b.fields.includes(f));
-const item=(b,i)=>`<li${i===cur?' class="cur"':''}><a class="go1" href="${url(b.path)}"${at0(b.path)}><img src="${url(b.cover)}" alt="" width="64" height="40" loading="lazy"><span><b>${b.title}</b><small>${b.fields.map(f=>'#'+f).join(' ')} · ${b.level.split('.')[0]}</small></span></a>${b.game?`<a class="go2" href="${url(b.game)}"${at0(b.game)} aria-label="${b.title} 조립 게임">게임</a>`:''}</li>`;
+const item=(b,i)=>`<li${i===cur?' class="cur"':''}><a class="go1" href="${url(b.path)}"${at0(b.path)}><img src="${url(b.cover)}" alt="" width="64" height="40" loading="lazy"><span><b>${b.title}</b><small>${b.fields.map(f=>'#'+f).join(' ')} · ${b.level.split('.')[0]}</small></span></a>${b.practice?`<a class="go2" href="${url(b.practice)}"${at0(b.practice)} aria-label="${b.title} 조립 실습">실습</a>`:''}</li>`;
 document.querySelectorAll('a[data-menu]').forEach((a,n)=>{
   const id='bpmenu'+n,btn=toButton(a.innerHTML,id),panel=document.createElement('div'),basics=a.dataset.menu==='basics';
   panel.id=id;panel.className='menupanel '+(basics?'basmenu':'bpmenu');

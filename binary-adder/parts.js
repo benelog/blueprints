@@ -1,4 +1,4 @@
-// 부품, 연결 정보(NETS), 브레드보드 배치(LAYOUT), 조립 순서(STEPS). 그림, 시뮬레이션, 게임, tools/logic-check.mjs가 모두 이 데이터를 쓴다.
+// 부품, 연결 정보(NETS), 브레드보드 배치(LAYOUT), 조립 순서(STEPS). 그림, 시뮬레이션, 실습, tools/logic-check.mjs가 모두 이 데이터를 쓴다.
 const BOARD_COLS=63; // 830홀 브레드보드
 const PARTS = [
  {g:"게이트",ref:"U1",chip:"74HC86",n:"XOR 게이트 4개 IC (14핀 DIP)",s:"SN74HC86N",d:"자리마다 A⊕B를 계산합니다. 두 비트가 다를 때만 1입니다.",t:"다섯 IC의 겉모양이 같습니다. 꽂기 전에 윗면의 글자를 확인하세요."},

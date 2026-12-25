@@ -1,4 +1,4 @@
-// 부품, 연결 정보(NETS), 브레드보드 배치(LAYOUT), 조립 순서(STEPS). 그림, 시뮬레이션, 게임, tools/logic-check.mjs가 모두 이 데이터를 쓴다.
+// 부품, 연결 정보(NETS), 브레드보드 배치(LAYOUT), 조립 순서(STEPS). 그림, 시뮬레이션, 실습, tools/logic-check.mjs가 모두 이 데이터를 쓴다.
 const BOARD_COLS=63; // 830홀 브레드보드
 const CODE=[3,1,6,4]; // 여는 순서. 배선(KEY1~KEY4)이 정한다. 나머지 2번과 5번은 틀린 버튼이다
 const PARTS = [

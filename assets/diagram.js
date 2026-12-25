@@ -149,8 +149,8 @@ function drawSteps(PARTS,LAYOUT,STEPS){
   });
 }
 const dirName=(P,x)=>{const[r,k]=x.split('.');return`${P[r]?.nick||({U1:'ESP32',MIC1:'마이크',U2:'앰프',VR1:'볼륨',SP1:'스피커'})[r]||r} ${k.replace('-','−')}`};
-// ── 조립 게임의 단계 해설 ──
-// 제품 폴더의 lessons.js에 단계 순서대로 둔다. 두 조립 게임(game3d.js, mechgame.js)이 함께 쓴다.
+// ── 조립 실습의 단계 해설 ──
+// 제품 폴더의 lessons.js에 단계 순서대로 둔다. 두 조립 실습(practice3d.js, mechpractice.js)이 함께 쓴다.
 //   const LESSONS=[{why:'이 단계에서 완성하는 기능과 빠뜨렸을 때의 결과', theory:[['개념의 이름','원리, 식, 이 제품의 숫자로 한 계산'],…], more:[['../basics/index.html#amp','앰프'],…]},…]
 const LESSON_HTML='<details id="lesson"><summary>이 단계의 의미와 이론</summary><div id="lbody"></div></details>';
 let lessonAt=-1;

@@ -6,7 +6,7 @@ https://blueprints.benelog.net/
 
 - 설계도와 공통 기초: 분야마다 이론 페이지와 제품이 있습니다. 전체 목록은 사이트의 첫 페이지와 `assets/blueprints.js`에 있습니다.
 - 설계 방법: 요구 사양부터 검증까지 새 기기를 설계하는 절차, 계산기, 예제(`design/`)
-- 3D 조립 게임: 부품을 순서대로 끼우며 단계마다 의미와 이론을 읽는 연습
+- 3D 조립 실습: 부품을 순서대로 끼우며 단계마다 의미와 이론을 읽는 연습
 - 한국어와 영어: `/ko/`와 `/en/`에 같은 구조로 있습니다. 언어가 없는 주소는 `?lang=ko`, `?lang=en`, 헤더에서 고른 언어, 브라우저 언어 순서로 정해 이동합니다.
 
 ## 로컬에서 보기
@@ -19,17 +19,17 @@ node tools/build.mjs --serve 8000    # 만들고 보여 준다. 원본을 고치
 
 ## 설계도 추가하기
 
-1. 제품 폴더를 만들고 `index.html`, `game.html`, `cover.svg`(640×400)를 넣습니다. 전자 제품은 `am-radio/`, 기계 제품은 `gear-winch/`를 기준으로 삼습니다.
+1. 제품 폴더를 만들고 `index.html`, `practice.html`, `cover.svg`(640×400)를 넣습니다. 전자 제품은 `am-radio/`, 기계 제품은 `gear-winch/`를 기준으로 삼습니다.
 2. `assets/blueprints.js`의 대표 분야 자리에 항목을 추가합니다. 첫 페이지 목록, 상단 메뉴, 이전/다음 링크에 함께 나타납니다. 분야(`fields`)는 해시태그처럼 여러 개를 쓸 수 있고 첫 항목이 대표 분야입니다. `index.html`의 noscript 목록에는 붙인 분야마다 링크를 추가합니다.
    제작을 맡길 부품은 `make`에 쓰고, 페이지에는 부품 절 다음에 `id="order"` 절을 둡니다. 업체 목록과 확인한 날짜는 `assets/order.js`에 있습니다.
 3. `<head>`에 `<!--META-->`를 두고 `node tools/meta.mjs <폴더 이름>`으로 설명과 OG 태그를, `node tools/og.mjs <폴더 이름>`으로 공유 미리보기 이미지를 만듭니다. 제품은 계속 늘어나므로 제품 개수는 넣지 않습니다.
-4. `lessons.js`에 조립 게임의 단계 해설을 씁니다. 기준은 아래의 "단계 해설"에 있습니다.
+4. `lessons.js`에 조립 실습의 단계 해설을 씁니다. 기준은 아래의 "단계 해설"에 있습니다.
 5. 영어 번역을 `i18n/<폴더 이름>.json`에 넣고 `node tools/og.mjs <폴더 이름> --lang en`으로 영어 공유 이미지를 만듭니다. 방법과 용어는 `i18n/README.md`에 있습니다.
 6. 페이지 끝에서 `assets/blueprints.js`, `assets/order.js`, `assets/nav.js`를 차례로 불러옵니다.
 
 ## 단계 해설
 
-조립 게임은 단계마다 `lessons.js`의 해설을 보여 줍니다. 형식은 `assets/diagram.js`의 `showLesson`에, 기준이 되는 글은 `gear-winch/lessons.js`에 있습니다. 조립 단계와 같은 개수, 같은 순서로 씁니다.
+조립 실습은 단계마다 `lessons.js`의 해설을 보여 줍니다. 형식은 `assets/diagram.js`의 `showLesson`에, 기준이 되는 글은 `gear-winch/lessons.js`에 있습니다. 조립 단계와 같은 개수, 같은 순서로 씁니다.
 
 - `why`: 이 단계에서 완성하는 기능, 전체 제품에서의 역할, 잘못했을 때 생기는 결과를 2~4문장으로 씁니다.
 - `theory`: 단계마다 2~3개. 개념의 이름, 원리, 식, 이 제품의 실제 치수나 부품값을 넣은 계산 결과, 그 결과가 조립이나 부품 선택에 주는 의미를 씁니다. 숫자는 데이터 파일과 원리 절의 값과 같아야 합니다.
@@ -39,7 +39,7 @@ node tools/build.mjs --serve 8000    # 만들고 보여 준다. 원본을 고치
 ## 점검하기
 
 ```sh
-node tools/check.mjs <폴더 이름>    # 화면 저장, 3D, 조립 게임까지 자세히
+node tools/check.mjs <폴더 이름>    # 화면 저장, 3D, 조립 실습까지 자세히
 node tools/check.mjs <폴더 이름> --lang en    # 영어 화면: 빠진 번역, 남은 한글, 그림 속 글자의 넘침과 겹침까지
 node tools/check.mjs --part 1/6     # 전체 페이지를 나눠서: 링크, 넘침, 스크립트 오류
 node tools/i18n.mjs check           # 빠졌거나 자리표시가 다른 번역
@@ -59,7 +59,7 @@ Claude Code에서는 `/issue`로 열린 이슈를 처리하고 `/file-issues`로
 |---|---|
 | `assets/mech3d.js` | 기어·축·볼트 모형, 분해와 작동을 보여 주는 3D 뷰어, 단계 그림, STL 내려받기 |
 | `assets/mechdraw.js` | 치수가 있는 부품 도면과 조립도, 1:1 PDF |
-| `assets/mechgame.js` | 3D 조립 게임 |
+| `assets/mechpractice.js` | 3D 조립 실습 |
 
 논리 회로 제품은 `assets/logic.js`를 함께 씁니다. 연결 정보(`NETS`)로 돌리는 논리 시뮬레이션, 게이트 기호 회로도, 63열 브레드보드용 상자가 들어 있습니다.
 

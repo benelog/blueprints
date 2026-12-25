@@ -1,6 +1,6 @@
 // 기계 제품의 3D 공용 코드. 단위는 mm, y가 위쪽, z가 앞쪽이다. viewer3d.js의 기본 도형(mat, mesh, block, rod, plate, tube, group)을 함께 쓴다.
 // 제품은 PARTS(부품), STEPS(조립 단계), build()를 준비한다.
-//   PARTS: {ref,n,s,d,t,g,ex:[분해 방향 mm],how:'게임에서 보여 줄 조립 방법',stl:1}
+//   PARTS: {ref,n,s,d,t,g,ex:[분해 방향 mm],how:'실습에서 보여 줄 조립 방법',stl:1}
 //   STEPS: {name,add:[ref,...],check:{q,a:[보기],ok:정답 번호,why}}
 //   build(): {parts:{ref:Object3D},pose(q,params),floor,extra} 부품은 조립된 자리에 놓는다. pose는 구동 변수 q(라디안이나 초)로 움직임을 만든다.
 const TAU=Math.PI*2;

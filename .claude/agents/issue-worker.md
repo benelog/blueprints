@@ -15,8 +15,8 @@ push, 병합, 이슈 닫기는 작업을 시작시킨 세션이 결과를 검토
 2. `gh issue view N --comments`로 이슈를 읽습니다. 본문과 댓글의 완료 조건이 목표입니다.
 3. `README.md`의 "설계도 추가하기"와 `assets/blueprints.js`의 주석을 읽습니다.
 4. 기준 제품의 파일을 모두 읽습니다.
-   - 기구 중심: `gear-winch/`. 공용 코드는 `assets/mech3d.js`, `assets/mechdraw.js`, `assets/mechgame.js`.
-   - 회로 중심: `am-radio/`. 프로그램이 있으면 `air-monitor/`. 공용 코드는 `assets/diagram.js`, `assets/parts3d.js`, `assets/game3d.js`.
+   - 기구 중심: `gear-winch/`. 공용 코드는 `assets/mech3d.js`, `assets/mechdraw.js`, `assets/mechpractice.js`.
+   - 회로 중심: `am-radio/`. 프로그램이 있으면 `air-monitor/`. 공용 코드는 `assets/diagram.js`, `assets/parts3d.js`, `assets/practice3d.js`.
    - 회로와 기구: `pen-plotter/`, `wind-turbine/`.
    - 공통 기초: `mechanics/`. 절마다 직접 조작하는 실험을 둡니다.
 
@@ -24,7 +24,7 @@ push, 병합, 이슈 닫기는 작업을 시작시킨 세션이 결과를 검토
 
 **범위.** 이슈의 완료 조건까지만 합니다. 범위 밖에서 발견한 것은 보고에 후속 작업으로 씁니다.
 
-**제품 폴더.** `index.html`, `game.html`, `cover.svg`(640×400, 평면 그림, 글자는 최소)와 데이터·모형 파일을 만듭니다.
+**제품 폴더.** `index.html`, `practice.html`, `cover.svg`(640×400, 평면 그림, 글자는 최소)와 데이터·모형 파일을 만듭니다.
 
 - 기구 제품의 절은 before, drawing, assembly, view, parts, order, build, fix, why 순서이고, 회로가 있으면 schematic, board나 wiring, code를 더합니다. 목차도 맞춥니다.
 - 첫 화면에는 조작할 수 있는 2D SVG 시뮬레이션과 계산 결과를, 원리 절에는 숫자를 입력하는 계산기를 하나 이상 넣습니다.
@@ -63,13 +63,13 @@ push, 병합, 이슈 닫기는 작업을 시작시킨 세션이 결과를 검토
 
 ```sh
 node tools/check.mjs 폴더 --page --shots DIR &
-node tools/check.mjs 폴더 --game --shots DIR & wait
+node tools/check.mjs 폴더 --practice --shots DIR & wait
 node tools/check.mjs 폴더 --page --lang en --shots DIR &    # 영어 화면은 DIR/en에 저장된다
-node tools/check.mjs 폴더 --game --lang en --shots DIR & wait
+node tools/check.mjs 폴더 --practice --lang en --shots DIR & wait
 ```
 
 - 느린 명령은 독립된 부분으로 나눠 동시에 실행하고, 직접 만드는 점검 스크립트는 1분 안에 끝나게 합니다. 점검 항목은 줄이지 않습니다. 다른 작업자와 CPU를 나눠 쓰므로 Chrome은 동시에 두 개까지 띄웁니다.
-- 저장된 화면을 `Read`로 직접 보고 겹침, 잘림, 치수 오류, 3D 부품의 간섭을 고칩니다. 첫 화면, 도면, 조립도, 3D 분해와 작동, 게임, 모바일을 모두 봅니다.
+- 저장된 화면을 `Read`로 직접 보고 겹침, 잘림, 치수 오류, 3D 부품의 간섭을 고칩니다. 첫 화면, 도면, 조립도, 3D 분해와 작동, 실습, 모바일을 모두 봅니다.
 - 계산기와 시뮬레이션은 값을 바꿔 가며 손계산과 비교합니다.
 - 기존 페이지나 공용 코드를 고쳤으면 영향을 받는 페이지도 점검합니다.
 - 임시 파일은 저장소 밖의 임시 폴더에 두고, 직접 띄운 프로세스만 종료합니다.

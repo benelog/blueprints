@@ -110,7 +110,7 @@ export function keys(name,all=false){
     if(p==='index.html')s=s.replace(homeLine,'');
     convert(p,s,rec(p,common))}
   // blueprints.js에 있는 이 폴더의 항목
-  const r=rec('blueprints.js',common);for(const b of [...D.BASICS,...D.BLUEPRINTS])if(b.path.split('/')[0]===name)strings(Object.fromEntries(Object.entries(b).filter(([k])=>!['path','game','cover','field','fields'].includes(k))),r);
+  const r=rec('blueprints.js',common);for(const b of [...D.BASICS,...D.BLUEPRINTS])if(b.path.split('/')[0]===name)strings(Object.fromEntries(Object.entries(b).filter(([k])=>!['path','practice','cover','field','fields'].includes(k))),r);
   for(const k of [...found.keys()])if(fields.has(k)&&name!=='assets')found.delete(k);
   return found}
 const tagsOf=s=>(s.match(/<\/?[a-z0-9]+|href="[^"]*"|id="[^"]*"/gi)||[]).sort().join();

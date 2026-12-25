@@ -30,7 +30,7 @@
 <g fill="none" stroke="#17160f"><circle cx="195" cy="150" r="124" stroke-width="7"/><circle cx="195" cy="150" r="82" stroke-width="2.5"/><circle cx="195" cy="150" r="42" stroke-width="2.5"/><path d="M195 150L195 26" stroke-width="2.5" transform="rotate(0 195 150)"/><path d="M195 150L195 26" stroke-width="2.5" transform="rotate(30 195 150)"/><path d="M195 150L195 26" stroke-width="2.5" transform="rotate(60 195 150)"/><path d="M195 150L195 26" stroke-width="2.5" transform="rotate(90 195 150)"/><path d="M195 150L195 26" stroke-width="2.5" transform="rotate(120 195 150)"/><path d="M195 150L195 26" stroke-width="2.5" transform="rotate(150 195 150)"/><path d="M195 150L195 26" stroke-width="2.5" transform="rotate(180 195 150)"/><path d="M195 150L195 26" stroke-width="2.5" transform="rotate(210 195 150)"/><path d="M195 150L195 26" stroke-width="2.5" transform="rotate(240 195 150)"/><path d="M195 150L195 26" stroke-width="2.5" transform="rotate(270 195 150)"/><path d="M195 150L195 26" stroke-width="2.5" transform="rotate(300 195 150)"/><path d="M195 150L195 26" stroke-width="2.5" transform="rotate(330 195 150)"/></g>
 <rect x="378" y="96" width="292" height="210" rx="12" fill="#17160f"/><g id="pw"></g></svg></div>
 </div></div>
-<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#before">시작 전 확인</a><a href="#schematic">회로도</a><a href="#board">배선도</a><a href="#view">3D 모습</a><a href="#housing">하우징</a><a href="#parts">부품</a><a href="#order">제작 의뢰</a><a href="#build">조립</a><a href="#fix">문제 해결</a><a href="#why">원리</a><a class="out" href="game.html">3D 조립 게임</a></div></nav>
+<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#before">시작 전 확인</a><a href="#schematic">회로도</a><a href="#board">배선도</a><a href="#view">3D 모습</a><a href="#housing">하우징</a><a href="#parts">부품</a><a href="#order">제작 의뢰</a><a href="#build">조립</a><a href="#fix">문제 해결</a><a href="#why">원리</a><a class="out" href="practice.html">3D 조립 실습</a></div></nav>
 <main id="main" tabindex="-1">
 <section class="band" id="before"><div class="in"><h2>모터와 날개의 규격을 먼저 확인하세요</h2>
 <div class="two"><div><p>모터는 막혀서 돌지 못할 때 가장 큰 전류가 흐릅니다. 브레드보드의 접점과 USB 전원이 견딜 수 있게 <strong>막혔을 때 전류가 1A 이하인 소형 모터</strong>를 고르세요. 상품 설명에 '구속 전류'나 'stall current'로 나옵니다. 정보가 없으면 저항 모드로 모터 두 단자 사이를 측정해 5Ω 이상인 것을 쓰세요. 5V ÷ 5Ω = 1A입니다.</p>
@@ -81,7 +81,7 @@
 
 <section class="band panel" id="build"><div class="in"><h2>모터는 신호를 확인한 뒤에 연결합니다</h2>
 <p>전원, 신호, 모터 순서로 만듭니다. 부품을 꽂을 때는 항상 USB를 뽑으세요. 날개는 가장 마지막에 끼웁니다.</p>
-<p><a class="cta" href="game.html">3D 게임으로 먼저 조립해 보기</a></p>
+<p><a class="cta" href="practice.html">3D로 먼저 조립해 보기</a></p>
 <div class="ok" style="margin-top:24px"><p><strong>납땜이 꼭 필요한가요?</strong> 선이 달린 모터를 사면 1~4단계는 필요 없습니다. 선이 없는 모터는 단자에 선을 납땜하거나 악어클립으로 물립니다. 진동으로 선이 빠지기 쉬우니 오래 쓸 때는 만능기판에 납땜하는 편이 좋습니다.</p></div>
 <ol class="steps">
 <li><div><h3>전원과 퓨즈 연결</h3><ul><li>T−1과 B−1, T+3과 B+3을 점퍼선으로 잇습니다.</li><li>F1을 b26과 b29에 꽂고 a29를 T+29에 연결합니다. F1은 방향이 없습니다.</li><li>C4는 +를 T+ 쪽으로 꽂습니다.</li><li>USB 단자의 5V는 SW1을 거쳐 a26에, GND는 T−28에 연결합니다.</li></ul></div><div class="ok"><p><strong>확인</strong> USB를 꽂고 스위치를 켜 T+와 T− 사이가 4.75~5.25V인지 측정합니다. C to C 케이블에서만 0V가 나오면 CC 저항이 없는 단자 기판입니다.</p></div><figure class="stepfig" data-step="0"></figure><div class="figs"><figure data-fig="polar"></figure><figure data-fig="volt"></figure></div></li>

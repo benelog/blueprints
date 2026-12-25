@@ -28,7 +28,7 @@
 <p id="say" class="note" style="color:inherit;margin-top:12px" aria-live="polite"></p></div>
 <svg viewBox="0 0 700 440" role="img" aria-label="코일과 금속, 발진 파형을 보여 주는 화면 그림"><path d="M60 330L250 60" stroke="#8a5a2b" stroke-width="24" stroke-linecap="round"/><g transform="rotate(35 214 110)"><rect x="166" y="40" width="96" height="150" rx="16" fill="#3f7d3a"/><rect x="178" y="52" width="72" height="50" rx="6" fill="#17160f"/><g id="lp"></g></g><g id="fl"></g><ellipse cx="78" cy="340" rx="72" ry="20" fill="#e9e2cf" stroke="#17160f" stroke-width="4"/><ellipse cx="78" cy="337" rx="56" ry="12" fill="none" stroke="#b8622b" stroke-width="7"/><path d="M0 412h700v28H0z" fill="#8a5a2b"/><g id="ob"></g><rect x="350" y="50" width="320" height="206" rx="14" fill="#17160f"/><g id="os"></g></svg></div>
 </div></div>
-<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#before">시작 전 확인</a><a href="#schematic">회로도</a><a href="#board">배선도</a><a href="#view">3D 모습</a><a href="#housing">하우징</a><a href="#parts">부품</a><a href="#order">제작 의뢰</a><a href="#code">프로그램</a><a href="#build">조립</a><a href="#fix">문제 해결</a><a href="#why">원리</a><a class="out" href="game.html">3D 조립 게임</a></div></nav>
+<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#before">시작 전 확인</a><a href="#schematic">회로도</a><a href="#board">배선도</a><a href="#view">3D 모습</a><a href="#housing">하우징</a><a href="#parts">부품</a><a href="#order">제작 의뢰</a><a href="#code">프로그램</a><a href="#build">조립</a><a href="#fix">문제 해결</a><a href="#why">원리</a><a class="out" href="practice.html">3D 조립 실습</a></div></nav>
 <main id="main" tabindex="-1">
 <section class="band" id="before"><div class="in"><h2>손바닥만 한 거리에서 찾는 학습용 탐지기입니다</h2>
 <div class="two"><div><p>이 크기의 코일은 동전은 몇 cm, 냄비 뚜껑만 한 금속은 그보다 조금 더 먼 거리에서 반응하는 것이 보통입니다. 벽 속의 못이나 잃어버린 열쇠를 찾는 정도로 생각하세요. 땅속 깊은 곳을 찾는 시판 제품과는 방식이 다릅니다.</p>
@@ -219,7 +219,7 @@ void loop() {
 
 <section class="band" id="build"><div class="in"><h2>발진 회로부터 만들고 단계마다 확인합니다</h2>
 <p>배선을 바꿀 때는 USB를 먼저 뽑으세요. 책상의 쇠다리, 노트북, 가위에서 30cm 이상 떨어진 곳에서 시험해야 합니다.</p>
-<p><a class="cta" href="game.html">3D 게임으로 먼저 조립해 보기</a></p>
+<p><a class="cta" href="practice.html">3D로 먼저 조립해 보기</a></p>
 <div class="ok" style="margin-top:24px"><p><strong>납땜이 꼭 필요한가요?</strong> 브레드보드까지는 납땜 없이 할 수 있습니다. 다만 코일의 에나멜선은 가늘고 잘 빠지므로, 사포로 벗긴 끝을 점퍼선에 감고 납땜하기를 권합니다. 납땜하지 않는다면 악어클립으로 단단히 물립니다.</p></div>
 <ol class="steps">
 <li><div><h3>ESP32에 프로그램 넣기</h3><ul><li>아무것도 연결하지 않은 ESP32에 프로그램을 넣습니다.</li><li>시리얼 모니터를 115200으로 열고 보드의 EN(리셋) 버튼을 누릅니다.</li></ul></div><div class="ok"><p><strong>확인</strong> '준비 완료' 다음에 '발진이 없습니다'가 되풀이되면 정상입니다. 코일을 아직 연결하지 않았기 때문입니다.</p></div></li>

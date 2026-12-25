@@ -10,7 +10,7 @@ const block=(title,desc,url,img,alt)=>[`<meta name="description" content="${esc(
   '<meta name="twitter:card" content="summary_large_image">'].join('\n');
 const dir=p=>p.split('/')[0],pages=[
   ...BASICS.map(b=>[b.path,b.desc,dir(b.path)+'/',b.title+' 그림']),
-  ...BLUEPRINTS.flatMap(b=>[[b.path,b.summary,dir(b.path)+'/',b.title+' 그림'],...(b.game?[[b.game,b.title+'의 부품을 3D 화면에서 순서대로 끼우며 조립을 연습하는 게임입니다.',b.game,b.title+' 그림']]:[])])];
+  ...BLUEPRINTS.flatMap(b=>[[b.path,b.summary,dir(b.path)+'/',b.title+' 그림'],...(b.practice?[[b.practice,b.title+'의 부품을 3D 화면에서 순서대로 끼우며 조립을 연습합니다.',b.practice,b.title+' 그림']]:[])])];
 for(const [p,desc,url,alt] of pages){
   const f=path.join(root,p);if(!fs.existsSync(f)||(want.length&&!want.includes(dir(p))))continue;
   const s=fs.readFileSync(f,'utf8'),old=s.includes('<!--META-->')?'<!--META-->':want.length&&s.match(/<meta name="description"[\s\S]*?<meta name="twitter:card"[^>]*>/)?.[0];if(!old)continue;

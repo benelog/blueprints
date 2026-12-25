@@ -1,4 +1,4 @@
-// 부품, 연결 정보(NETS), 브레드보드 배치(LAYOUT), 조립 순서(STEPS). 그림, 시뮬레이션, 게임, tools/logic-check.mjs가 모두 이 데이터를 쓴다.
+// 부품, 연결 정보(NETS), 브레드보드 배치(LAYOUT), 조립 순서(STEPS). 그림, 시뮬레이션, 실습, tools/logic-check.mjs가 모두 이 데이터를 쓴다.
 const PARTS = [
  {g:"논리 회로",ref:"U1",chip:"74HC00",n:"NAND 게이트 4개 IC (14핀 DIP)",s:"SN74HC00N",
   d:"NAND 네 개로 참가자마다 SR 래치를 하나씩 만듭니다. 래치는 눌린 상태를 초기화할 때까지 유지합니다.",

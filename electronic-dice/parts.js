@@ -1,4 +1,4 @@
-// 부품, 연결 정보(NETS), 브레드보드 배치(LAYOUT), 조립 순서(STEPS). 그림, 시뮬레이션, 게임, tools/logic-check.mjs가 모두 이 데이터를 쓴다.
+// 부품, 연결 정보(NETS), 브레드보드 배치(LAYOUT), 조립 순서(STEPS). 그림, 시뮬레이션, 실습, tools/logic-check.mjs가 모두 이 데이터를 쓴다.
 const BOARD_COLS=63; // 830홀 브레드보드
 const PARTS = [
  {g:"클록",ref:"U1",chip:"NE555",n:"타이머 IC (8핀 DIP)",s:"NE555P",d:"HIGH와 LOW를 1초에 약 1,460번 반복하는 클록을 만듭니다.",t:"4.5V 이상에서 동작합니다. 전압이 모자란 건전지 3개(4.5V)보다 USB 5V가 안정적입니다."},

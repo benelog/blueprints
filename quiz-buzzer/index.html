@@ -32,7 +32,7 @@
 <p id="say" class="note" style="color:inherit;margin-top:12px" aria-live="polite"></p></div>
 <div class="sim"><svg id="live" viewBox="0 0 560 500" role="group" aria-label="NAND 게이트 네 개의 논리 그림"></svg></div></div>
 </div></div>
-<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#before">시작 전 확인</a><a href="#schematic">회로도</a><a href="#board">배선도</a><a href="#view">3D 모습</a><a href="#parts">부품</a><a href="#order">제작 의뢰</a><a href="#build">조립</a><a href="#fix">문제 해결</a><a href="#why">원리</a><a class="out" href="game.html">3D 조립 게임</a></div></nav>
+<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#before">시작 전 확인</a><a href="#schematic">회로도</a><a href="#board">배선도</a><a href="#view">3D 모습</a><a href="#parts">부품</a><a href="#order">제작 의뢰</a><a href="#build">조립</a><a href="#fix">문제 해결</a><a href="#why">원리</a><a class="out" href="practice.html">3D 조립 실습</a></div></nav>
 <main id="main" tabindex="-1">
 <section class="band" id="before"><div class="in"><h2>NAND 게이트 네 개로 만드는 판정 장치</h2>
 <div class="two"><div><p>참가자마다 NAND 두 개로 SR 래치를 만듭니다. 래치는 1비트를 기억하는 가장 간단한 회로입니다. 한쪽 래치가 켜지면 상대 버튼이 연결된 전압이 HIGH로 바뀌어, 상대가 버튼을 눌러도 래치가 바뀌지 않습니다. 이것이 상호 잠금입니다.</p><p>프로그램이 없고 IC 하나로 끝나므로 디지털 회로를 처음 만들 때 알맞습니다.</p></div><div><p><strong>전원을 켠 직후의 상태는 정해져 있지 않습니다.</strong> LED가 켜져 있으면 초기화를 한 번 누르고 시작하세요.</p><p><strong>초기화하기 전에 두 사람 모두 버튼에서 손을 떼야 합니다.</strong> 누른 채로 초기화하면 초기화 버튼을 떼는 순간 그 사람의 LED가 다시 켜집니다.</p></div></div>
@@ -71,7 +71,7 @@
 
 <section class="band panel" id="build"><div class="in"><h2>래치를 먼저 만들고 버튼과 부저를 더합니다</h2>
 <p>LED로 래치의 상태를 볼 수 있게 한 다음 버튼을 연결합니다. 부품을 꽂을 때는 항상 USB 선을 뽑으세요.</p>
-<p><a class="cta" href="game.html">3D 게임으로 먼저 조립해 보기</a></p>
+<p><a class="cta" href="practice.html">3D로 먼저 조립해 보기</a></p>
 <ol class="steps">
 <li><div><h3>전원 레일 연결</h3><ul><li>T−1과 B−1, T+3과 B+3을 점퍼선으로 이어 위아래 레일을 하나로 만듭니다.</li><li>C2는 +(긴 다리)를 T+ 쪽으로 꽂습니다.</li><li>USB 단자 기판의 5V는 T+2, GND는 T−3에 연결합니다.</li></ul><details><summary>레일을 위아래로 이어 두는 이유는?</summary><p>IC의 전원 핀은 위쪽, GND 핀은 아래쪽에 있습니다. 두 레일을 이어 두면 가까운 레일에서 바로 연결할 수 있습니다.</p></details></div><div class="ok"><p><strong>확인</strong> USB를 꽂고 T+와 T− 사이가 4.75~5.25V인지 측정합니다.</p></div><figure class="stepfig" data-step="0"></figure><div class="figs"><figure data-fig="polar"></figure><figure data-fig="volt"></figure></div></li>
 <li><div><h3>래치와 LED</h3><ul><li>U1의 홈이 왼쪽을 향하게 꽂습니다. 1번 핀이 f12입니다.</li><li>VCC(14번)와 GND(7번)를 레일에 연결하고 C1을 14번 핀 열에 꽂습니다.</li><li>풀업 저항 R1~R3과 래치의 점퍼선을 꽂고, R4와 R5를 거쳐 LED를 연결합니다.</li></ul><details><summary>R1을 빼면 어떤 문제가 생길까?</summary><p>버튼을 누르지 않았을 때 1번 핀에 연결된 것이 없어 전압이 정해지지 않습니다. 손이 가까이 가거나 주변의 전기 잡음만으로도 A가 켜질 수 있습니다.</p></details></div><div class="ok"><p><strong>확인</strong> 전원을 켜고 14열(A의 Q)과 18열(B의 Q)을 측정합니다. 각각 0V 또는 약 5V이고, 5V인 쪽의 LED가 켜집니다. 약 2.5V처럼 중간 값이 나오면 배선을 다시 확인하세요.</p></div><figure class="stepfig" data-step="1"></figure><div class="figs"><figure data-fig="dip"></figure><figure data-fig="resistor"></figure></div></li>

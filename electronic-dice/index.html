@@ -31,7 +31,7 @@
 <p id="say" class="note" style="color:inherit;margin-top:12px" aria-live="polite"></p></div>
 <div class="sim"><svg id="live" viewBox="0 0 670 430" role="group" aria-label="카운터와 디코딩 게이트의 논리 그림"></svg></div></div>
 </div></div>
-<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#before">시작 전 확인</a><a href="#schematic">회로도</a><a href="#board">배선도</a><a href="#view">3D 모습</a><a href="#parts">부품</a><a href="#order">제작 의뢰</a><a href="#build">조립</a><a href="#fix">문제 해결</a><a href="#why">원리</a><a class="out" href="game.html">3D 조립 게임</a></div></nav>
+<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#before">시작 전 확인</a><a href="#schematic">회로도</a><a href="#board">배선도</a><a href="#view">3D 모습</a><a href="#parts">부품</a><a href="#order">제작 의뢰</a><a href="#build">조립</a><a href="#fix">문제 해결</a><a href="#why">원리</a><a class="out" href="practice.html">3D 조립 실습</a></div></nav>
 <main id="main" tabindex="-1">
 <section class="band" id="before"><div class="in"><h2>클록, 카운터, 디코딩의 세 부분</h2>
 <div class="two"><div><p><strong>클록</strong>은 NE555가 만드는 반복 신호입니다. <strong>카운터</strong> CD4017은 클록이 한 번 들어올 때마다 HIGH인 출력을 다음 핀으로 옮깁니다. <strong>디코딩</strong>은 여섯 상태 가운데 지금 어느 것인지 읽어 켤 LED를 정하는 회로입니다.</p><p>세 부분을 차례로 만들며 하나씩 확인합니다.</p></div><div><p><strong>LED는 빨강을 쓰세요.</strong> 두 개를 직렬로 연결하므로 순방향 전압이 약 1.9V여야 5V에서 켜집니다. 파랑이나 흰색은 두 개의 합이 6V라 켜지지 않습니다.</p><p>부품 배치에 눈 9열, 카운터 8열, 트랜지스터 네 개와 다이오드가 필요해 30열에는 들어가지 않습니다. 63열인 830홀 브레드보드 한 장을 씁니다.</p></div></div>
@@ -70,7 +70,7 @@
 
 <section class="band panel" id="build"><div class="in"><h2>클록에서 눈까지 신호 순서대로 만듭니다</h2>
 <p>앞 단계의 출력을 확인한 뒤 다음 단계를 연결합니다. 부품을 꽂을 때는 항상 USB 선을 뽑으세요.</p>
-<p><a class="cta" href="game.html">3D 게임으로 먼저 조립해 보기</a></p>
+<p><a class="cta" href="practice.html">3D로 먼저 조립해 보기</a></p>
 <ol class="steps">
 <li><div><h3>전원 레일 연결</h3><ul><li>T−1과 B−1, T+3과 B+3을 점퍼선으로 이어 위아래 레일을 하나로 만듭니다.</li><li>C5는 +(긴 다리)를 T+ 쪽으로 꽂습니다.</li><li>USB 단자 기판의 5V는 T+1, GND는 T−2에 연결합니다.</li></ul><details><summary>레일의 오른쪽 끝도 5V인지 측정하는 이유는?</summary><p>830홀 브레드보드는 긴 레일이 가운데에서 끊긴 제품이 많습니다. 끊겨 있으면 점퍼선으로 이어야 오른쪽의 LED에 전원이 들어갑니다.</p></details></div><div class="ok"><p><strong>확인</strong> USB를 꽂고 T+와 T− 사이가 4.75~5.25V인지 측정합니다.</p></div><figure class="stepfig" data-step="0"></figure><div class="figs"><figure data-fig="polar"></figure><figure data-fig="volt"></figure></div></li>
 <li><div><h3>클록</h3><ul><li>U1의 홈이 왼쪽을 향하게 꽂습니다. 1번 핀이 f6입니다.</li><li>R1, R2, C1이 주파수를 정합니다. 저항의 색띠를 확인하며 꽂습니다.</li><li>R3은 출력(8열 아래쪽)과 + 레일을 잇는 풀업 저항입니다.</li></ul><details><summary>R3이 필요한 이유는?</summary><p>NE555의 HIGH 출력은 5V 전원에서 전원보다 약 1.4V 낮습니다. CD4017은 3.5V 이상이어야 HIGH로 판정하므로 여유가 없습니다. R3이 5V까지 끌어올립니다.</p></details></div><div class="ok"><p><strong>확인</strong> 8열 아래쪽의 평균 전압이 약 2.6V입니다. 5V나 0V로 멈춰 있으면 C1과 12열의 점퍼선을 확인합니다. C1과 나란히 10µF를 임시로 꽂으면 약 7Hz로 느려져 LED로도 확인할 수 있습니다.</p></div><figure class="stepfig" data-step="1"></figure><div class="figs"><figure data-fig="dip"></figure><figure data-fig="resistor"></figure></div></li>
