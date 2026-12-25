@@ -454,6 +454,21 @@ const BLUEPRINTS = [
       { k: "print", what: "렌즈 홀더, 렌즈 누름 링, 초점 손잡이", send: "stl", note: "무광 검은색 PLA와 적층 높이 0.1mm로 요청합니다. 누름 링은 지름 9.8mm, 높이 2.9mm로 작으므로 업체의 최소 크기를 먼저 확인하세요. 지름 1.5mm 구멍은 받은 뒤 드릴로 다듬습니다." },
     ],
   },
+  {
+    path: "spectroscope/index.html",
+    practice: "spectroscope/practice.html",
+    cover: "spectroscope/cover.svg",
+    title: "분광기",
+    fields: ["광학"],
+    category: "분광",
+    summary: "면도날 슬릿과 회절격자로 빛을 파장마다 나눠 스마트폰으로 촬영하는 상자. 형광등의 수은 선으로 파장을 보정해 LED와 햇빛의 스펙트럼을 비교합니다.",
+    level: "초급. 3mm 판의 절단과 접착, 면도날 취급에 장갑 필요, 배선 없음",
+    power: "없음",
+    chips: "회절격자 1000선/mm, 양날 면도날, 스마트폰",
+    make: [
+      { k: "laser", what: "판 부품 전체, MDF 3mm", send: "pdf", note: "발포 PVC(포맥스)는 레이저로 자르면 염소와 염화수소가 나오므로 MDF로 요청합니다. 폭 3.4mm 긴 구멍과 지름 3.4mm 구멍까지 함께 절단합니다." },
+    ],
+  },
   // ── 토목·건축 ──
   {
     path: "truss-bridge/index.html",
