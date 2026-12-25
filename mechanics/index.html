@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>기계 기초</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="힘과 토크, 에너지, 기어와 베어링, 재료의 강도, 진동, 열과 유체, 도면과 공차를 직접 조작하며 익힙니다.">
+<link rel="canonical" href="https://benelog.github.io/maker-blueprints/mechanics/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="전자·기계 공작 설계도">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="기계 기초">
+<meta property="og:description" content="힘과 토크, 에너지, 기어와 베어링, 재료의 강도, 진동, 열과 유체, 도면과 공차를 직접 조작하며 익힙니다.">
+<meta property="og:url" content="https://benelog.github.io/maker-blueprints/mechanics/">
+<meta property="og:image" content="https://benelog.github.io/maker-blueprints/mechanics/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="맞물린 기어와 힘의 화살표 그림">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+.used{color:var(--soft);margin-top:22px}.lab label b{float:right}.lab .modes{margin-bottom:12px}
+.lab .scroll svg{min-width:460px!important}
+.lines td{vertical-align:middle}.lines svg{width:150px;height:24px;display:block}
+.nums td,.nums th{padding:8px 14px 8px 0}
+</style></head><body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="sitebar"><a class="home" href="../index.html"><span>전자·기계 </span>공작<span> 설계도</span></a><nav aria-label="사이트"><a data-menu href="../index.html#blueprints">설계도</a><a data-menu="basics" href="../basics/index.html">공통 기초</a><a href="../design/index.html">설계 방법</a></nav></header>
+<div class="band sign top"><div class="in">
+<div class="hero"><div><h1>기계 기초</h1><p>움직이는 기계를 만들 때 필요한 역학, 기계요소, 재료, 도면, 가공의 기초를 모았습니다. 순서대로 읽어도 되고, 만들다가 막힌 부분만 찾아봐도 됩니다. 그림에 있는 기계의 입력 축부터 돌려 보세요.</p>
+<button id="hb" aria-pressed="false">회전 시작</button>
+<div class="ctl" style="margin-top:12px"><label for="hT">입력 축의 회전<input type="range" id="hT" min="0" max="5" step=".01" value="0.6"></label><output id="hTo" for="hT"></output></div>
+<p id="hsay" class="note" style="color:inherit;margin-top:8px"></p></div>
+<svg id="hs" viewBox="0 0 640 380" role="img" aria-label="작은 기어가 큰 기어를 돌리고, 큰 기어의 크랭크가 연결봉으로 슬라이더를 왕복시키는 기계"></svg></div></div></div>
+<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#force">힘과 토크</a><a href="#energy">일과 에너지</a><a href="#motion">운동과 포물선</a><a href="#friction">마찰과 효율</a><a href="#gear">기어와 벨트</a><a href="#linkage">캠과 링크</a><a href="#bearing">축과 베어링</a><a href="#fastener">나사와 고정</a><a href="#stress">응력과 재료</a><a href="#vibration">진동과 진자</a><a href="#thermal">열과 기체</a><a href="#fluid">유체와 압력</a><a href="#drawing">도면과 공차</a><a href="#making">가공과 측정</a></div></nav>
+<main id="main" tabindex="-1">
+
+<section class="band" id="force"><div class="in"><h2>힘과 토크: 지레의 평형</h2>
+<p>힘은 물체의 운동 상태나 모양을 바꾸는 작용이고 단위는 N(뉴턴)입니다. 질량 1kg인 물체의 무게는 약 9.81N입니다. 토크는 물체를 회전시키는 작용으로, 힘에 회전 중심까지의 수직 거리를 곱한 값(N·m)입니다. 받침점 양쪽의 토크가 같으면 지레는 회전하지 않습니다.</p>
+<div class="lab"><svg id="fv" viewBox="0 0 560 290" role="img" aria-label="짐과 손의 힘이 평형을 이룬 지레"></svg><div><label for="fM">짐의 질량 <b></b><input type="range" id="fM" min=".5" max="10" step=".5" value="3" data-u="kg"></label><label for="fA">받침점에서 짐까지 <b></b><input type="range" id="fA" min="5" max="30" value="10" data-u="cm"></label><label for="fB">받침점에서 손까지 <b></b><input type="range" id="fB" min="10" max="60" value="30" data-u="cm"></label><p class="big" id="ft" aria-live="polite"></p><p id="fd"></p></div></div>
+<div class="cols"><div><h3>힘의 평형</h3><p>정지한 물체는 모든 방향의 힘의 합이 0이고, 모든 점에 대한 토크의 합도 0입니다. 이 두 조건으로 볼트, 축, 받침대가 받는 힘을 계산합니다. 위 지레의 받침점은 짐의 무게와 손의 힘을 더한 만큼 위로 밀어 줍니다.</p></div>
+<div><h3>무게중심과 전도</h3><p>무게중심에서 아래로 그은 수직선이 바닥의 지지면 밖으로 나가면 물체가 넘어집니다. 밑면의 폭이 b이고 무게중심의 높이가 h이면, tan θ = b ÷ (2h)인 각도까지 기울어도 넘어지지 않습니다. 무거운 부품은 낮은 곳에 배치합니다.</p></div>
+<div><h3>모터의 토크 단위</h3><p>모터 사양서에는 kgf·cm 단위가 자주 나옵니다. 1kgf·cm는 약 0.098N·m입니다. 2kgf·cm 모터에 반지름 2cm 풀리를 달면 줄을 1kgf, 약 9.8N으로 당길 수 있습니다. 실제 설계에서는 이 값의 절반 이하로 씁니다.</p></div>
+<div><h3>힘의 방향</h3><p>토크를 만드는 힘은 팔과 직각인 성분입니다. 힘과 팔 사이의 각도가 θ이면 토크는 힘 × 팔의 길이 × sin θ입니다. 30°로 비스듬히 밀면 토크는 직각으로 밀 때의 절반입니다.</p></div></div>
+<details><summary>길이 20cm인 스패너 끝을 50N으로 직각으로 밀면 토크는?</summary><p>50N × 0.2m = 10N·m입니다. 같은 힘으로 스패너의 중간인 10cm를 밀면 5N·m로 줄어듭니다.</p></details>
+<p class="used">쓰인 곳: <a href="../catapult/index.html#why">투석기의 지렛대</a>, <a href="../gear-winch/index.html#why">기어 감속 윈치의 크랭크</a>, <a href="../hydraulic-arm/index.html#why">유압 로봇 팔의 관절</a></p></div></section>
+
+<section class="band panel" id="energy"><div class="in"><h2>일과 에너지: 스프링에 저장되는 에너지</h2>
+<p>힘을 주어 물체를 움직이면 힘 × 이동 거리만큼 일(J, 줄)을 한 것입니다. 에너지는 일을 할 수 있는 양입니다. 스프링을 당길 때 필요한 힘은 늘어난 길이에 비례해 커지므로, 저장되는 에너지는 힘과 길이 그래프 아래의 삼각형 넓이인 ½ × k × x²입니다. k는 스프링 상수(N/m)입니다.</p>
+<div class="lab"><svg id="ev" viewBox="0 0 560 320" role="img" aria-label="스프링과 수레, 힘과 길이 그래프, 에너지 막대"></svg><div><label for="eK">스프링 상수 <b></b><input type="range" id="eK" min="20" max="300" step="10" value="100" data-u="N/m"></label><label for="eX">당긴 길이 <b></b><input type="range" id="eX" min="2" max="20" value="10" data-u="cm"></label><label for="eM">수레의 질량 <b></b><input type="range" id="eM" min="50" max="500" step="10" value="100" data-u="g"></label><label for="eE">운동으로 바뀌는 비율 <b></b><input type="range" id="eE" min="10" max="100" step="5" value="60" data-u="%"></label><p class="big" id="et" aria-live="polite"></p><p id="ed"></p></div></div>
+<div class="cols"><div><h3>에너지의 네 가지 계산식</h3><p>높은 곳의 물체는 질량 × 9.81 × 높이, 움직이는 물체는 ½ × 질량 × 속도², 스프링은 ½ × k × x², 회전체는 ½ × 관성 모멘트 × 각속도²입니다. 속도가 2배이면 운동 에너지는 4배입니다.</p></div>
+<div><h3>일률</h3><p>1초 동안 하는 일이 일률(W, 와트)입니다. 직선 운동에서는 힘 × 속도, 회전에서는 토크 × 각속도로 계산합니다. 같은 일을 절반의 시간에 끝내려면 일률이 2배 필요합니다.</p></div>
+<div><h3>에너지 보존과 손실</h3><p>에너지의 총량은 변하지 않습니다. 마찰과 공기 저항으로 줄어든 운동 에너지는 대부분 열로 바뀝니다. 설계할 때는 저장한 에너지에서 손실을 뺀 값으로 속도와 거리를 예측합니다.</p></div>
+<div><h3>고무줄의 특성</h3><p>고무줄은 늘어난 길이와 힘이 정확히 비례하지 않고, 줄어들 때의 힘이 늘릴 때보다 작습니다. 이 차이만큼의 에너지는 열로 바뀝니다. 그래서 고무줄의 k는 사용할 길이 근처에서 직접 측정합니다.</p></div></div>
+<details><summary>1kg 추가 1m 내려가며 시계를 24시간 움직입니다. 평균 일률은?</summary><p>1 × 9.81 × 1 = 9.81J이고, 24시간은 86,400초입니다. 9.81 ÷ 86,400 = 약 0.00011W, 0.11mW입니다. 추시계는 마찰이 이보다 작아야 계속 움직입니다.</p></details>
+<p class="used">쓰인 곳: <a href="../rubber-car/index.html#why">고무줄 자동차의 고무줄</a>, <a href="../catapult/index.html#why">투석기의 고무줄</a>, <a href="../pendulum-clock/index.html#why">진자시계의 추</a></p></div></section>
+
+<section class="band" id="motion"><div class="in"><h2>운동과 포물선: 발사각과 도달 거리</h2>
+<p>속도는 1초 동안의 위치 변화, 가속도는 1초 동안의 속도 변화입니다. 질량 m인 물체에 힘 F를 가하면 F = m × a로 정해지는 가속도 a가 생깁니다. 던진 물체에는 아래쪽으로 9.81m/s²의 중력 가속도가 작용합니다. 공기 저항이 없으면 수평 속도는 일정하고 수직 속도만 변해 궤적이 포물선이 됩니다.</p>
+<div class="lab"><svg id="pv" viewBox="0 0 560 300" role="img" aria-label="던진 공의 포물선 궤적"></svg><div><label for="pV">발사 속도 <b></b><input type="range" id="pV" min="2" max="10" step=".5" value="6" data-u="m/s"></label><label for="pA">발사각 <b></b><input type="range" id="pA" min="10" max="85" value="45" data-u="°"></label><label for="pH">발사 높이 <b></b><input type="range" id="pH" min="0" max="1.5" step=".1" value=".3" data-u="m"></label><p class="big" id="pt" aria-live="polite"></p><p id="pd"></p></div></div>
+<div class="cols"><div><h3>같은 시간 간격의 점</h3><p>그림의 점은 0.1초마다 공의 위치입니다. 가로 간격은 모두 같습니다. 세로 간격은 올라갈 때 줄고 내려올 때 늘어납니다. 휴대전화로 촬영한 영상을 한 장면씩 보면 같은 방법으로 발사 속도를 측정할 수 있습니다.</p></div>
+<div><h3>공기 저항</h3><p>공기 저항은 속도의 제곱에 비례합니다. 종이공처럼 가볍고 큰 물체는 계산보다 짧게 날아갑니다. 계산값은 도달 거리의 상한으로 보고, 실험으로 보정합니다.</p></div>
+<div><h3>회전 속도와 각속도</h3><p>한 바퀴는 2π rad(라디안)입니다. 각속도(rad/s)는 분당 회전수(rpm) × 2π ÷ 60입니다. 회전축에서 r만큼 떨어진 점의 속도는 r × 각속도입니다. 지름 60mm 바퀴가 300rpm으로 구르면 0.03 × 31.4 = 약 0.94m/s로 이동합니다.</p></div>
+<div><h3>관성 모멘트와 플라이휠</h3><p>관성 모멘트는 회전 속도의 변화를 방해하는 정도입니다. 질량이 축에서 멀수록 거리의 제곱에 비례해 커집니다. 플라이휠은 이 성질로 회전 속도의 변동을 줄입니다. 균일한 원판의 관성 모멘트는 ½ × 질량 × 반지름²입니다.</p></div></div>
+<details><summary>발사 높이가 바닥보다 높으면 가장 멀리 가는 각도는 45°보다 클까, 작을까?</summary><p>45°보다 작습니다. 바닥까지 떨어지는 시간이 추가되므로 수평 속도를 조금 높이는 편이 유리합니다. 속도 3m/s, 높이 1.5m로 맞추고 각도를 바꿔 확인해 보세요. 26° 부근에서 가장 멀리 갑니다.</p></details>
+<p class="used">쓰인 곳: <a href="../catapult/index.html#why">투석기의 발사각</a>, <a href="../rubber-car/index.html#why">고무줄 자동차의 바퀴</a>, <a href="../stirling-engine/index.html#why">스털링 엔진의 플라이휠</a></p></div></section>
+
+<section class="band panel" id="friction"><div class="in"><h2>마찰과 효율: 미끄러지기 시작하는 각도</h2>
+<p>마찰력은 맞닿은 두 면이 서로 미끄러지는 것을 방해하는 힘입니다. 정지한 물체에 작용하는 마찰력의 최댓값은 마찰 계수 μ에 면을 누르는 힘(수직 항력)을 곱한 값입니다. 경사면의 각도가 tan θ = μ가 되면 물체가 미끄러지기 시작합니다. 이 각도를 마찰각이라고 합니다.</p>
+<div class="lab"><svg id="rv" viewBox="0 0 560 345" role="img" aria-label="경사면 위의 물체와 힘"></svg><div><label for="rA">경사각 <b></b><input type="range" id="rA" min="0" max="45" value="20" data-u="°"></label><label for="rU">정지 마찰 계수 <b></b><input type="range" id="rU" min=".05" max="1" step=".05" value=".5"></label><p class="big" id="rt" aria-live="polite"></p><p id="rd"></p><p class="note">물체의 질량은 1kg입니다. 운동 마찰 계수는 정지 마찰 계수의 80%로 가정했습니다.</p></div></div>
+<div class="cols"><div><h3>마찰 계수의 대략적인 범위</h3><table class="nums"><thead><tr><th>맞닿는 재료</th><th>정지 마찰 계수</th></tr></thead><tbody><tr><td>나무와 나무</td><td>0.25~0.5</td></tr><tr><td>강철과 PTFE</td><td>0.05~0.2</td></tr><tr><td>고무와 마른 콘크리트</td><td>0.6~0.85</td></tr></tbody></table><p class="note" style="margin-top:8px">표면 상태에 따라 달라집니다. 경사면 실험으로 직접 측정한 값을 쓰세요.</p></div>
+<div><h3>효율의 곱셈</h3><p>효율은 출력 ÷ 입력입니다. 여러 단을 거치면 각 단의 효율을 곱합니다. 기어 두 단이 각각 90%, 드럼이 95%이면 전체는 0.9 × 0.9 × 0.95 = 0.77, 77%입니다. 단을 줄이면 손실도 줄어듭니다.</p></div>
+<div><h3>마찰을 줄이는 방법</h3><p>면을 매끈하게 다듬고, 윤활제를 바르고, 미끄럼 접촉을 볼 베어링의 구름 접촉으로 바꿉니다. 축의 정렬이 어긋나면 축이 구멍을 누르는 힘이 커져 마찰도 커지므로 정렬을 먼저 확인합니다.</p></div>
+<div><h3>마찰을 이용하는 부품</h3><p>바퀴, 브레이크, 클램프, 나사는 마찰이 있어야 작동합니다. 구동 바퀴가 바닥을 미는 힘은 μ × 바퀴가 받는 하중을 넘을 수 없습니다. 바퀴가 헛돌면 구동 바퀴 쪽에 무게를 싣거나 고무 띠를 감습니다.</p></div></div>
+<details><summary>나무토막이 경사각 22°에서 미끄러지기 시작했습니다. 정지 마찰 계수는?</summary><p>μ = tan 22° = 약 0.40입니다. 물체의 무게는 계산에서 약분되므로 저울이 없어도 측정할 수 있습니다.</p></details>
+<p class="used">쓰인 곳: <a href="../gear-winch/index.html#why">윈치의 효율 계산</a>, <a href="../rubber-car/index.html#fix">고무줄 자동차의 헛바퀴</a>, <a href="../stirling-engine/index.html#fix">스털링 엔진의 마찰 조정</a></p></div></section>
+
+<section class="band" id="gear"><div class="in"><h2>기어와 벨트: 회전 속도와 토크의 변환</h2>
+<p>맞물린 기어는 같은 시간에 같은 수의 이가 지나갑니다. 그래서 회전 속도는 잇수에 반비례하고, 토크는 잇수에 비례합니다. 입력 기어의 잇수가 z1, 출력 기어의 잇수가 z2이면 감속비는 z2 ÷ z1입니다. 바깥으로 맞물린 두 기어는 서로 반대 방향으로 회전합니다.</p>
+<div class="lab"><svg id="gv" viewBox="0 0 560 300" role="img" aria-label="맞물려 회전하는 두 기어"></svg><div><button id="gb" aria-pressed="false" style="margin-bottom:10px">회전 시작</button><label for="g1">입력 기어 잇수 z1 <b></b><input type="range" id="g1" min="12" max="40" value="16" data-u="개"></label><label for="g2">출력 기어 잇수 z2 <b></b><input type="range" id="g2" min="12" max="40" value="32" data-u="개"></label><p class="big" id="gt" aria-live="polite"></p><p id="gd"></p><p class="note">입력은 60rpm, 0.1N·m이고 마찰은 없다고 가정했습니다. 그림은 5분의 1 속도로 회전합니다. 빨간 원은 피치원입니다.</p></div></div>
+<div class="cols"><div><h3>모듈과 축 간격</h3><p>모듈은 이의 크기를 나타내는 값으로, 피치원 지름 ÷ 잇수(mm)입니다. 모듈과 압력각이 같은 기어끼리 맞물립니다. 축 간격은 모듈 × (z1 + z2) ÷ 2입니다. 바깥지름은 모듈 × (잇수 + 2)입니다.</p></div>
+<div><h3>백래시</h3><p>백래시는 맞물린 이 사이의 틈입니다. 틈이 없으면 가공 오차와 열팽창 때문에 이가 끼고, 너무 크면 회전 방향을 바꿀 때 위치 오차가 생깁니다. 3D 프린터로 만드는 모듈 2 기어는 0.1~0.3mm에서 시작해 시험 출력으로 조정합니다.</p></div>
+<div><h3>최소 잇수</h3><p>압력각 20°인 표준 기어는 잇수가 17개보다 적으면 이뿌리가 파이는 언더컷이 생겨 이가 약해집니다. 12개까지 줄여 쓸 때는 이의 굽힘 응력을 계산하고 폭을 넉넉하게 정합니다.</p></div>
+<div><h3>타이밍 벨트</h3><p>멀리 떨어진 축 사이에는 벨트를 씁니다. GT2 벨트는 이의 간격이 2mm이므로, 20T 풀리가 한 바퀴 돌면 벨트가 40mm 이동합니다. 한 바퀴를 3,200단계로 나눠 돌리는 모터라면 한 단계는 40 ÷ 3,200 = 0.0125mm입니다.</p></div></div>
+<details><summary>15T 기어가 90rpm으로 45T 기어를 돌립니다. 출력 속도는? 사이에 20T 기어를 하나 넣으면?</summary><p>감속비는 45 ÷ 15 = 3이므로 90 ÷ 3 = 30rpm입니다. 사이에 넣은 기어는 회전 방향만 바꾸고 감속비는 3으로 유지합니다.</p></details>
+<p class="used">쓰인 곳: <a href="../gear-winch/index.html#drawing">윈치의 기어 두 단</a>, <a href="../pendulum-clock/index.html#why">진자시계의 기어열</a>, <a href="../pen-plotter/index.html#why">펜 플로터의 GT2 벨트</a></p></div></section>
+
+<section class="band panel" id="linkage"><div class="in"><h2>캠과 링크: 회전을 왕복 운동으로 변환</h2>
+<p>캠은 회전하면서 윤곽의 반지름 변화로 상대 부품을 밀어 올리는 판입니다. 밀려 움직이는 부품을 종동절이라고 합니다. 캠의 회전각에 따른 종동절의 높이를 그린 그래프가 변위선도이고, 이 그래프에서 캠의 윤곽을 만듭니다.</p>
+<div class="lab"><svg id="cv" viewBox="0 0 560 320" role="img" aria-label="캠과 종동절, 변위선도"></svg><div><label for="cT">캠의 종류<select id="cT"><option value="0">단현 운동 캠</option><option value="1">정지 구간이 있는 캠</option><option value="2">달팽이 캠</option></select></label><label for="cL">종동절의 이동 거리 <b></b><input type="range" id="cL" min="5" max="25" value="15" data-u="mm"></label><label for="cA">캠의 회전각 <b></b><input type="range" id="cA" min="0" max="360" value="70" data-u="°"></label><p class="big" id="ct" aria-live="polite"></p><p id="cd"></p></div></div>
+<h3>4절 링크</h3><p>막대 네 개를 핀으로 이은 기구입니다. 고정된 막대, 돌리는 크랭크, 힘을 전달하는 커플러, 흔들리는 로커로 이루어집니다. 가장 짧은 막대와 가장 긴 막대의 합이 나머지 두 막대의 합보다 작고(그라스호프 조건) 크랭크가 가장 짧으면, 크랭크는 완전히 회전하고 로커는 왕복합니다.</p>
+<div class="lab"><svg id="kv" viewBox="0 0 560 360" role="img" aria-label="4절 링크와 커플러 가운데 점의 궤적"></svg><div><label for="kA">크랭크 <b></b><input type="range" id="kA" min="10" max="60" value="25" data-u="mm"></label><label for="kB">커플러 <b></b><input type="range" id="kB" min="50" max="130" value="95" data-u="mm"></label><label for="kC">로커 <b></b><input type="range" id="kC" min="30" max="100" value="60" data-u="mm"></label><label for="kT">크랭크의 각도 <b></b><input type="range" id="kT" min="0" max="360" value="60" data-u="°"></label><p class="big" id="kt" aria-live="polite"></p><p id="kd"></p></div></div>
+<div class="cols"><div><h3>압력각</h3><p>캠이 미는 방향과 종동절이 움직이는 방향 사이의 각도입니다. 이 각도가 크면 종동절이 가이드 옆면을 세게 눌러 마찰이 커집니다. 직선으로 움직이는 종동절은 30° 이하를 권장합니다. 기초원의 반지름을 키우면 압력각이 작아집니다.</p></div>
+<div><h3>크랭크와 슬라이더</h3><p>로커 자리에 직선으로 움직이는 슬라이더를 두면 크랭크 반지름의 2배만큼 왕복합니다. 연결봉은 크랭크 반지름의 3배 이상으로 정하면 옆으로 미는 힘이 작아집니다. 스털링 엔진의 피스톤이 이 구조입니다.</p></div></div>
+<details><summary>크랭크 반지름이 12mm인 슬라이더의 왕복 거리는?</summary><p>12 × 2 = 24mm입니다. 크랭크 축과 슬라이더의 중심선이 일직선일 때의 값입니다.</p></details>
+<p class="used">쓰인 곳: <a href="../automata/index.html#why">오토마타의 캠과 크랭크</a>, <a href="../stirling-engine/index.html#why">스털링 엔진의 크랭크</a>, <a href="../hydraulic-arm/index.html#why">유압 로봇 팔의 링크</a></p></div></section>
+
+<section class="band" id="bearing"><div class="in"><h2>축과 베어링: 회전 부품의 지지와 마찰 토크</h2>
+<p>축은 회전을 전달하고, 베어링은 축을 정해진 위치에 받치면서 마찰을 줄입니다. 축을 구멍에 바로 끼우면 미끄럼 베어링, 사이에 구슬을 넣으면 볼 베어링입니다. 마찰 토크는 마찰 계수 × 하중 × 축의 반지름으로 어림합니다.</p>
+<div class="lab"><svg id="bv" viewBox="0 0 560 300" role="img" aria-label="베어링의 단면과 종류별 마찰 토크"></svg><div><label for="bT">지지 방식<select id="bT"><option value="0">합판 구멍 (윤활 없음)</option><option value="1">황동 부싱 (오일)</option><option value="2">PTFE 부싱</option><option value="3">볼 베어링</option></select></label><label for="bF">축이 받는 하중 <b></b><input type="range" id="bF" min="1" max="100" value="20" data-u="N"></label><label for="bD">축의 지름 <b></b><input type="range" id="bD" min="3" max="12" value="8" data-u="mm"></label><label for="bN">회전수 <b></b><input type="range" id="bN" min="30" max="3000" step="30" value="300" data-u="rpm"></label><p class="big" id="bt" aria-live="polite"></p><p id="bd"></p></div></div>
+<p class="note">마찰 계수는 합판 0.3, 황동 0.1, PTFE 0.08로 가정했고, 볼 베어링은 깊은 홈 볼 베어링의 대표값 0.0015를 썼습니다. 하중이 작은 볼 베어링에서는 밀봉과 그리스의 저항이 이 값보다 클 수 있습니다.</p>
+<div class="cols" style="margin-top:22px"><div><h3>볼 베어링 번호</h3><p>608 베어링은 안지름 8mm, 바깥지름 22mm, 폭 7mm입니다. 구하기 쉽고 값이 쌉니다. 이름 뒤의 ZZ는 금속 덮개, 2RS는 고무 밀봉이 있다는 뜻입니다. 고무 밀봉은 먼지를 막지만 회전 저항이 더 큽니다.</p></div>
+<div><h3>축의 지지점 두 곳</h3><p>축은 떨어진 두 곳에서 받칩니다. 간격이 좁으면 축이 기울고, 구멍의 틈이 같을 때 기울기는 간격에 반비례합니다. 두 구멍은 판을 겹쳐 함께 뚫으면 정렬 오차가 줄어듭니다.</p></div>
+<div><h3>축 방향의 고정</h3><p>축은 앞뒤로도 빠지지 않아야 합니다. 고정 링이나 E링으로 한쪽 베어링의 위치를 정하고, 반대쪽은 조금 움직일 수 있게 둡니다. 양쪽을 모두 꽉 고정하면 열팽창이나 조립 오차 때문에 베어링이 눌립니다.</p></div>
+<div><h3>축의 지름과 처짐</h3><p>둥근 축의 처짐은 지름의 4제곱에 반비례합니다. 지름을 6mm에서 8mm로 키우면 처짐은 (6 ÷ 8)⁴ = 약 0.32배가 됩니다. 기어를 단 축은 처짐이 크면 맞물림이 얕아집니다.</p></div></div>
+<details><summary>하중 50N, 지름 6mm 축, 마찰 계수 0.1일 때 마찰 토크는?</summary><p>0.1 × 50N × 3mm = 15N·mm, 즉 0.015N·m입니다. 축의 지름을 줄이면 마찰 토크도 줄지만 처짐이 늘어나므로 둘을 함께 계산합니다.</p></details>
+<p class="used">쓰인 곳: <a href="../wind-turbine/index.html#parts">풍력 발전기의 베어링</a>, <a href="../rubber-car/index.html#build">고무줄 자동차의 차축</a>, <a href="../pendulum-clock/index.html#build">진자시계의 축</a></p></div></section>
+
+<section class="band panel" id="fastener"><div class="in"><h2>나사와 고정: 조임 토크와 죄는 힘</h2>
+<p>볼트를 조이면 볼트가 조금 늘어나고, 되돌아가려는 힘이 부품을 양쪽에서 누릅니다. 이 힘을 죄는 힘이라고 합니다. 부품이 어긋나지 않는 것은 죄는 힘이 만드는 마찰 때문입니다. 죄는 힘은 토크 ÷ (K × 볼트 지름)으로 어림하며, 마른 강철 볼트의 K는 약 0.2입니다.</p>
+<div class="lab"><svg id="nv" viewBox="0 0 560 300" role="img" aria-label="볼트와 너트가 두 판을 죄는 단면"></svg><div><label for="nD">볼트<select id="nD"><option value="3">M3</option><option value="4" selected>M4</option><option value="5">M5</option><option value="6">M6</option></select></label><label for="nT">조임 토크 <b></b><input type="range" id="nT" min=".1" max="10" step=".1" value="1.5" data-u="N·m"></label><p class="big" id="nt" aria-live="polite"></p><p id="nd"></p><p class="note">강도 등급 8.8인 강철 볼트를 기준으로 합니다. 보증 응력은 영구 변형 없이 견디는 응력으로, 580MPa입니다. 윤활 상태에 따라 죄는 힘은 ±30% 정도 달라질 수 있습니다.</p></div></div>
+<div class="cols"><div><h3>볼트의 구멍 지름 (mm)</h3><table class="nums"><thead><tr><th>볼트</th><th>피치</th><th>통과 구멍</th><th>탭 구멍</th></tr></thead><tbody><tr><td>M3</td><td>0.5</td><td>3.4</td><td>2.5</td></tr><tr><td>M4</td><td>0.7</td><td>4.5</td><td>3.3</td></tr><tr><td>M5</td><td>0.8</td><td>5.5</td><td>4.2</td></tr><tr><td>M6</td><td>1.0</td><td>6.6</td><td>5.0</td></tr></tbody></table><p class="note" style="margin-top:8px">피치는 한 바퀴에 나아가는 거리입니다. 탭 구멍은 암나사를 내기 전에 뚫는 구멍입니다.</p></div>
+<div><h3>풀림 방지</h3><p>진동이 있는 곳에는 나일론 너트를 쓰거나 너트 두 개를 서로 조입니다. 회전해야 하는 관절도 너트 두 개로 잠그면 틈을 유지할 수 있습니다. 나사 고정제는 일부 플라스틱에 균열을 일으키므로 금속끼리 조일 때 씁니다.</p></div>
+<div><h3>나무와 플라스틱의 체결</h3><p>무른 재료에는 와셔를 넣어 볼트 머리의 압력을 넓게 분산합니다. 3D 출력물에 나사를 여러 번 풀고 조여야 하면 황동 인서트를 녹여 넣거나 너트가 들어갈 자리를 만듭니다. 출력물이 눌려 변형되기 전에 조임을 멈춥니다.</p></div>
+<div><h3>축에 부품 고정하기</h3><p>고정 나사(멈춤 나사)는 축을 옆에서 눌러 고정합니다. 축에 평평한 면을 갈고 그 면에 나사가 닿게 하면 미끄러지지 않습니다. 토크가 큰 곳에는 D자 축, 핀, 키를 씁니다.</p></div></div>
+<details><summary>피치 0.7mm인 M4 너트를 7mm 전진시키려면 몇 바퀴를 돌려야 할까?</summary><p>7 ÷ 0.7 = 10바퀴입니다. 나사는 큰 회전을 작은 직선 이동으로 바꾸므로 위치를 미세하게 조절하는 데도 씁니다.</p></details>
+<p class="used">쓰인 곳: <a href="../gear-winch/index.html#build">윈치의 고정 나사와 볼트</a>, <a href="../hydraulic-arm/index.html#build">유압 로봇 팔의 관절</a>, <a href="../pen-plotter/index.html#build">펜 플로터의 프레임</a></p></div></section>
+
+<section class="band" id="stress"><div class="in"><h2>응력과 재료: 보의 처짐과 굽힘 응력</h2>
+<p>응력은 힘을 단면적으로 나눈 값(MPa = N/mm²)입니다. 재료가 견디는 응력을 강도라고 하고, 변형에 저항하는 정도를 탄성 계수라고 합니다. 한쪽을 고정한 보의 끝에 하중을 걸면 고정한 곳의 윗면과 아랫면에 가장 큰 굽힘 응력이 생깁니다.</p>
+<div class="lab"><svg id="sv" viewBox="0 0 560 320" role="img" aria-label="벽에 고정한 보의 처짐과 단면"></svg><div><label for="sM">재료<select id="sM"></select></label><label for="sF">끝에 매단 질량 <b></b><input type="range" id="sF" min=".1" max="10" step=".1" value="1" data-u="kg"></label><label for="sL">보의 길이 <b></b><input type="range" id="sL" min="50" max="300" step="5" value="150" data-u="mm"></label><label for="sB">폭 <b></b><input type="range" id="sB" min="5" max="40" value="20" data-u="mm"></label><label for="sH">두께 <b></b><input type="range" id="sH" min="2" max="20" value="6" data-u="mm"></label><p class="big" id="st" aria-live="polite"></p><p id="sd"></p></div></div>
+<p class="note">처짐 = F × L³ ÷ (3 × E × I), 단면 2차 모멘트 I = 폭 × 두께³ ÷ 12, 굽힘 응력 = 6 × F × L ÷ (폭 × 두께²). 재료의 값은 대표값이며 제품과 결의 방향에 따라 달라집니다. 보의 자체 무게는 무시했습니다.</p>
+<div class="cols" style="margin-top:22px"><div><h3>두께의 효과</h3><p>처짐은 두께의 세제곱에 반비례하고, 굽힘 응력은 두께의 제곱에 반비례합니다. 같은 판을 눕히지 않고 세워 쓰면 훨씬 덜 휩니다. 폭 20mm, 두께 5mm인 판을 세우면 처짐은 (5 ÷ 20)² = 16분의 1입니다.</p></div>
+<div><h3>안전율</h3><p>안전율은 재료의 강도 ÷ 계산한 응력입니다. 하중과 재료를 잘 아는 금속 부품은 2 이상, 재료의 편차가 큰 나무와 3D 출력물은 4 이상으로 시작합니다. 사람이 다칠 수 있는 부품에는 더 큰 값을 씁니다.</p></div>
+<div><h3>3D 출력물의 방향</h3><p>출력물은 층과 층 사이의 접착이 약합니다. 층을 떼어 내는 방향으로 하중이 걸리면 강도가 절반 이하로 떨어질 수 있습니다. 굽힘을 받는 팔은 눕혀서 출력해 층이 길이 방향으로 이어지게 합니다.</p></div>
+<div><h3>응력 집중과 피로</h3><p>날카로운 안쪽 모서리와 구멍의 가장자리에는 평균보다 큰 응력이 생깁니다. 안쪽 모서리는 둥글게 만듭니다. 강도보다 작은 응력도 수만 번 반복되면 균열이 생기는데, 이것을 피로라고 합니다.</p></div></div>
+<details><summary>보의 두께를 2배로 하면 처짐과 굽힘 응력은 각각 몇 배가 될까?</summary><p>처짐은 2³ = 8로 나누어 8분의 1, 굽힘 응력은 2² = 4로 나누어 4분의 1이 됩니다. 실험에서 두께를 6mm에서 12mm로 바꿔 확인해 보세요.</p></details>
+<p class="used">쓰인 곳: <a href="../catapult/index.html#why">투석기의 팔</a>, <a href="../gear-winch/index.html#why">윈치 기어의 이</a>, <a href="../wind-turbine/index.html#why">풍력 발전기의 날개</a></p></div></section>
+
+<section class="band panel" id="vibration"><div class="in"><h2>진동과 진자: 주기와 고유 진동수</h2>
+<p>진자의 주기는 한 번 왕복하는 데 걸리는 시간입니다. 진폭이 작으면 주기는 2π × √(길이 ÷ 9.81)로, 추의 질량과 관계없이 길이로 정해집니다. 진폭이 커지면 주기가 조금씩 길어집니다. 길이는 회전축에서 추의 무게중심까지 측정합니다.</p>
+<div class="lab"><svg id="vv" viewBox="0 0 560 310" role="img" aria-label="흔들리는 진자"></svg><div><button id="vb" aria-pressed="false" style="margin-bottom:10px">진자 흔들기</button><label for="vL">진자의 길이 <b></b><input type="range" id="vL" min="10" max="120" value="50" data-u="cm"></label><label for="vA">진폭 (한쪽 각도) <b></b><input type="range" id="vA" min="2" max="60" value="10" data-u="°"></label><p class="big" id="vt" aria-live="polite"></p><p id="vd"></p></div></div>
+<h3>공진</h3><p>탄성이 있는 물체에는 스스로 진동하는 고유 진동수가 있습니다. 스프링 상수가 k, 질량이 m이면 √(k ÷ m) ÷ 2π입니다. 외부에서 이 진동수에 가까운 힘을 반복해서 가하면 진폭이 크게 늘어납니다. 이것이 공진입니다.</p>
+<div class="lab"><svg id="wv" viewBox="0 0 560 290" role="img" aria-label="진동수에 따른 진폭의 배율 곡선"></svg><div><label for="wK">스프링 상수 <b></b><input type="range" id="wK" min="50" max="2000" step="50" value="500" data-u="N/m"></label><label for="wM">질량 <b></b><input type="range" id="wM" min="100" max="500" step="10" value="200" data-u="g"></label><label for="wZ">감쇠비 <b></b><input type="range" id="wZ" min=".05" max=".5" step=".05" value=".1"></label><label for="wF">가하는 힘의 진동수 <b></b><input type="range" id="wF" min="1" max="30" step=".5" value="5" data-u="Hz"></label><p class="big" id="wt" aria-live="polite"></p><p id="wd"></p></div></div>
+<div class="cols"><div><h3>회전체의 불균형</h3><p>날개나 바퀴의 무게중심이 축에서 벗어나면 한 바퀴마다 한 번씩 축을 당기는 힘이 생깁니다. 이 힘은 회전 속도의 제곱에 비례합니다. 축을 수평으로 놓고 손을 뗐을 때 늘 같은 쪽이 아래로 오면 반대쪽에 작은 무게를 붙입니다.</p></div>
+<div><h3>공진을 피하는 방법</h3><p>받침을 두껍게 하거나 지지점을 늘려 고유 진동수를 높이고, 고무를 넣어 감쇠를 늘립니다. 운전 속도가 고유 진동수의 0.7~1.4배 안에 들지 않게 설계합니다. 분당 회전수를 60으로 나누면 진동수(Hz)입니다.</p></div></div>
+<details><summary>편도에 1초, 왕복에 2초가 걸리는 진자의 길이는?</summary><p>길이 = 9.81 × (2 ÷ 2π)² = 약 0.994m입니다. 길이가 1mm 길어지면 주기가 약 0.05% 늘어나 하루에 43초쯤 느려집니다.</p></details>
+<p class="used">쓰인 곳: <a href="../pendulum-clock/index.html#why">진자시계의 주기</a>, <a href="../desk-fan/index.html#fix">탁상 선풍기의 진동</a>, <a href="../wind-turbine/index.html#fix">풍력 발전기의 날개 균형</a></p></div></section>
+
+<section class="band" id="thermal"><div class="in"><h2>열과 기체: 온도로 움직이는 피스톤</h2>
+<p>밀폐된 기체는 가열하면 압력이 높아지고, 부피를 줄여도 압력이 높아집니다. 이상 기체의 상태 방정식에서 압력 × 부피 ÷ 절대 온도는 일정합니다. 절대 온도(K)는 섭씨온도에 273.15를 더한 값입니다. 압력과 대기압의 차이가 피스톤을 밉니다.</p>
+<div class="lab"><svg id="tv" viewBox="0 0 560 300" role="img" aria-label="실린더 안의 기체와 압력, 부피 그래프"></svg><div><label for="tT">기체의 온도 <b></b><input type="range" id="tT" min="-20" max="150" value="80" data-u="°C"></label><label for="tV">기체의 부피 <b></b><input type="range" id="tV" min="60" max="140" value="100" data-u="mL"></label><p class="big" id="tt" aria-live="polite"></p><p id="td"></p><p class="note">20°C, 100mL, 101.3kPa(대기압)인 공기를 밀폐한 상태에서 시작합니다.</p></div></div>
+<h3>열기관의 최대 효율</h3><p>열기관은 뜨거운 곳에서 받은 열의 일부를 일로 바꾸고 나머지를 차가운 곳으로 내보냅니다. 두 온도 사이에서 작동하는 기관의 최대 효율은 1 − (저온 ÷ 고온)이며, 온도는 절대 온도로 계산합니다. 이 값을 카르노 효율이라고 합니다.</p>
+<div class="lab"><svg id="hv" viewBox="0 0 560 270" role="img" aria-label="받은 열이 일과 버리는 열로 나뉘는 그림"></svg><div><label for="hH">뜨거운 쪽 <b></b><input type="range" id="hH" min="30" max="600" step="5" value="90" data-u="°C"></label><label for="hC">차가운 쪽 <b></b><input type="range" id="hC" min="0" max="60" value="20" data-u="°C"></label><p class="big" id="ht" aria-live="polite"></p><p id="hd"></p></div></div>
+<div class="cols"><div><h3>열의 이동 세 가지</h3><p><strong>전도</strong>: 물체를 통해 이동합니다. 금속은 빠르고 공기와 스티로폼은 느립니다. <strong>대류</strong>: 공기나 물이 움직이며 옮깁니다. <strong>복사</strong>: 적외선으로 이동합니다. 스털링 엔진은 위아래 판 사이의 벽을 열전도가 낮은 재료로 만듭니다.</p></div>
+<div><h3>열팽창</h3><p>늘어나는 길이는 선팽창 계수 × 길이 × 온도 변화입니다. 알루미늄의 선팽창 계수는 약 23 × 10⁻⁶/°C이므로, 300mm 막대가 40°C 올라가면 약 0.28mm 늘어납니다. 끼워맞춤의 틈보다 크면 축이 낄 수 있습니다.</p></div>
+<div><h3>플라스틱의 내열 온도</h3><p>PLA는 55~60°C 부근에서 물러집니다. 뜨거운 물이 닿는 부품, 여름철 차 안에 두는 부품, 모터에 닿는 부품에는 PETG나 ABS를 씁니다. 제조사가 밝힌 열변형 온도를 확인합니다.</p></div>
+<div><h3>기밀과 마찰의 균형</h3><p>피스톤의 틈이 크면 압력이 새고, 작으면 마찰이 커집니다. 저온도차 엔진은 압력 차이가 수백 Pa~수 kPa로 작아서 두 손실의 영향이 큽니다. 흑연 피스톤과 유리관은 틈과 마찰을 모두 작게 만들 수 있는 조합입니다.</p></div></div>
+<details><summary>밀폐된 병을 20°C에서 60°C로 가열했습니다. 부피가 같다면 압력은 몇 배일까?</summary><p>(60 + 273.15) ÷ (20 + 273.15) = 약 1.14배입니다. 밀폐 용기를 가열하면 터질 수 있으므로 실험할 때는 압력이 빠질 곳을 두고, 불로 직접 가열하지 않습니다.</p></details>
+<p class="used">쓰인 곳: <a href="../stirling-engine/index.html#why">스털링 엔진의 작동 원리</a></p></div></section>
+
+<section class="band panel" id="fluid"><div class="in"><h2>유체와 압력: 주사기로 만드는 유압</h2>
+<p>압력은 넓이 1m²에 수직으로 작용하는 힘(Pa)입니다. 밀폐된 액체의 한 곳에 압력을 가하면 같은 크기의 압력이 모든 곳에 전달됩니다. 이것이 파스칼의 원리입니다. 그래서 넓은 피스톤에는 넓이의 비율만큼 큰 힘이 작용하고, 이동 거리는 같은 비율로 줄어듭니다.</p>
+<div class="lab"><svg id="uv" viewBox="0 0 560 340" role="img" aria-label="튜브로 연결된 두 주사기"></svg><div><label for="u1">누르는 주사기의 안지름 <b></b><input type="range" id="u1" min="10" max="30" value="12" data-u="mm"></label><label for="u2">밀려나는 주사기의 안지름 <b></b><input type="range" id="u2" min="10" max="30" value="24" data-u="mm"></label><label for="uF">누르는 힘 <b></b><input type="range" id="uF" min="5" max="50" value="20" data-u="N"></label><label for="uS">누른 거리 <b></b><input type="range" id="uS" min="0" max="60" value="30" data-u="mm"></label><p class="big" id="ut" aria-live="polite"></p><p id="ud"></p><p class="note">마찰과 튜브의 늘어남은 무시했습니다.</p></div></div>
+<h3>바람의 일률</h3><p>날개가 지나가는 원의 넓이가 A, 풍속이 v이면 바람의 일률은 ½ × 공기 밀도 × A × v³입니다. 날개가 회전축에 전달하는 비율을 출력 계수라고 하며, 이론적인 최댓값은 59.3%(베츠 한계)입니다.</p>
+<div class="lab"><svg id="yv" viewBox="0 0 560 290" role="img" aria-label="풍속에 따른 출력 곡선"></svg><div><label for="yD">날개의 지름 <b></b><input type="range" id="yD" min="20" max="150" step="5" value="60" data-u="cm"></label><label for="yV">풍속 <b></b><input type="range" id="yV" min="2" max="12" step=".5" value="5" data-u="m/s"></label><label for="yC">출력 계수 <b></b><input type="range" id="yC" min="5" max="59" value="25" data-u="%"></label><p class="big" id="yt" aria-live="polite"></p><p id="yd"></p></div></div>
+<div class="cols"><div><h3>유압에 공기가 섞이면</h3><p>물은 거의 압축되지 않지만 공기는 쉽게 압축됩니다. 튜브에 기포가 있으면 누른 거리의 일부가 기포를 압축하는 데 쓰여 반대쪽이 늦게, 짧게 움직입니다. 주사기를 물속에서 연결하면 기포를 줄일 수 있습니다.</p></div>
+<div><h3>연속의 식</h3><p>압축되지 않는 유체가 관을 흐를 때 단면적 × 속도는 어디서나 같습니다. 관의 지름이 절반이면 단면적은 4분의 1이므로 속도는 4배입니다. 가는 튜브는 흐름의 저항이 커서 주사기가 느리게 움직입니다.</p></div>
+<div><h3>베르누이 정리</h3><p>마찰이 없는 같은 흐름에서는 속도가 빠른 곳의 압력이 낮습니다. ½ × 밀도 × 속도²을 동압이라고 합니다. 10m/s인 바람의 동압은 ½ × 1.225 × 100 = 약 61Pa입니다. 바람을 받는 판의 하중을 어림할 때 씁니다.</p></div>
+<div><h3>날개의 양력</h3><p>바람이 비스듬한 날개를 지나면 흐름의 방향이 바뀌고, 그 반작용으로 바람에 수직인 양력이 생깁니다. 바람과 날개의 각도(받음각)가 지나치게 크면 흐름이 떨어져 양력이 줄어듭니다. 이 현상이 실속입니다.</p></div></div>
+<details><summary>풍속이 2배가 되면 바람의 일률은 몇 배가 될까? 날개의 지름이 2배이면?</summary><p>풍속의 세제곱에 비례하므로 2³ = 8배입니다. 지름이 2배이면 넓이가 4배이므로 일률도 4배입니다.</p></details>
+<p class="used">쓰인 곳: <a href="../hydraulic-arm/index.html#why">유압 로봇 팔의 주사기</a>, <a href="../wind-turbine/index.html#why">소형 풍력 발전기의 날개</a>, <a href="../desk-fan/index.html#why">탁상 선풍기의 바람</a></p></div></section>
+
+<section class="band" id="drawing"><div class="in"><h2>도면과 공차: 형상과 허용 오차의 표기</h2>
+<p>기계 도면은 물체를 여러 방향에서 본 투상도와 치수로 나타냅니다. 한국에서는 제3각법을 씁니다. 정면도의 위에 위에서 본 평면도를, 오른쪽에 오른쪽에서 본 우측면도를 배치합니다. 방향을 골라 입체의 면이 어느 그림에 나타나는지 확인하세요.</p>
+<div class="lab"><div class="scroll" id="dv" tabindex="0" role="group" aria-label="제3각법 투상도"></div><div><div class="modes" id="dm"><button data-m="0" aria-pressed="true">정면</button><button data-m="1" aria-pressed="false">위</button><button data-m="2" aria-pressed="false">오른쪽</button></div><label for="dW">가로 <b></b><input type="range" id="dW" min="40" max="70" value="60" data-u="mm"></label><label for="dD">세로(깊이) <b></b><input type="range" id="dD" min="20" max="40" value="30" data-u="mm"></label><label for="dH">높이 <b></b><input type="range" id="dH" min="25" max="50" value="40" data-u="mm"></label><p class="big" id="dt" aria-live="polite"></p><p id="dd"></p></div></div>
+<h3>선의 종류</h3>
+<table class="lines stack"><thead><tr><th>모양</th><th>이름</th><th>쓰임</th></tr></thead><tbody id="lt"></tbody></table>
+<p class="note" style="margin-top:8px">일반 도면은 모두 검은색으로 그리고 굵기와 모양으로 구별합니다. 이 사이트의 도면은 치수를 파란색, 중심선을 빨간색으로 표시합니다.</p>
+<div class="cols" style="margin-top:22px"><div><h3>척도</h3><p>척도는 도면의 길이 : 실제 길이입니다. 1:2는 절반으로 줄인 그림, 2:1은 2배로 키운 그림입니다. 척도와 관계없이 치수 숫자는 실제 크기를 mm로 표기합니다. 1:1 도면을 인쇄할 때는 배율을 100%로 맞추고 기준선을 자로 확인합니다.</p></div>
+<div><h3>치수 기입</h3><p>작동에 영향을 주는 치수부터 표기합니다. 축 구멍 사이의 거리, 축의 지름, 끼우는 홈의 폭이 그 예입니다. 같은 치수를 두 번 표기하지 않고, 구멍의 위치는 가장자리에서 중심까지의 거리로 나타냅니다. 지름은 Ø, 반지름은 R을 붙입니다.</p></div>
+<div><h3>공차 표기</h3><p>공차는 허용하는 최대 치수와 최소 치수의 차이입니다. 48 ± 0.2는 47.8~48.2mm를 허용하며 공차는 0.4mm입니다. 공차를 표기하지 않은 치수에는 일반 공차를 적용합니다. ISO 2768의 중간급(m)은 6 초과 30 이하가 ±0.2mm, 30 초과 120 이하가 ±0.3mm입니다.</p></div>
+<div><h3>끼워맞춤의 세 종류</h3><p><strong>헐거운 끼워맞춤</strong>: 항상 틈이 있어 축이 회전하거나 미끄러집니다. <strong>중간 끼워맞춤</strong>: 실제 치수에 따라 틈이나 죔새가 생기며 위치를 맞출 때 씁니다. <strong>억지 끼워맞춤</strong>: 축의 최소 치수가 구멍의 최대 치수 이상이어서 눌러 끼웁니다. 축이 구멍보다 큰 만큼을 죔새라고 합니다.</p></div></div>
+<div class="lab"><svg id="xv" viewBox="0 0 560 310" role="img" aria-label="구멍과 축의 허용 범위"></svg><div><label for="xD">기준 치수<select id="xD"><option value="0">Ø6</option><option value="1" selected>Ø8</option><option value="2">Ø12</option></select></label><label for="xF">끼워맞춤<select id="xF"><option value="g6">H7/g6 헐거운 (회전)</option><option value="h6">H7/h6 헐거운 (손으로 끼움)</option><option value="k6">H7/k6 중간 (위치 결정)</option><option value="p6">H7/p6 억지 (압입)</option><option value="3d">3D 출력 구멍과 연마봉</option></select></label><p class="big" id="xt" aria-live="polite"></p><p id="xd"></p><p class="note">대문자는 구멍, 소문자는 축의 공차 기호입니다. 숫자가 작을수록 공차가 작습니다. 값은 ISO 286의 표에 따릅니다. 3D 출력 구멍은 0.3mm 크게 설계하고 오차를 ±0.1mm로 가정했습니다.</p></div></div>
+<details><summary>구멍이 8.00~8.10mm, 축이 7.90~7.95mm이면 최소 틈과 최대 틈은?</summary><p>최소 틈은 가장 작은 구멍에서 가장 큰 축을 빼서 8.00 − 7.95 = 0.05mm입니다. 최대 틈은 8.10 − 7.90 = 0.20mm입니다. 항상 틈이 있으므로 헐거운 끼워맞춤입니다.</p></details>
+<p class="used">쓰인 곳: <a href="../gear-winch/index.html#drawing">윈치의 부품 도면</a>, <a href="../pendulum-clock/index.html#drawing">진자시계의 부품 도면</a>, <a href="../pen-plotter/index.html#drawing">펜 플로터의 부품 도면</a></p></div></section>
+
+<section class="band panel" id="making"><div class="in"><h2>가공과 측정: 버니어 캘리퍼스와 치수 여유</h2>
+<p>버니어 캘리퍼스는 0.05mm까지 읽는 측정 공구입니다. 아들자의 0이 가리키는 어미자의 눈금에서 mm 단위를 읽고, 어미자와 일직선이 되는 아들자의 눈금에서 소수점 아래를 읽습니다. 눈금을 움직이고 직접 읽은 뒤 정답을 확인하세요.</p>
+<div class="lab"><svg id="mv" viewBox="0 0 560 330" role="img" aria-label="버니어 캘리퍼스의 눈금"></svg><div><label for="mX">조의 간격 조절<input type="range" id="mX" min="0" max="100" step=".05" value="23.35"></label><div class="modes"><button id="ma" aria-pressed="false">정답 보기</button><button id="mn">새 문제</button></div><p class="big" id="mt" aria-live="polite"></p><p id="md"></p></div></div>
+<h3>가공 방법에 따른 치수 여유</h3>
+<table class="stack"><thead><tr><th>방법</th><th>특징</th><th>치수 여유와 대책</th></tr></thead><tbody>
+<tr><td>3D 프린팅</td><td>복잡한 형상을 만들 수 있습니다. 오차는 보통 ±0.1~0.3mm이고, 구멍은 설계보다 작게 나오는 경우가 많습니다.</td><td>회전하는 축의 구멍은 지름을 0.3~0.4mm, 꼭 맞게 끼우는 곳은 0.1~0.2mm 크게 설계합니다. 작은 시험편을 먼저 출력해 프린터에 맞는 값을 정합니다.</td></tr>
+<tr><td>톱</td><td>나무와 플라스틱을 직선으로 자릅니다. 톱날이 지나간 폭만큼 재료가 없어집니다. 손톱은 약 1mm, 원형 톱은 약 2~3mm입니다.</td><td>선의 바깥쪽을 자르고 0.5~1mm를 남긴 뒤 줄과 사포로 맞춥니다. 여러 조각을 나란히 자를 때는 조각마다 톱날의 폭을 더합니다.</td></tr>
+<tr><td>드릴</td><td>둥근 구멍을 뚫습니다. 손으로 뚫으면 위치가 0.5mm 정도 어긋나기 쉽고, 구멍이 날의 지름보다 조금 커집니다.</td><td>중심을 송곳이나 센터 펀치로 찍고, 2~3mm 날로 먼저 뚫은 뒤 넓힙니다. 판의 아래에 버리는 나무를 대면 뒷면이 뜯기지 않습니다.</td></tr>
+<tr><td>레이저 절단</td><td>합판과 아크릴을 정밀하게 자릅니다. 선의 양쪽으로 합쳐 0.1~0.3mm가 타서 없어집니다.</td><td>꼭 맞는 홈은 없어지는 폭만큼 좁게 그립니다. PVC는 유독한 염화 수소가 나오므로 자르지 않습니다.</td></tr>
+</tbody></table>
+<div class="cols" style="margin-top:28px"><div><h3>측정의 오차</h3><p>조를 닫았을 때 두 0이 일치하는지 먼저 확인합니다. 물체를 조와 직각으로 놓고 가볍게 닫습니다. 비스듬하면 크게, 세게 누르면 작게 측정됩니다. 세 곳을 측정해 평균과 차이를 함께 기록합니다.</p></div>
+<div><h3>기준면</h3><p>치수는 한 모서리를 기준으로 측정하고 표시합니다. 구멍마다 앞 구멍에서 거리를 재면 오차가 누적됩니다. 맞물리는 두 판은 겹쳐서 함께 뚫으면 구멍의 위치가 같아집니다.</p></div>
+<div><h3>회전 공구의 안전</h3><p>보안경을 쓰고 재료를 클램프로 고정합니다. 드릴처럼 회전하는 공구를 쓸 때는 말려 들어갈 수 있으므로 장갑을 벗고, 긴 머리와 끈을 묶습니다. 날을 바꾸거나 찌꺼기를 치울 때는 전원을 먼저 분리합니다.</p></div>
+<div><h3>먼지, 열, 칼날의 안전</h3><p>나무와 플라스틱을 갈 때는 방진 마스크를 쓰고 환기합니다. 3D 프린터의 노즐은 200°C 안팎이므로 식은 뒤 만집니다. 칼은 몸의 바깥쪽으로 밀고, 힘을 주는 방향에 손을 두지 않습니다. 어린이는 어른과 함께 작업합니다.</p></div></div>
+<details><summary>아들자의 0이 어미자의 17과 18 사이에 있고, 아들자의 눈금 0.65가 어미자와 일직선입니다. 측정값은?</summary><p>17 + 0.65 = 17.65mm입니다. 아들자의 0에서 mm 단위를, 일직선인 눈금에서 소수점 아래를 읽습니다.</p></details>
+<p class="used">쓰인 곳: <a href="../gear-winch/index.html#build">윈치의 옆판 가공</a>, <a href="../automata/index.html#build">오토마타의 부품 가공</a>, <a href="../pen-plotter/index.html#build">펜 플로터의 조립</a></p>
+<h3 style="margin-top:32px">참고 자료</h3><ul><li><a href="https://khkgears.net/new/gear_knowledge/gear_technical_reference/calculation_gear_dimensions.html">KHK 기어 기술 자료</a>: 기어의 치수 계산</li><li><a href="https://www.engineeringtoolbox.com/friction-coefficients-d_778.html">Engineering ToolBox</a>: 재료별 마찰 계수</li><li><a href="https://www.skf.com/group/products/rolling-bearings/principles-of-rolling-bearing-selection/bearing-selection-process/operating-temperature-and-speed/bearing-friction-power-loss-and-starting-torque">SKF 베어링 선정 자료</a>: 베어링의 마찰과 동력 손실</li><li><a href="https://en.wikipedia.org/wiki/Engineering_fit">위키백과 Engineering fit</a>: 끼워맞춤의 종류와 기호</li><li><a href="https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/">NASA 항공 입문 자료</a>: 양력, 항력, 베르누이 정리</li></ul>
+<p style="margin-top:28px"><a class="cta" href="../gear-winch/game.html">기어 감속 윈치 조립 게임으로 연습하기</a></p></div></section>
+</main>
+<footer class="band sign"><div class="in"><p style="margin:0"><a href="../index.html">설계도 목록으로</a></p></div></footer>
+<script src="../assets/diagram.js"></script><script src="../assets/mech3d.js"></script><script src="../assets/mechdraw.js"></script>
+<script src="mechanics.js"></script><script src="../assets/blueprints.js"></script><script src="../assets/nav.js"></script></body></html>

@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>소형 풍력 발전기 만들기</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="바람으로 LED를 켜는 발전기. 날개의 각도와 회전수가 출력에 주는 영향을 확인합니다.">
+<link rel="canonical" href="https://benelog.github.io/maker-blueprints/wind-turbine/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="전자·기계 공작 설계도">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="소형 풍력 발전기 만들기">
+<meta property="og:description" content="바람으로 LED를 켜는 발전기. 날개의 각도와 회전수가 출력에 주는 영향을 확인합니다.">
+<meta property="og:url" content="https://benelog.github.io/maker-blueprints/wind-turbine/">
+<meta property="og:image" content="https://benelog.github.io/maker-blueprints/wind-turbine/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="소형 풍력 발전기 그림">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="sitebar"><a class="home" href="../index.html"><span>전자·기계 </span>공작<span> 설계도</span></a><nav aria-label="사이트"><a data-menu href="../index.html#blueprints">설계도</a><a data-menu="basics" href="../basics/index.html">공통 기초</a><a href="../design/index.html">설계 방법</a></nav></header>
+<div class="band sign top"><div class="in">
+<div class="hero"><div><h1>소형 풍력 발전기 만들기</h1>
+<p>지름 400mm 날개로 스테핑 모터를 돌려 LED를 켭니다. 풍속과 날개의 피치각(회전면에 대한 기울기)을 바꿔 회전수, 전압, LED 밝기를 확인해 보세요.</p>
+<div class="ctl"><label for="wind">풍속<input type="range" id="wind" min="0" max="10" step=".5" value="5"></label><output id="wn" for="wind"></output></div>
+<div class="ctl"><label for="pit">피치 조정각<input type="range" id="pit" min="-4" max="16" step="1" value="4"></label><output id="pn" for="pit"></output></div>
+<div class="ctl"><label for="hand" style="display:flex;gap:10px;align-items:center;min-height:44px"><input type="checkbox" id="hand">손으로 돌려 시동하기</label></div>
+<p id="say" class="note" style="color:inherit;margin-top:12px" aria-live="polite"></p></div>
+<svg id="hs" viewBox="0 0 700 480" role="img" aria-label="바람에 도는 풍력 발전기와 출력 계수 곡선"></svg></div>
+</div></div>
+<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#before">시작 전 확인</a><a href="#drawing">부품 도면</a><a href="#assembly">조립도</a><a href="#wiring">배선</a><a href="#view">3D 모습</a><a href="#parts">부품</a><a href="#build">조립</a><a href="#fix">문제 해결</a><a href="#why">원리</a><a class="out" href="game.html">3D 조립 게임</a></div></nav>
+<main id="main" tabindex="-1">
+<section class="band" id="before"><div class="in"><h2>회전하는 날개의 안전 거리를 먼저 확보하세요</h2>
+<div class="two"><div><p>풍속 8m/s에서 날개 끝은 <strong>초속 약 30m(시속 108km)</strong>로 움직입니다. 돌아가는 동안에는 회전면에서 2m 이상 떨어지고, 날개 하나가 빠질 때 날아가는 방향인 회전면의 연장선 위에 서지 않습니다. 보안경을 쓰고 머리카락과 끈을 묶습니다.</p><p><strong>풍속 8m/s 이하</strong>에서만 사용합니다. 나뭇가지가 흔들리기 시작하는 정도가 6~8m/s입니다. 바람이 더 강해지면 뒤쪽에서 다가가 꼬리를 잡고 90도 돌려 날개를 바람과 나란히 세운 뒤, 멈추면 실내로 옮깁니다. 사람이 없는 동안에는 밖에 두지 않습니다.</p></div>
+<div><p>어린이나 반려동물이 다가갈 수 있는 곳에서는 회전면보다 넓은 철망(눈 크기 12mm 이하)을 앞뒤에 50mm 이상 띄워 세웁니다. 실내에서 선풍기로 시험할 때도 같은 거리를 지킵니다.</p><p>회로의 전압은 회전수에 비례해 오릅니다. 풍속 8m/s에서 약 16V, 15m/s의 강풍에서 약 31V입니다. 감전 위험이 낮은 범위이지만 도는 동안 단자를 만지지 않습니다. 상용 전원이나 충전지에는 연결하지 않습니다.</p></div></div>
+<div class="facts"><div><b>400mm</b>날개 지름</div><div><b>3.6m/s</b>스스로 돌기 시작하는 풍속</div><div><b>860rpm</b>풍속 5m/s에서의 회전수</div><div><b>8m/s</b>사용할 수 있는 최대 풍속</div></div>
+<p class="note" style="margin-top:20px">치수의 간섭, 토크, 전압은 계산으로 검토했습니다. 실물을 제작해 시험하지는 않았습니다. 회전수와 시동 풍속은 날개의 표면과 모터의 디텐트 토크에 따라 달라집니다. 처음에는 3~4m/s의 바람에서 진동과 볼트의 풀림을 확인하세요.</p></div></section>
+
+<section class="band panel" id="drawing"><div class="in"><h2>부품 도면</h2>
+<p>단위는 mm입니다. 파란 선은 치수, 빨간 일점쇄선은 중심선, 검은 파선은 보이지 않는 모서리입니다. 날개는 뿌리에서 끝으로 갈수록 코드(앞전에서 뒷전까지의 길이)와 비틀림각이 줄어듭니다.</p>
+<div id="sheets"></div>
+<h3 style="margin-top:28px">날개의 코드와 비틀림각</h3><table class="stack" id="btab"><thead><tr><th>반지름</th><th>코드</th><th>비틀림각</th><th>조정각 +4도일 때 회전면과의 각도</th></tr></thead><tbody></tbody></table>
+<p class="note" style="margin-top:10px">PVC 관(호칭 100, 외경 114mm)을 잘라 만들 수도 있습니다. 관의 곡면이 원호 단면이 되고, 관의 축에 대해 재단선을 기울여 비틀림을 만듭니다. 이때 뿌리를 볼트로 고정하도록 허브를 다시 설계해야 하므로 이 설계의 STL은 3D 프린터용으로만 제공합니다.</p></div></section>
+
+<section class="band" id="assembly"><div class="in"><h2>조립도</h2>
+<p>왼쪽은 나셀(발전기가 놓이는 머리 부분)을 옆에서 본 단면, 오른쪽은 전체 옆모습입니다. 기호를 누르면 부품의 역할이 나옵니다. 바람은 오른쪽에서 붑니다.</p>
+<div class="asm scroll" id="asm" tabindex="0"></div><div class="pickbox" aria-live="polite"></div></div></section>
+
+<section class="band panel" id="wiring"><div class="in"><h2>두 상을 정류해 하나의 직류로 만드는 회로</h2>
+<p>스테핑 모터에는 서로 연결되지 않은 코일이 두 개 있습니다. 상마다 브리지 다이오드로 정류하고 출력을 나란히 잇습니다. 기호를 읽는 방법은 <a href="../basics/index.html#symbol">전자 기초의 회로 기호</a>, 정류의 원리는 <a href="../basics/index.html#diode">다이오드</a>를 참고하세요.</p>
+<div class="asm scroll" tabindex="0"><svg id="sch" viewBox="0 0 1000 470" style="min-width:760px" role="group" aria-label="풍력 발전기 회로도"></svg></div><div class="pickbox" aria-live="polite"></div>
+<div class="two" style="margin-top:20px"><div><h3>결선 표</h3><table class="stack"><thead><tr><th>출발</th><th>도착</th><th>전선 색의 예</th></tr></thead><tbody>
+<tr><td>모터 A+</td><td>D1의 첫째 ~</td><td>검정</td></tr><tr><td>모터 A−</td><td>D1의 둘째 ~</td><td>초록</td></tr><tr><td>모터 B+</td><td>D2의 첫째 ~</td><td>빨강</td></tr><tr><td>모터 B−</td><td>D2의 둘째 ~</td><td>파랑</td></tr><tr><td>D1의 +, D2의 +</td><td>C1의 긴 다리, R1 네 개의 한쪽 끝</td><td>빨강</td></tr><tr><td>D1의 −, D2의 −</td><td>C1의 띠 쪽 다리, LED의 짧은 다리</td><td>검정</td></tr><tr><td>R1의 다른 쪽 끝</td><td>LED의 긴 다리</td><td>기판 배선</td></tr></tbody></table></div>
+<div><h3>같은 상의 전선 찾기</h3><p>전선의 색은 제조사마다 다릅니다. 멀티미터의 저항 측정으로 두 가닥씩 재어 1~4Ω이 나오는 쌍이 같은 상입니다. 다른 상끼리는 연결되어 있지 않습니다. 멀티미터가 없으면 두 가닥의 끝을 맞대고 축을 돌립니다. 같은 상이면 축이 뻑뻑해집니다.</p><h3 style="margin-top:16px">부품의 정격</h3><p>개방 전압(LED를 떼어 전류가 흐르지 않을 때의 전압)이 가장 높습니다. 풍속 15m/s에서 약 31V이므로 커패시터는 두 배인 63V, 다이오드는 1000V 제품을 씁니다. 저항은 31V에서 LED 전류를 약 28mA로 제한하고, 이때 0.76W를 소비하므로 1W 제품을 씁니다.</p></div></div>
+<h3 style="margin-top:28px">풍속에 따른 전압과 전류 (피치 조정각 +4도)</h3><table class="stack" id="vtab"><thead><tr><th>풍속</th><th>회전수</th><th>직류 전압</th><th>LED 하나의 전류</th><th>개방 전압</th></tr></thead><tbody></tbody></table></div></section>
+
+<section class="band" id="view"><div class="in"><h2>3D로 보는 조립과 작동</h2>
+<p>끌어서 돌려 보고, 분해 정도와 조립 단계를 바꿔 부품이 놓이는 자리를 확인하세요. 피치 조정각을 바꾸면 날개가 자신의 축을 중심으로 도는 것을 볼 수 있습니다.</p>
+<div class="v3" id="v3" role="img" aria-label="소형 풍력 발전기의 3D 그림"></div>
+<div class="ctl"><label for="vp">피치 조정각<input type="range" id="vp" min="-4" max="16" step="1" value="4"></label><output id="vo" for="vp">+4°</output></div>
+<div class="pickbox" aria-live="polite"></div></div></section>
+
+<section class="band panel" id="parts"><div class="in"><h2>부품 목록과 역할</h2>
+<p>준비한 부품에 표시하면 이 브라우저에 저장됩니다. STL 단추가 있는 부품은 3D 프린터로 만듭니다. 적층 높이 0.2mm, 벽 4겹, 내부 채움 40%를 기준으로 하고, 날개는 채움 100%로 출력합니다. 날개의 STL에는 세 개가 함께 들어 있으므로 슬라이서에서 나누어 하나씩 눕힙니다.</p>
+<div class="ctl"><button id="copy">구매 목록 복사</button><span id="cnt"></span></div><div id="plist"></div>
+<h3 style="margin-top:32px">필요한 공구</h3><p>톱, 드릴과 3·4·8mm 날, 육각 렌치, 13mm 스패너 2개, 납땜인두, 멀티미터, 0.1g 저울, 각도기, C형 클램프 2개, 사포(240·400번). 있으면 풍속계를 준비합니다. 고정용으로 M3×6 고정 나사 2개, M3×10 볼트 1개와 M3 너트를 더 삽니다.</p></div></section>
+
+<section class="band" id="build"><div class="in"><h2>회로를 먼저 시험하고 날개는 마지막에 답니다</h2>
+<p>날개를 달기 전까지는 손으로 축을 돌려 모든 기능을 확인할 수 있습니다. 날개를 단 뒤에는 바람이 없는 곳에서 작업하세요.</p>
+<p><a class="cta" href="game.html">3D 게임으로 먼저 조립해 보기</a></p>
+<ol class="steps">
+<li><div><h3>회로 납땜과 시험</h3><ul><li>낮은 부품부터 저항, 브리지 다이오드, 단자대, LED, 커패시터 순서로 납땜합니다.</li><li>브리지의 ~, +, − 표시와 커패시터의 띠 방향을 확인합니다.</li><li>모터의 전선을 단자대에 연결하고 손으로 축을 빠르게 돌립니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 축을 초당 5바퀴(300rpm)로 돌리면 직류 전압이 약 1.8V이고 LED는 켜지지 않습니다. 초당 7바퀴가 넘으면 LED가 흐리게 켜집니다. 손으로 부족하면 전동 드릴의 낮은 속도로 돌립니다.</p></div><figure data-mstep="0"></figure></li>
+<li><div><h3>지지대</h3><ul><li>받침판의 가운데에 파이프 받침을 나사못으로 고정합니다.</li><li>파이프를 끼우고 직각을 확인한 뒤 M3 나사로 잠급니다.</li><li>타워 머리에 베어링 두 개와 스페이서를 넣고 파이프에 끼웁니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 받침판을 클램프로 고정하고 타워 머리를 20N(2kg)으로 옆으로 밉니다. 파이프가 받침에서 흔들리지 않아야 합니다.</p></div><figure data-mstep="1"></figure></li>
+<li><div><h3>나셀과 꼬리</h3><ul><li>요 볼트를 브래킷에 끼우고 와셔를 베어링의 안쪽 고리에 맞춘 뒤 잠금 너트를 조입니다.</li><li>모터를 M3×8 볼트로 고정합니다. 볼트가 모터 안으로 4.5mm 넘게 들어가지 않는지 봅니다.</li><li>꼬리대와 꼬리날개를 볼트로 답니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 꼬리날개를 입으로 불면 나셀이 돌아야 합니다. 위아래로 흔들었을 때의 유격은 0.5mm 이하로 맞춥니다.</p></div><figure data-mstep="2"></figure></li>
+<li><div><h3>날개의 균형과 조립</h3><ul><li>날개 세 개의 무게를 재고, 무거운 날개의 끝을 사포로 갈아 차이를 0.2g 안으로 맞춥니다.</li><li>뒤쪽 허브를 축에 고정하고 날개 세 개를 오목한 면이 앞을 향하게 놓습니다.</li><li>날개 끝이 회전면과 13.5도를 이루게 각도기로 맞추고(조정각 +4도) 앞쪽 허브를 볼트로 조입니다.</li><li>전선을 타워 옆으로 내려 단자대에 연결합니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 날개를 손으로 여러 번 멈춰 보며 늘 같은 날개가 아래로 가면 그 날개가 무거운 것입니다. 허브를 바이스로 고정하고 날개마다 손저울로 100N(10kg)까지 바깥쪽으로 당겨 빠지지 않는지 봅니다. 풍속 8m/s의 원심력(약 84N)보다 큰 값입니다. 날개 끝 세 개가 지나는 앞뒤 위치의 차이는 2mm 이하로 맞춥니다.</p></div><figure data-mstep="3"></figure></li>
+</ol>
+<h3 style="margin-top:28px">시운전</h3><p>받침판을 클램프로 고정하고 지름 30cm 이상인 선풍기를 50cm 앞에 놓습니다. 선풍기의 바람은 보통 3~5m/s이고 가운데와 가장자리의 풍속이 다릅니다. 약풍에서 시작해 1분 돌린 뒤 멈추고 모든 볼트를 다시 조입니다. 야외에서는 건물과 나무에서 떨어진 곳에 놓습니다.</p></div></section>
+
+<section class="band panel" id="fix"><div class="in"><h2>작동이 이상할 때</h2>
+<table class="stack"><thead><tr><th>증상</th><th>원인</th><th>해결</th></tr></thead><tbody>
+<tr><td>바람이 불어도 돌지 않음</td><td>디텐트 토크가 큼, 피치각이 작음</td><td>전선을 떼고 축을 손으로 돌려 봅니다. 피치 조정각을 +8도로 늘리거나 손으로 돌려 시동합니다.</td></tr>
+<tr><td>전선을 떼면 잘 도는데 연결하면 뻑뻑함</td><td>단락, 다이오드의 방향</td><td>커패시터의 + 선과 − 선 사이의 저항을 재고 브리지의 표시를 다시 확인합니다.</td></tr>
+<tr><td>잘 도는데 LED가 켜지지 않음</td><td>상의 전선이 섞임, LED의 방향</td><td>1~4Ω이 나오는 쌍을 다시 찾습니다. 커패시터의 전압이 1.9V보다 높으면 LED의 방향을 바꿉니다.</td></tr>
+<tr><td>회전수가 낮고 소리가 큼</td><td>날개의 앞뒤가 바뀜</td><td>오목한 면이 바람을 향하고 앞전이 회전 방향을 향하는지 확인합니다.</td></tr>
+<tr><td>특정 회전수에서 타워가 흔들림</td><td>날개의 불균형, 고유 진동수와 회전수의 일치</td><td>날개의 무게를 다시 맞춥니다. 남으면 파이프를 20mm 짧게 하거나 받침판의 고정을 늘려 고유 진동수를 바꿉니다.</td></tr>
+<tr><td>날개가 바람을 향하지 않음</td><td>요 볼트가 조여짐, 타워가 기울어짐</td><td>잠금 너트를 조금 풀고 수평계로 받침판의 수평을 맞춥니다.</td></tr>
+<tr><td>전선이 타워에 감김</td><td>나셀이 같은 방향으로 여러 번 돎</td><td>멈춘 뒤 반대로 돌려 풉니다. 세 바퀴 이상 감기면 바로 풉니다.</td></tr>
+</tbody></table></div></section>
+
+<section class="band" id="why"><div class="in"><h2>바람의 일률과 발전기의 토크</h2>
+<p>날개가 도는 면적을 1초에 지나가는 공기의 운동 에너지가 바람의 일률입니다. P = ½ × 공기 밀도 × 면적 × 풍속³이므로 풍속이 2배면 일률은 8배가 됩니다. 지름 400mm, 풍속 5m/s에서는 9.6W입니다. 공기의 흐름과 압력은 <a href="../mechanics/index.html#fluid">기계 기초의 유체와 압력</a>에서 다룹니다.</p>
+<h3 style="margin-top:28px">조건을 바꿔 계산하기</h3>
+<div class="lab"><div class="calc"><label for="cV">풍속 (m/s)<input type="number" id="cV" min=".5" max="25" step=".5" value="5"></label><label for="cD">날개 지름 (mm)<input type="number" id="cD" min="100" max="1500" step="10" value="400"></label><label for="cC">출력 계수 C<sub>P</sub><input type="number" id="cC" min=".01" max=".59" step=".01" value=".3"></label><label for="cL">주속비<input type="number" id="cL" min=".5" max="8" step=".1" value="2.5"></label><label for="cK">유도 전압 (V/1000rpm)<input type="number" id="cK" min="1" max="100" step=".1" value="11.2"></label><label for="cT">디텐트 토크 (mN·m)<input type="number" id="cT" min="0" max="60" step="1" value="12"></label></div><div><p class="big" id="cF" aria-live="polite"></p><p id="cS"></p><p class="note">회전수 = 주속비 × 풍속 ÷ 반지름. 시동 풍속은 피치 조정각 +4도인 이 날개를 같은 비율로 키우거나 줄였다고 보고 구합니다.</p></div></div>
+<div class="two" style="margin-top:32px">
+<div><h3>베츠 한계</h3><p>날개가 바람의 에너지를 모두 흡수하면 공기가 멈춰 뒤로 빠져나가지 못합니다. 공기의 속도를 3분의 1로 줄일 때 얻는 일률이 최대이고, 그 비율은 16 ÷ 27 = 59%입니다. 작은 날개는 공기 저항의 비중이 커서 이보다 훨씬 낮습니다. 이 날개는 계산으로 약 30%입니다.</p></div>
+<div><h3>주속비</h3><p>주속비는 날개 끝의 속도 ÷ 풍속입니다. 이 날개는 2.5에서 출력 계수가 가장 크게 설계했습니다. 주속비를 높이면 날개가 가늘어지고 회전수가 오르지만 정지 상태의 토크가 줄어듭니다. 디텐트 토크를 넘어 시동하는 것이 중요해 낮은 값을 골랐습니다.</p></div>
+<div><h3>받음각과 비틀림</h3><p>날개는 바람과 자신의 회전 속도가 더해진 상대풍을 받습니다. 끝으로 갈수록 회전 속도가 빨라 상대풍이 회전면에 가까워집니다. 받음각(상대풍과 코드가 이루는 각)을 5도로 유지하려고 비틀림각을 뿌리의 33.7도에서 끝의 9.5도까지 줄였습니다. 받음각이 9도를 넘으면 흐름이 표면에서 떨어져 양력이 줄고 저항이 늘어납니다(실속).</p></div>
+<div><h3>코드의 결정</h3><p>반지름 r에서 최적 유입각은 φ = ⅔ × atan(1 ÷ 국부 주속비), 최적 코드는 8πr × (1 − cos φ) ÷ (날개 수 × 양력 계수)입니다. 양력 계수 1.05를 넣으면 51~87mm가 나옵니다. 무게와 출력 시간을 고려해 약 70~80%인 42~60mm로 정하고 날개 요소 운동량(BEM) 계산으로 성능을 다시 확인했습니다.</p></div>
+<div><h3>시동 토크</h3><p>전류가 흐르지 않아도 스테핑 모터의 축을 돌리려면 자석의 인력을 넘는 토크가 필요합니다. 이 토크가 디텐트 토크입니다. 기준 모터는 12mN·m이고 베어링 마찰 1mN·m를 더해 13mN·m가 필요합니다. 정지한 날개의 토크는 풍속의 제곱에 비례하며 피치 조정각 0도에서 3.9m/s, +4도에서 3.6m/s, +8도에서 3.4m/s일 때 이 값에 도달합니다. 디텐트 토크가 22mN·m인 모터는 +4도에서 4.8m/s가 필요합니다.</p></div>
+<div><h3>기어를 쓰지 않은 까닭</h3><p>날개보다 발전기를 빨리 돌리는 증속 기어를 쓰면 전압은 오르지만, 날개에서 본 디텐트 토크도 증속비만큼 커져 시동이 더 어렵습니다. 이 모터는 1000rpm에서 최대 11.2V를 만들어 직결로도 풍속 3m/s부터 LED를 켤 수 있습니다.</p></div>
+<div><h3>유도 전압</h3><p>축이 돌면 자석의 자기장이 코일을 지나는 양이 바뀌어 전압이 생깁니다. 전압의 최댓값은 각속도에 비례하고, 비례 상수는 유지 토크 ÷ (√2 × 정격 전류)로 어림합니다. 0.226 ÷ (1.414 × 1.5) = 0.107V·s/rad입니다. 브리지에서 약 1.5V가 줄고, 나머지가 1.9V를 넘어야 빨간색 LED가 켜집니다. 자세한 내용은 <a href="../basics/index.html#motor">전자 기초의 모터</a>를 참고하세요.</p></div>
+<div><h3>부하와 회전수</h3><p>전류가 흐르면 발전기에 회전 반대 방향의 토크가 생깁니다. LED 네 개의 부하는 5m/s에서 약 0.2W로 작아서 날개는 최적 주속비보다 빠른 3.6 근처에서 돕니다. 이 풍속에서 날개가 낼 수 있는 전력은 계산으로 약 2.5W입니다. 저항을 줄이거나 LED를 늘리면 회전수가 2.5에 가까워지고 전력이 커집니다.</p></div>
+<div><h3>원심력</h3><p>날개 하나의 질량은 약 35g, 무게 중심의 반지름은 약 105mm입니다. 8m/s의 1440rpm에서 원심력은 약 84N, 15m/s의 2770rpm에서는 약 310N입니다. 뿌리의 단면적 154mm²에 걸리는 응력은 310N에서 2.0MPa로 PLA의 층간 강도(약 20MPa 이상)보다 작습니다. 그러나 출력 결함과 피로를 확인할 수 없으므로 8m/s로 제한했습니다. 응력 계산은 <a href="../mechanics/index.html#stress">응력과 재료</a>를 참고하세요.</p></div>
+<div><h3>전도 방지</h3><p>풍속 8m/s의 추력은 최대 2.6N이고 높이 360mm에서 0.94N·m의 모멘트를 만듭니다. 전체 질량 약 1.8kg이 넘어짐에 저항하는 모멘트는 1.8 × 9.8 × 0.15 = 2.6N·m입니다. 15m/s의 추력 9N에서는 3.2N·m가 되어 넘어집니다. 클램프나 추로 고정해야 하는 근거입니다.</p></div></div>
+<h3 style="margin-top:32px">계산에 쓴 가정</h3><p>날개의 레이놀즈수는 약 4만입니다. 이 영역의 원호 판은 측정 자료마다 차이가 커서 양력 계수 0.55 + 0.1 × 받음각(도), 최소 저항 계수 0.06으로 어림했습니다. 회전 중 모터의 마찰과 철손은 5mN·m에 회전수 비례 항을 더한 값으로 가정했습니다. 출력 계수와 회전수에는 20~30%의 오차가 있을 수 있습니다.</p>
+<h3 style="margin-top:40px">참고 자료</h3><ul><li><a href="https://people.ece.cornell.edu/land/courses/ece4760/FinalProjects/f2017/kmv48_rp625/kmv48_rp625/kmv48_rp625/NEMA17steppermotor.pdf">NEMA17 스테핑 모터 데이터시트</a>: 유지 토크 32oz·in, 디텐트 토크 1.7oz·in(12mN·m), 상저항 1.3Ω</li><li><a href="https://arxiv.org/abs/2504.18420">Development of a Scaled Down Horizontal Axis Wind Turbine for Wind Tunnel Tests (arXiv 2504.18420)</a>: 스테핑 모터를 발전기로 쓴 축소 풍차. 시동 풍속은 평균 4.5m/s</li><li><a href="https://m-selig.web.engr.illinois.edu/pubs/GiguereSelig-1998-JSEE-NewAirfoils.pdf">Giguère, Selig (1998)</a>: 소형 풍차용 저레이놀즈수 날개 단면</li><li><a href="../basics/index.html">전자 기초</a>: 옴의 법칙, 다이오드, 커패시터, 모터</li><li><a href="../mechanics/index.html">기계 기초</a>: 유체, 축과 베어링, 응력, 진동</li></ul></div></section>
+</main>
+<footer class="band sign"><div class="in"><p style="margin:0"><a href="../index.html">다른 설계도 보기</a></p></div></footer>
+<script src="../assets/vendor/three.min.js"></script><script src="../assets/vendor/OrbitControls.js"></script>
+<script src="../assets/diagram.js"></script><script src="../assets/viewer3d.js"></script><script src="../assets/mech3d.js"></script><script src="../assets/mechdraw.js"></script>
+<script src="data.js"></script><script src="model.js"></script>
+<script>{
+drawParts(PARTS,'wind-turbine-parts','M3×6 고정 나사 2개, M3×10 볼트 1개, M3 너트, 케이블 타이, 땜납');
+$('btab').tBodies[0].innerHTML=[50,75,100,125,150,175,200].map(r=>`<tr><td>${r}mm</td><td>${chordAt(r).toFixed(0)}mm</td><td>${twistAt(r).toFixed(1)}°</td><td>${(twistAt(r)+4).toFixed(1)}°</td></tr>`).join('');
+$('vtab').tBodies[0].innerHTML=[3,4,5,6,8,12,15].map(v=>{const w=steady(v,4),c=circuit(w),o=steady(v,4,0);return`<tr><td>${v}m/s${v>8?' (사용 금지)':''}</td><td>${(Math.round(w*9.549/10)*10)}rpm</td><td>${c.V.toFixed(1)}V</td><td>${(c.I*1e3).toFixed(1)}mA</td><td>${(o*GEN.ke).toFixed(0)}V</td></tr>`}).join('');
+// ── 부품 도면 ──
+const H=D.hub,sec=(r,n=20)=>{const c=chordAt(r),b=twistAt(r)*DEG,P=[];for(const up of[1,-1])for(let i=0;i<=n;i++){const s=up>0?i/n:1-i/n,e=Math.max(.2,Math.sqrt(Math.min(1,s*(1-s)*14))),h=4*D.blade.camber*c*s*(1-s)-D.blade.camber*c*.5+up*1.5*e,p=(s-.45)*c;P.push([p*Math.cos(b)-h*Math.sin(b),p*Math.sin(b)+h*Math.cos(b)])}return P};
+const bl=sheet({w:252,h:186,x:-22,y:-52,k:4}),le=r=>-.45*chordAt(r),te=r=>.55*chordAt(r),rs=[...Array(16)].map((_,i)=>50+i*10);
+bl.poly([[12,-7],[14,-7],[14,-9],[18,-9],[18,-7],[36,-7],...rs.filter(r=>r>=60).map(r=>[r,le(r)]),...rs.filter(r=>r>=60).reverse().map(r=>[r,te(r)]),[36,7],[18,7],[18,9],[14,9],[14,7],[12,7]]).center(-6,0,212,0).cross(0,0,5);
+[50,100,150,200].forEach((r,i)=>{const x=[18,82,142,196][i],y=88;bl.poly(sec(r).map(([a,b])=>[x+a,y+b])).center(x-34+i*4,y,x+34-i*4,y).text(x,y+30,`반지름 ${r}`,{w:700}).text(x,y+36,`${chordAt(r).toFixed(0)} × ${twistAt(r).toFixed(1)}°`)});
+[100,150].forEach(r=>bl.hidden(r,le(r),r,te(r)));bl.dimH(0,200,-44,-19).dimH(0,60,-36,-26).dimH(0,36,46,7).dimH(14,18,-20,-9).dimV(le(200),te(200),214,200,'42').dimV(-7,7,-8,12,'Ø14').leader(16,9,26,30,'턱 Ø18').leader(120,le(120),132,-34,'앞전').leader(120,te(120),132,38,'뒷전').text(100,131,'단면: 위쪽이 바람이 불어오는 쪽(앞), 왼쪽이 앞전, 두께 3');
+const hb=sheet({w:140,h:84,x:-40,y:-40,k:4.4}),rt=(a,q,i)=>{const t=(90+i*120)*DEG;return[a*Math.cos(t)-q*Math.sin(t),-(a*Math.sin(t)+q*Math.cos(t))]};hb.circle(0,0,32).circle(0,0,2.5).cross(0,0,36);
+for(let i=0;i<3;i++){hb.poly([rt(31.2,-7.1,i),rt(18.2,-7.1,i),rt(18.2,-9.2,i),rt(13.8,-9.2,i),rt(13.8,-7.1,i),rt(11.8,-7.1,i),rt(11.8,7.1,i),rt(13.8,7.1,i),rt(13.8,9.2,i),rt(18.2,9.2,i),rt(18.2,7.1,i),rt(31.2,7.1,i)],false);const a=(30+i*120)*DEG;hb.circle(22*Math.cos(a),-22*Math.sin(a),2.15)}
+hb.pitch(0,0,22).rect(52,-10,8,20).rect(60,-32,12,64).hidden(52,-2.5,72,-2.5).hidden(52,2.5,72,2.5).center(47,0,78,0).hidden(64.9,-32,64.9,-11.8).hidden(64.9,-11.8,72,-11.8).dimH(52,60,38,10).dimH(60,72,-36,-32).dimV(-32,32,84,72,'Ø64').dimV(-10,10,46,52,'Ø20').dia(0,0,2.5,18,38,'Ø5.1').dia(-22*Math.cos(30*DEG),-11,2.15,-30,-34,'3-Ø4.3');
+const nb=sheet({w:200,h:80,x:-76,y:-34,k:4});nb.rect(-60,22,108,6).rect(44,-22,4,50).rect(-60,8,44,14).rect(10,12,34,10).circle(-28,17,1.6).circle(-50,17,1.6).hidden(-4.15,22,-4.15,28).hidden(4.15,22,4.15,28).center(0,14,0,34).center(-66,0,54,0);nb.rect(72,-22,44,50,3).circle(94,0,11.3).cross(94,0,15);[-1,1].forEach(a=>[-1,1].forEach(b=>nb.circle(94+a*15.5,b*15.5,1.65)));
+nb.dimH(-60,48,40,28).dimH(-60,0,-14,22).dimH(-50,-28,3,15).dimH(44,48,-27,-22).dimV(-22,28,60,48).dimV(0,28,-66,-60).dimH(78.5,109.5,36,16,'31').dia(94,0,11.3,99,-29,'Ø22.6').dimH(-60,-16,-22,8,'44');
+const th=sheet({w:122,h:92,x:-52,y:-12,k:4.4}),v=y=>-30-y;th.rect(-20,0,40,65);th.hidden(-11,0,-11,6.5).hidden(11,0,11,6.5).hidden(-11,6.5,11,6.5).hidden(-9,6.5,-9,20.5).hidden(9,6.5,9,20.5).hidden(-11,20.5,11,20.5).hidden(-11,20.5,-11,30.2).hidden(11,20.5,11,30.2).hidden(-16.2,30.2,16.2,30.2).hidden(-16.2,30.2,-16.2,65).hidden(16.2,30.2,16.2,65).center(0,-5,0,70).dimH(-20,20,74,65,'Ø40').dimH(-11,11,-5,0,'Ø22.1').dimV(0,65,-34,-20).dimV(0,6.5,28,20).dimV(6.5,20.5,48,9).dimV(30.2,65,58,20,'34.8').leader(9,14,28,17,'Ø18').leader(16.2,50,28,58,'Ø32.4');
+const bf=sheet({w:128,h:78,x:-62,y:-10,k:4.4});bf.rect(-20,0,40,34).rect(-45,34,90,6).hidden(-16.2,0,-16.2,40).hidden(16.2,0,16.2,40).center(0,-4,0,46);[-34,34].forEach(x=>bf.hidden(x-2,34,x-2,40).hidden(x+2,34,x+2,40));bf.dimH(-45,45,60,40,'Ø90').dimH(-34,34,50,40,'볼트 원 Ø68').dimH(-20,20,-5,0,'Ø40').dimV(0,40,-54,-45).dimV(34,40,54,45).leader(16.2,14,30,8,'Ø32.4').leader(20,24,30,22,'M3 고정 나사');
+const fn=sheet({w:196,h:156,x:-78,y:-74,k:3.6});fn.poly([[0,50],[30,60],[100,60],[100,-60],[55,-60],[0,8]].map(([x,y])=>[x,-y].map((q,i)=>i?y:x))).circle(22,0,1.6).circle(78,0,1.6).center(-60,0,103,0);fn.hidden(-60,-5,100,-5).hidden(-60,5,100,5).dimH(0,100,72,60).dimV(-60,60,110,100).dimH(22,78,20,2).dimH(55,100,-68,-60).dimV(8,50,-14,0).leader(22,0,30,-20,'2-Ø3.2').text(-36,-9,'꼬리대 10×10');
+const bs=sheet({w:380,h:396,x:-190,y:-180,k:1.7});bs.rect(-150,-150,300,300).circle(0,0,45).circle(0,0,16).cross(0,0,60);bs.rect(-45,50,90,70);[45,135,225,315].forEach(a=>bs.circle(34*Math.cos(a*DEG),34*Math.sin(a*DEG),2));[-40,40].forEach(x=>[-30,30].forEach(y=>bs.circle(x,85+y,1.6)));bs.dimH(-150,150,190,150).dimV(-150,150,-168,-150).dimV(0,85,80,45).dimH(-40,40,136,115).text(0,88,'기판').text(0,-70,'파이프 받침').text(0,166,'앞쪽');
+drawSheets($('sheets'),[{ref:'BL',name:'날개',mat:'PLA 또는 PETG',q:3,s:bl,wide:1,note:'위 그림은 코드의 실제 길이를 펼쳐 그린 것입니다. 회전축에서 잰 반지름이 기준이며, 반지름 약 36~60mm에서 원통이 원호 단면으로 바뀝니다. 캠버(휜 높이)는 코드의 8%입니다.'},{ref:'HB',name:'뒤쪽 허브와 앞쪽 허브',mat:'PLA',q:1,s:hb,note:'앞쪽 허브는 축 구멍과 Ø20 돌출부가 없는 같은 형상입니다. 홈의 깊이는 7.1mm, 턱 자리는 9.2mm입니다. Ø20 부분에 M3 고정 나사 구멍(Ø2.5)을 90도 간격으로 두 개 냅니다.'},{ref:'TH',name:'타워 머리',mat:'PLA',q:1,s:th},{ref:'NB',name:'나셀 브래킷',mat:'PLA',q:1,s:nb,wide:1,note:'왼쪽은 옆모습(오른쪽이 앞), 오른쪽은 앞모습입니다. 뒤쪽 두 벽의 간격은 10.4mm입니다.'},{ref:'BF',name:'파이프 받침',mat:'PLA',q:1,s:bf},{ref:'FN',name:'꼬리날개',mat:'합판 3mm',q:1,s:fn,print:1},{ref:'BS',name:'받침판',mat:'MDF 18mm',q:1,s:bs}]);
+// ── 조립도 ── 왼쪽: 나셀의 단면(가로 z, 오른쪽이 앞)
+const F='var(--panel)',Lc='var(--line)',A=sheet({w:410,h:226,x:-128,y:-92,k:2.9}),bx=(ref,z0,y0,z1,y1,f=F)=>A.part(ref,s=>s.rect(z0,-y1,z1-z0,y1-y0,0,f));
+bx('TW',-16,-118,16,-60);bx('TH',-20,-95,20,-30);bx('BB',-11,-36.5,11,-29.5,Lc);bx('BB',-11,-57.5,11,-50.5,Lc);bx('BB',-5.6,-50.5,5.6,-36.5);bx('NB',-60,-28,48,-22);bx('NB',44,-28,48,22);bx('NB',-60,-22,-16,-8);bx('TL',-108,-22,-16,-12,'light-dark(#ecd3a0,#5a4726)');bx('YB',-4,-72,4,-22,Lc);bx('YB',-7.5,-22,7.5,-16.7,Lc);bx('YB',-7,-66.2,7,-59,Lc);bx('GM',10,-21.15,44,21.15,Lc);bx('GM',44,-11,46,11,Lc);bx('GM',44,-2.5,68,2.5,Lc);[15.5,-15.5].forEach(y=>bx('MB',42,y-1.5,50.5,y+1.5,Lc));
+A.part('BL',s=>s.poly([[63,-28],[63,-34],[52,-50],[50,-58],[54,-76],[86,-76],[90,-58],[88,-50],[77,-34],[77,-28]],true,'light-dark(#fff,#3a382c)').rect(63,12-28,14,0));bx('HB',50,-10,58,10);bx('HB',58,-32,70,32);bx('HF',70,-32,82,32);bx('BL',63,12,77,32,'light-dark(#fff,#3a382c)');bx('HS',54.8,-13,58,-9,Lc);bx('HS',82,-14.6,84.8,-7.4,Lc);bx('HB',50,-2.5,68,2.5,Lc);
+A.center(-112,0,98,0).center(0,-8,0,112).center(70,-80,70,40).dimH(0,70,-86,-22,'70').dimH(50,82,46,32).dimV(0,22,-70,-60,'22').dimV(30,95,34,20).dimV(0,30,104,20,'30').text(-14,128,'나셀의 단면 (오른쪽이 앞)',{w:700});
+A.balloon(80,-70,104,-78,'BL').balloon(80,-26,104,-44,'HF').balloon(61,28,60,64,'HB').balloon(84,11,102,60,'HS').balloon(27,-12,14,-50,'GM').balloon(49,-15.5,44,-46,'MB').balloon(-40,25,-66,48,'NB').balloon(-90,17,-112,-6,'TL').balloon(-3,19,-26,-36,'YB').balloon(-9,33,-44,62,'BB').balloon(-18,80,-52,88,'TH').balloon(12,108,44,112,'TW');
+// 오른쪽: 전체 옆모습. 실제의 0.3배로 그린다
+const q=.3,ox=206,oy=-12,X=z=>ox+z*q,Y=y=>oy-y*q,ob=(ref,z0,y0,z1,y1,f=F)=>A.part(ref,s=>s.rect(X(z0),Y(y1),(z1-z0)*q,(y1-y0)*q,0,f)),fl=D.floor;
+ob('BS',-150,fl-18,150,fl,'light-dark(#ecd3a0,#5a4726)');ob('BF',-45,fl,45,fl+6);ob('BF',-20,fl,20,fl+40);ob('TW',-16,fl+40,16,-95);ob('TH',-20,-95,20,-30);ob('NB',-60,-28,48,-22);ob('GM',10,-21,44,21,Lc);ob('TL',-286,-22,-16,-12);A.part('FN',s=>s.poly([[-186,33],[-216,43],[-286,43],[-286,-77],[-241,-77],[-186,-25]].map(([z,y])=>[X(z),Y(y)]),true,'light-dark(#f7b3a4,#6b2a22)'));A.part('HB',s=>s.rect(X(58),Y(32),24*q,64*q,0,F));A.part('BL',s=>s.poly([[64,32],[50,60],[58,200],[80,200],[90,60],[76,32]].map(([z,y])=>[X(z),Y(y)]),true,'light-dark(#fff,#3a382c)').poly([[64,-32],[56,-60],[64,-100],[80,-100],[86,-60],[76,-32]].map(([z,y])=>[X(z),Y(y)]),true,'light-dark(#fff,#3a382c)'));
+ob('PB',50,fl+6,120,fl+8,'var(--ink)');ob('C1',69,fl+8,82,fl+28,Lc);ob('L1',104,fl+8,114,fl+24,'var(--red)');A.part('WR',s=>s.line(X(-20),Y(-30),X(-20),Y(-300)).line(X(-20),Y(-300),X(52),Y(fl+12)));
+A.dimH(X(-150),X(150),Y(fl-18)+9,Y(fl-18),'300').dimV(Y(0),Y(fl),X(-150)-8,X(-22),'360').dimV(Y(200),Y(0),X(150)+4,X(82),'200').dimH(X(-286),X(0),Y(43)-10,Y(43),'286').text(ox,128,'전체 옆모습',{w:700});
+A.balloon(X(-260),Y(-60),X(-300),Y(-150),'FN').balloon(X(110),Y(fl+22),X(170),Y(fl+90),'L1').balloon(X(76),Y(fl+26),X(110),Y(fl+140),'C1').balloon(X(-20),Y(-200),X(-90),Y(-150),'WR').balloon(X(-40),Y(fl+3),X(-90),Y(fl+80),'BF').balloon(X(-130),Y(fl-9),X(-200),Y(fl+30),'BS').balloon(X(60),Y(fl+7),X(196),Y(fl+10),'PB');
+[0,1,2].forEach(i=>{const y=Y(160)+i*14,x=X(150)+38;A.line(x,y,x-20,y).line(x-20,y,x-15,y-3).line(x-20,y,x-15,y+3)});A.text(X(150)+28,Y(160)-7,'바람');
+$('asm').innerHTML=A.svg('소형 풍력 발전기 조립도');
+// ── 회로도 ──
+{const k=schematicKit(PARTS),{I,w,dot,t,lab,g,rv,cv,ledv,box}=k,coil=(x,a,b,n)=>{const m=(a+b)/2;return w([x,a],[x,m-28])+`<path ${I} d="M${x} ${m-28}${'a7 7 0 0 1 0 14'.repeat(4)}"/>`+w([x,m+28],[x,b])+t(x-14,m+5,n,'end','--ink',16)};
+ const bridge=(r,y)=>g(r,box(230,y-50,110,100)+`<path ${I} d="M268 ${y-12}v24l26-12zM294 ${y-12}v24M256 ${y}h12M294 ${y}h12"/>`+t(238,y-25,'~','start','--ink',20)+t(238,y+37,'~','start','--ink',20)+t(330,y-25,'+','end','--red',20)+t(330,y+37,'−','end','--blue',20)+lab(285,y-76,r,'DB107','middle'),226,y-92,118,146);
+ let s=g('GM',`<circle cx="92" cy="235" r="0"/><rect x="34" y="74" width="100" height="322" rx="10" ${I} stroke-dasharray="6 5"/>`+coil(96,110,170,'A상')+coil(96,300,360,'B상')+t(84,238,'발전기','middle','--ink',16),34,74,100,322);
+ s+=w([96,110],[230,110])+w([96,170],[230,170])+w([96,300],[230,300])+w([96,360],[230,360])+t(182,103,'A+','middle','--soft')+t(182,190,'A−','middle','--soft')+t(182,293,'B+','middle','--soft')+t(182,380,'B−','middle','--soft')+bridge('D1',140)+bridge('D2',330);
+ s+=w([340,110],[370,110],[370,40],[900,40])+w([340,170],[400,170],[400,430],[900,430])+w([340,300],[440,300],[440,40])+w([340,360],[400,360])+dot(400,360)+dot(440,40)+cv('C1','470µF 63V',500,40,430,1)+dot(500,40)+dot(500,430);
+ [630,720,810,900].forEach((x,i)=>{s+=rv('R1',i?'':'1kΩ 1W',x,40,210)+ledv('L1',i?'':'빨강',x,210,430)+(i<3?dot(x,40)+dot(x,430):'')});
+ $('sch').innerHTML=s+t(690,26,'직류 +','middle','--red')+t(690,456,'직류 −','middle','--blue')}
+const pick=mechPick(PARTS,'BL');
+const view=mechView($('v3'),{parts:PARTS,steps:STEPS,build:turbineBuild,pick,rate:7,dir:[-.75,.25,1]});mechFigures('wind-turbine',PARTS,STEPS,turbineBuild,[-.75,.3,1]);
+$('vp').oninput=()=>{const p=+$('vp').value;$('vo').textContent=(p>0?'+':'')+p+'°';view.set({pitch:p})};
+// ── 첫 화면 ──
+const ink='#17160f',cx=175,cy=186,K=.72,on='var(--onsign)';let th0=.4,st={w:0},last=0,vis=true;
+const blade=(p)=>{const P=[];for(const r of[34,46,60,90,120,150,180,200]){const f=Math.min(1,(r-30)/30),c=(chordAt(r)*f+14*(1-f))*Math.cos((twistAt(r)+p)*DEG);P.push([r,c])}return'M'+P.map(([r,c])=>`${(-.45*c*K).toFixed(1)} ${(-r*K).toFixed(1)}`).join('L')+'L'+P.reverse().map(([r,c])=>`${(.55*c*K).toFixed(1)} ${(-r*K).toFixed(1)}`).join('L')+'z'};
+const hero=()=>{const v=+$('wind').value,p=+$('pit').value,s0=startWind(p),free=v>0?steady(v,p):0,run=free&&(v>=s0||$('hand').checked),w=run?free:0,c=circuit(w),lam=v?w*D.R/1000/v:0,Pw=windPower(v),Pr=w?rotorBEM(v,w,p).Q*w:0,b=Math.min(1,c.I/.012);st={w};
+ const x0=400,y0=62,W=262,Hh=168,px=l=>x0+l/6*W,py=q=>y0+Hh-q/.4*Hh;let line='';for(let l=.5;l<=6;l+=.1){const q=cpAt(l,p);if(q<0)break;line+=(line?'L':'M')+px(l).toFixed(1)+' '+py(q).toFixed(1)}
+ const stv=(x,y,l,n)=>`<text x="${x}" y="${y}" font-size="17" font-weight="700" fill="${on}">${l}</text><text x="${x}" y="${y+33}" font-size="29" font-weight="700" fill="${on}">${n}</text>`;
+ let s=`<path d="M${cx-9} ${cy}h18l5 236h-28z" fill="#5b6470"/><path d="M${cx-108} 422h216v16H${cx-108}z" fill="#8c6a42"/>`;
+ s+=[0,1,2,3].map(i=>{const x=cx-66+i*44;return`<circle cx="${x}" cy="452" r="22" fill="#ff3018" opacity="${(b*.55).toFixed(2)}"/><path d="M${x-9} 462v-12a9 9 0 0 1 18 0v12z" fill="${b?`color-mix(in srgb,#ff3a20 ${Math.round(35+65*b)}%,#6b1a12)`:'#6b1a12'}" stroke="${ink}" stroke-width="2"/>`}).join('');
+ s+=`<rect x="${cx-15}" y="${cy-15}" width="30" height="30" rx="4" fill="${ink}"/><g id="rot" transform="translate(${cx} ${cy}) rotate(${-th0/DEG})">`+[0,120,240].map(a=>`<path d="${blade(p)}" transform="rotate(${a})" fill="#fff6d6" stroke="${ink}" stroke-width="2.5"/>`).join('')+`<circle r="23" fill="#1f7a86" stroke="${ink}" stroke-width="2.5"/></g>`;
+ s+=`<text x="${x0}" y="44" font-size="18" font-weight="700" fill="${on}">출력 계수와 주속비</text><rect x="${x0}" y="${y0}" width="${W}" height="${Hh}" fill="#fff" rx="6"/>`+[.1,.2,.3].map(g=>`<path d="M${x0} ${py(g)}h${W}" stroke="#d9d5c4"/><text x="${x0+6}" y="${py(g)-4}" font-size="13" fill="#5b584a">${g}</text>`).join('')+[1,2,3,4,5].map(l=>`<text x="${px(l)}" y="${y0+Hh+18}" font-size="14" text-anchor="middle" fill="${on}">${l}</text>`).join('')+`<path d="${line}" fill="none" stroke="#1f7a86" stroke-width="4"/>`+(run?`<circle cx="${px(lam)}" cy="${py(Pr/Pw)}" r="9" fill="#c8201c" stroke="#fff" stroke-width="2"/>`:'')+`<text x="${x0+W}" y="${y0+Hh+36}" text-anchor="end" font-size="14" fill="${on}">주속비 (날개 끝 속도 ÷ 풍속)</text>`;
+ s+=stv(x0,302,'회전수',Math.round(w*9.549/10)*10+'rpm')+stv(x0+148,302,'직류 전압',c.V.toFixed(1)+'V')+stv(x0,374,'LED 전류',(c.I*1e3).toFixed(1)+'mA')+stv(x0+148,374,'회전 일률',Pr<1?Math.round(Pr*1000)+'mW':Pr.toFixed(1)+'W')+[`바람의 일률은 ${Pw.toFixed(1)}W입니다.`,'앞에서 본 그림이며 실제의 1/20 속도로 돕니다.'].map((t,i)=>`<text x="${x0}" y="${440+i*21}" font-size="14" fill="${on}">${t}</text>`).join('');
+ $('hs').innerHTML=s;$('wn').textContent=v.toFixed(1)+'m/s';$('pn').textContent=(p>0?'+':'')+p+'°';
+ $('say').textContent=!v?'바람이 없으면 날개에 토크가 생기지 않습니다.':v>8?`풍속 ${v}m/s는 사용 범위를 넘습니다. 날개 끝의 속도가 초속 ${(w*.2).toFixed(0)}m입니다. 멈추고 실내로 옮기세요.`:run?`날개 끝이 풍속의 ${lam.toFixed(1)}배 속도로 움직입니다. ${c.I>.0002?'LED가 켜집니다.':'전압이 낮아 LED는 켜지지 않습니다.'} 이 피치각에서 스스로 시동하는 풍속은 ${s0.toFixed(1)}m/s입니다.`:free?`정지한 날개의 토크가 디텐트 토크보다 작아 돌지 못합니다. ${s0.toFixed(1)}m/s부터 스스로 돕니다. 손으로 돌려 시동하면 회전을 유지합니다.`:'회전을 유지할 만큼 바람의 일률이 크지 않습니다.';if(run)go()};
+let act=false;const go=()=>{if(!act&&vis&&!calm3()){act=true;last=performance.now();requestAnimationFrame(tick)}},tick=n=>{if(!st.w||!vis){act=false;return}th0+=st.w/20*Math.min(.05,(n-last)/1000);last=n;$('rot')?.setAttribute('transform',`translate(${cx} ${cy}) rotate(${(-th0/DEG).toFixed(2)})`);requestAnimationFrame(tick)};
+new IntersectionObserver(l=>{vis=l[0].isIntersecting;if(vis&&st.w)go()}).observe($('hs'));
+$('wind').oninput=$('pit').oninput=$('hand').onchange=hero;hero();
+const q0=startWind(4);
+const calc=()=>{const n=(i,a,b)=>Math.min(b,Math.max(a,+$(i).value||0)),v=n('cV',.1,40),d=n('cD',50,3000)/1000,cp=n('cC',.001,.593),l=n('cL',.1,12),ke=n('cK',.1,200),T=n('cT',0,200),P=windPower(v,d),w=l*v/(d/2),rpm=w*9.549,E=rpm/1000*ke,vs=q0*Math.sqrt((T+1)/13*(.4/d)**3);
+ $('cF').textContent=`바람 ${P.toFixed(1)}W 가운데 ${(P*cp).toFixed(2)}W`;$('cS').textContent=`회전수는 ${rpm.toFixed(0)}rpm, 축 토크는 ${(P*cp/w*1000).toFixed(0)}mN·m, 상전압의 최댓값은 ${E.toFixed(1)}V입니다. 스스로 시동하는 풍속은 약 ${vs.toFixed(1)}m/s이고, 지금 풍속은 이보다 ${v>=vs?'높습니다':'낮습니다'}. ${E>50?'63V 커패시터의 정격에 가까우므로 부품을 다시 고르거나 회전수를 낮춰야 합니다.':'63V 커패시터의 정격 안에 있습니다.'}`};
+['cV','cD','cC','cL','cK','cT'].forEach(i=>$(i).oninput=calc);calc();
+}</script><script src="../assets/blueprints.js"></script><script src="../assets/nav.js"></script></body></html>

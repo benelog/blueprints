@@ -1,70 +1,65 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><title>전자공작 설계도</title>
+<html lang="ko"><head><meta charset="utf-8"><title>전자·기계 공작 설계도</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="전자상가에서 부품을 사서 직접 만드는 전자제품 7가지. 회로도, 배선도, 부품 설명, 조립 순서, 3D 조립 모습, 동작 원리를 한 페이지에 담았습니다.">
-<link rel="canonical" href="https://benelog.github.io/electronics-blueprints/">
+<meta name="description" content="회로와 기구를 직접 만들며 배우는 설계도 모음입니다. 제품마다 도면, 부품 설명, 조립 순서, 3D 조립 모습, 동작 원리를 한 페이지에 담았습니다.">
+<link rel="canonical" href="https://benelog.github.io/maker-blueprints/">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="전자공작 설계도">
+<meta property="og:site_name" content="전자·기계 공작 설계도">
 <meta property="og:locale" content="ko_KR">
-<meta property="og:title" content="전자공작 설계도">
-<meta property="og:description" content="전자상가에서 부품을 사서 직접 만드는 전자제품 7가지. 회로도, 배선도, 부품 설명, 조립 순서, 3D 조립 모습, 동작 원리를 한 페이지에 담았습니다.">
-<meta property="og:url" content="https://benelog.github.io/electronics-blueprints/">
-<meta property="og:image" content="https://benelog.github.io/electronics-blueprints/assets/og.png">
+<meta property="og:title" content="전자·기계 공작 설계도">
+<meta property="og:description" content="회로와 기구를 직접 만들며 배우는 설계도 모음입니다. 제품마다 도면, 부품 설명, 조립 순서, 3D 조립 모습, 동작 원리를 한 페이지에 담았습니다.">
+<meta property="og:url" content="https://benelog.github.io/maker-blueprints/">
+<meta property="og:image" content="https://benelog.github.io/maker-blueprints/assets/og.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="저항, 커패시터, LED, IC, 코일 그림과 전자공작 설계도 제목">
+<meta property="og:image:alt" content="회로 부품과 맞물린 기어 그림">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;700&display=swap">
 <link rel="stylesheet" href="assets/style.css">
 <style>
 .hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:32px;align-items:center}
 .hero p{font-size:18px;margin-top:18px}.hero svg{width:100%;height:auto;display:block}
-#filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 24px}
-#filters[hidden]{display:none}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}.filters.sub{margin-bottom:24px}.sub button{border-width:1px;font-size:15px;padding:4px 12px;min-height:40px}
 #list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:28px}
 #list article{display:flex;flex-direction:column;background:var(--panel);border-radius:10px;overflow:hidden}
 #list img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
 #list .t{padding:22px 24px 24px;flex:1;display:flex;flex-direction:column}#list .links{margin-top:auto;padding-top:18px}
 #list h3{font-size:25px}#list h3 a{color:inherit;text-decoration:none}#list h3 a:hover{text-decoration:underline}#list dl{font-size:15.5px}
 .line{background:none;color:inherit!important;box-shadow:inset 0 0 0 2px currentColor}.line:hover{background:var(--ink);color:var(--bg)!important}
-#filters span{margin-left:6px;opacity:.75}
+.filters span{margin-left:6px;opacity:.75}
 dl{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:4px 12px;margin:0}dt{color:var(--soft)}dd{margin:0}
 .links{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 0}.alt{background:var(--red);color:light-dark(#fff,#17160f)!important}
 .book{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 40px;align-items:center}.book p{margin:0}
 @media(max-width:760px){.book{grid-template-columns:minmax(0,1fr)}.hero{grid-template-columns:minmax(0,1fr)}}
 </style></head><body>
 <a class="skip" href="#main">본문으로 건너뛰기</a>
-<header class="sitebar"><a class="home" href="index.html">전자공작<span> 설계도</span></a><nav aria-label="사이트"><a data-menu href="index.html#blueprints">설계도</a><a href="basics/index.html">공통 기초</a><a href="design/index.html">설계 방법</a></nav></header>
+<header class="sitebar"><a class="home" href="index.html"><span>전자·기계 </span>공작<span> 설계도</span></a><nav aria-label="사이트"><a data-menu href="index.html#blueprints">설계도</a><a data-menu="basics" href="basics/index.html">공통 기초</a><a href="design/index.html">설계 방법</a></nav></header>
 <div class="band sign"><div class="in hero">
-<div><h1>전자공작 설계도</h1><p>전자상가에서 부품을 사서 직접 만드는 전자제품 모음입니다. 제품마다 회로도, 배선도, 부품 설명, 조립 순서, 3D 조립 모습, 동작 원리를 한 페이지에 담았습니다.</p><p class="links"><a class="cta" href="#blueprints">설계도 고르기</a><a class="cta line" href="basics/index.html">공통 기초부터 읽기</a></p></div>
-<svg viewBox="0 0 620 330" role="img" aria-label="저항, 전해 커패시터, LED, 8핀 IC, 페라이트 코일 그림">
-<g stroke="#8b8b86" stroke-width="7" fill="none" stroke-linecap="round"><path d="M10 78H250M395 170V270M425 170V250M520 170V270M555 170V290"/></g>
-<rect x="55" y="48" width="150" height="60" rx="24" fill="#ecd3a0"/><path d="M55 84h150q-2 24-24 24H79q-22 0-24-24" fill="#cfb27a"/>
-<g><rect x="80" y="48" width="14" height="60" fill="#7a4219"/><rect x="106" y="48" width="14" height="60" fill="#17160f"/><rect x="132" y="48" width="14" height="60" fill="#e9c400"/><rect x="172" y="48" width="12" height="60" fill="#b98a22"/></g>
-<rect x="370" y="30" width="80" height="150" rx="10" fill="#1550a8"/><rect x="426" y="30" width="24" height="150" fill="#dfe8f5"/><path d="M432 60h12M432 105h12M432 150h12" stroke="#17160f" stroke-width="4"/><ellipse cx="410" cy="32" rx="40" ry="11" fill="#c9ccd0"/>
-<path d="M500 165V95a38 38 0 0 1 76 0v70z" fill="#e02a24"/><path d="M512 150V96a26 26 0 0 1 20-25" stroke="#ff9d92" stroke-width="7" fill="none" stroke-linecap="round"/><rect x="492" y="155" width="92" height="20" rx="4" fill="#b21814"/>
-<g fill="#a9aaa6"><path d="M50 165h14v-22h-14zM95 165h14v-22h-14zM140 165h14v-22h-14zM185 165h14v-22h-14zM50 225h14v24h-14zM95 225h14v24h-14zM140 225h14v24h-14zM185 225h14v24h-14z"/></g>
-<rect x="30" y="160" width="190" height="70" rx="5" fill="#232219"/><path d="M30 182a14 14 0 0 1 0 28" fill="#4c4a3b"/><text x="125" y="203" text-anchor="middle" fill="#e8e5d5" font-size="24" font-family="monospace">LM386</text>
-<rect x="20" y="277" width="470" height="34" rx="17" fill="#3b3a36"/><rect x="20" y="277" width="470" height="10" rx="5" fill="#66645c"/>
-<g id="turns" stroke="#c5662a" stroke-width="6"></g>
-</svg></div></div>
-<section class="band panel"><div class="in book"><div><h2>처음이라면 공통 기초부터</h2><p>전압과 전류, 회로도와 브레드보드 읽는 법, 저항·커패시터·코일의 역할, 발진과 모터, 센서, 전파의 원리를 직접 움직여 보며 익힙니다. 모든 설계도에 공통으로 쓰이는 내용입니다.</p></div><p><a class="cta" href="basics/index.html">공통 기초 보기</a></p></div></section>
-<main class="band" id="main" tabindex="-1"><div class="in" id="blueprints"><h2>설계도 목록</h2><div id="filters" role="group" aria-label="분류로 고르기"></div><div id="list"></div>
-<noscript><p><a href="am-radio/index.html">AM 라디오</a>, <a href="walkie-talkie/index.html">무전기</a>, <a href="air-monitor/index.html">CO₂·온습도 측정기</a>, <a href="organ/index.html">전자 오르간</a>, <a href="desk-fan/index.html">탁상 선풍기</a>, <a href="bt-speaker/index.html">블루투스 스피커</a>, <a href="metal-detector/index.html">금속 탐지기</a></p></noscript></div></main>
-<section class="band panel"><div class="in book"><div><h2>새 기기 설계 방법</h2><p>요구 사양과 블록도 작성, 부품 선정, 전원과 공차 계산, 설계 도구, 시제품 검증, 안전 검토를 순서대로 설명합니다. 전류, 발열, 건전지 사용 시간을 계산해 보고, 새 기기 하나를 처음부터 설계합니다.</p></div><p><a class="cta" href="design/index.html">설계 방법 보기</a></p></div></section>
+<div><h1>전자·기계 공작 설계도</h1><p>회로와 기구를 직접 만들며 배우는 설계도 모음입니다. 제품마다 도면, 부품 설명, 조립 순서, 3D 조립 모습, 동작 원리를 한 페이지에 담았습니다.</p><p class="links"><a class="cta" href="#blueprints">설계도 고르기</a><a class="cta line" href="design/index.html">직접 설계하기</a></p></div>
+<svg viewBox="0 0 620 330" role="img" aria-label="맞물린 기어 두 개와 LED, IC, 저항 그림"><path d="M235.4 137.3L249.6 140.7L260.9 144.7L260.9 155.3L249.6 159.3L235.4 162.7L234.7 167.4L247.1 175.0L256.6 182.3L253.3 192.4L241.4 192.7L226.8 191.5L224.6 195.8L234.1 206.9L240.9 216.7L234.7 225.4L223.2 222.0L209.7 216.3L206.3 219.7L212.0 233.2L215.4 244.7L206.7 250.9L196.9 244.1L185.8 234.6L181.5 236.8L182.7 251.4L182.4 263.3L172.3 266.6L165.0 257.1L157.4 244.7L152.7 245.4L149.3 259.6L145.3 270.9L134.7 270.9L130.7 259.6L127.3 245.4L122.6 244.7L115.0 257.1L107.7 266.6L97.6 263.3L97.3 251.4L98.5 236.8L94.2 234.6L83.1 244.1L73.3 250.9L64.6 244.7L68.0 233.2L73.7 219.7L70.3 216.3L56.8 222.0L45.3 225.4L39.1 216.7L45.9 206.9L55.4 195.8L53.2 191.5L38.6 192.7L26.7 192.4L23.4 182.3L32.9 175.0L45.3 167.4L44.6 162.7L30.4 159.3L19.1 155.3L19.1 144.7L30.4 140.7L44.6 137.3L45.3 132.6L32.9 125.0L23.4 117.7L26.7 107.6L38.6 107.3L53.2 108.5L55.4 104.2L45.9 93.1L39.1 83.3L45.3 74.6L56.8 78.0L70.3 83.7L73.7 80.3L68.0 66.8L64.6 55.3L73.3 49.1L83.1 55.9L94.2 65.4L98.5 63.2L97.3 48.6L97.6 36.7L107.7 33.4L115.0 42.9L122.6 55.3L127.3 54.6L130.7 40.4L134.7 29.1L145.3 29.1L149.3 40.4L152.7 54.6L157.4 55.3L165.0 42.9L172.3 33.4L182.4 36.7L182.7 48.6L181.5 63.2L185.8 65.4L196.9 55.9L206.7 49.1L215.4 55.3L212.0 66.8L206.3 80.3L209.7 83.7L223.2 78.0L234.7 74.6L240.9 83.3L234.1 93.1L224.6 104.2L226.8 108.5L241.4 107.3L253.3 107.6L256.6 117.7L247.1 125.0L234.7 132.6z" fill="#17160f"/><circle cx="203.8" cy="150.0" r="18.7" fill="#ffd21f"/><circle cx="171.9" cy="205.3" r="18.7" fill="#ffd21f"/><circle cx="108.1" cy="205.3" r="18.7" fill="#ffd21f"/><circle cx="76.2" cy="150.0" r="18.7" fill="#ffd21f"/><circle cx="108.1" cy="94.7" r="18.7" fill="#ffd21f"/><circle cx="171.9" cy="94.7" r="18.7" fill="#ffd21f"/><circle cx="140" cy="150" r="22.0" fill="#fff6d6"/><path d="M368.2 152.2L381.5 157.9L391.6 164.4L388.7 175.3L376.7 175.9L362.3 174.2L360.1 178.0L368.8 189.6L374.3 200.3L366.3 208.3L355.6 202.8L344.0 194.1L340.2 196.3L341.9 210.7L341.3 222.7L330.4 225.6L323.9 215.5L318.2 202.2L313.8 202.2L308.1 215.5L301.6 225.6L290.7 222.7L290.1 210.7L291.8 196.3L288.0 194.1L276.4 202.8L265.7 208.3L257.7 200.3L263.2 189.6L271.9 178.0L269.7 174.2L255.3 175.9L243.3 175.3L240.4 164.4L250.5 157.9L263.8 152.2L263.8 147.8L250.5 142.1L240.4 135.6L243.3 124.7L255.3 124.1L269.7 125.8L271.9 122.0L263.2 110.4L257.7 99.7L265.7 91.7L276.4 97.2L288.0 105.9L291.8 103.7L290.1 89.3L290.7 77.3L301.6 74.4L308.1 84.5L313.8 97.8L318.2 97.8L323.9 84.5L330.4 74.4L341.3 77.3L341.9 89.3L340.2 103.7L344.0 105.9L355.6 97.2L366.3 91.7L374.3 99.7L368.8 110.4L360.1 122.0L362.3 125.8L376.7 124.1L388.7 124.7L391.6 135.6L381.5 142.1L368.2 147.8z" fill="#c8201c"/><circle cx="316" cy="150" r="23.8" fill="#fff6d6"/>
+<g stroke="#8b8b86" stroke-width="7" fill="none" stroke-linecap="round"><path d="M452 170V270M487 170V290M330 292H610"/></g>
+<path d="M432 165V95a38 38 0 0 1 76 0v70z" fill="#e02a24"/><path d="M444 150V96a26 26 0 0 1 20-25" stroke="#ff9d92" stroke-width="7" fill="none" stroke-linecap="round"/><rect x="424" y="155" width="92" height="20" rx="4" fill="#b21814"/>
+<g fill="#a9aaa6"><path d="M538 82h-14v14h14zM538 114h-14v14h14zM538 146h-14v14h14zM538 178h-14v14h14zM596 82h14v14h-14zM596 114h14v14h-14zM596 146h14v14h-14zM596 178h14v14h-14z"/></g><rect x="536" y="66" width="62" height="142" rx="5" fill="#232219"/><circle cx="550" cy="82" r="5" fill="#4c4a3b"/>
+<rect x="385" y="266" width="150" height="52" rx="22" fill="#ecd3a0"/><g><rect x="410" y="266" width="13" height="52" fill="#7a4219"/><rect x="434" y="266" width="13" height="52" fill="#17160f"/><rect x="458" y="266" width="13" height="52" fill="#e9c400"/><rect x="498" y="266" width="11" height="52" fill="#b98a22"/></g></svg></div></div>
+<section class="band panel"><div class="in"><h2>처음이라면 공통 기초부터</h2><div class="two"><div><h3><a href="basics/index.html">전자 기초</a></h3><p>전압과 전류, 회로도와 브레드보드 읽기, 저항·커패시터·코일의 역할, 발진, PWM, 센서, 전파의 원리를 직접 조작하며 익힙니다.</p><p><a class="cta" href="basics/index.html">전자 기초 보기</a></p></div><div><h3><a href="mechanics/index.html">기계 기초</a></h3><p>힘과 토크, 에너지, 마찰, 기어와 캠, 베어링, 재료의 강도, 진동, 열과 유체, 도면과 공차를 직접 조작하며 익힙니다.</p><p><a class="cta" href="mechanics/index.html">기계 기초 보기</a></p></div></div></div></section>
+<main class="band" id="main" tabindex="-1"><div class="in" id="blueprints"><h2>설계도 목록</h2><div class="filters" id="fields" role="group" aria-label="분야로 고르기"></div><div class="filters sub" id="filters" role="group" aria-label="분류로 고르기"></div><div id="list"></div>
+<noscript><p><a href="am-radio/index.html">AM 라디오</a>, <a href="walkie-talkie/index.html">무전기</a>, <a href="air-monitor/index.html">CO₂·온습도 측정기</a>, <a href="organ/index.html">전자 오르간</a>, <a href="desk-fan/index.html">탁상 선풍기</a>, <a href="bt-speaker/index.html">블루투스 스피커</a>, <a href="metal-detector/index.html">금속 탐지기</a>, <a href="rubber-car/index.html">고무줄 자동차</a>, <a href="catapult/index.html">투석기</a>, <a href="automata/index.html">오토마타</a>, <a href="gear-winch/index.html">기어 감속 윈치</a>, <a href="hydraulic-arm/index.html">주사기 유압 로봇 팔</a>, <a href="pendulum-clock/index.html">진자시계</a>, <a href="stirling-engine/index.html">스털링 엔진</a>, <a href="wind-turbine/index.html">소형 풍력 발전기</a>, <a href="pen-plotter/index.html">펜 플로터</a></p></noscript></div></main>
+<section class="band panel"><div class="in book"><div><h2>새 기기 설계 방법</h2><p>요구 사양과 블록도 작성, 부품과 기구 선정, 전원·토크·강도 계산, 설계 도구, 시제품 검증, 안전 검토를 순서대로 설명합니다. 새 기기 하나를 처음부터 설계합니다.</p></div><p><a class="cta" href="design/index.html">설계 방법 보기</a></p></div></section>
 <script src="assets/blueprints.js"></script>
 <script>{
-document.getElementById('turns').innerHTML=Array.from({length:22},(_,i)=>`<path d="M${150+i*9} 273l4 42"/>`).join('');
-const list=document.getElementById('list'),filters=document.getElementById('filters');
-const cats=['전체',...new Set(BLUEPRINTS.map(b=>b.category))],of=c=>BLUEPRINTS.filter(b=>c==='전체'||b.category===c);
-// 분류가 둘 이상일 때만 필터를 보여준다. 고른 분류는 주소에 남겨 뒤로 가기로 돌아와도 유지한다
-const asked=new URLSearchParams(location.search).get('category');let cur=cats.includes(asked)?asked:'전체';
-filters.hidden=cats.length<3;
-filters.innerHTML=cats.map(c=>`<button data-c="${c}">${c}<span>${of(c).length}</span></button>`).join('');
+const $=i=>document.getElementById(i),q=new URLSearchParams(location.search),ALL='전체';
+// 고른 분야와 분류는 주소에 남겨 뒤로 가기로 돌아와도 유지한다
+const uniq=k=>[ALL,...new Set(BLUEPRINTS.map(b=>b[k]))],pickOf=(k)=>uniq(k).includes(q.get(k))?q.get(k):ALL;
+let field=pickOf('field'),cat=pickOf('category');
+const of=(f,c)=>BLUEPRINTS.filter(b=>(f===ALL||b.field===f)&&(c===ALL||b.category===c));
+const chips=(el,names,now,n)=>{const focus=el.contains(document.activeElement)&&document.activeElement.dataset.c;el.innerHTML=names.map(c=>`<button data-c="${c}" aria-pressed="${c===now}">${c}<span>${n(c)}</span></button>`).join('');if(focus)[...el.children].find(b=>b.dataset.c===focus)?.focus()};
 const draw=()=>{
-  filters.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===cur));
-  list.innerHTML=of(cur).map(b=>`<article><a href="${b.path}" tabindex="-1" aria-hidden="true"><img src="${b.cover}" alt=""></a><div class="t"><h3><a href="${b.path}">${b.title}</a></h3><p>${b.summary}</p><dl><dt>분류</dt><dd>${b.category}</dd><dt>난이도</dt><dd>${b.level}</dd><dt>전원</dt><dd>${b.power}</dd><dt>핵심 부품</dt><dd>${b.chips}</dd></dl><p class="links"><a class="cta" href="${b.path}">설계도 보기</a>${b.game?`<a class="cta alt" href="${b.game}">3D 조립 게임</a>`:''}</p></div></article>`).join('');
+  if(!of(field,cat).length)cat=ALL;
+  chips($('fields'),uniq('field'),field,c=>of(c,ALL).length);
+  chips($('filters'),uniq('category').filter(c=>of(field,c).length),cat,c=>of(field,c).length);
+  $('list').innerHTML=of(field,cat).map(b=>`<article><a href="${b.path}" tabindex="-1" aria-hidden="true"><img src="${b.cover}" alt="" loading="lazy"></a><div class="t"><h3><a href="${b.path}">${b.title}</a></h3><p>${b.summary}</p><dl><dt>분야</dt><dd>${b.field}, ${b.category}</dd><dt>난이도</dt><dd>${b.level}</dd><dt>동력원</dt><dd>${b.power}</dd><dt>핵심 부품</dt><dd>${b.chips}</dd></dl><p class="links"><a class="cta" href="${b.path}">설계도 보기</a>${b.game?`<a class="cta alt" href="${b.game}">3D 조립 게임</a>`:''}</p></div></article>`).join('');
 };
-filters.onclick=e=>{const b=e.target.closest('button');if(!b)return;cur=b.dataset.c;const u=new URL(location);cur==='전체'?u.searchParams.delete('category'):u.searchParams.set('category',cur);history.replaceState(null,'',u);draw()};draw();
+const on=(id,set)=>$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;set(b.dataset.c);const u=new URL(location);for(const[k,v]of[['field',field],['category',cat]])v===ALL?u.searchParams.delete(k):u.searchParams.set(k,v);history.replaceState(null,'',u);draw()};
+on('fields',v=>{field=v;cat=ALL});on('filters',v=>cat=v);draw();
 }</script><script src="assets/nav.js"></script></body></html>

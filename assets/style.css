@@ -113,7 +113,8 @@ nav.toc .more-l.more-r{mask-image:linear-gradient(90deg,#0000,#000 44px,#000 cal
 .menupanel a{color:inherit;text-decoration:none;border-radius:6px}.menupanel p a{color:var(--blue);text-decoration:underline}
 .menupanel li a:hover{background:var(--panel);text-decoration:none!important}.menupanel :focus-visible{outline-color:var(--red)!important;outline-offset:-3px!important}
 .menupanel small{display:block;color:var(--soft);font-size:13.5px;line-height:1.4;font-weight:400}.menupanel b{line-height:1.4}
-.bpmenu{right:max(5vw - 12px,8px,(100vw - 1264px)/2);width:min(430px,100vw - 16px)}.gh0 .bpmenu{left:8px;right:auto}
+.bpmenu{right:max(5vw - 12px,8px,(100vw - 1264px)/2);width:min(1080px,100vw - 16px)}.basmenu{right:max(5vw - 12px,8px,(100vw - 1264px)/2);width:min(320px,100vw - 16px)}.basmenu a{display:block;padding:10px 12px}.basmenu [aria-current]{background:var(--panel);box-shadow:inset 4px 0 var(--red)}
+.cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 16px}.bpmenu h2{font:700 15px/1.4 "IBM Plex Sans KR","Noto Sans KR","Noto Sans CJK KR",sans-serif;margin:6px 10px 4px;color:var(--soft)}@media(max-width:900px){.cols3{grid-template-columns:minmax(0,1fr)}}.gh0 .bpmenu{left:8px;right:auto}
 .bpmenu li{display:flex;gap:4px;border-radius:6px}.bpmenu li.cur{background:var(--panel);box-shadow:inset 4px 0 var(--red)}
 .bpmenu .go1{flex:1;display:flex;gap:12px;align-items:center;padding:7px 10px}.bpmenu img{border-radius:4px;flex:none}
 .bpmenu .go2{display:flex;align-items:center;padding:0 14px;color:var(--blue);text-decoration:underline}
@@ -124,7 +125,7 @@ nav.toc .more-l.more-r{mask-image:linear-gradient(90deg,#0000,#000 44px,#000 cal
 .pager a:hover b{text-decoration:underline}.pager small{display:block;font-size:14px}.pager b{font-size:20px;line-height:1.35}.pager .next{grid-column:2;text-align:end}
 .pager .prev small::before{content:"← "}.pager .next small::after{content:" →"}
 .sitebar [aria-label]>a,.sitebar .menubtn{font-size:16px}
-@media(max-width:480px){.sitebar{gap:4px}.sitebar .home span{display:none}.sitebar nav{gap:0;margin-right:-8px}.sitebar nav>a,.sitebar .menubtn{padding:0 8px;font-size:15px}}
+@media(max-width:480px){.sitebar{gap:4px}.sitebar .home span{display:none}.sitebar .home{font-size:19px}.sitebar nav{gap:0;margin-right:-8px}.sitebar nav>a,.sitebar .menubtn{padding:0 8px;font-size:15px}}
 @media(max-width:760px),(max-height:560px){.barup .sitebar{transform:translateY(-100%)}.barup nav.toc{top:0}}
 @media(prefers-reduced-motion:reduce){.sitebar,nav.toc{transition:none}}
 
@@ -136,3 +137,13 @@ nav.toc .more-l.more-r{mask-image:linear-gradient(90deg,#0000,#000 44px,#000 cal
 details{border-top:1px solid var(--line);padding:12px 0;max-width:68ch}summary{cursor:pointer;font-weight:700;min-height:28px}details p{margin:8px 0 0}
 .band .modes{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 @media(max-width:760px){.lab,.cols{grid-template-columns:minmax(0,1fr)}}
+
+/* 기계 제품: 부품 도면, 조립도, 단계 그림 */
+.sheets{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(420px,100%),1fr));gap:22px;margin-top:20px}
+.sheet{margin:0;background:var(--board);border:1px solid var(--line);border-radius:8px;overflow:hidden;display:flex;flex-direction:column}.sheet.wide{grid-column:1/-1}
+.sheet svg,.asm svg{display:block;width:100%;height:auto;max-height:620px}.sheet .scroll{padding:10px;margin:auto 0}
+.sheet figcaption{border-top:1px solid var(--line);padding:12px 16px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}.sheet figcaption p{flex-basis:100%;margin:0}.sheet figcaption span{color:var(--soft)}.sheet figcaption button{margin-left:auto}
+.asm{background:var(--board);border:1px solid var(--line);border-radius:8px;margin:20px 0 12px;padding:10px}
+canvas.shot{width:100%;height:auto;display:block;background:linear-gradient(light-dark(#e9eef5,#23262b),light-dark(#c3cddb,#101215));border-radius:8px}
+.stl{margin-top:4px}
+.v3bar output{min-width:9.5em;overflow:hidden;text-overflow:ellipsis}

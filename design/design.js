@@ -2,7 +2,7 @@
 {
 const $=i=>document.getElementById(i),num=i=>Math.max(0,+$(i).value||0);
 // ── 첫 화면의 설계 흐름 ──
-const F=[['요구 사양',20,40],['블록도',230,40],['부품 선정',440,40],['회로 설계',440,220],['시제품',230,220],['검증',20,220]];
+const F=[['요구 사양',20,40],['블록도',230,40],['부품 선정',440,40],['상세 설계',440,220],['시제품',230,220],['검증',20,220]];
 $('flow').innerHTML='<g fill="none" stroke="#17160f" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M200 90h22m-11-11l11 11-11 11M410 90h22m-11-11l11 11-11 11M530 148v62m-13-13l13 13 13-13M440 270h-22m11-11l-11 11 11 11M230 270h-22m11-11l-11 11 11 11"/><path stroke="#c8201c" stroke-dasharray="4 14" d="M110 212v-56"/><path stroke="#c8201c" d="M97 165l13-13 13 13"/></g>'
  +F.map(([t,x,y],i)=>`<rect x="${x}" y="${y}" width="180" height="100" rx="12" fill="${i===5?'#c8201c':'#17160f'}"/><text x="${x+90}" y="${y+40}" text-anchor="middle" font-size="22" font-weight="700" fill="#ffd21f">${i+1}</text><text x="${x+90}" y="${y+74}" text-anchor="middle" font-size="26" font-weight="700" fill="#fff">${t}</text>`).join('')
  +'<text x="128" y="190" font-size="20" font-weight="700" fill="var(--onsign)">사양 미달이면 수정</text>';
@@ -14,10 +14,13 @@ const B={
 '전자 오르간':['구리 건반, 저항','저항값','NE555 발진, LM386 증폭','소리 신호','스피커','AA 4개 6V'],
 '탁상 선풍기':['속도 조절 볼륨','저항 비율','NE555: 22kHz PWM 생성','게이트 전압','IRLZ44N, 모터','USB 5V, 0.75A 퓨즈'],
 '블루투스 스피커':['휴대전화','블루투스','ESP32: 디코딩, 좌우 채널 전송','I2S','MAX98357A 2개, 스피커 2개','USB 5V 2A, 앰프와 보드로 분배'],
-'금속 탐지기':['탐지 코일, 발진 회로','약 58kHz 사각파','ESP32: 시간 측정, 변화량 계산','PWM, 디지털 출력','부저, LED','USB 5V, 보드의 레귤레이터로 3.3V']};
+'금속 탐지기':['탐지 코일, 발진 회로','약 58kHz 사각파','ESP32: 시간 측정, 변화량 계산','PWM, 디지털 출력','부저, LED','USB 5V, 보드의 레귤레이터로 3.3V'],
+'기어 감속 윈치':['크랭크 (반지름 55mm)','회전, 토크','평기어 두 단: 감속비 9','회전, 9배의 토크','드럼과 줄, 래칫','옆판 두 장, 축 세 개, 클램프로 고정한 받침목',['구동부','전달부','작업부','지지부']],
+'진자시계':['추의 낙하','토크','기어열, 탈진기와 진자: 회전 속도 조절','일정한 속도의 회전','시곗바늘','벽에 고정하는 틀, 축',['구동부','전달·조절부','작업부','지지부']],
+'펜 플로터':['컴퓨터의 G-code','USB 직렬 통신','제어 보드: 경로 계산, 스테핑 모터 구동','벨트 이송, 서보 신호','펜 이송부, 펜 올림 기구','12V 어댑터, 프레임과 안내봉',['입력','처리·구동','출력','전원·지지부']]};
 const show=n=>{const [i,s1,p,s2,o,v]=B[n];$('bsel').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.textContent===n));
- const box=(k,t)=>`<div class="bx"><b>${k}</b><span>${t}</span></div>`,ar=t=>`<div class="ar"><span>${t}</span></div>`;
- $('bview').innerHTML=box('입력',i)+ar(s1)+box('처리',p)+ar(s2)+box('출력',o)+`<div class="bx pw"><b>전원</b><span>${v}</span></div>`};
+ const N=B[n][6]||['입력','처리','출력','전원'],box=(k,t)=>`<div class="bx"><b>${k}</b><span>${t}</span></div>`,ar=t=>`<div class="ar"><span>${t}</span></div>`;
+ $('bview').innerHTML=box(N[0],i)+ar(s1)+box(N[1],p)+ar(s2)+box(N[2],o)+`<div class="bx pw"><b>${N[3]}</b><span>${v}</span></div>`};
 $('bsel').innerHTML=Object.keys(B).map(k=>`<button>${k}</button>`).join('');
 $('bsel').onclick=e=>{if(e.target.tagName==='BUTTON')show(e.target.textContent)};show('CO₂·온습도 측정기');
 // ── 전류 합계 ──
@@ -47,7 +50,8 @@ const tol=()=>{const r=$('tr').value/100,c=$('tc').value/100,lo=440/((1+r)*(1+c)
  $('tsay').textContent=`설계값보다 최대 ${((1-lo/440)*100).toFixed(1)}% 낮거나 ${((hi/440-1)*100).toFixed(1)}% 높습니다. 음높이로는 반음의 ${Math.max(up,dn).toFixed(1)}배까지 벗어나므로 `+(Math.max(up,dn)>.1?'악기로 쓰려면 조율용 가변저항이 필요합니다.':'조율 없이도 차이가 작습니다.')};
 $('tr').onchange=$('tc').onchange=tol;tol();
 // ── 회로도 검토 목록 ──
-const C=[['전원',['모든 IC의 전원 핀 옆에 100nF 바이패스 커패시터가 있다.','전류가 급변하는 부품(무선 모듈, 앰프, 모터) 근처에 100µF 이상의 커패시터가 있다.','모든 부품의 전원 전압이 권장 동작 조건 안에 있다.','전원 입구에 퓨즈나 전류 제한 장치가 있다.','서로 신호를 주고받는 블록의 GND가 연결되어 있다.']],
+const C=[['기구',['움직이는 범위 전체에서 부품끼리 부딪히지 않는다.','축과 구멍의 끼워맞춤을 용도에 맞게 정했다.','볼트와 렌치가 들어갈 공간이 있고 조립 순서대로 끼울 수 있다.','나사가 진동으로 풀리지 않게 너트 두 개나 풀림 방지 너트를 썼다.','최대 하중에서 응력과 처짐을 계산했고 안전율을 만족한다.','작동 하중과 자체 무게로 넘어지지 않는다.']],
+['전원',['모든 IC의 전원 핀 옆에 100nF 바이패스 커패시터가 있다.','전류가 급변하는 부품(무선 모듈, 앰프, 모터) 근처에 100µF 이상의 커패시터가 있다.','모든 부품의 전원 전압이 권장 동작 조건 안에 있다.','전원 입구에 퓨즈나 전류 제한 장치가 있다.','서로 신호를 주고받는 블록의 GND가 연결되어 있다.']],
 ['신호',['HIGH와 LOW 레벨, 최대 입력 전압을 연결마다 확인했다.','사용하지 않는 입력 핀을 데이터시트의 지시대로 처리했다.','I2C 선에 풀업 저항이 있고, 모듈의 풀업까지 합친 병렬 저항값을 확인했다.','버튼과 게이트에 풀업이나 풀다운 저항이 있다.','프로그램 업로드와 부팅에 쓰는 핀을 다른 용도와 겹치지 않게 배정했다.']],
 ['보호와 정격',['LED마다 전류 제한 저항이 있다.','모터, 릴레이와 나란히 환류 다이오드가 있고 방향이 맞다.','저항의 소비 전력이 정격의 절반 이하다.','전해 커패시터의 내압과 극성을 확인했다.']],
 ['제작',['데이터시트의 핀 번호와 회로도의 핀 번호를 한 번 더 비교했다.','부품표의 모든 항목을 실제로 구입할 수 있다.','측정할 지점과 예상 전압을 회로도에 표시했다.']]];
@@ -56,4 +60,13 @@ const all=C.flatMap(([,l])=>l);
 $('chk').innerHTML='<div class="cols">'+C.map(([h,l])=>`<fieldset><legend>${h}</legend>${l.map(t=>`<label><input type="checkbox" data-t="${t}" ${done[t]?'checked':''}><span>${t}</span></label>`).join('')}</fieldset>`).join('')+'</div>';
 const cnt=()=>$('chkn').textContent=`${all.length}개 항목 중 ${all.filter(t=>done[t]).length}개 확인`;cnt();
 $('chk').onchange=e=>{done[e.target.dataset.t]=e.target.checked;try{localStorage.setItem(KEY,JSON.stringify(done))}catch{}cnt()};
+// ── 구동 토크, 외팔보 ──
+const drive=()=>{const F=num('tm')*9.81,r=num('tq')/1000,i=Math.max(1,num('ti')),e=Math.max(.05,num('te')/100),sf=Math.max(1,num('ts')),T=F*r/(i*e)*sf,n=r?num('tv')/1000/r/(2*Math.PI)*60*i:0,P=F*num('tv')/1000/e;
+ $('tr1').textContent=`토크 ${(T*100).toFixed(1)}N·cm, ${Math.round(n)}rpm`;$('tr2').textContent=`출력축에는 ${(F*r*100).toFixed(1)}N·cm가 걸립니다. 모터가 내는 기계적 출력은 약 ${P.toFixed(2)}W입니다(안전율 제외). 모터의 특성표에서 이 회전수일 때의 토크가 계산값보다 큰 제품을 고릅니다.`};
+['tm','tq','ti','te','tv','ts'].forEach(i=>$(i).oninput=drive);drive();
+const MT=[['PLA (3D 프린트)',3500,50],['PETG (3D 프린트)',2100,45],['자작 합판',9000,40],['아크릴',3000,65],['알루미늄 6061-T6',69000,275],['연강',205000,250]];
+$('bm').innerHTML=MT.map((m,i)=>`<option value="${i}">${m[0]}: E ${m[1]/1000}GPa, 강도 ${m[2]}MPa</option>`).join('');
+const beam=()=>{const L=num('bl'),b=Math.max(.1,num('bw')),h=Math.max(.1,num('bh')),F=num('bf'),[,E,S]=MT[$('bm').value],s=6*F*L/(b*h*h),d=4*F*L**3/(E*b*h**3),k=s?S/s:Infinity;
+ $('br1').textContent=`응력 ${s.toFixed(1)}MPa, 처짐 ${d<.1?d.toFixed(3):d.toFixed(2)}mm`;$('br2').textContent=!s?'힘을 입력하세요.':`안전율은 ${k.toFixed(1)}입니다. `+(k<1?'파손됩니다. 두께를 늘리거나 길이를 줄이세요.':k<3?'여유가 작습니다. 충격이나 반복 하중이 있으면 두께를 늘리세요.':'강도에는 여유가 있습니다.')+(d>L/100?` 처짐이 길이의 ${(d/L*100).toFixed(1)}%로 커서 위치 정밀도가 필요한 부품에는 맞지 않습니다.`:'')};
+['bl','bw','bh','bf','bm'].forEach(i=>$(i).oninput=beam);beam();
 }

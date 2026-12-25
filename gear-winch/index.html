@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>기어 감속 윈치 만들기</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="작은 힘으로 무거운 물건을 들어 올리는 수동 윈치. 기어 두 단으로 토크를 9배로 늘립니다.">
+<link rel="canonical" href="https://benelog.github.io/maker-blueprints/gear-winch/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="전자·기계 공작 설계도">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="기어 감속 윈치 만들기">
+<meta property="og:description" content="작은 힘으로 무거운 물건을 들어 올리는 수동 윈치. 기어 두 단으로 토크를 9배로 늘립니다.">
+<meta property="og:url" content="https://benelog.github.io/maker-blueprints/gear-winch/">
+<meta property="og:image" content="https://benelog.github.io/maker-blueprints/gear-winch/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="기어 감속 윈치 그림">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="sitebar"><a class="home" href="../index.html"><span>전자·기계 </span>공작<span> 설계도</span></a><nav aria-label="사이트"><a data-menu href="../index.html#blueprints">설계도</a><a data-menu="basics" href="../basics/index.html">공통 기초</a><a href="../design/index.html">설계 방법</a></nav></header>
+<div class="band sign top"><div class="in">
+<div class="hero"><div><h1>기어 감속 윈치 만들기</h1>
+<p>크랭크를 돌려 물건을 들어 올리는 수동 윈치입니다. 기어 두 단으로 회전을 9분의 1로 줄이고 토크를 9배로 늘립니다. 크랭크를 돌리고 짐의 무게를 바꿔 손에 필요한 힘을 확인해 보세요.</p>
+<div class="ctl"><label for="turn">크랭크 회전<input type="range" id="turn" min="0" max="10" step=".02" value="1"></label><output id="tn" for="turn"></output></div>
+<div class="ctl"><label for="kg">짐의 질량<input type="range" id="kg" min="0.5" max="5" step=".5" value="3"></label><output id="kn" for="kg"></output></div>
+<p id="say" class="note" style="color:inherit;margin-top:12px" aria-live="polite"></p></div>
+<svg id="hs" viewBox="0 0 700 440" role="img" aria-label="맞물린 기어 세 축과 줄에 매달린 짐"></svg></div>
+</div></div>
+<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#before">시작 전 확인</a><a href="#drawing">부품 도면</a><a href="#assembly">조립도</a><a href="#view">3D 모습</a><a href="#parts">부품</a><a href="#build">조립</a><a href="#fix">문제 해결</a><a href="#why">원리</a><a class="out" href="game.html">3D 조립 게임</a></div></nav>
+<main id="main" tabindex="-1">
+<section class="band" id="before"><div class="in"><h2>사용 하중과 고정 방법을 먼저 확인하세요</h2>
+<div class="two"><div><p>이 윈치는 <strong>5kg 이하의 물건을 책상 높이까지</strong> 올리는 학습용입니다. 사람이나 동물을 들어 올리거나, 사람의 머리 위로 물건을 옮기는 데 쓰지 마세요.</p><p>짐을 들면 윈치 전체가 책상 바깥으로 기웁니다. 받침목의 왼쪽을 C형 클램프로 책상에 고정한 뒤 사용하세요.</p></div>
+<div><p>기어는 3D 프린터로 만듭니다. 부품 목록에서 STL 파일을 내려받을 수 있습니다. 프린터가 없으면 출력 대행 서비스를 이용하거나 모듈 2의 시판 기어를 삽니다.</p><p>돌아가는 기어 사이에 손가락, 머리카락, 옷자락이 들어가지 않게 하세요. 짐이 매달린 동안에는 멈춤쇠를 손으로 들지 않습니다.</p></div></div>
+<div class="facts"><div><b>9 : 1</b>전체 감속비 (3 × 3)</div><div><b>5kg</b>권장 최대 하중</div><div><b>7.7mm</b>크랭크 한 바퀴에 올라가는 높이</div><div><b>140×151mm</b>옆판 크기</div></div>
+<p class="note" style="margin-top:20px">치수의 간섭과 힘은 계산으로 검토했습니다. 실물을 제작해 시험하지는 않았습니다. 처음에는 0.5kg부터 매달아 확인하세요.</p></div></section>
+
+<section class="band panel" id="drawing"><div class="in"><h2>부품 도면</h2>
+<p>단위는 mm입니다. 파란 선은 치수, 빨간 일점쇄선은 중심선과 피치원, 검은 파선은 보이지 않는 모서리입니다. 옆판과 멈춤쇠 도면은 실제 크기로 인쇄해 재료에 붙이고 자를 수 있습니다.</p>
+<div id="sheets"></div></div></section>
+
+<section class="band" id="assembly"><div class="in"><h2>조립도</h2>
+<p>왼쪽은 앞판을 뺀 정면, 오른쪽은 위에서 본 단면입니다. 기호를 누르면 부품의 역할이 나옵니다. 기어가 놓이는 앞뒤 위치는 오른쪽 그림의 치수를 따르세요.</p>
+<div class="asm scroll" id="asm" tabindex="0"></div><div class="pickbox" aria-live="polite"></div></div></section>
+
+<section class="band panel" id="view"><div class="in"><h2>3D로 보는 조립과 작동</h2>
+<p>끌어서 돌려 보고, 분해 정도와 조립 단계를 바꿔 부품이 놓이는 자리를 확인하세요. 작동 시작을 누르면 기어의 회전 방향과 속도 차이를 볼 수 있습니다.</p>
+<div class="v3" id="v3" role="img" aria-label="기어 감속 윈치의 3D 그림"></div>
+<div class="pickbox" aria-live="polite"></div></div></section>
+
+<section class="band" id="parts"><div class="in"><h2>부품 목록과 역할</h2>
+<p>준비한 부품에 표시하면 이 브라우저에 저장됩니다. STL 단추가 있는 부품은 3D 프린터로 만듭니다. PLA, 적층 높이 0.2mm, 벽 4겹, 내부 채움 40%를 기준으로 합니다.</p>
+<div class="ctl"><button id="copy">구매 목록 복사</button><span id="cnt"></span></div><div id="plist"></div>
+<h3 style="margin-top:32px">필요한 공구</h3><p>톱, 드릴과 4.5mm·6.3mm 날, 줄, 육각 렌치, 드라이버, C형 클램프, 버니어 캘리퍼스. 허브와 고정 링에 쓸 M3×6 고정 나사 8개도 준비합니다. 구멍을 뚫을 때는 보안경을 쓰고 판을 클램프로 고정하세요.</p></div></section>
+
+<section class="band panel" id="build"><div class="in"><h2>축의 정렬을 확인하며 조립합니다</h2>
+<p>단계마다 축을 손으로 돌려 마찰이 늘었는지 확인합니다. 마찰은 뒤로 갈수록 원인을 찾기 어렵습니다.</p>
+<p><a class="cta" href="game.html">3D 게임으로 먼저 조립해 보기</a></p>
+<ol class="steps">
+<li><div><h3>옆판 가공과 프레임 조립</h3><ul><li>두 옆판을 겹쳐 클램프로 고정하고 1:1 도면을 붙입니다.</li><li>축 구멍 세 개는 6.3mm, 볼트 구멍은 4.5mm 날로 두 장을 함께 뚫습니다. 멈춤쇠 구멍은 앞판에만 뚫습니다.</li><li>뒤판에 받침목과 간격 기둥을 고정합니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 축 구멍 사이의 거리를 측정해 48mm ± 0.2mm인지 확인합니다. 이보다 좁으면 기어가 끼고, 넓으면 이가 얕게 물립니다.</p></div><figure data-mstep="0"></figure></li>
+<li><div><h3>축과 기어 끼우기</h3><ul><li>강철봉의 끝을 줄로 다듬고, 고정 나사가 닿는 자리를 평평하게 갑니다.</li><li>축 A에 12T 기어, 축 B에 중간 기어, 축 C에 드럼 기어를 끼웁니다.</li><li>조립도의 앞뒤 위치에 맞추고 고정 나사를 조입니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 축 A를 천천히 한 바퀴 돌립니다. 특정 위치에서만 뻑뻑하면 그 자리의 이에 남은 출력 찌꺼기를 줄로 다듬습니다.</p></div><figure data-mstep="1"></figure></li>
+<li><div><h3>앞판 고정</h3><ul><li>축 세 개를 구멍에 맞추고 앞판을 평행하게 밀어 넣습니다.</li><li>볼트를 조금씩 번갈아 조입니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 축 A를 손가락 두 개로 돌릴 수 있어야 합니다. 뻑뻑하면 볼트를 풀고 정렬을 다시 맞춥니다. 축 구멍에는 양초나 PTFE 윤활제를 바릅니다.</p></div><figure data-mstep="2"></figure></li>
+<li><div><h3>래칫과 멈춤쇠 달기</h3><ul><li>톱니의 수직면이 시계 방향을 향하게 래칫을 축 C에 고정합니다.</li><li>멈춤쇠를 M4 볼트로 달고, 자체 무게로 떨어질 만큼 느슨하게 조인 뒤 너트 두 개로 잠급니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 드럼을 반시계 방향으로 돌리면 '딱딱' 소리가 나고, 시계 방향으로는 30도 안에서 멈춰야 합니다.</p></div><figure data-mstep="3"></figure></li>
+<li><div><h3>크랭크와 줄 달기</h3><ul><li>크랭크와 손잡이를 달고 축 끝에 고정 링을 끼웁니다.</li><li>드럼의 구멍에 끈을 묶고 드럼의 오른쪽으로 내려오게 두 바퀴 이상 감습니다.</li><li>받침목을 책상에 클램프로 고정합니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 0.5kg을 매달아 올리고 손을 놓아 멈춤쇠가 버티는지 봅니다. 이상이 없으면 1kg씩 늘립니다. 내릴 때는 크랭크를 잡아 하중을 받친 상태에서 멈춤쇠를 들어 줍니다.</p></div><figure data-mstep="4"></figure></li>
+</ol></div></section>
+
+<section class="band" id="fix"><div class="in"><h2>작동이 이상할 때</h2>
+<table class="stack"><thead><tr><th>증상</th><th>원인</th><th>해결</th></tr></thead><tbody>
+<tr><td>한 바퀴에 한 번씩 뻑뻑함</td><td>기어 한 곳의 이 불량, 휜 축</td><td>뻑뻑한 순간에 맞물린 이를 표시하고 다듬습니다. 축을 유리판에 굴려 휘었는지 봅니다.</td></tr>
+<tr><td>계속 뻑뻑함</td><td>축 간격이 좁거나 축이 기울어짐</td><td>축 간격을 측정하고, 볼트를 풀어 정렬을 다시 맞춥니다.</td></tr>
+<tr><td>크랭크만 돌고 드럼이 돌지 않음</td><td>고정 나사가 미끄러짐</td><td>축을 평평하게 갈고 나사를 다시 조입니다.</td></tr>
+<tr><td>기어의 이가 건너뜀</td><td>축 간격이 넓음, 과부하</td><td>축 구멍이 닳았는지 확인하고 하중을 5kg 이하로 줄입니다.</td></tr>
+<tr><td>멈춤쇠가 걸리지 않음</td><td>래칫의 방향, 멈춤쇠의 마찰</td><td>톱니의 수직면이 시계 방향을 향하는지 보고, 멈춤쇠의 볼트를 조금 풉니다.</td></tr>
+<tr><td>줄이 드럼 밖으로 감김</td><td>줄이 비스듬히 당겨짐</td><td>짐이 드럼의 바로 아래에 오도록 윈치의 위치를 옮깁니다.</td></tr>
+</tbody></table></div></section>
+
+<section class="band panel" id="why"><div class="in"><h2>감속비와 토크의 관계</h2>
+<p>맞물린 두 기어는 이가 만나는 곳에서 같은 힘을 주고받습니다. 큰 기어는 힘이 작용하는 반지름이 3배이므로 토크도 3배가 됩니다. 같은 시간에 지나가는 이의 수는 같으므로 회전 속도는 3분의 1이 됩니다. 일률은 토크와 각속도의 곱이어서, 마찰이 없다면 앞뒤가 같습니다. <a href="../mechanics/index.html#gear">기계 기초의 기어</a>에서 잇수를 바꿔 볼 수 있습니다.</p>
+<h3 style="margin-top:28px">조건을 바꿔 계산하기</h3>
+<div class="lab"><div class="calc"><label for="cL">짐 (kg)<input type="number" id="cL" min=".1" step=".1" value="5"></label><label for="cR">크랭크 반지름 (mm)<input type="number" id="cR" min="10" value="55"></label><label for="cI">감속비<input type="number" id="cI" min="1" step=".5" value="9"></label><label for="cE">효율 (%)<input type="number" id="cE" min="10" max="100" value="77"></label></div><div><p class="big" id="cF" aria-live="polite"></p><p id="cS"></p><p class="note">손의 힘 = 짐의 무게 × 드럼 유효 반지름 11mm ÷ (크랭크 반지름 × 감속비 × 효율)</p></div></div>
+<div class="two" style="margin-top:32px"><div><h3>모듈과 축 간격</h3><p>모듈은 이의 크기를 나타내며 피치원 지름 ÷ 잇수입니다. 모듈이 같은 기어끼리만 맞물립니다. 축 간격은 모듈 × (잇수의 합) ÷ 2이므로 2 × (12 + 36) ÷ 2 = 48mm입니다.</p></div>
+<div><h3>효율 77%의 근거</h3><p>출력 기어 한 단과 축의 마찰을 합쳐 단마다 90%, 줄과 드럼을 95%로 가정하면 0.9 × 0.9 × 0.95 = 0.77입니다. 표면이 거칠거나 정렬이 어긋나면 더 낮아집니다.</p></div>
+<div><h3>이의 강도</h3><p>5kg을 들 때 드럼 축의 토크는 49N × 11mm = 약 0.54N·m이고, 둘째 단의 이에는 540 ÷ 36 = 약 15N이 걸립니다. 루이스 식(이너비 8mm, 12T의 치형 계수 0.245)으로 계산한 굽힘 응력은 약 3.8MPa입니다. PLA의 인장 강도는 약 50MPa이지만 적층 방향과 충격을 고려해 하중을 5kg으로 제한했습니다.</p></div>
+<div><h3>역회전 방지</h3><p>평기어는 짐의 무게로도 거꾸로 돕니다. 래칫과 멈춤쇠는 손의 힘이 없어도 하중을 유지합니다. 톱니가 12개이므로 멈출 때까지 최대 30도, 줄의 길이로 약 5.8mm 내려올 수 있습니다.</p></div></div>
+<h3 style="margin-top:40px">참고 자료</h3><ul><li><a href="https://khkgears.net/new/gear_knowledge/gear_technical_reference/calculation_gear_dimensions.html">KHK 기어 기술 자료</a>: 평기어의 치수 계산</li><li><a href="../mechanics/index.html">기계 기초</a>: 토크, 기어, 마찰, 응력</li></ul></div></section>
+</main>
+<footer class="band sign"><div class="in"><p style="margin:0"><a href="../index.html">다른 설계도 보기</a></p></div></footer>
+<script src="../assets/vendor/three.min.js"></script><script src="../assets/vendor/OrbitControls.js"></script>
+<script src="../assets/diagram.js"></script><script src="../assets/viewer3d.js"></script><script src="../assets/mech3d.js"></script><script src="../assets/mechdraw.js"></script>
+<script src="data.js"></script><script src="model.js"></script>
+<script>{
+drawParts(PARTS,'gear-winch-parts','M3×6 고정 나사 8개');
+// ── 부품 도면 ──
+const P=D.plate,G=(s,x,y,z,ref)=>{const p=gearPoints(D.m,z).map(([a,b])=>[x+a,y-b]);s.poly(p).pitch(x,y,D.m*z/2).cross(x,y,D.m*z/2+6);return s};
+const plateS=sheet({w:206,h:200,x:-104,y:-66,k:3});
+plateS.rect(P.x0,-P.y1,P.x1-P.x0,P.y1-P.y0,6);D.axes.forEach(([x,y])=>plateS.circle(x,-y,D.hole/2).cross(x,-y,9));D.spacer.forEach(([x,y])=>plateS.circle(x,-y,2.25).cross(x,-y,6));plateS.circle(D.pawl[0],-D.pawl[1],2.25).cross(D.pawl[0],-D.pawl[1],6);
+[-55,15].forEach(x=>plateS.circle(x,-P.y0-9,2).cross(x,-P.y0-9,5));
+plateS.dimH(P.x0,P.x1,120,103).dimV(-P.y1,-P.y0,-92,-70).dimH(-48,0,22,4).dimH(0,48,22,4).dimV(0,-P.y0,86,51).dimV(-38,0,-80,-24,'38').dimH(-24,24,-56,-41).dia(0,0,D.hole/2,12,-16,'3-Ø6.3').dia(24,-38,2.25,34,-60,'2-Ø4.5').leader(47,-35,60,-22,'Ø4.5, 앞판만').dimH(-55,15,82,92);
+const g1=sheet({w:92,h:52,x:-24,y:-24,k:5});G(g1,0,0,12);g1.circle(0,0,3.15).rect(36,-14,10,28).rect(46,-8,8,16).hidden(36,-3.15,54,-3.15).hidden(36,3.15,54,3.15).center(32,0,60,0).dimH(36,46,20,14).dimH(46,54,20,8).dimV(-14,14,33,36,'Ø28').dimV(-8,8,61,54,'Ø16').dia(0,0,3.15,10,-20,'Ø6.3');
+const g2=sheet({w:146,h:104,x:-48,y:-48,k:3.6});G(g2,0,0,36);G(g2,0,0,12);g2.circle(0,0,3.15).rect(62,-38,8,76).rect(70,-14,15,28).hidden(62,-3.15,85,-3.15).hidden(62,3.15,85,3.15).center(58,0,90,0).dimH(62,70,46,38).dimH(70,85,46,14).dimV(-38,38,55,62,'Ø76').dimV(-14,14,93,85,'Ø28').dia(0,0,3.15,22,-44,'Ø6.3');
+const g3=sheet({w:160,h:104,x:-48,y:-48,k:3.4});G(g3,0,0,36);g3.circle(0,0,3.15).rect(62,-38,8,76).rect(70,-10,31,20).rect(101,-17,3,34).hidden(62,-3.15,104,-3.15).hidden(62,3.15,104,3.15).center(58,0,109,0).dimH(62,70,46,38).dimH(70,101,46,10).dimH(101,104,30,17).dimV(-38,38,55,62,'Ø76').dimV(-10,10,86,86,'Ø20').dimV(-17,17,109,104,'Ø34').dia(0,0,3.15,22,-44,'Ø6.3');
+const rw=sheet({w:92,h:54,x:-26,y:-27,k:5});rw.poly(ratchetPoints(D.ratchet.r,D.ratchet.z,D.ratchet.h).map(([a,b])=>[a,-b])).circle(0,0,3.15).cross(0,0,24).rect(42,-20,8,40).hidden(42,-3.15,50,-3.15).hidden(42,3.15,50,3.15).dimH(42,50,24,20).dimV(-20,20,57,50,'Ø40').dia(0,0,3.15,12,-24,'Ø6.3').leader(-14,5,-13,24,'깊이 5, 12등분');
+const pw=sheet({w:56,h:50,x:-30,y:-10,k:6});pw.poly([[-1,-5],[5,-1],[4,4],[-10.5,28.5],[-15.5,26.5],[-6,-2]]).circle(0,0,2.25).cross(0,0,7).dimV(0,28.5,12,2).dimH(-15.5,0,34,28).dia(0,0,2.25,9,-6,'Ø4.5').text(-20,14,'두께 8');
+const cr=sheet({w:106,h:44,x:-20,y:-20,k:5});cr.poly([[-9,-6],[-6,-9],[59,-7],[62,-4],[62,4],[59,7],[-6,9],[-9,6]]).circle(0,0,3.15).circle(55,0,2.25).cross(0,0,12).cross(55,0,10).dimH(0,55,17,8).dimV(-9,9,-14,-7).dia(0,0,3.15,8,-15,'Ø6.3').dia(55,0,2.25,63,-13,'Ø4.5').text(28,-12,'두께 10');
+const bd=sheet({w:190,h:110,x:-140,y:-12,k:3});bd.rect(-120,0,150,64).rect(-120,74,150,18).center(-124,32,34,32).dimH(-120,30,-6,0).dimV(0,64,39,30).dimV(74,92,39,30).text(-45,30,'왼쪽 40mm는 클램프로 고정하는 자리');
+drawSheets($('sheets'),[{ref:'PF',name:'앞판과 뒤판',mat:'합판 6mm',q:2,s:plateS,print:1,wide:1,note:'두 장을 겹쳐 함께 뚫습니다. 축 구멍 사이의 거리 48mm가 가장 중요한 치수입니다.'},{ref:'G1',name:'작은 기어 12T',mat:'PLA',q:1,s:g1,note:'모듈 2, 압력각 20°, 피치원 Ø24. 허브 옆면에 M3 고정 나사 구멍(Ø2.5)을 냅니다.'},{ref:'G2',name:'중간 기어 36T+12T',mat:'PLA',q:1,s:g2,note:'모듈 2, 피치원 Ø72와 Ø24. 무게를 줄이는 구멍은 도면에서 생략했습니다.'},{ref:'G3',name:'드럼 기어',mat:'PLA',q:1,s:g3,note:'드럼 가운데에 줄을 묶을 Ø2.5 구멍과 M3 고정 나사 구멍을 냅니다.'},{ref:'RW',name:'래칫 휠',mat:'PLA',q:1,s:rw},{ref:'PW',name:'멈춤쇠',mat:'PLA나 합판 8mm',q:1,s:pw,print:1},{ref:'CR',name:'크랭크',mat:'PLA',q:1,s:cr},{ref:'BD',name:'받침목',mat:'목재 18mm',q:1,s:bd}]);
+// ── 조립도 ──
+const A=sheet({w:440,h:206,x:-142,y:-84,k:3}),F='var(--panel)';
+A.part('PB',s=>s.rect(P.x0,-P.y1,140,151,6,F)).part('BD',s=>s.rect(-120,85,150,18,0,F));D.axes.forEach(([x],i)=>A.cross(x,0,10));
+A.part('G1',s=>G(s,-48,0,12)).part('G2',s=>{const p=z=>gearPoints(D.m,z).map(([a,b])=>{const t=meshAngle(12,36,0,0),c=Math.cos(t),n=Math.sin(t);return[a*c-b*n,-(a*n+b*c)]});s.poly(p(36)).poly(p(12)).pitch(0,0,36)}).part('G3',s=>{s.circle(48,0,38).pitch(48,0,36).circle(48,0,10)}).part('SP',s=>D.spacer.forEach(([x,y])=>s.circle(x,-y,4)));
+A.part('RP',s=>s.line(59,0,59,112).circle(59,116,4));D.axes.forEach(([x],i)=>A.part(['SA','SB','SC'][i],s=>s.circle(x,0,3,'var(--line)')));
+A.balloon(-66,-40,-92,-62,'PB').balloon(-100,94,-128,70,'BD').balloon(-24,-38,-42,-68,'SP').balloon(-48,0,-96,-14,'SA').balloon(-54,8,-96,24,'G1').balloon(0,0,-20,62,'SB').balloon(14,-28,2,-68,'G2').balloon(48,0,96,-20,'SC').balloon(42,30,32,62,'G3').balloon(59,98,84,98,'RP').text(-20,118,'정면 (앞판 생략)',{w:700});
+// 위에서 본 단면: 가로는 x, 세로는 z(앞쪽이 아래)
+const ox=190,Z=v=>v+18,bx=(ref,x0,z0,x1,z1,f=F)=>A.part(ref,s=>s.rect(ox+x0,Z(z0),x1-x0,z1-z0,0,f));
+bx('PB',-70,-38,70,-32);bx('PF',-70,32,70,38);bx('SA',-51,-46,-45,62,'var(--line)');bx('SB',-3,-46,3,46,'var(--line)');bx('SC',45,-46,51,62,'var(--line)');
+bx('G1',-62,19,-34,29);bx('G1',-56,11,-40,19);bx('G2',-38,20,38,28);bx('G2',-14,5,14,20);bx('G3',10,6,86,14);bx('G3',38,-25,58,6);bx('G3',31,-28,65,-25);bx('RW',28,42,68,50);bx('CR',-57,45,14,55);bx('KN',-1,56,15,84);
+[[-48,-41.5],[0,-41.5],[48,-41.5],[0,41.5]].forEach(([x,z])=>bx('CL',x-7,z-3,x+7,z+3));
+A.dimV(Z(-32),Z(32),ox-82,ox-70,'64').dimV(Z(6),Z(14),ox+98,ox+86).dimV(Z(20),Z(28),ox-92,ox-38,'8').balloon(ox-60,Z(35),ox-88,Z(58),'PF').balloon(ox+60,Z(46),ox+88,Z(56),'RW').balloon(ox-30,Z(50),ox-50,Z(76),'CR').balloon(ox+7,Z(76),ox+34,Z(80),'KN').balloon(ox+50,Z(-42),ox+74,Z(-56),'CL').balloon(ox+48,Z(-12),ox+88,Z(-14),'G3').text(ox,Z(98),'위에서 본 단면 (아래쪽이 앞)',{w:700});
+$('asm').innerHTML=A.svg('기어 감속 윈치 조립도');
+const pick=mechPick(PARTS,'G2');
+mechView($('v3'),{parts:PARTS,steps:STEPS,build:winchBuild,pick,rate:2});mechFigures('gear-winch',PARTS,STEPS,winchBuild);
+// ── 첫 화면 ──
+const K=2.1,gx=[200,200+48*K,200+96*K],gy=170,ink='#17160f',g9=9.81;
+const hero=()=>{const t=+$('turn').value,kg=+$('kg').value,a=t*TAU,b=meshAngle(12,36,0,a),c=meshAngle(12,36,0,b),d=r=>r*180/Math.PI,h=t/D.ratio*TAU*D.re,F=kg*g9*D.re/(D.crank*D.ratio*D.eff);
+ const y=390-h*1.55,g=(x,z,r,f)=>`<g transform="translate(${x} ${gy}) rotate(${-d(r)})"><path d="${gearPath(D.m,z,K)}" fill="${f}"/>${z>20?[0,1,2,3,4,5].map(i=>`<circle cx="${Math.cos(i*Math.PI/3)*52}" cy="${Math.sin(i*Math.PI/3)*52}" r="11" fill="#e3c794"/>`).join(''):''}</g>`;
+ const kx=gx[0]+Math.cos(a)*D.crank*K,ky=gy-Math.sin(a)*D.crank*K;
+ $('hs').innerHTML=`<path d="M30 392h360v22H30z" fill="#8c6a42"/><rect x="${gx[1]-70*K}" y="64" width="${140*K}" height="330" rx="12" fill="#e3c794"/>`+g(gx[2],36,c,'#1f7a86')+g(gx[1],36,b,'#c98a2d')+g(gx[1],12,b,'#8a5a12')+g(gx[0],12,a,'#1f7a86')
+ +`<circle cx="${gx[2]}" cy="${gy}" r="21" fill="#155963"/><path d="M${gx[2]+D.re*K} ${gy}V${y-46}" stroke="${ink}" stroke-width="4"/><rect x="${gx[2]+D.re*K-30}" y="${y-46}" width="60" height="${30+kg*6}" rx="6" fill="${ink}"/><text x="${gx[2]+D.re*K}" y="${y-22+kg*3}" text-anchor="middle" font-size="20" font-weight="700" fill="#ffd21f">${kg}kg</text>`
+ +`<path d="M${gx[0]} ${gy}L${kx} ${ky}" stroke="#c8201c" stroke-width="20" stroke-linecap="round"/><circle cx="${kx}" cy="${ky}" r="17" fill="${ink}"/>`+gx.map(x=>`<circle cx="${x}" cy="${gy}" r="7" fill="#c3c6c8"/>`).join('')
+ +`<text x="590" y="90" text-anchor="middle" font-size="19" font-weight="700" fill="var(--onsign)">손의 힘</text><text x="590" y="126" text-anchor="middle" font-size="32" font-weight="700" fill="var(--onsign)">${F.toFixed(1)}N</text><text x="590" y="178" text-anchor="middle" font-size="19" font-weight="700" fill="var(--onsign)">짐의 무게</text><text x="590" y="214" text-anchor="middle" font-size="32" font-weight="700" fill="var(--onsign)">${(kg*g9).toFixed(0)}N</text>`;
+ $('tn').textContent=t.toFixed(1)+'바퀴';$('kn').textContent=kg+'kg';$('say').textContent=`크랭크가 ${t.toFixed(1)}바퀴 도는 동안 드럼은 ${(t/9).toFixed(2)}바퀴 돌아 짐이 ${h.toFixed(0)}mm 올라갑니다. 손잡이에는 약 ${F.toFixed(1)}N, 물 ${Math.round(F/g9*1000)}mL의 무게와 비슷한 힘이 필요합니다.`};
+$('turn').oninput=$('kg').oninput=hero;hero();
+const calc=()=>{const v=i=>Math.max(1e-6,+$(i).value||0),F=v('cL')*g9*D.re/(v('cR')*v('cI')*v('cE')/100),h=TAU*D.re/v('cI');$('cF').textContent=`손의 힘 ${F.toFixed(2)}N`;$('cS').textContent=`크랭크 한 바퀴에 ${h.toFixed(1)}mm 올라가고, 1m를 올리려면 ${Math.ceil(1000/h)}바퀴를 돌려야 합니다. 힘이 줄어든 만큼 손이 움직이는 거리가 늘어납니다.`};
+['cL','cR','cI','cE'].forEach(i=>$(i).oninput=calc);calc();
+}</script><script src="../assets/blueprints.js"></script><script src="../assets/nav.js"></script></body></html>

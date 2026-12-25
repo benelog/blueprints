@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>오토마타 만들기</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="손잡이를 돌리면 새가 날갯짓하는 움직이는 인형. 편심 캠이 회전을 왕복 운동으로 바꿉니다.">
+<link rel="canonical" href="https://benelog.github.io/maker-blueprints/automata/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="전자·기계 공작 설계도">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="오토마타 만들기">
+<meta property="og:description" content="손잡이를 돌리면 새가 날갯짓하는 움직이는 인형. 편심 캠이 회전을 왕복 운동으로 바꿉니다.">
+<meta property="og:url" content="https://benelog.github.io/maker-blueprints/automata/">
+<meta property="og:image" content="https://benelog.github.io/maker-blueprints/automata/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="오토마타 그림">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="sitebar"><a class="home" href="../index.html"><span>전자·기계 </span>공작<span> 설계도</span></a><nav aria-label="사이트"><a data-menu href="../index.html#blueprints">설계도</a><a data-menu="basics" href="../basics/index.html">공통 기초</a><a href="../design/index.html">설계 방법</a></nav></header>
+<div class="band sign top"><div class="in">
+<div class="hero"><div><h1>오토마타 만들기</h1>
+<p>손잡이를 돌리면 새가 날갯짓하고 몸통이 오르내리는 상자형 인형입니다. 캠 두 개가 축의 회전을 막대의 왕복 운동으로 바꿉니다. 손잡이를 돌리고 캠의 모양을 바꿔 보세요.</p>
+<div class="ctl"><label for="th">손잡이 각도<input type="range" id="th" min="0" max="360" step="1" value="40"></label><output id="tn" for="th"></output></div>
+<div class="ctl"><label for="ec">날개 캠의 편심량<input type="range" id="ec" min="4" max="11" step=".5" value="10"></label><output id="en" for="ec"></output></div>
+<div class="ctl"><label for="ph">몸통 캠의 위상차<input type="range" id="ph" min="0" max="360" step="15" value="180"></label><output id="pn" for="ph"></output></div>
+<div class="ctl"><label for="ov" style="flex:0 1 auto">몸통 캠 <select id="ov"><option value="">편심 원</option><option value="1">타원</option></select></label><button id="run" aria-pressed="false">자동 회전</button></div>
+<p id="say" class="note" style="color:inherit;margin-top:12px"></p></div>
+<svg id="hs" viewBox="0 0 700 520" role="img" aria-label="캠과 막대로 움직이는 새, 손잡이 각도에 따른 변위선도"></svg></div>
+</div></div>
+<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#before">시작 전 확인</a><a href="#drawing">부품 도면</a><a href="#assembly">조립도</a><a href="#view">3D 모습</a><a href="#parts">부품</a><a href="#build">조립</a><a href="#fix">문제 해결</a><a href="#why">원리</a><a class="out" href="game.html">3D 조립 게임</a></div></nav>
+<main id="main" tabindex="-1">
+<section class="band" id="before"><div class="in"><h2>재료와 자르는 도구를 먼저 정하세요</h2>
+<div class="two"><div><p>모든 판은 <strong>두께 3mm</strong>로 설계했습니다. 3mm 합판은 실톱이나 레이저 커터로, 3mm 골판지(B골)는 칼로 자릅니다. 두께가 다르면 막대가 지나가는 홈의 폭 3.6mm를 재료의 두께보다 0.6mm 크게 바꾸세요.</p><p>골판지로 만들 때는 축 구멍 둘레와 캠의 옆면에 두꺼운 종이를 덧붙입니다. 골이 눌리면 캠의 반지름이 줄어 막대가 헐거워집니다.</p></div>
+<div><p>칼은 여러 번 나누어 긋고, 자르는 방향의 앞쪽에 손을 두지 마세요. 드릴로 작은 판에 구멍을 뚫을 때는 판을 클램프로 고정하고 보안경을 씁니다. 톱밥을 마시지 않도록 마스크를 쓰세요.</p><p>날개와 상자의 윗면 사이, 캠과 막대 사이에 손가락이 끼일 수 있습니다. 철사 링크의 끝은 둥글게 접어 마감합니다. 무게추와 너트는 어린아이가 삼킬 수 있으니 떨어지지 않게 고정하세요.</p></div></div>
+<div class="facts"><div><b>20mm</b>날개 막대의 행정</div><div><b>−22~51°</b>날개의 각도 범위</div><div><b>160×144×80</b>상자의 크기 (mm)</div><div><b>약 260mm</b>새를 포함한 높이</div></div>
+<p class="note" style="margin-top:20px">부품의 간섭, 날개 각도, 하중은 한 바퀴를 0.5° 간격으로 나누어 계산으로 검토했습니다. 실물을 제작해 시험하지는 않았습니다. 처음에는 골판지로 만들어 움직임을 확인한 뒤 합판을 자르세요.</p></div></section>
+
+<section class="band panel" id="drawing"><div class="in"><h2>1:1로 인쇄하는 부품 도면</h2>
+<p>단위는 mm입니다. 모든 판재 도면은 A4 용지에 실제 크기로 인쇄할 수 있습니다. 인쇄 설정의 배율을 100%로 두고, 종이 아래의 50mm 기준선을 자로 확인한 뒤 풀로 붙여 자르세요. 파란 선은 치수, 빨간 일점쇄선은 중심선입니다.</p>
+<div id="sheets"></div></div></section>
+
+<section class="band" id="assembly"><div class="in"><h2>조립도</h2>
+<p>왼쪽은 앞판과 몸통 앞판을 뺀 정면, 오른쪽은 가운데를 자른 옆면입니다. 기호를 누르면 부품의 역할이 나옵니다. 날개 막대는 뒤쪽 홈, 몸통 막대는 앞쪽 홈을 지나고 두 홈의 간격은 10mm입니다. 홈의 폭이 달라 두 막대를 바꿔 끼울 수 없습니다.</p>
+<div class="asm scroll" id="asm" tabindex="0"></div><div class="pickbox" aria-live="polite"></div></div></section>
+
+<section class="band panel" id="view"><div class="in"><h2>3D로 보는 조립과 작동</h2>
+<p>끌어서 돌려 보고, 분해 정도와 조립 단계를 바꿔 부품이 놓이는 자리를 확인하세요. 작동 시작을 누르면 두 캠의 위상차와 날개의 움직임을 함께 볼 수 있습니다.</p>
+<div class="v3" id="v3" role="img" aria-label="오토마타의 3D 그림"></div>
+<div class="pickbox" aria-live="polite"></div></div></section>
+
+<section class="band" id="parts"><div class="in"><h2>부품 목록과 역할</h2>
+<p>준비한 부품에 표시하면 이 브라우저에 저장됩니다. 판재는 A4 크기의 3mm 합판 다섯 장이면 여유가 있습니다.</p>
+<div class="ctl"><button id="copy">구매 목록 복사</button><span id="cnt"></span></div><div id="plist"></div>
+<h3 style="margin-top:32px">필요한 공구와 소모품</h3><p>실톱이나 칼, 드릴과 1.2mm·1.5mm·3.2mm·8mm·8.5mm 날, 납작 줄, 120번과 240번 사포, 직각자, 펜치, 드라이버, 목공 접착제, 양면테이프, 양초를 준비합니다. 축에 붙이는 캠과 크랭크의 구멍은 8mm, 축이 도는 판의 구멍은 8.5mm로 뚫습니다.</p></div></section>
+
+<section class="band panel" id="build"><div class="in"><h2>막대의 마찰을 확인하며 조립합니다</h2>
+<p>접착하기 전에 매번 부품을 끼워 움직여 봅니다. 접착제가 굳은 뒤에는 정렬을 바꿀 수 없습니다.</p>
+<p><a class="cta" href="game.html">3D 게임으로 먼저 조립해 보기</a></p>
+<ol class="steps">
+<li><div><h3>상자 뼈대 조립</h3><ul><li>앞판과 뒤판을 겹쳐 축 구멍을 8.5mm로 함께 뚫습니다.</li><li>안내판과 위판을 겹쳐 홈 두 개를 함께 파고, 홈의 안쪽을 사포로 다듬습니다.</li><li>뒤판에 각재 여섯 개, 옆판, 안내판, 위판을 순서대로 붙입니다. 바닥과 앞은 열어 둡니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 폭 12mm와 18mm인 3mm 합판 조각을 위판과 안내판의 홈에 한꺼번에 끼웁니다. 자체 무게로 떨어져야 합니다.</p></div><figure data-mstep="0"></figure></li>
+<li><div><h3>종동절 끼우기</h3><ul><li>날개 막대와 몸통 막대의 옆면을 사포로 다듬고 양초를 바릅니다.</li><li>상자의 아래에서 날개 막대를 뒤쪽 홈에, 몸통 막대를 앞쪽 홈에 끼웁니다.</li><li>두 막대가 빠지지 않게 위쪽을 테이프로 잠시 고정합니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 상자를 바로 세우고 테이프를 떼면 두 막대가 걸리지 않고 내려와야 합니다.</p></div><figure data-mstep="1"></figure></li>
+<li><div><h3>축과 캠 조립</h3><ul><li>캠은 원판 두 장을 겹쳐 붙이고 옆면을 매끈하게 다듬습니다. 축 구멍에서 원의 중심으로 향하는 선을 연필로 표시합니다.</li><li>축의 뒤쪽 끝에서 38mm 떨어진 곳에 날개 캠의 뒷면, 48mm 떨어진 곳에 몸통 캠의 뒷면을 맞춥니다.</li><li>두 표시선이 서로 반대쪽을 향하게 하고 접착합니다. 굳은 뒤 축을 앞에서 끼웁니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 날개 캠이 네모난 틀 안에서 돌고, 틀의 위아래 틈을 합쳐 0.5mm쯤 남아야 합니다. 틈이 없으면 캠의 옆면을 더 다듬습니다.</p></div><figure data-mstep="2"></figure></li>
+<li><div><h3>상자 닫기와 손잡이 조립</h3><ul><li>바닥판을 붙이고 앞판을 나사못 네 개로 고정합니다.</li><li>축의 앞뒤에 멈춤 원판을 끼웁니다. 종이 한 장을 판과의 사이에 넣고 접착한 뒤 뺍니다.</li><li>크랭크와 손잡이를 축에 접착합니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 손잡이를 천천히 열 바퀴 돌립니다. 날개 막대는 20mm, 몸통 막대는 8mm를 오르내려야 합니다.</p></div><figure data-mstep="3"></figure></li>
+<li><div><h3>새와 링크 조립</h3><ul><li>가로대를 날개 막대의 끝에 직각으로 붙입니다. 구멍의 높이는 위판의 윗면에서 평균 19mm입니다.</li><li>몸통 막대의 끝 양면에 0.3mm 종이를 붙이고 몸통 뒤판을 붙입니다. 무게추는 뒤판의 뒷면에 붙입니다.</li><li>날개를 놓고 몸통 앞판을 붙인 뒤 M3 볼트를 끼웁니다. 너트는 날개가 저절로 떨어질 만큼만 조입니다.</li><li>철사를 구멍 사이 49mm로 굽혀 가로대와 날개에 겁니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 손잡이를 돌려 날개가 위쪽 약 51°, 아래쪽 약 22°까지 움직이는지 봅니다. 좌우의 높이가 다르면 철사의 길이를 다시 맞춥니다.</p></div><figure data-mstep="4"></figure></li>
+</ol></div></section>
+
+<section class="band" id="fix"><div class="in"><h2>작동이 이상할 때</h2>
+<table class="stack"><thead><tr><th>증상</th><th>원인</th><th>해결</th></tr></thead><tbody>
+<tr><td>특정 각도에서만 막대가 멈춤</td><td>안내 홈의 어긋남, 막대 옆면의 마찰</td><td>막대를 빼서 홈의 옆면을 0.2mm쯤 넓히고 양초를 바릅니다. 두 홈의 위치가 다르면 안내판을 다시 붙입니다.</td></tr>
+<tr><td>손잡이만 돌고 캠이 돌지 않음</td><td>캠과 축의 접착 불량</td><td>축에 남은 양초를 닦고 다시 접착합니다. 캠과 축에 1.5mm 구멍을 뚫어 이쑤시개를 박으면 더 단단합니다.</td></tr>
+<tr><td>몸통이 떴다가 떨어짐</td><td>무게추 부족, 홈의 마찰</td><td>와셔를 한 개 더 붙이고 몸통 막대가 자체 무게로 내려오는지 확인합니다.</td></tr>
+<tr><td>날개의 각도가 좌우로 다름</td><td>링크의 길이 차이, 기울어진 가로대</td><td>두 철사를 겹쳐 길이를 비교하고 가로대의 수평을 맞춥니다.</td></tr>
+<tr><td>날개가 뻑뻑함</td><td>몸통의 두 판 사이가 좁음, 과하게 조인 볼트</td><td>너트를 반 바퀴 풉니다. 계속 뻑뻑하면 종이 심을 한 겹 더 넣습니다.</td></tr>
+<tr><td>막대가 덜컥거림</td><td>캠과 틀의 틈이 큼</td><td>틀의 안쪽 윗면에 종이를 붙여 틈을 0.5mm로 줄입니다.</td></tr>
+</tbody></table></div></section>
+
+<section class="band panel" id="why"><div class="in"><h2>회전을 왕복 운동과 날갯짓으로 바꾸는 기구</h2>
+<div class="two"><div><h3>캠과 종동절의 변위선도</h3><p>캠은 회전하면서 다른 부품을 미는 판이고, 캠에 닿아 움직이는 부품을 종동절이라고 합니다. 축의 각도를 가로축, 종동절의 위치를 세로축에 그린 그래프가 변위선도입니다. 원판의 중심을 e만큼 벗어난 곳에 축을 끼우고 평평한 종동절을 얹으면 변위는 e × sin θ가 됩니다. 전체 행정은 2e입니다.</p></div>
+<div><h3>두 캠의 위상차</h3><p>위상차는 두 캠의 표시선 사이의 각도입니다. 날개는 날개 막대와 몸통 막대의 높이 차이로 움직입니다. 위상차가 180°이면 두 편심량이 더해져 상대 변위가 28mm, 0°이면 빼져서 12mm가 됩니다. 이 설계는 180°를 써서 날개가 내려갈 때 몸통이 올라가게 했습니다.</p></div></div>
+<h3 style="margin-top:32px">압력각과 접촉점의 이동</h3>
+<div class="lab"><svg id="ps" viewBox="0 0 640 360" role="img" aria-label="뾰족한 종동절의 압력각과 평면 종동절의 접촉점"></svg><div><label for="pt">캠의 각도<input type="range" id="pt" min="0" max="360" step="1" value="20"></label><p class="big" id="pf" aria-live="polite"></p><p>캠은 접촉면에 수직인 방향으로 힘을 전달합니다. 이 방향과 종동절이 움직이는 방향 사이의 각도가 압력각입니다. 압력각이 크면 막대를 옆으로 미는 힘이 커집니다. 왕복하는 종동절은 보통 압력각을 30° 이하로 설계합니다.</p><p>평면 종동절의 압력각은 항상 0°입니다. 대신 접촉점이 좌우로 최대 e만큼 움직여 막대를 기울이는 토크가 생깁니다.</p></div></div>
+<h3 style="margin-top:28px">캠의 치수와 끼임 조건 계산</h3>
+<div class="lab"><div class="calc"><label for="cR">캠 반지름 (mm)<input type="number" id="cR" min="5" value="22"></label><label for="cE">편심량 (mm)<input type="number" id="cE" min="1" step=".5" value="10"></label><label for="cL">안내 간격 (mm)<input type="number" id="cL" min="5" value="37"></label><label for="cM">마찰 계수<input type="number" id="cM" min="0" max="1" step=".05" value="0.3"></label></div><div><p class="big" id="cF" aria-live="polite"></p><p id="cS"></p><p class="note">전달 비율 = 1 − μ × {2(e + μh) ÷ L + μ}. L은 안내판과 위판의 간격, h는 접촉점에서 안내판까지의 거리 23.5mm입니다. 0 이하이면 마찰만으로 막대가 멈춥니다.</p></div></div>
+<h3 style="margin-top:28px">날개의 지레비 계산</h3>
+<div class="lab"><div class="calc"><label for="wD">막대의 상대 변위 (mm)<input type="number" id="wD" min="1" value="28"></label><label for="wR">링크 구멍의 거리 (mm)<input type="number" id="wR" min="5" value="24"></label><label for="wT">날개 끝의 거리 (mm)<input type="number" id="wT" min="10" value="95"></label></div><div><p class="big" id="wF" aria-live="polite"></p><p id="wS"></p><p class="note">링크가 거의 수직으로 움직이고 날개가 수평을 중심으로 대칭으로 움직인다고 가정한 값입니다. 실제 설계는 링크를 5mm 길게 잡아 위쪽 각도를 더 크게 했습니다.</p></div></div>
+<div class="two" style="margin-top:32px"><div><h3>크랭크와 링크</h3><p>손잡이는 반지름 30mm의 크랭크입니다. 손의 힘과 반지름을 곱한 값이 축의 토크가 됩니다. 새와 막대의 무게를 들어 올리는 데 필요한 최대 토크는 1.3N·mm로 작아서, 손에 느껴지는 힘은 대부분 홈과 축의 마찰입니다. 철사 링크는 양 끝이 회전하는 막대로, 직선 운동을 하는 가로대와 원호를 그리는 날개의 구멍을 이어 줍니다.</p></div>
+<div><h3>무게추가 필요한 까닭</h3><p>링크는 날개의 회전 중심에서 24mm인 곳을 밀고, 날개의 무게 중심은 46mm에 있습니다. 그래서 링크의 힘은 날개 무게의 1.9배가 되고, 차이인 0.9배는 볼트를 통해 몸통을 들어 올립니다. 날개 두 개의 반력은 약 8g의 무게에 해당합니다. 와셔 23g을 더하면 몸통 캠에 약 30g의 하중이 남아 몸통이 뜨지 않습니다.</p></div>
+<div><h3>틀형 종동절</h3><p>날개 막대의 틀은 캠의 위와 아래에 모두 닿습니다. 캠의 지름이 44mm로 일정하므로 틀의 안쪽 높이를 44.5mm로 만들면 어느 각도에서도 틈이 0.5mm로 유지됩니다. 막대가 내려올 때도 캠이 밀어 주므로 날개의 관성이나 마찰에 영향을 덜 받습니다.</p></div>
+<div><h3>질량을 계산한 조건</h3><p>합판의 밀도를 600kg/m³로 가정했습니다. 날개는 한 개에 4.5g, 몸통 판은 한 장에 4.9g, 몸통 막대는 3.3g입니다. 자작나무 합판은 이보다 10~15% 무겁지만 날개와 몸통이 함께 무거워지므로 결론은 같습니다.</p></div></div>
+<h3 style="margin-top:40px">참고 자료</h3><ul><li><a href="https://en.wikipedia.org/wiki/Cam_(mechanism)">Wikipedia, Cam (mechanism)</a>: 캠의 종류와 변위선도</li><li><a href="https://en.wikipedia.org/wiki/Cam_follower">Wikipedia, Cam follower</a>: 종동절의 종류</li><li><a href="../mechanics/index.html#linkage">기계 기초의 캠과 링크</a>, <a href="../mechanics/index.html#friction">마찰과 효율</a></li></ul></div></section>
+</main>
+<footer class="band sign"><div class="in"><p style="margin:0"><a href="../index.html">다른 설계도 보기</a></p></div></footer>
+<script src="../assets/vendor/three.min.js"></script><script src="../assets/vendor/OrbitControls.js"></script>
+<script src="../assets/diagram.js"></script><script src="../assets/viewer3d.js"></script><script src="../assets/mech3d.js"></script><script src="../assets/mechdraw.js"></script>
+<script src="data.js"></script><script src="model.js"></script>
+<script>{
+drawParts(PARTS,'automata-parts','목공 접착제, 양면테이프, 양초');
+const B=D.box,up=(P,x=0,y=0)=>P.map(([a,b])=>[x+a,y-b]),deg=180/Math.PI,F='var(--panel)';
+// ── 부품 도면 ──
+const fp=sheet({w:194,h:182,x:-94,y:-150,k:4});
+fp.rect(-80,-B.h,B.w,B.h);SHAPE.win.forEach(p=>fp.poly(up(p)));fp.circle(0,-60,D.shaft.hole/2).cross(0,-60,19);[-73,73].forEach(x=>[7,137].forEach(y=>fp.circle(x,-y,1.5).cross(x,-y,4)));
+fp.dimH(-80,80,24,0).dimH(-60,60,14,0).dimV(-60,0,88,16).dimV(-B.h,0,-88,-80).dimV(-132,-67,-68,-60).dimV(-53,-12,-68,-60).dimV(-67,-53,48,40,'14').dia(0,-60,4.25,28,-88,'Ø8.5').leader(14*Math.cos(.8),-60-14*Math.sin(.8),30,-78,'R14').leader(73,-137,50,-126,'4-Ø3').dimH(73,80,-124,-137);
+const tp=sheet({w:194,h:112,x:-94,y:-50,k:4});tp.rect(-80,-37,160,74);tp.hidden(-77,-37,-77,37).hidden(77,-37,77,37);tp.rect(-9.3,-6.8,18.6,3.6).rect(-6.3,3.2,12.6,3.6);tp.center(-86,0,86,0).center(0,-43,0,43).dimH(-80,80,54,37).dimH(-77,77,44,37,'안내판 154').dimV(-37,37,-87,-80).dimH(-9.3,9.3,-20,-7).dimH(-6.3,6.3,22,7).dimV(-5,5,30,10,'10').dimV(3.2,6.8,-26,-7,'3.6').text(50,-26,'뒤쪽').text(50,30,'앞쪽');
+const sd=sheet({w:102,h:166,x:-14,y:-6,k:4});sd.rect(0,0,74,138).dimH(0,74,149,138).dimV(0,138,85,74);
+const yk=sheet({w:128,h:166,x:-64,y:-120,k:4});yk.poly(up(SHAPE.yoke)).poly(up(SHAPE.yokeIn)).center(-50,0,50,0).center(0,-112,0,36).dimH(-43,43,42,30).dimH(-35,35,14,0).dimV(-22.25,22.25,-22,-35,'44.5').dimV(-30.25,30.25,55,43,'60.5').dimV(-108,-30.25,22,6).dimH(-9,9,-113,-108);
+const br=sheet({w:78,h:172,x:-34,y:-150,k:4});br.poly(up(SHAPE.rod)).center(0,-147,0,5).dimH(-15,15,12,0).dimV(-143,0,28,15).dimV(-8,0,-22,-15).dimH(-6,6,-70,-70).hidden(-6,-109,6,-109).text(-14,-124,'종이 심',{an:'end'}).text(-14,-119,'34',{an:'end'});
+const cm=sheet({w:190,h:76,x:-34,y:-34,k:4});cm.circle(10,0,22).circle(0,0,4).center(-18,0,38,0).center(10,-27,10,27).center(0,-9,0,31).dimH(0,10,29,22).dia(10,0,22,-16,-28,'Ø44').leader(-2.8,2.8,-20,24,'Ø8').line(4,0,32,0);
+cm.circle(74,0,18).circle(70,0,4).center(50,0,98,0).center(74,-23,74,23).center(70,-9,70,31).dimH(70,74,29,18).dia(74,0,18,52,-28,'Ø36').line(74,0,92,0);
+cm.poly(up(SHAPE.oval,128,0)).circle(128,0,4).center(102,0,154,0).center(128,-19,128,19).dimH(106,150,29,0).dimV(-14,14,155,128,'28').text(10,40,'날개 캠').text(74,40,'몸통 캠 (편심 원)').text(128,40,'몸통 캠 (타원)');
+const cr=sheet({w:192,h:60,x:-18,y:-24,k:4});cr.poly(up(SHAPE.crank)).circle(0,0,4).circle(30,0,4).cross(0,0,12).cross(30,0,12).dimH(0,30,18,9).dimV(-9,9,-14,0).dia(0,0,4,12,-17,'2-Ø8').text(15,32,'크랭크');
+cr.circle(62,0,12).circle(62,0,4).cross(62,0,15).dia(62,0,12,46,-17,'Ø24').leader(62+4*Math.cos(.9),-4*Math.sin(.9),76,-17,'Ø8').text(62,32,'멈춤 원판');
+cr.rect(90,-5,78,10).circle(95,0,.8).circle(163,0,.8).center(129,-9,129,9).dimH(95,163,16,1).dimH(90,168,-14,-5).dimV(-5,5,116,116,'10').leader(163,0,152,24,'2-Ø1.6').text(129,32,'가로대');
+const bd=sheet({w:92,h:104,x:-46,y:-62,k:5});bd.poly(up(SHAPE.body)).circle(-14,0,1.6).circle(14,0,1.6).cross(-14,0,5).cross(14,0,5).hidden(-6,22,-6,-14).hidden(6,22,6,-14).hidden(-6,-14,6,-14).dimH(-14,14,32,2).dimV(-50,0,36,24).dimV(0,22,36,16).dimH(-22.5,22.5,-56,-50).leader(-14,0,-30,12,'2-Ø3.2');
+const wg=sheet({w:128,h:62,x:-16,y:-28,k:5});wg.poly(up(SHAPE.wing)).circle(0,0,1.6).circle(24,0,.8).cross(0,0,9).cross(24,0,6).dimH(0,24,25,1).dimH(24,95,25,3,'71').leader(0,0,-4,-16,'Ø3.2').leader(24,0,30,-21,'Ø1.6');
+const lk=sheet({w:128,h:62,x:-12,y:-10,k:5});lk.line(0,8,0,0).line(0,0,49,0).line(49,0,49,-8).dimH(0,49,18,8).dimV(0,8,-6,0).dimV(-8,0,57,49).text(24,28,'링크: 철사 Ø1.2').rect(72,-6,34,8).hidden(72,0,72,0).dimV(-6,2,68,72).text(89,12,'각재: 단면 8×8').text(89,18,'길이 74');
+drawSheets($('sheets'),[{ref:'FP',name:'앞판과 뒤판',mat:'합판 3mm, 각 1개',q:1,s:fp,print:1,wide:1,note:'두 장을 겹쳐 축 구멍을 뚫습니다. 뒤판은 창과 나사 구멍을 뚫지 않습니다.'},{ref:'TP',name:'위판, 안내판, 바닥판',mat:'합판 3mm, 각 1개',q:1,s:tp,print:1,wide:1,note:'안내판은 검은 파선에서 잘라 폭을 154mm로 만듭니다. 바닥판은 위판과 크기가 같고 홈이 없습니다.'},{ref:'YK',name:'날개 막대',mat:'합판 3mm',q:1,s:yk,print:1,note:'원점은 캠 축의 평균 위치입니다. 안쪽 높이 44.5mm가 캠의 지름보다 0.5mm 큽니다.'},{ref:'BR',name:'몸통 막대',mat:'합판 3mm',q:1,s:br,print:1,note:'위쪽 34mm의 양면에 0.3mm 종이를 붙입니다.'},{ref:'CW',name:'캠',mat:'합판 3mm 두 장 겹침',q:1,s:cm,print:1,wide:1,note:'각각 두 장을 잘라 두께 6mm로 만듭니다. 중심으로 향하는 가로선이 위상을 맞추는 표시선입니다.'},{ref:'WR',name:'날개',mat:'합판 3mm',q:2,s:wg,print:1,note:'한 장은 뒤집어 왼쪽 날개로 씁니다.'},{ref:'BF',name:'몸통 앞판과 뒤판',mat:'합판 3mm',q:2,s:bd,print:1,note:'파선은 몸통 막대가 붙는 자리입니다.'},{ref:'CR',name:'크랭크, 멈춤 원판, 가로대',mat:'합판 3mm',q:1,s:cr,print:1,wide:1,note:'크랭크는 두 장을 겹쳐 6mm로, 멈춤 원판은 두 개를 만듭니다.'},{ref:'SD',name:'옆판',mat:'합판 3mm',q:2,s:sd,print:1},{ref:'LK',name:'링크와 모서리 각재',mat:'철사, 나무',q:1,s:lk,print:1,note:'철사의 양 끝은 서로 반대 방향으로 직각을 이룹니다. 각재는 여섯 개를 자릅니다.'}]);
+// ── 조립도 ──
+const A=sheet({w:404,h:300,x:-132,y:-274,k:3.2}),th0=.5,K0=automataKin(th0),rotP=(P,t)=>P.map(([x,y])=>[x*Math.cos(t)-y*Math.sin(t),x*Math.sin(t)+y*Math.cos(t)]),disc=(e,r,t)=>[e*Math.cos(t),-60-e*Math.sin(t),r];
+A.part('BK',s=>s.rect(-80,-144,160,144,0,F));A.part('SD',s=>s.rect(-80,-141,3,138).rect(77,-141,3,138));A.part('BM',s=>s.rect(-80,-3,160,3));A.part('SQ',s=>[7,100,137].forEach(y=>[-73,73].forEach(x=>s.rect(x-4,-y-4,8,8))));
+A.part('YK',s=>s.poly(up(SHAPE.yoke,0,-60-K0.sw),true,'var(--board)').poly(up(SHAPE.yokeIn,0,-60-K0.sw),true,F)).part('CW',s=>s.circle(...disc(10,22,th0),'var(--board)')).part('CB',s=>s.circle(...disc(-4,18,th0),F)).part('BR',s=>s.poly(up(SHAPE.rod,0,-78-K0.sb),true,'var(--board)')).part('SH',s=>s.circle(0,-60,4,'var(--line)'));
+A.part('GS',s=>s.rect(-77,-107,154,3,0,F)).part('TP',s=>s.rect(-80,-144,160,3,0,F)).part('XB',s=>s.rect(-39,-K0.cy-5,78,10,0,F)).part('BB',s=>s.poly(up(SHAPE.body,0,-K0.hy),true,F));
+[1,-1].forEach(m=>{A.part(m>0?'WR':'WL',s=>s.poly(rotP(SHAPE.wing,K0.al).map(([x,y])=>[m*(14+x),-K0.hy-y]),true,'var(--board)'));A.part('LK',s=>s.line(m*34,-K0.cy,m*K0.hole[0],-K0.hole[1]));A.part('HB',s=>s.circle(m*14,-K0.hy,2.7,'var(--line)'))});
+A.cross(0,-60,30).dimV(-60,0,96,60).dimV(-104,0,110,77).dimV(-144,0,-98,-80).dimH(-80,80,12,0);
+A.balloon(-66,-24,-116,-20,'BK').balloon(-79,-118,-116,-118,'SD').balloon(-73,-100,-116,-90,'SQ').balloon(-40,-72,-116,-62,'YK').balloon(22,-46,60,-28,'CW').balloon(-12,-52,-52,-34,'CB').balloon(3,-96,40,-122,'BR').balloon(-60,-106,-56,-126,'GS').balloon(60,-143,112,-156,'TP').balloon(-30,-K0.cy,-64,-170,'XB').balloon(0,-K0.hy-30,0,-264,'BB').balloon(80,-K0.hy-46,112,-232,'WR').balloon(-80,-K0.hy-46,-116,-232,'WL').balloon(34.5,-K0.cy-20,72,-186,'LK').balloon(14,-K0.hy,48,-264,'HB').text(0,22,'정면 (앞판, 몸통 앞판 생략)',{w:700});
+// 옆면: 가로는 z(오른쪽이 앞), 세로는 y. 손잡이 각도 90°
+const ox=196,k9=automataKin(Math.PI/2),bz=(ref,z0,y0,z1,y1,f='var(--board)')=>A.part(ref,s=>s.rect(ox+z0,-y1,z1-z0,y1-y0,0,f));
+bz('BK',-40,0,-37,144);bz('FP',37,0,40,53);bz('FP',37,67,40,144);A.hidden(ox+37,-53,ox+40,-53);bz('BM',-37,0,37,3);bz('TP',-37,141,-6.8,144);bz('TP',-3.2,141,3.2,144);bz('TP',6.8,141,37,144);bz('GS',-37,104,-6.8,107);bz('GS',-3.2,104,3.2,107);bz('GS',6.8,104,37,107);
+const yk0=60+k9.sw;bz('YK',-6.5,yk0+22.25,-3.5,k9.cy+5,F);bz('YK',-6.5,yk0-30.25,-3.5,yk0-22.25,F);bz('CW',-8,60+10-22,-2,60+10+22,F);bz('CB',2,60-4-18,8,60-4+18,F);bz('BR',3.5,78+k9.sb,6.5,k9.hy+14,F);
+bz('SH',-46,56,50,64,'var(--line)');bz('WS',-43.3,48,-40.3,72);bz('WS',40.3,48,43.3,72);bz('CR',43.5,51,49.5,99);bz('HN',43.5,86,81.5,94,'var(--line)');
+bz('XB',-3.5,k9.cy-5,-.5,k9.cy+5,F);bz('BB',.2,k9.hy-22,3.2,k9.hy+42,F);bz('BF',6.8,k9.hy-22,9.8,k9.hy+42,F);bz('WT',-5.8,k9.hy+1,.2,k9.hy+31,'var(--line)');
+A.center(ox-52,-60,ox+90,-60).dimH(ox-40,ox+40,12,0).dimH(ox-5,ox+5,-124,-112,'10').dimV(-90,-60,ox+70,ox+50,'30');
+A.balloon(ox+38.5,-24,ox+66,-20,'FP').balloon(ox-20,-1.5,ox-20,-22,'BM').balloon(ox+42,-50,ox+66,-40,'WS').balloon(ox-46,-60,ox-58,-84,'SH').balloon(ox+46.5,-96,ox+58,-120,'CR').balloon(ox+76,-90,ox+66,-140,'HN').balloon(ox-3,-k9.hy-16,ox-34,-k9.hy-22,'WT').balloon(ox+8.3,-k9.hy-10,ox+38,-k9.hy-20,'BF').balloon(ox-6,-46,ox-24,-44,'CW').balloon(ox+7,-42,ox+24,-34,'CB').balloon(ox-2,-k9.cy,ox-34,-k9.cy-4,'XB').balloon(ox+6,-164,ox+38,-170,'BR').text(ox,22,'가운데 단면 (오른쪽이 앞, 손잡이 90°)',{w:700});
+$('asm').innerHTML=A.svg('오토마타 조립도');
+const pick=mechPick(PARTS,'CW');
+mechView($('v3'),{parts:PARTS,steps:STEPS,build:automataBuild,pick,rate:2.2,dir:[.55,.3,1]});mechFigures('automata',PARTS,STEPS,automataBuild,[.55,.3,1]);
+// ── 첫 화면 ──
+const ink='#17160f',pth=(P,x,y,k,m=1)=>'M'+P.map(([a,b])=>(x+m*a*k).toFixed(1)+' '+(y-b*k).toFixed(1)).join('L')+'z',on='var(--onsign)';
+const hero=()=>{const t=+$('th').value/deg,p={e:+$('ec').value,ph:+$('ph').value,oval:!!$('ov').value},q=automataKin(t,p),k=1.72,X=196,Y=500,x=v=>X+v*k,y=v=>Y-v*k,f=t+p.ph/deg,iw=2*(22+p.e)+4,win=[[-iw/2,-22.25],[iw/2,-22.25],[iw/2,22.25],[-iw/2,22.25]],yo=SHAPE.yoke.map(([a,b])=>Math.abs(a)>10?[Math.sign(a)*(iw/2+8),b]:[a,b]);
+ let s=`<rect x="${x(-80)}" y="${y(144)}" width="${160*k}" height="${144*k}" fill="#e3c794" stroke="${ink}" stroke-width="3"/><rect x="${x(-77)}" y="${y(141)}" width="${154*k}" height="${138*k}" fill="#a97f45"/>`;
+ s+=`<path d="${pth(yo,X,y(60+q.sw),k)}${pth(win,X,y(60+q.sw),k)}" fill="#c8201c" fill-rule="evenodd"/>`;
+ const cam=(P,c,a,e)=>`<path d="${pth(rotP(P.map(([u,v])=>[u+e,v]),a),X,y(60),k)}" fill="${c}" stroke="${ink}" stroke-width="1.5"/>`;
+ s+=cam(arcP(0,0,22,0,354,59),'#e9a21b',t,p.e)+cam(p.oval?SHAPE.oval:arcP(0,0,18,0,354,59),'#1f7a86',f,p.oval?0:D.body.e)+`<path d="${pth(SHAPE.rod,X,y(78+q.sb),k)}" fill="#2c6fbb"/>`;
+ s+=`<rect x="${x(-77)}" y="${y(107)}" width="${154*k}" height="${3*k}" fill="#e3c794" stroke="${ink}"/><rect x="${x(-80)}" y="${y(144)}" width="${160*k}" height="${3*k}" fill="#e3c794" stroke="${ink}"/><rect x="${x(-39)}" y="${y(q.cy+5)}" width="${78*k}" height="${10*k}" fill="#c8201c"/>`;
+ for(const m of[1,-1])s+=`<path d="${pth(rotP(SHAPE.wing,q.al),x(m*14),y(q.hy),k,m)}" fill="#8a5a2b" stroke="${ink}" stroke-width="1.5"/>`;
+ s+=`<path d="${pth(SHAPE.body,X,y(q.hy),k)}" fill="#c98a3d" stroke="${ink}" stroke-width="1.5"/>`;for(const m of[1,-1])s+=`<circle cx="${x(m*9.5)}" cy="${y(q.hy+24)}" r="12" fill="#fff6d6"/><circle cx="${x(m*9.5)}" cy="${y(q.hy+24)}" r="6" fill="${ink}"/><path d="M${x(m*34)} ${y(q.cy)}L${x(m*q.hole[0])} ${y(q.hole[1])}" stroke="${ink}" stroke-width="3.5" stroke-linecap="round"/>`;
+ s+=`<path d="M${x(-3.5)} ${y(q.hy+18)}h${7*k}l${-3.5*k} ${8*k}z" fill="#ffd21f" stroke="${ink}"/>`;
+ const kx=x(30*Math.cos(t)),ky=y(60+30*Math.sin(t));s+=`<path d="M${X} ${y(60)}L${kx} ${ky}" stroke="#fff6d6" stroke-opacity=".85" stroke-width="17" stroke-linecap="round"/><circle cx="${X}" cy="${y(60)}" r="7" fill="${ink}"/><circle cx="${kx}" cy="${ky}" r="8" fill="${ink}"/>`;
+ // 변위선도
+ const gx=446,gw=244,ch=(y0,h,lo,hi,title,unit,ls)=>{const v=u=>y0+h-(u-lo)/(hi-lo)*h,a=d=>gx+d/360*gw;s+=`<rect x="${gx}" y="${y0}" width="${gw}" height="${h}" fill="var(--board)" stroke="${on}" stroke-width="1.5"/><path d="M${gx} ${v(0)}h${gw}" stroke="var(--soft)" stroke-width="1" stroke-dasharray="4 4"/><text x="${gx}" y="${y0-10}" font-size="22" font-weight="700" fill="${on}">${title}</text>`;
+  for(const[fn,c]of ls){let d='';for(let i=0;i<=360;i+=5)d+=(i?'L':'M')+a(i).toFixed(1)+' '+v(fn(automataKin(i/deg,p))).toFixed(1);s+=`<path d="${d}" fill="none" stroke="${c}" stroke-width="3.5"/><circle cx="${a(t*deg)}" cy="${v(fn(q))}" r="7" fill="${c}"/>`}
+  s+=`<path d="M${a(t*deg)} ${y0}v${h}" stroke="${on}" stroke-width="1.5"/>`;for(const u of[lo,hi])s+=`<text x="${gx-7}" y="${u===lo?y0+h:y0+14}" text-anchor="end" font-size="18" fill="${on}">${u>0?'+':'−'}${Math.abs(u)}${unit}</text>`};
+ ch(46,170,-12,12,'막대의 변위 (mm)','',[[r=>r.sw,'var(--red)'],[r=>r.sb,'var(--blue)']]);ch(286,150,-60,60,'날개의 각도','°',[[r=>r.al*deg,'var(--red)']]);
+ s+=[0,180,360].map(d=>`<text x="${gx+d/360*gw}" y="${460}" font-size="18" text-anchor="${d?d===360?'end':'middle':'start'}" fill="${on}">${d}°</text>`).join('')+`<rect x="${gx}" y="226" width="14" height="14" fill="var(--red)"/><text x="${gx+20}" y="241" font-size="19" fill="${on}">날개 막대</text><rect x="${gx+128}" y="226" width="14" height="14" fill="var(--blue)"/><text x="${gx+148}" y="241" font-size="19" fill="${on}">몸통 막대</text><text x="${gx+gw/2}" y="486" text-anchor="middle" font-size="19" fill="${on}">손잡이 각도</text>`;
+ $('hs').innerHTML=s;let lo=99,hi=-99;for(let i=0;i<360;i++){const a=automataKin(i/deg,p).al*deg;lo=Math.min(lo,a);hi=Math.max(hi,a)}const sg=v=>(v<0?'−':'+')+Math.abs(v).toFixed(1);
+ $('tn').textContent=$('th').value+'°';$('en').textContent=p.e+'mm';$('pn').textContent=p.ph+'°';$('say').textContent=`날개 막대 ${sg(q.sw)}mm, 몸통 막대 ${sg(q.sb)}mm, 날개 각도 ${sg(q.al*deg)}°입니다. 한 바퀴 동안 날개는 ${sg(lo)}°에서 ${sg(hi)}°까지 움직입니다.`};
+['th','ec','ph','ov'].forEach(i=>$(i).oninput=hero);hero();
+let on1=false,last=0;const spin=n=>{if(!on1)return;const d=Math.min(50,n-last);last=n;$('th').value=(+$('th').value+Math.max(1,Math.round(d*.12)))%360;hero();requestAnimationFrame(spin)};
+$('run').onclick=()=>{on1=!on1;$('run').setAttribute('aria-pressed',on1);$('run').textContent=on1?'정지':'자동 회전';last=performance.now();if(on1)requestAnimationFrame(spin)};
+// ── 압력각 그림 ──
+const pa=()=>{const t=+$('pt').value/deg,R=22,e=10,k=4,y0=236,cam=(x)=>{const cx=x+e*k*Math.cos(t),cy=y0-e*k*Math.sin(t);return[cx,cy]},[ax,ay]=cam(160),[bx,by]=cam(480);
+ const h=e*Math.sin(t)+Math.sqrt(R*R-(e*Math.cos(t))**2),ph=Math.asin(e*Math.cos(t)/R),px=160,py=y0-h*k,qx=bx,qy=by-R*k,ar=(x,y,dx,dy,l,c)=>{const L=Math.hypot(dx,dy);dx/=L;dy/=L;const X=x+dx*l,Y=y+dy*l;return`<path d="M${x} ${y}L${X} ${Y}M${X-dx*12-dy*7} ${Y-dy*12+dx*7}L${X} ${Y}L${X-dx*12+dy*7} ${Y-dy*12-dx*7}" fill="none" stroke="${c}" stroke-width="4"/>`};
+ $('ps').innerHTML=`<g fill="none" stroke="var(--ink)" stroke-width="2.5"><circle cx="${ax}" cy="${ay}" r="${R*k}" fill="var(--panel)"/><circle cx="${bx}" cy="${by}" r="${R*k}" fill="var(--panel)"/><path d="M${px} ${py}l-12 -22V${py-52}h24V${py-22}z" fill="var(--panel)"/><path d="M${480-56} ${qy}h112v-12h-44V${qy-52}h-24V${qy-12}h-44z" fill="var(--panel)"/></g><circle cx="160" cy="${y0}" r="7" fill="var(--ink)"/><circle cx="480" cy="${y0}" r="7" fill="var(--ink)"/><path d="M${ax} ${ay}L${px} ${py}" stroke="var(--red)" stroke-width="1.5" stroke-dasharray="6 5"/>`+ar(px,py,px-ax,py-ay,62,'var(--red)')+ar(px,py,0,-1,62,'var(--blue)')+ar(qx,qy,0,-1,62,'var(--red)')+`<path d="M480 ${qy+14}H${qx}" stroke="var(--blue)" stroke-width="4"/><text x="160" y="346" text-anchor="middle" font-size="19" fill="var(--ink)">뾰족한 종동절</text><text x="480" y="346" text-anchor="middle" font-size="19" fill="var(--ink)">평면 종동절</text>`;
+ $('pf').textContent=`압력각 ${Math.abs(ph*deg).toFixed(0)}°, 접촉점 이동 ${Math.abs(e*Math.cos(t)).toFixed(1)}mm`};$('pt').oninput=pa;pa();
+// ── 계산기 ──
+const v=i=>+$(i).value||0;
+const calc=()=>{const R=v('cR'),e=v('cE'),L=Math.max(1,v('cL')),m=v('cM'),bad=e+4>=R,n=1-m*(2*(e+m*23.5)/L+m);$('cF').textContent=bad?'편심량이 너무 큽니다':`행정 ${2*e}mm, 전달 비율 ${Math.max(0,n*100).toFixed(0)}%`;
+ $('cS').textContent=bad?`축의 반지름 4mm를 포함해 편심량 + 4mm가 캠 반지름 ${R}mm보다 작아야 합니다.`:`종동절의 발은 중심에서 좌우로 ${e}mm 넘게 뻗어야 합니다. 같은 캠에 뾰족한 종동절을 쓰면 최대 압력각은 ${(Math.asin(e/R)*deg).toFixed(0)}°입니다. 중력만으로 내려오는 종동절은 분당 ${Math.round(Math.sqrt(9810/e)*60/TAU)}회전을 넘으면 캠에서 뜹니다.`+(n<=0?' 이 조건에서는 막대가 끼어 움직이지 않습니다.':'')};
+['cR','cE','cL','cM'].forEach(i=>$(i).oninput=calc);calc();
+const wing=()=>{const d=v('wD'),r=Math.max(.1,v('wR')),T=v('wT'),u=d/2/r;$('wF').textContent=u>=1?'링크 구멍이 회전 중심에 너무 가깝습니다':`날개의 회전 범위 ${(2*Math.asin(u)*deg).toFixed(0)}°`;$('wS').textContent=u>=1?`구멍의 거리는 상대 변위의 절반인 ${d/2}mm보다 커야 합니다.`:`날개 끝은 막대의 ${(T/r).toFixed(1)}배인 ${(d*T/r).toFixed(0)}mm를 움직입니다. 대신 링크에 필요한 힘도 날개 끝에 걸리는 힘의 ${(T/r).toFixed(1)}배가 됩니다.`};
+['wD','wR','wT'].forEach(i=>$(i).oninput=wing);wing();
+}</script><script src="../assets/blueprints.js"></script><script src="../assets/nav.js"></script></body></html>

@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>주사기 유압 로봇 팔 만들기</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="주사기와 물로 움직이는 로봇 팔. 피스톤 넓이의 비율로 힘과 이동 거리를 바꿉니다.">
+<link rel="canonical" href="https://benelog.github.io/maker-blueprints/hydraulic-arm/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="전자·기계 공작 설계도">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="주사기 유압 로봇 팔 만들기">
+<meta property="og:description" content="주사기와 물로 움직이는 로봇 팔. 피스톤 넓이의 비율로 힘과 이동 거리를 바꿉니다.">
+<meta property="og:url" content="https://benelog.github.io/maker-blueprints/hydraulic-arm/">
+<meta property="og:image" content="https://benelog.github.io/maker-blueprints/hydraulic-arm/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="주사기 유압 로봇 팔 그림">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="sitebar"><a class="home" href="../index.html"><span>전자·기계 </span>공작<span> 설계도</span></a><nav aria-label="사이트"><a data-menu href="../index.html#blueprints">설계도</a><a data-menu="basics" href="../basics/index.html">공통 기초</a><a href="../design/index.html">설계 방법</a></nav></header>
+<div class="band sign top"><div class="in">
+<div class="hero"><div><h1>주사기 유압 로봇 팔 만들기</h1>
+<p>주사기와 물로 네 축을 움직이는 합판 로봇 팔입니다. 조작용 피스톤을 밀면 튜브 속의 물이 작동용 피스톤을 밀어 관절이 회전합니다. 피스톤의 위치를 바꿔 자세, 압력, 손의 힘을 확인해 보세요.</p>
+<div class="ctl"><label for="s1">어깨용 피스톤<input type="range" id="s1" min="0" max="40" step=".5" value="21"></label><output id="o1" for="s1"></output></div>
+<div class="ctl"><label for="s2">팔꿈치용 피스톤<input type="range" id="s2" min="0" max="36" step=".5" value="19"></label><output id="o2" for="s2"></output></div>
+<div class="ctl"><label for="s3">집게용 피스톤<input type="range" id="s3" min="0" max="22" step=".5" value="14"></label><output id="o3" for="s3"></output></div>
+<div class="ctl"><label for="kg">짐의 질량<input type="range" id="kg" min="0" max="100" step="10" value="60"></label><output id="ok" for="kg"></output></div>
+<p id="say" class="note" style="color:inherit;margin-top:12px" aria-live="polite"></p></div>
+<svg id="hs" viewBox="0 0 700 470" role="img" aria-label="조작용 주사기 세 개와 옆에서 본 로봇 팔"></svg></div>
+</div></div>
+<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#before">시작 전 확인</a><a href="#drawing">부품 도면</a><a href="#assembly">조립도</a><a href="#view">3D 모습</a><a href="#parts">부품</a><a href="#build">조립</a><a href="#fix">문제 해결</a><a href="#why">원리</a><a class="out" href="game.html">3D 조립 게임</a></div></nav>
+<main id="main" tabindex="-1">
+<section class="band" id="before"><div class="in"><h2>주사기의 종류와 사용 하중</h2>
+<div class="two"><div><p><strong>바늘 없는 새 주사기만 사용하세요.</strong> 문구점, 과학 교재 판매점, 약국에서 바늘이 포함되지 않은 제품을 삽니다. 병원에서 사용한 주사기는 감염과 찔림의 위험이 있으므로 쓰지 않습니다. 끝이 매끈한 원뿔 모양인 루어 슬립형을 고르면 튜브를 바로 끼울 수 있습니다.</p><p>이 팔은 <strong>100g 이하의 가벼운 물건</strong>을 옮기는 학습용입니다. 사람 쪽으로 팔을 뻗거나 유리, 뜨거운 물건을 집지 마세요.</p></div>
+<div><p>압력은 최대 약 1.1기압(게이지 압력 110kPa)입니다. 튜브가 빠지면 물이 튀므로 보안경을 쓰고, 전기 제품과 떨어진 곳에서 작동하세요. 조작용 피스톤을 25N보다 훨씬 세게 밀지 않습니다.</p><p>관절의 판 사이에 손가락이 끼일 수 있습니다. 조작하는 사람과 만지는 사람이 다르면 튜브 집게를 먼저 잠그세요. 합판을 자를 때는 재료를 클램프로 고정하고 분진 마스크를 씁니다.</p></div></div>
+<div class="facts"><div><b>4축</b>회전, 어깨, 팔꿈치, 집게</div><div><b>100g</b>권장 최대 하중</div><div><b id="fReach"></b>어깨 축에서 집게까지의 최대 거리</div><div><b id="fHand"></b>100g을 들 때 손의 최대 힘</div></div>
+<p class="note" style="margin-top:20px">치수의 간섭, 행정, 힘은 계산으로 검토했습니다. 실물을 제작해 시험하지는 않았습니다. 주사기의 안지름과 길이는 제조사마다 다르므로 <a href="#why">원리</a>의 방법으로 먼저 측정하고 구멍의 지름을 맞추세요.</p></div></section>
+
+<section class="band panel" id="drawing"><div class="in"><h2>부품 도면</h2>
+<p>단위는 mm입니다. 파란 선은 치수, 빨간 일점쇄선은 중심선입니다. 받침판을 뺀 합판 부품은 실제 크기로 인쇄해 재료에 붙이고 자를 수 있습니다. 긴 부품은 인쇄 창에서 용지를 가로 방향으로 바꾸세요.</p>
+<div id="sheets"></div></div></section>
+
+<section class="band" id="assembly"><div class="in"><h2>조립도</h2>
+<p>옆에서 본 그림입니다. 앞쪽의 기둥판, 위팔판, 아래팔판은 윤곽만 그렸습니다. 기호를 누르면 부품의 역할이 나옵니다.</p>
+<div class="asm scroll" id="asm" tabindex="0"></div><div class="pickbox" aria-live="polite"></div>
+<h3 style="margin-top:32px">위에서 본 받침판 아래와 조작판</h3><p>왼쪽은 받침판 아래의 회전용 주사기, 오른쪽은 조작판입니다.</p>
+<div class="asm scroll" id="asm2" tabindex="0"></div>
+<h3 style="margin-top:32px">두께 방향의 배치</h3><p>판은 바깥쪽부터 기둥판, 위팔판, 아래팔판의 순서로 겹칩니다. 판 사이에는 와셔를 넣어 틈을 유지합니다.</p>
+<div class="asm scroll" id="asm3" tabindex="0"></div></div></section>
+
+<section class="band panel" id="view"><div class="in"><h2>3D로 보는 조립과 작동</h2>
+<p>끌어서 돌려 보고, 분해 정도와 조립 단계를 바꿔 부품이 놓이는 자리를 확인하세요. 작동 시작을 누르면 조작용 피스톤과 관절이 함께 움직입니다.</p>
+<div class="v3" id="v3" role="img" aria-label="주사기 유압 로봇 팔의 3D 그림"></div>
+<div class="pickbox" aria-live="polite"></div></div></section>
+
+<section class="band" id="parts"><div class="in"><h2>부품 목록과 역할</h2>
+<p>준비한 부품에 표시하면 이 브라우저에 저장됩니다. 5mm 합판은 300×600mm 한 장, 9mm 합판은 300×450mm 한 장이면 충분합니다. 실제 두께가 4.8mm 안팎인 합판도 와셔로 틈을 맞추면 쓸 수 있습니다.</p>
+<div class="ctl"><button id="copy">구매 목록 복사</button><span id="cnt"></span></div><div id="plist"></div>
+<h3 style="margin-top:32px">필요한 공구와 소모품</h3><p>실톱이나 스크롤 톱, 드릴과 3.2mm·4.2mm·5.2mm·8.2mm 날, 지름 12~18mm 목공용 날, 사포, 줄, 드라이버, 육각 렌치, 니퍼, 버니어 캘리퍼스, 보안경. 목공용 접착제, 식용 색소, 실리콘 그리스, 폭 3.5mm 케이블 타이 20개, 접시머리 M4×20·M4×25·M4×35 볼트와 잠금 너트, 외경 8mm·안지름 4.2mm 스페이서를 준비합니다.</p></div></section>
+
+<section class="band panel" id="build"><div class="in"><h2>관절의 마찰을 확인하며 조립합니다</h2>
+<p>물을 채우기 전에 모든 관절을 손으로 움직여 봅니다. 관절의 마찰은 조작에 필요한 힘을 그대로 늘립니다.</p>
+<p><a class="cta" href="game.html">3D 게임으로 먼저 조립해 보기</a></p>
+<ol class="steps">
+<li><div><h3>합판 가공과 받침 조립</h3><ul><li>같은 모양의 판은 양면테이프로 겹쳐 함께 자르고 뚫습니다.</li><li>받침판에 다리와 펠트 패드를 붙입니다.</li><li>회전판, 받침판, 부싱, 회전 레버를 M8 볼트에 차례로 끼우고 너트를 단단히 조입니다. 레버는 팔이 앞을 향할 때 옆쪽(직각 방향)을 가리켜야 합니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 회전판이 손가락 하나로 돌고 위아래 유격이 0.5mm 안쪽이면 됩니다. 뻑뻑하면 받침판의 구멍을 사포로 다듬습니다.</p></div><figure data-mstep="0"></figure></li>
+<li><div><h3>주사기 가공과 회전축 연결</h3><ul><li>작동용 주사기 4개는 피스톤 끝의 원판을 잘라 냅니다. 피스톤을 끝까지 넣은 상태에서 날개로부터 8mm 떨어진 리브에 4.2mm 구멍을 뚫습니다.</li><li>지지대의 구멍 안쪽을 접시머리 모양으로 파고 볼트를 안에서 밖으로 끼웁니다. 볼트 머리가 판보다 튀어나오면 주사기에 닿습니다.</li><li>날개를 지지대 두 장의 끝에 붙이고 케이블 타이 두 개로 묶은 뒤 받침판 아래에 답니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 피스톤의 고무에 실리콘 그리스를 얇게 바르고 움직여 봅니다. 회전판을 좌우로 50도씩 돌리는 동안 피스톤이 약 40mm 움직여야 합니다.</p></div><figure data-mstep="1"></figure></li>
+<li><div><h3>기둥과 위팔 조립</h3><ul><li>고정 블록 두 개를 회전판에 고정하고 양쪽에 기둥판을 답니다.</li><li>위팔판 사이에 30mm 부싱을 넣고 M5 볼트로 어깨 축을 만듭니다.</li><li>어깨용 주사기를 기둥판의 앞쪽 구멍과 위팔의 36mm 구멍에 연결합니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 위팔을 수평에서 70도까지 손으로 올립니다. 잠금 너트는 위팔이 자체 무게로 내려올 만큼만 조입니다.</p></div><figure data-mstep="2"></figure></li>
+<li><div><h3>아래팔 조립</h3><ul><li>아래팔판 사이에 18mm 부싱을 넣고 위팔판 안쪽에 M5 볼트로 답니다. 양쪽에 1mm 와셔를 넣습니다.</li><li>팔꿈치용 주사기의 지지대를 위팔 위쪽 구멍에, 피스톤 끝을 아래팔 구멍에 연결합니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 위팔과 아래팔이 이루는 각을 끝에서 끝까지 움직입니다. 주사기 몸통이 어깨용 피스톤이나 부싱에 닿지 않아야 합니다.</p></div><figure data-mstep="3"></figure></li>
+<li><div><h3>집게 조립</h3><ul><li>아래팔판 사이에 집게용 주사기를 넣고 케이블 타이로 묶습니다. 날개는 위아래를 향합니다.</li><li>피스톤의 십자 리브 가운데 옆면 한쪽을 15mm 잘라 내고 가로 막대를 M3 볼트 두 개로 고정합니다.</li><li>손가락을 M4 볼트로 달고, 긴 구멍에 M3 핀을 끼웁니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 피스톤을 14mm 밀었을 때 두 손가락이 닫히고, 당겼을 때 약 33mm까지 벌어져야 합니다.</p></div><figure data-mstep="4"></figure></li>
+<li><div><h3>조작판 조립과 물 채우기</h3><ul><li>세움판 사이에 주사기의 날개를 끼우고 바닥판에 꺾쇠로 고정합니다.</li><li>튜브를 분리한 상태에서 조작용 주사기로 색소를 탄 물을 빨아들이고, 끝을 위로 향해 공기를 밀어냅니다.</li><li>튜브를 끼우고 물을 끝까지 밀어 채운 뒤, 피스톤을 끝까지 넣은 작동용 주사기에 연결합니다. 이때 조작용 피스톤은 45mm 나온 상태로 맞춥니다.</li><li>집게 축은 5mL 조작용 피스톤이 31mm 나온 상태에서 연결합니다. 튜브마다 가는 케이블 타이로 조입니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 튜브에 2mm보다 큰 공기 방울이 보이면 분리해 다시 채웁니다. 짐 없이 네 축을 10번씩 움직여 새는 곳을 찾은 뒤 50g, 100g의 순서로 들어 봅니다.</p></div><figure data-mstep="5"></figure></li>
+</ol></div></section>
+
+<section class="band" id="fix"><div class="in"><h2>작동이 이상할 때</h2>
+<table class="stack"><thead><tr><th>증상</th><th>원인</th><th>해결</th></tr></thead><tbody>
+<tr><td>피스톤을 밀어도 팔이 늦게 움직임</td><td>튜브나 주사기 안의 공기</td><td>작동용 주사기를 가장 높은 곳에 두고 물을 왕복시켜 공기를 조작용 쪽으로 모은 뒤 빼냅니다.</td></tr>
+<tr><td>팔이 조금씩 내려옴</td><td>연결부의 누수, 고무의 마모</td><td>튜브의 끝을 5mm 잘라 새 면으로 끼우고 케이블 타이로 조입니다. 피스톤 뒤쪽에 물이 보이면 주사기를 바꿉니다.</td></tr>
+<tr><td>움직임이 끊기고 갑자기 튐</td><td>고무의 정지 마찰, 마른 윤활제</td><td>실리콘 그리스를 다시 얇게 바릅니다. 식용유와 광유는 고무를 부풀게 할 수 있어 쓰지 않습니다.</td></tr>
+<tr><td>손의 힘이 너무 많이 듦</td><td>관절의 잠금 너트를 과하게 조임, 판끼리 닿음</td><td>주사기를 분리하고 관절만 움직여 봅니다. 너트를 풀고 와셔를 추가합니다.</td></tr>
+<tr><td>당기는 방향으로 움직이지 않음</td><td>물속에 생긴 기포, 공기 흡입</td><td>당기는 힘은 대기압이 한계입니다. 천천히 당기고 연결부가 공기를 빨아들이는지 확인합니다.</td></tr>
+<tr><td>집게가 물건을 놓침</td><td>무는 면의 마찰 부족</td><td>고무판을 새로 붙이고 조작용 피스톤을 누른 채 튜브 집게를 잠급니다.</td></tr>
+</tbody></table></div></section>
+
+<section class="band panel" id="why"><div class="in"><h2>파스칼의 원리와 관절 토크</h2>
+<p>갇힌 물의 한 곳에 압력을 가하면 같은 크기의 압력이 모든 방향으로 전달됩니다. 이것이 파스칼의 원리입니다. 힘은 압력 × 피스톤의 넓이이므로, 작동용 피스톤의 넓이가 두 배이면 힘도 두 배가 됩니다. 물은 거의 압축되지 않아 밀어낸 부피가 같으므로 이동 거리는 절반이 됩니다. 힘과 거리의 곱인 일은 마찰을 빼면 같습니다. <a href="../mechanics/index.html#fluid">기계 기초의 유체와 압력</a>에서 기본 개념을 볼 수 있습니다.</p>
+<h3 style="margin-top:28px">주사기의 크기를 바꿔 계산하기</h3>
+<div class="lab"><div class="calc"><label for="cF">손의 힘 (N)<input type="number" id="cF" min="0" step="1" value="15"></label><label for="cR">주사기 하나의 마찰력 (N)<input type="number" id="cR" min="0" step=".5" value="4"></label><label for="cA">조작용 안지름 (mm)<input type="number" id="cA" min="3" step=".1" value="12.5"></label><label for="cB">작동용 안지름 (mm)<input type="number" id="cB" min="3" step=".1" value="15.8"></label></div><div><p class="big" id="cO" aria-live="polite"></p><p id="cS"></p><p class="note">압력 = (손의 힘 − 마찰력) ÷ 조작용 넓이. 작동용 힘 = 압력 × 작동용 넓이 − 마찰력</p></div></div>
+<p>안지름을 정확히 구하려면 눈금을 이용합니다. 0mL와 10mL 눈금 사이의 길이가 51mm이면 넓이는 10,000mm³ ÷ 51mm = 196mm²이고, 안지름은 15.8mm입니다.</p>
+<h3 style="margin-top:36px">네 축의 치수와 하중</h3>
+<p>부착점과 관절 축이 이루는 삼각형에서 두 변의 길이는 고정되고, 주사기가 있는 변의 길이만 변합니다. 제2 코사인 법칙으로 길이를 각도로 바꿉니다. 모멘트 팔은 관절 축에서 피스톤의 중심선까지의 수직 거리입니다.</p>
+<div class="scroll" tabindex="0"><table id="tj" style="min-width:680px"></table></div>
+<p class="note">힘은 100g을 든 채 각 관절에 가장 불리한 자세에서 계산했습니다. 주사기 하나의 마찰력은 4N으로 가정했습니다. 합판의 밀도는 650kg/m³로 계산했습니다.</p>
+<div class="two" style="margin-top:32px"><div><h3>관절 토크의 계산</h3><p id="wT"></p><p>자세에 따라 수평 거리가 달라지므로 필요한 힘도 달라집니다. 힘이 부족하면 짐을 몸쪽으로 당겨 드는 편이 유리합니다. <a href="../mechanics/index.html#force">힘과 토크</a>, <a href="../mechanics/index.html#linkage">링크</a>를 함께 보세요.</p></div>
+<div><h3>집게의 힘</h3><p id="wG"></p></div></div>
+<h3 style="margin-top:36px">자유도와 작업 영역</h3>
+<div class="lab"><svg id="ws" viewBox="0 0 620 460" role="img" aria-label="집게가 닿는 범위를 옆에서 본 그림"></svg><div><p>자유도는 서로 독립적으로 움직일 수 있는 방향의 수입니다. 이 팔은 회전, 어깨, 팔꿈치의 3자유도로 집게의 위치 x, y, z를 정합니다. 집게의 개폐는 물건을 잡는 동작이고 위치를 바꾸지 않습니다.</p><p>손목 관절이 없으므로 집게의 기울기는 위치에 따라 정해집니다. 색을 칠한 부분이 어깨와 팔꿈치로 닿을 수 있는 범위입니다. 회전축이 좌우 50도를 더해 입체적인 범위가 됩니다.</p><p id="wW"></p></div></div>
+<h3 style="margin-top:36px">공기 방울의 압축</h3>
+<div class="lab"><div class="calc"><label for="bV">공기의 부피 (mL)<input type="number" id="bV" min="0" step=".1" value="1"></label><label for="bP">게이지 압력 (kPa)<input type="number" id="bP" min="0" step="5" value="109"></label></div><div><p class="big" id="bO" aria-live="polite"></p><p id="bS"></p><p class="note">온도가 일정할 때 절대 압력 × 부피는 일정합니다(보일의 법칙). 대기압은 101.3kPa입니다.</p></div></div>
+<div class="two" style="margin-top:32px"><div><h3>미는 방향으로 하중을 받는 배치</h3><p>당기는 방향에서는 물의 압력이 대기압보다 낮아집니다. 낮출 수 있는 압력의 한계는 약 100kPa이고, 물에 녹은 공기도 빠져나옵니다. 그래서 짐의 무게가 피스톤을 밀어 넣는 방향으로 작용하도록 어깨와 팔꿈치의 부착점을 정했습니다.</p></div>
+<div><h3>합판과 핀의 강도</h3><p id="wP"></p></div>
+<div><h3>넘어짐에 대한 여유</h3><p>팔을 앞으로 끝까지 뻗고 100g을 들면 받침판 앞쪽 모서리를 기준으로 넘어뜨리는 모멘트는 약 0.34N·m입니다. 받침판과 기둥의 무게가 만드는 모멘트는 약 0.69N·m로 두 배입니다. 튜브가 팔을 당길 수 있으므로 실제로 쓸 때는 받침판을 클램프로 고정하세요.</p></div>
+<div><h3>회전축의 마찰</h3><p>팔의 모멘트 약 0.6N·m를 반지름 50mm의 펠트 패드가 받으므로 패드에는 약 12N이 걸립니다. 마찰 계수를 0.3으로 가정하면 마찰 토크는 약 0.2N·m이고, 회전용 피스톤에는 자세에 따라 8~15N이 필요합니다. <a href="../mechanics/index.html#friction">마찰과 효율</a>을 참고하세요.</p></div></div>
+<h3 style="margin-top:40px">참고 자료</h3><ul><li><a href="https://www.zwickroell.com/industries/medicalpharmaceutical/therapy-systems/plunger-glide-force-iso-7886-1/">ZwickRoell, ISO 7886-1 피스톤 작동력 시험</a>: 정지 마찰과 운동 마찰에 해당하는 힘의 정의와 측정법</li><li><a href="../mechanics/index.html">기계 기초</a>: 토크, 링크, 유체와 압력, 응력</li></ul></div></section>
+</main>
+<footer class="band sign"><div class="in"><p style="margin:0"><a href="../index.html">다른 설계도 보기</a></p></div></footer>
+<script src="../assets/vendor/three.min.js"></script><script src="../assets/vendor/OrbitControls.js"></script>
+<script src="../assets/diagram.js"></script><script src="../assets/viewer3d.js"></script><script src="../assets/mech3d.js"></script><script src="../assets/mechdraw.js"></script>
+<script src="data.js"></script><script src="model.js"></script>
+<script>{
+drawParts(PARTS,'hydraulic-arm-parts','5mm 합판 300×600mm, 9mm 합판 300×450mm, 케이블 타이 20개, 접시머리 M4 볼트와 잠금 너트, 스페이서, 식용 색소, 실리콘 그리스');
+// ── 부품 도면 ──
+const neg=p=>p.map(([x,y])=>[x,-y]),H=(s,k,r=5)=>{SHAPE[k].h.forEach(([x,y,q])=>s.circle(x,-y,q).cross(x,-y,q+r));return s};
+const tw=sheet({w:176,h:182,x:-72,y:-34,k:3.4});tw.poly(neg(SHAPE.TW.p));H(tw,'TW',4);
+tw.dimH(-35,66,136,115).dimV(-14,115,-60,-35).dimV(0,115,88,14).dimH(0,55,-24,-2).dimV(0,58,76,60).dimH(-35,35,125,115).dimH(-25,21,96,105).dimV(105,115,-46,-25).dia(0,0,2.6,-22,-24,'Ø5.2').dia(55,58,2.1,70,40,'Ø4.2').dia(-25,105,2,-8,84,'2-Ø4');
+const ua=sheet({w:234,h:98,x:-34,y:-48,k:3.6});ua.poly(neg(SHAPE.UA.p));H(ua,'UA',4);
+ua.dimH(0,160,38,2).dimH(0,36,25,2).dimH(0,80,-36,-2).dimH(0,90,-43,-16).dimV(-14,0,196,92).dimV(0,9,64,80).dimV(-26,16,-24,0).dia(0,0,2.6,16,-24,'Ø5.2').dia(160,0,2.6,176,-24,'Ø5.2').dia(36,0,2.1,50,-26,'Ø4.2').dia(80,9,2.1,100,28,'Ø4.2').dia(90,-14,2.1,112,-32,'Ø4.2');
+const fa=sheet({w:222,h:92,x:-32,y:-38,k:3.6});fa.poly(neg(SHAPE.FA.p));H(fa,'FA',4);
+fa.dimH(0,160,44,10).dimH(0,24.6,34,18).dimV(0,17.2,-20,24).dimV(-10,10,184,162).dimV(-18,18,176,164).dimH(-14,168,-29,-14).dia(0,0,2.6,18,-22,'Ø5.2').dia(24.6,17.2,2.1,50,24,'Ø4.2').dia(160,-10,2.1,140,-23,'2-Ø4.2').center(-18,0,172,0);
+const b=D.base,bs=sheet({w:330,h:286,x:-172,y:-134,k:2.3});bs.rect(-b.w/2,-b.d/2,b.w,b.d,8).circle(0,0,6.15).cross(0,0,14).pitch(0,0,50);[0,1,2,3,4,5].forEach(i=>bs.circle(50*Math.cos(i*TAU/6+.5),50*Math.sin(i*TAU/6+.5),5));[1,-1].forEach(p=>[1,-1].forEach(q=>{const x=p*(b.w/2-13),y=q*(b.d/2-13);bs.hidden(x-10,y-10,x+10,y-10).hidden(x+10,y-10,x+10,y+10).hidden(x+10,y+10,x-10,y+10).hidden(x-10,y+10,x-10,y-10)}));
+[0,22,-22].forEach(z=>bs.circle(-77,26+z,2.1).cross(-77,26+z,6));bs.dimH(-130,130,138,110).dimV(-110,110,-150,-130).dimH(-77,0,-62,26).dimV(0,26,28,6).dimV(4,48,-104,-77).dia(0,0,6.15,50,-20,'Ø12.3').dia(50*Math.cos(.5),50*Math.sin(.5),5,82,52,'펠트 패드 6개, Ø100 원 위').dia(-77,26,2.1,-50,72,'3-Ø4.2').text(95,-70,'점선은 아래의 다리');
+const tt=sheet({w:188,h:140,x:-70,y:-72,k:3.4});tt.circle(0,0,60).circle(0,0,4.1).cross(0,0,66);[-24,22].forEach(x=>[-11,11].forEach(y=>tt.circle(x,y,2).cross(x,y,5)));tt.dimH(-24,22,40,11).dimV(-11,11,-42,-24).dia(0,0,60,66,-58,'Ø120').dia(0,0,4.1,34,-20,'Ø8.2').dia(22,11,2,48,22,'4-Ø4');
+tt.poly(neg(SHAPE.RL.p).map(([x,y])=>[x+92,y]));tt.circle(92,0,4.1).cross(92,0,8).circle(92,26,2.1).cross(92,26,6).dimV(0,26,112,94).dia(92,0,4.1,102,-22,'Ø8.2').dia(92,26,2.1,100,44,'Ø4.2').text(92,-34,'회전 레버',{w:700});
+const cr=sheet({w:140,h:76,x:-42,y:-18,k:4.4});cr.poly(neg(SHAPE.CR.p)).circle(0,0,2.1).cross(0,0,6).dimH(0,48,20,0).dimH(-18,48,28,8).dimV(-8,8,62,48).leader(48,-4,58,-13,'날개가 닿는 끝').dia(0,0,2.1,10,-13,'Ø4.2, 접시머리').rect(-30,38,60,14,3).circle(0,45,2.1).cross(0,45,5).circle(22,45,2.1).cross(22,45,5).circle(-22,45,2.1).cross(-22,45,5).dimH(-22,22,56.5,47,'44').text(56,48,'아래 받침 60×20');
+cr.raw('');
+const xh=sheet({w:176,h:94,x:-34,y:-44,k:4});xh.poly(neg(SHAPE.XH.p));H(xh,'XH',3);xh.dimV(-28,28,-26,0).dimV(-32,32,14,4).dimH(-19,4,43,32).dimH(-15.5,-9,14,2).dia(0,-28,1.6,14,-37,'2-Ø3.2').dia(-9,0,1.6,-6,20,'2-Ø3.2');
+{const o=([x,y])=>[x+66,12-y];xh.poly(SHAPE.FG.p.map(o)).poly(SHAPE.FG.slot.map(o)).circle(66,12,2.1).cross(66,12,7).dimH(66,106,36,21).dimH(66,118,43,21).dimV(12,21,128,118).dia(66,12,2.1,86,-6,'Ø4.2').leader(...o([-15.5,25.5]),76,-26,'긴 구멍 3.3×13').line(66,21.5,118,21.5).leader(100,21.8,112,30,'고무판 1mm')}
+const cp=sheet({w:262,h:72,x:-130,y:-32,k:3.6});cp.rect(-115,-20,230,40,4);[-75,-25,25].forEach(x=>cp.circle(x,0,9).cross(x,0,12));cp.circle(75,0,7.5).cross(75,0,11).dimH(-75,-25,-26,-12).dimH(-25,25,-26,-12).dimH(25,75,-26,-12).dimH(-115,115,33,20).dimV(-20,20,-122,-115).dimV(0,20,125,86).dia(-75,0,9,-58,14,'3-Ø18').dia(75,0,7.5,92,12,'Ø15');
+drawSheets($('sheets'),[{name:'기둥판',mat:'합판 5mm',q:2,s:tw,print:1,note:'어깨 축과 앞쪽 구멍의 상대 위치(가로 55, 세로 58)가 어깨의 회전 범위를 정합니다.'},{name:'회전판과 회전 레버',mat:'합판 5mm',q:1,s:tt,print:1,note:'두 부품의 Ø8.2 구멍이 M8 볼트에 끼워집니다. 회전판의 Ø4 구멍 네 개는 고정 블록용입니다.'},{name:'위팔판',mat:'합판 5mm',q:2,s:ua,print:1,wide:1,note:'가로 방향으로 인쇄합니다. 두 축 사이의 거리 160mm를 정확히 맞춥니다.'},{name:'아래팔판',mat:'합판 5mm',q:2,s:fa,print:1,wide:1,note:'가로 방향으로 인쇄합니다. 집게용 주사기의 날개 뒷면은 팔꿈치 축에서 112mm 위치에 놓입니다.'},{name:'주사기 지지대와 아래 받침',mat:'합판 5mm. 지지대 6개, 아래 받침 1개',s:cr,print:1,note:'지지대는 폭 16mm, 길이 66mm입니다. 아래 받침의 바깥쪽 구멍 두 개에는 스페이서를, 가운데 구멍에는 지지대의 핀을 끼웁니다.'},{name:'가로 막대와 손가락',mat:'합판 5mm. 막대 1개, 손가락 2개',s:xh,print:1,note:'손가락은 닫힌 자세로 그렸습니다. 아래쪽 손가락은 뒤집어 씁니다.'},{name:'조작용 세움판',mat:'합판 5mm',q:3,s:cp,print:1,wide:1,note:'가로 방향으로 인쇄합니다. 구멍은 주사기 몸통의 바깥지름보다 0.5mm 크게 뚫습니다. 기준은 10mL 17.5mm, 5mL 14.4mm입니다.'},{name:'받침판',mat:'합판 9mm',q:1,s:bs,wide:1,note:'위에서 본 그림이고 아래쪽이 앞입니다. 회전판과 닿는 면은 사포로 다듬습니다.'}]);
+// ── 조립도(옆) ──
+const F='var(--panel)',wt='light-dark(#cfe0f4,#2b3d55)';
+{const t1=32,p=-64,Y=D.yS,A=sheet({w:478,h:322,x:-160,y:-308,k:2.7}),E=rot2([D.arm.L,0],t1),up=q=>[q[0],-(Y+q[1])],arm=q=>up(rot2(q,t1)),fore=q=>{const r=rot2(q,p);return arm([D.arm.L+r[0],r[1]])};
+ const box=(m,x0,x1,h,f='none')=>A.poly([[x0,-h],[x1,-h],[x1,h],[x0,h]].map(m),true,f);
+ const syr=(m,ext,eye=true)=>{box(m,-75,0,8.75,F);box(m,-75,ext-81,7.4,wt);box(m,-85,-75,2.1);box(m,0,2,14*.6,F);box(m,2,ext+5,3,F);if(eye){const c=m([ext,0]);A.circle(...c,2.1)}};
+ const local=(o,B,f)=>{const a=Math.atan2(B[1]-o[1],B[0]-o[0]),c=Math.hypot(B[0]-o[0],B[1]-o[1]);return[([x,y])=>f([o[0]+(x+D.cradle.t)*Math.cos(a)-y*Math.sin(a),o[1]+(x+D.cradle.t)*Math.sin(a)+y*Math.cos(a)]),c-D.cradle.t]};
+ A.line(-160,0,318,0);A.part('LG',s=>[-117,117].forEach(x=>s.rect(x-10,-45,20,45,0,F))).part('BS',s=>s.rect(-130,-54,260,9,2,F));
+ A.part('S1',s=>{s.rect(-125,-37.75,75,17.5,0,F).rect(-50,-37.75,2,17.5).rect(-48,-32,53,6)}).part('BB',s=>s.rect(-87,-14.5,20,5,0,F).rect(-80.6,-45,7.2,30.5,0,F)).part('RL',s=>s.rect(-13,-41,26,5,0,F)).part('PV',s=>s.rect(-7.4,-34.5,14.8,6,0,F).line(-4,-28.5,-4,-22).line(4,-28.5,4,-22).line(-4,-22,4,-22));
+ A.part('TT',s=>s.rect(-60,-60.5,120,5,0,F));A.part('BK',s=>s.rect(-35,-80.5,22,20,0,F).rect(11,-80.5,22,20,0,F));
+ A.part('TW',s=>s.poly(SHAPE.TW.p.map(up)));
+ {const[m,e]=local(D.sh.A,rot2(D.sh.B,t1),up);A.part('S2',s=>{syr(m,e);box(m,-66,0,8);const c=up(D.sh.A);A.circle(...c,2.1)})}
+ A.part('UA',s=>s.poly(SHAPE.UA.p.map(arm)));
+ {const o=[D.arm.L+D.el.A[0],D.el.A[1]],bb=rot2(D.el.B,p),[m,e]=local(o,[D.arm.L+bb[0],bb[1]],arm);A.part('S3',s=>{syr(m,e);box(m,-66,0,8);A.circle(...arm(o),2.1)})}
+ A.part('FA',s=>s.poly(SHAPE.FA.p.map(fore)));const s0=6,px=D.grip.x0+s0;A.part('S4',s=>{const m=([x,y])=>fore([x+D.grip.wing,y]);syr(m,px-10-D.grip.wing,false)});
+ A.part('XH',s=>s.poly(SHAPE.XH.p.map(([x,y])=>fore([x+px,y])),true,F));A.part('FG',s=>[1,-1].forEach(q=>{const a=fingerAng(s0);s.poly(SHAPE.FG.p.map(v=>{const r=rot2(v,a);return fore([D.grip.piv[0]+r[0],q*(D.grip.piv[1]+r[1])])}),true,F);s.circle(...fore([D.grip.piv[0],q*10]),2.1)}));
+ A.part('PS',s=>s.circle(...up([0,0]),5,'var(--line)')).part('PE',s=>s.circle(...arm([160,0]),5,'var(--line)'));
+ const bl=(q,c,d,r)=>A.balloon(q[0],q[1],c,d,r);bl([-117,-12],-146,-14,'LG');bl([-124,-50],-148,-64,'BS');bl([-110,-29],-100,-9.5,'S1');bl([-70,-12],-54,-9.5,'BB');bl([9,-38],30,-16,'RL');bl([0,-31],8,-9.5,'PV');bl([-54,-58],-82,-76,'TT');bl([-28,-70],-64,-96,'BK');bl(up([-26,-60]),-66,-126,'TW');bl(up([0,0]),-38,-192,'PS');bl(arm([58,12]),8,-240,'UA');
+ {const c=up([62,-66]);bl(c,104,-96,'S2')}bl(arm([72,28]),36,-262,'S3');bl(arm([160,0]),146,-294,'PE');bl(fore([30,10]),182,-276,'FA');bl(fore([88,4]),226,-240,'S4');bl(fore([px,30]),284,-226,'XH');bl(fore([196,24]),300,-150,'FG');
+ A.dimV(0,-Y,-108,-6,'175.5').dimH(-130,130,9,0,'260');$('asm').innerHTML=A.svg('옆에서 본 조립도')}
+// ── 조립도(위) ──
+{const A=sheet({w:478,h:262,x:-150,y:-128,k:2.7});A.part('BS',s=>s.rect(-130,-110,260,220,8,F)).part('TT',s=>s.pitch(0,0,60));
+ const syr=(X,z,L,od,d,ext,dir,disc)=>{const R=(a,b,h,f)=>A.rect(Math.min(X+dir*a,X+dir*b),z-h,Math.abs(b-a),2*h,0,f);R(-L,0,od/2,F);R(-L,ext-L-(disc?8:6),d/2-.5,wt);R(-L-10,-L,2.1,'none');R(0,2,disc?14:od/2,F);R(2,ext+(disc?0:5),d*.41,F);if(disc)R(ext,ext+2,9,F)};
+ A.part('BB',s=>s.rect(-87,-4,20,60,3,F));A.part('S1',()=>syr(-77+48,26,75,17.5,15.8,77-48,1,false));A.part('RL',s=>s.poly(neg(SHAPE.RL.p),true,'none').circle(0,26,2.1)).part('PV',s=>s.circle(0,0,7.4,'var(--line)'));A.cross(0,0,70);
+ [50,-50].forEach(a=>{const v=rot2([0,-26],a);A.hidden(0,0,v[0],-v[1])});
+ A.dimH(-77,0,76,30).dimV(0,26,22,2).balloon(-120,-100,-140,-118,'BS').balloon(-96,30,-116,56,'S1').balloon(-77,4,-96,-24,'BB').balloon(6,18,38,40,'RL').balloon(4,-4,30,-26,'PV').balloon(-42,-43,-66,-74,'TT').text(0,126,'받침판 아래 (위에서 투시, 아래쪽이 앞)',{w:700});
+ const o=246;A.part('CB',s=>s.rect(o-80,-115,160,230,4,F));const wx=o-10;[-75,-25,25,75].forEach((z,i)=>A.part(i?'MA':'MB',()=>i?syr(wx,z,75,17.5,15.8,30,1,true):syr(wx,z,62,14.4,12.5,24,1,true)));
+ A.part('CP',s=>s.rect(wx-5.4,-115,5,230,0,F).rect(wx+2.2,-115,5,230,0,F).rect(wx-55,-115,5,230,0,F));
+ [['MB',-75,'집게'],['MA',-25,'팔꿈치'],['MA',25,'어깨'],['MA',75,'회전']].forEach(([r,z,n],i)=>{A.part('TB',s=>s.line(wx-(i?85:72),z-3,wx-108,z-3).line(wx-(i?85:72),z+3,wx-108,z+3));A.text(wx+52,z+4,n)});
+ A.part('CT',s=>[-75,-25,25,75].forEach(z=>s.rect(wx-102,z-7,8,14,1,F)));A.balloon(wx+45,-105,wx+76,-118,'CB').balloon(wx+4,-104,wx+26,-120,'CP').balloon(wx-50,-75,wx-34,-98,'MB').balloon(wx-40,25,wx-26,4,'MA').balloon(wx-90,-75,wx-88,-104,'TB').balloon(wx-98,30,wx-106,52,'CT').dimH(o-80,o+80,124,115).text(o-54,-121,'',{});
+ $('asm2').innerHTML=A.svg('받침판 아래와 조작판의 평면도')}
+// ── 두께 방향 단면 ──
+{const A=sheet({w:320,h:112,x:-20,y:-64,k:4}),pr=(ref,x0,x1,z,t=5)=>A.part(ref,s=>[1,-1].forEach(q=>s.rect(x0,q>0?z:-z-t,x1-x0,t,0,F)));
+ pr('TW',0,40,20.5);pr('UA',12,168,15);pr('FA',146,272,9);A.part('PS',s=>s.rect(23,-15,10,30,0,'var(--line)').rect(25.4,-31,5.2,62));A.part('PE',s=>s.rect(151,-9,10,18,0,'var(--line)').rect(153.4,-26,5.2,52));A.part('S3',s=>s.rect(62,-8.75,60,17.5,0,wt).rect(66,8.75,54,5,0,F).rect(66,-13.75,54,5,0,F).rect(122,-6.5,20,13,0,F));A.part('S4',s=>s.rect(182,-8.75,64,17.5,0,wt).rect(246,-6.5,18,13,0,F));A.part('XH',s=>s.rect(258,-6,26,5,0,F));A.part('FG',s=>s.rect(268,0,30,5,0,F));
+ A.dimV(-20.5,20.5,-8,0,'41').dimV(-15,15,54,30,'30').dimV(-9,9,176,160,'18').center(10,0,300,0).balloon(8,-23,-6,-44,'TW').balloon(28,-28,28,-50,'PS').balloon(48,-17,62,-44,'UA').balloon(94,-4,104,-44,'S3').balloon(156,-24,156,-48,'PE').balloon(206,-11,198,-42,'FA').balloon(222,-4,232,-42,'S4').balloon(276,-4,272,-34,'XH').balloon(290,3,292,28,'FG').text(120,42,'위에서 본 배치 개념도. 두께 방향은 실제 비율, 길이 방향은 줄여서 표시',{w:700});
+ $('asm3').innerHTML=A.svg('판과 주사기의 두께 방향 배치')}
+const pick=mechPick(PARTS,'S2');
+mechView($('v3'),{parts:PARTS,steps:STEPS,build:armBuild,pick,rate:1,dir:[.35,.4,1],zoom:1.12});mechFigures('hydraulic-arm',PARTS,STEPS,armBuild,[.35,.4,1]);
+// ── 첫 화면 ──
+const K=.88,OX=322,GY=436,ink='#17160f',ratio=D.A10/D.A5,pt=([x,y])=>(OX+x*K).toFixed(1)+' '+(GY-y*K).toFixed(1),path=(l,z=true)=>'M'+l.map(pt).join('L')+(z?'z':'');
+const poly=(l,f,o=1)=>`<path d="${path(l)}" fill="${f}" stroke="${ink}" stroke-width="1.6" stroke-linejoin="round" opacity="${o}"/>`,dot=(p,r=4)=>{const[x,y]=pt(p).split(' ');return`<circle cx="${x}" cy="${y}" r="${r}" fill="${ink}"/>`};
+const hero=()=>{const a=+$('s1').value,e=+$('s2').value,g=+$('s3').value,kg=+$('kg').value/1000,t1=angleOf('sh',a),p=angleOf('el',e),s=Math.min(D.grip.s,g/ratio),L=loads(t1,p,kg),Y=D.yS;
+ const up=q=>[q[0],Y+q[1]],arm=q=>up(rot2(q,t1)),fore=q=>{const r=rot2(q,p);return arm([D.arm.L+r[0],r[1]])};
+ const syr=(o,B,f,h)=>{const a=Math.atan2(B[1]-o[1],B[0]-o[0]),c=Math.hypot(B[0]-o[0],B[1]-o[1])-48,m=([x,y])=>f([o[0]+(x+48)*Math.cos(a)-y*Math.sin(a),o[1]+(x+48)*Math.sin(a)+y*Math.cos(a)]),b=(x0,x1,w,c2)=>poly([[x0,-w],[x1,-w],[x1,w],[x0,w]].map(m),c2);return{s:b(2,c+4,3.4,'#f3f3ee')+b(-75,0,9,'#eef4f8')+b(-75,c-81,8.4,h)+b(0,3,12,'#f3f3ee')+dot(m([c,0]),3)+dot(m([-48,0]),3),t:m([-84,0])}};
+ const c1=syr(D.sh.A,rot2(D.sh.B,t1),up,HUE.sh),bb=rot2(D.el.B,p),c2=syr([D.arm.L-70,14],[D.arm.L+bb[0],bb[1]],arm,HUE.el),gm=([x,y])=>fore([x+D.grip.wing,y]),gx=D.grip.x0+s-10-D.grip.wing,gb=(x0,x1,w,c)=>poly([[x0,-w],[x1,-w],[x1,w],[x0,w]].map(gm),c),tip=tipOf(t1,p),gap=gripGap(s),hold=gap<=26&&kg>0,sz=20;
+ // 조작용 주사기: 세로로 놓고 위에서 누른다
+ const ms=(x,st,full,od,len,h,F,P,n)=>{const y0=388,ex=10+full-st,yw=y0-len;return`<path d="M${x} ${y0+8}V${GY+16}" stroke="${h}" stroke-width="6"/><rect x="${x-od/2}" y="${yw}" width="${od}" height="${len}" fill="#eef4f8" stroke="${ink}" stroke-width="1.6"/><rect x="${x-od/2+1}" y="${y0-Math.max(1,ex-10+4)}" width="${od-2}" height="${Math.max(1,ex-10+4)}" fill="${h}"/><rect x="${x-4}" y="${yw-ex}" width="8" height="${len-4}" fill="#f3f3ee" stroke="${ink}" stroke-width="1.4"/><rect x="${x-od/2-7}" y="${yw-3}" width="${od+14}" height="4" fill="#f3f3ee" stroke="${ink}" stroke-width="1.2"/><rect x="${x-12}" y="${yw-ex-4}" width="24" height="5" fill="${ink}"/><rect x="${x-3}" y="${y0}" width="6" height="10" fill="#f3f3ee" stroke="${ink}" stroke-width="1"/><g text-anchor="middle" fill="var(--onsign)"><text x="${x}" y="${190}" font-size="15" font-weight="700">${n}</text><text x="${x}" y="${212}" font-size="19" font-weight="700">${F.toFixed(0)}N</text><text x="${x}" y="${230}" font-size="13">${(P*1000).toFixed(0)}kPa</text></g>`};
+ const gF=hold?{H:15,P:(15-D.fr)/D.A5}:{H:2*D.fr*.63+D.fr*.37,P:D.fr/D.A10};
+ const hose=(l,h)=>`<path d="${l}" fill="none" stroke="${h}" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" opacity=".9"/>`,P2=q=>pt(q);
+ const T2=arm([20,66]),T3=arm([84,78]);
+ $('hs').innerHTML=`<path d="M0 ${GY}H700V470H0z" fill="#8c6a42"/>`+hose(`M40 ${GY+16}H300C${P2([84,-16])} ${P2([c1.t[0]+14,c1.t[1]-42])} ${P2(c1.t)}`,HUE.sh)+hose(`M110 ${GY+10}H246C246 ${GY-150} 250 ${GY-230} ${P2(arm([10,44]))} S${P2(arm([50,40]))} ${P2(c2.t)}`,HUE.el)+hose(`M180 ${GY+4}H232C226 ${GY-190} 236 ${GY-270} ${P2(T2)} S${P2(fore([-40,30]))} ${P2(gm([-84,0]))}`,HUE.gr)
+ +[[-117,0],[117,0]].map(([x])=>poly([[x-10,0],[x+10,0],[x+10,45],[x-10,45]],'#c79c62')).join('')+poly([[-130,45],[130,45],[130,54],[-130,54]],'#e3c794')+poly([[-60,55],[60,55],[60,60.5],[-60,60.5]],'#d6b67c')+poly(SHAPE.TW.p.map(up),'#e3c794')+c1.s+poly(SHAPE.UA.p.map(arm),'#e3c794')+c2.s+poly(SHAPE.FA.p.map(fore),'#f1dcb2')+gb(-75,0,7,'#eef4f8')+gb(-75,gx-81,6.4,HUE.gr)+gb(0,gx+5,3.4,'#f3f3ee')+poly(SHAPE.XH.p.map(([x,y])=>fore([x+D.grip.x0+s,y])),'#c79c62')
+ +(kg&&hold?poly([[-sz/2,-sz/2],[sz/2,-sz/2],[sz/2,sz/2],[-sz/2,sz/2]].map(([x,y])=>fore([200+x,y])),'#c8201c'):'')+[1,-1].map(q=>poly(SHAPE.FG.p.map(v=>{const r=rot2(v,fingerAng(hold?Math.min(s,7.8):s));return fore([D.grip.piv[0]+r[0],q*(D.grip.piv[1]+r[1])])}),'#c98a2d')).join('')+dot(up([0,0]),6)+dot(arm([160,0]),6)
+ +ms(40,a,40.3,17.5,75,HUE.sh,L.sh.H,L.sh.P,'어깨')+ms(110,e,43.4,17.5,75,HUE.el,Math.max(0,L.el.H),L.el.P,'팔꿈치')+ms(180,g,23,14.4,62,HUE.gr,gF.H,gF.P,'집게');
+ $('o1').textContent=a.toFixed(0)+'mm';$('o2').textContent=e.toFixed(0)+'mm';$('o3').textContent=g.toFixed(0)+'mm';$('ok').textContent=(kg*1000).toFixed(0)+'g';
+ const where=`위팔은 수평에서 ${t1.toFixed(0)}도, 팔꿈치는 ${(-p).toFixed(0)}도 굽힌 자세이고 집게는 책상에서 ${Math.max(0,tip[1]).toFixed(0)}mm 높이에 있습니다. `;
+ $('say').textContent=tip[1]<8?'집게가 책상에 닿는 자세입니다. 어깨용 피스톤을 더 밀어 팔을 올리세요.':where+(kg?hold?`${(kg*1000).toFixed(0)}g을 천천히 들어 올리려면 어깨용 피스톤을 ${L.sh.H.toFixed(0)}N으로 밀어야 합니다. 집게는 15N으로 누른 상태입니다.`:`집게가 ${gap.toFixed(0)}mm 벌어져 물건을 잡지 못합니다. 집게용 피스톤을 더 밀어 보세요.`:`짐이 없을 때 어깨용 피스톤에 필요한 힘은 ${L.sh.H.toFixed(0)}N입니다.`)};
+['s1','s2','s3','kg'].forEach(i=>$(i).oninput=hero);hero();
+// ── 원리 절의 계산 ──
+const worst=k=>{let m;for(let a=D.sh.lo;a<=D.sh.hi;a++)for(let p=D.el.lo;p<=D.el.hi;p++){const l=loads(a,p,.1);if(!m||l[k].H>m.H)m={...l[k],a,p,T:k==='sh'?l.T1:l.T2}}return m},W1=worst('sh'),W2=worst('el'),n1=v=>v.toFixed(1);
+$('fReach').textContent=D.arm.L+D.fore.L+'mm';$('fHand').textContent=Math.round(W1.H)+'N';
+const am=k=>{const v=[];for(let a=D[k].lo;a<=D[k].hi;a++)v.push(cyl(k,a).arm);return`${Math.min(...v).toFixed(0)}~${Math.max(...v).toFixed(0)}mm`};
+$('tj').innerHTML='<thead><tr><th>축</th><th>부착점의 거리</th><th>작동 행정</th><th>회전 범위</th><th>모멘트 팔</th><th>피스톤의 힘</th><th>손의 힘</th></tr></thead><tbody>'+[['회전','ro','좌우 50도','8~15N','16~23N'],['어깨','sh','수평에서 위로 70도',n1(W1.F)+'N',n1(W1.H)+'N'],['팔꿈치','el','굽힘 25~105도',n1(W2.F)+'N',n1(W2.H)+'N']].map(([n,k,r,f,h])=>`<tr><td><b>${n}</b></td><td>${n1(D[k].c0)}~${n1(D[k].c1)}mm</td><td>${n1(D[k].s)}mm</td><td>${r}</td><td>${am(k)}</td><td>${f}</td><td>${h}</td></tr>`).join('')+`<tr><td><b>집게</b></td><td>직선 운동</td><td>${D.grip.s}mm</td><td>벌림 0~${gripGap(0).toFixed(0)}mm</td><td>손가락마다 18mm 이상</td><td>13.6N</td><td>15N</td></tr></tbody>`;
+$('wT').textContent=`어깨는 위팔이 수평이고 팔꿈치를 가장 많이 편 자세에서 토크가 가장 큽니다. 100g의 짐과 팔의 무게가 만드는 토크는 ${(W1.T/1000).toFixed(2)}N·m입니다. 이때 모멘트 팔은 ${n1(cyl('sh',W1.a).arm)}mm이므로 피스톤의 힘은 ${W1.T.toFixed(0)} ÷ ${n1(cyl('sh',W1.a).arm)} = ${n1(W1.F)}N입니다. 두 주사기의 마찰력 8N을 더하면 손의 힘은 ${n1(W1.H)}N, 압력은 ${(W1.P*1000).toFixed(0)}kPa입니다.`;
+{const P=(15-D.fr)/D.A5,F=P*D.A10-D.fr,G=D.grip,dx=G.x0+G.s-G.piv[0],r2=dx*dx+324,N=F/2*r2/18/G.tip;$('wG').textContent=`5mL 조작용 피스톤을 15N으로 누르면 압력은 ${(P*1000).toFixed(0)}kPa이고, 10mL 작동용 피스톤은 ${n1(F)}N으로 가로 막대를 밉니다. 이 힘이 손가락 두 개로 나뉘어 닫힌 자세에서 손가락 끝마다 약 ${n1(N)}N의 힘으로 뭅니다. 고무와 물건의 마찰 계수를 0.5로 가정하면 버틸 수 있는 무게는 2 × ${n1(N)} × 0.5 = ${n1(N)}N, 약 ${Math.round(N/G9*100)*10}g입니다. 권장 하중 100g의 ${Math.floor(N/G9*10)}배입니다.`}
+{const M=W1.F*(D.arm.gap)/4,Z=Math.PI*3.24**3/32;$('wP').textContent=`어깨용 피스톤의 핀은 30mm 간격의 판 두 장에 걸친 보로 볼 수 있습니다. 가운데에 ${n1(W1.F)}N이 걸리면 굽힘 모멘트는 ${M.toFixed(0)}N·mm이고, M4 나사의 골지름 3.24mm로 계산한 응력은 약 ${(M/Z).toFixed(0)}MPa입니다. 일반 강철 볼트의 항복 강도 240MPa보다 충분히 작습니다. 합판의 구멍은 ${n1(W1.F/2)}N을 4mm × 5mm의 면적으로 받아 압축 응력이 ${(W1.F/2/20).toFixed(1)}MPa입니다.`}
+{const pts=[],add=(a,p)=>pts.push(tipOf(a,p));for(let a=0;a<=70;a+=2)add(a,-25);for(let p=-25;p>=-105;p-=2)add(70,p);for(let a=70;a>=0;a-=2)add(a,-105);for(let p=-105;p<=-25;p+=2)add(0,p);
+ const k=.84,X=x=>(90+x*k).toFixed(1),Y=y=>(420-y*k).toFixed(1),P=l=>l.map(q=>X(q[0])+' '+Y(q[1])).join('L'),arm=(t,p,o)=>{const e=rot2([160,0],t);return`<path d="M${P([[0,D.yS],[e[0],D.yS+e[1]],tipOf(t,p)])}" fill="none" stroke="var(--ink)" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" opacity="${o}"/>`};
+ $('ws').innerHTML=`<clipPath id="wc"><path d="M0 0H620V420H0z"/></clipPath><path clip-path="url(#wc)" d="M${P(pts)}z" fill="var(--sign)" opacity=".75" stroke="var(--red)" stroke-width="2"/><path d="M0 420H620" stroke="var(--ink)" stroke-width="3"/><path d="M${X(-60)} ${Y(54)}h${(190*k).toFixed(0)}v${(54*k).toFixed(0)}M${X(0)} ${Y(54)}V${Y(D.yS)}" fill="none" stroke="var(--ink)" stroke-width="5"/>${arm(0,-25,.28)}${arm(35,-65,1)}${arm(70,-25,.28)}<g font-size="15" fill="var(--blue)">${[100,200,300].map(v=>`<path d="M${X(v)} 420v8" stroke="var(--blue)"/><text x="${X(v)}" y="444" text-anchor="middle">${v}</text>`).join('')}${[100,200,300,400].map(v=>`<path d="M40 ${Y(v)}h-8" stroke="var(--blue)"/><text x="28" y="${+Y(v)+5}" text-anchor="end">${v}</text>`).join('')}<text x="${X(470)}" y="444" text-anchor="middle">회전축에서의 거리 (mm)</text></g>`;
+ let lo=1e9,hi=0;for(let a=0;a<=70;a+=.5)for(let p=-105;p<=-25;p+=.5){const t=tipOf(a,p);if(Math.abs(t[1]-15)<2){lo=Math.min(lo,t[0]);hi=Math.max(hi,t[0])}}$('wW').textContent=`책상 위 15mm 높이의 물건은 회전축에서 ${Math.ceil(lo/10)*10}~${Math.floor(hi/10)*10}mm 떨어진 곳에 있을 때 집을 수 있습니다. 받침판의 앞쪽 끝이 130mm이므로 실제로는 그 바깥에 놓습니다.`}
+const v=i=>Math.max(0,+$(i).value||0),calc=()=>{const A=area(Math.max(1,v('cA'))),Q=area(Math.max(1,v('cB'))),P=Math.max(0,v('cF')-v('cR'))/A,F=Math.max(0,P*Q-v('cR'));$('cO').textContent=`작동용 피스톤의 힘 ${n1(F)}N`;$('cS').textContent=`압력은 ${(P*1000).toFixed(0)}kPa입니다. 넓이의 비율은 ${(Q/A).toFixed(2)}이고, 조작용 피스톤을 10mm 밀면 작동용 피스톤은 ${n1(10*A/Q)}mm 움직입니다.`};['cF','cR','cA','cB'].forEach(i=>$(i).oninput=calc);calc();
+const bub=()=>{const V=v('bV'),P=v('bP'),d=V*(1-101.3/(101.3+P)),s=d*1000/D.A10,a=s/cyl('sh',0).arm;$('bO').textContent=`전달되지 않는 행정 ${n1(s)}mm`;$('bS').textContent=`공기의 부피가 ${d.toFixed(2)}mL 줄어듭니다. 어깨 각도로는 ${(a/RAD).toFixed(1)}도이고, 팔을 뻗었을 때 집게가 약 ${(a*360).toFixed(0)}mm 처집니다.`};['bV','bP'].forEach(i=>$(i).oninput=bub);bub();
+}</script><script src="../assets/blueprints.js"></script><script src="../assets/nav.js"></script></body></html>

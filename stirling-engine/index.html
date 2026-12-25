@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>스털링 엔진 만들기</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="따뜻한 물의 열로 돌아가는 저온도차 엔진. 공기의 팽창과 수축을 회전으로 바꿉니다.">
+<link rel="canonical" href="https://benelog.github.io/maker-blueprints/stirling-engine/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="전자·기계 공작 설계도">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="스털링 엔진 만들기">
+<meta property="og:description" content="따뜻한 물의 열로 돌아가는 저온도차 엔진. 공기의 팽창과 수축을 회전으로 바꿉니다.">
+<meta property="og:url" content="https://benelog.github.io/maker-blueprints/stirling-engine/">
+<meta property="og:image" content="https://benelog.github.io/maker-blueprints/stirling-engine/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="스털링 엔진 그림">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="sitebar"><a class="home" href="../index.html"><span>전자·기계 </span>공작<span> 설계도</span></a><nav aria-label="사이트"><a data-menu href="../index.html#blueprints">설계도</a><a data-menu="basics" href="../basics/index.html">공통 기초</a><a href="../design/index.html">설계 방법</a></nav></header>
+<div class="band sign top"><div class="in">
+<div class="hero"><div><h1>스털링 엔진 만들기</h1>
+<p>따뜻한 물이 담긴 컵 위에서 도는 저온도차 엔진입니다. 밀폐된 공기가 데워지면 팽창하고 식으면 수축하며, 이 압력 변화가 막을 밀어 축을 돌립니다. 크랭크 각도와 온도차를 바꿔 공기의 위치와 압력을 확인해 보세요.</p>
+<div class="ctl"><label for="ang">크랭크 각도<input type="range" id="ang" min="0" max="360" step="1" value="40"></label><output id="an" for="ang"></output></div>
+<div class="ctl"><label for="dt">두 판의 온도차<input type="range" id="dt" min="0" max="50" step="1" value="30"></label><output id="dn" for="dt"></output></div>
+<div class="ctl"><button id="play" aria-pressed="false">회전 시작</button></div>
+<p id="say" class="note" style="color:inherit;margin-top:12px" aria-live="polite"></p></div>
+<svg id="hs" viewBox="0 0 700 470" role="img" aria-label="스털링 엔진의 단면과 압력-부피 선도"></svg></div>
+</div></div>
+<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#before">시작 전 확인</a><a href="#drawing">부품 도면</a><a href="#assembly">조립도</a><a href="#view">3D 모습</a><a href="#parts">부품</a><a href="#build">조립</a><a href="#fix">문제 해결</a><a href="#why">원리</a><a class="out" href="game.html">3D 조립 게임</a></div></nav>
+<main id="main" tabindex="-1">
+<section class="band" id="before"><div class="in"><h2>물의 온도와 화상 위험을 먼저 확인하세요</h2>
+<div class="two"><div><p><strong>70~80°C의 물</strong>을 씁니다. 디스플레이서의 스티로폼(XPS)은 75°C를 넘으면 물러지므로 끓는 물을 바로 붓지 않습니다. 전기 주전자의 물은 컵에 따르고 5분쯤 식힌 뒤 온도계로 확인합니다.</p><p>70°C의 물은 약 1초의 접촉으로도 깊은 화상을 입힐 수 있습니다. 컵은 넘어지지 않는 넓은 것을 쓰고, 물은 컵의 위쪽 끝에서 2cm 아래까지만 채웁니다. 어린이는 어른과 함께 실험하세요. 데었으면 바로 흐르는 찬물에 20분 이상 식힙니다.</p></div>
+<div><p>이 설계에는 불꽃도, 가압한 용기도 없습니다. 기체 공간의 압력은 대기압에서 약 ±1.7kPa(대기압의 1.7%)만 변합니다. 막은 압력이 비정상으로 오르면 먼저 부풀거나 벗겨집니다. 알코올램프나 가스 불로 가열하지 마세요. 아크릴과 접착제가 타거나 녹습니다.</p><p>아래판은 물과 거의 같은 온도까지 뜨거워집니다. 컵에서 내릴 때는 위판의 모서리를 잡거나 장갑을 낍니다. 알루미늄 판의 모서리는 줄로 다듬어 베이지 않게 합니다.</p></div></div>
+<div class="facts"><div><b>약 20°C</b>안정된 작동에 필요한 두 판의 온도차</div><div><b>60~170rpm</b>계산으로 구한 회전수</div><div><b>1.024</b>압축비 (최대 부피 ÷ 최소 부피)</div><div><b>130×130mm</b>판 크기, 높이 165mm</div></div>
+<p class="note" style="margin-top:20px">치수의 간섭, 압력, 일의 양은 계산으로 검토했습니다. 실물을 제작해 시험하지는 않았습니다. 회전수는 마찰과 열전달의 가정에 따라 크게 달라집니다. 사용한 가정은 <a href="#why">원리</a>에 있습니다.</p></div></section>
+
+<section class="band panel" id="drawing"><div class="in"><h2>부품 도면</h2>
+<p>단위는 mm입니다. 파란 선은 치수, 빨간 일점쇄선은 중심선, 검은 파선은 보이지 않는 모서리입니다. 위판, 아래판, 디스플레이서 도면은 실제 크기로 인쇄해 재료에 붙일 수 있습니다.</p>
+<div id="sheets"></div></div></section>
+
+<section class="band" id="assembly"><div class="in"><h2>조립도</h2>
+<p>왼쪽은 옆에서 본 단면, 오른쪽은 앞에서 본 모습입니다. 기호를 누르면 부품의 역할이 나옵니다. 디스플레이서는 판의 가운데에, 피스톤은 앞쪽으로 45mm 떨어진 곳에 놓입니다.</p>
+<div class="asm scroll" id="asm" tabindex="0"></div><div class="pickbox" aria-live="polite"></div></div></section>
+
+<section class="band panel" id="view"><div class="in"><h2>3D로 보는 조립과 작동</h2>
+<p>끌어서 돌려 보고, 분해 정도와 조립 단계를 바꿔 부품이 놓이는 자리를 확인하세요. 작동 시작을 누르면 디스플레이서가 막보다 4분의 1바퀴 먼저 움직이는 것을 볼 수 있습니다.</p>
+<div class="v3" id="v3" role="img" aria-label="스털링 엔진의 3D 그림"></div>
+<div class="pickbox" aria-live="polite"></div></div></section>
+
+<section class="band" id="parts"><div class="in"><h2>부품 목록과 역할</h2>
+<p>준비한 부품에 표시하면 이 브라우저에 저장됩니다. STL 단추가 있는 부품은 3D 프린터로 만듭니다. PLA, 적층 높이 0.15mm, 벽 3겹, 내부 채움 30%를 기준으로 합니다. 프린터가 없으면 스탠드는 5mm 합판을 겹쳐 만들고, 크랭크는 두꺼운 아크릴 판을 원형 톱으로 잘라 만듭니다.</p>
+<div class="ctl"><button id="copy">구매 목록 복사</button><span id="cnt"></span></div><div id="plist"></div>
+<h3 style="margin-top:32px">필요한 공구와 소모품</h3><p>쇠톱이나 금속용 실톱, 줄, 드릴과 2·3.2·4.3·10mm 날, 접시머리 카운터싱크, 열선 커터나 칼, 직각자, 버니어 캘리퍼스, 온도계. 중성 실리콘 실란트, 2액형 에폭시, M2×10 볼트 4개와 너트, M3×5 고정 나사 2개, 기계유를 준비합니다. 스티로폼은 순간접착제에 녹으므로 에폭시로 붙입니다.</p></div></section>
+
+<section class="band panel" id="build"><div class="in"><h2>기밀과 마찰을 단계마다 확인하며 조립합니다</h2>
+<p>한 바퀴에 얻는 일은 수 mJ입니다. 공기가 새거나 마찰이 조금만 커도 멈추므로 각 단계의 확인을 통과한 뒤에 다음으로 넘어가세요.</p>
+<p><a class="cta" href="game.html">3D 게임으로 먼저 조립해 보기</a></p>
+<ol class="steps">
+<li><div><h3>위판 가공과 부착</h3><ul><li>위판에 모서리 구멍 4개(4.3mm), 가운데 구멍(3.2mm), 스탠드 구멍 2개(3.2mm), 피스톤 구멍(10mm)을 뚫습니다.</li><li>스탠드 구멍은 아래쪽을 카운터싱크로 넓혀 볼트 머리가 판보다 튀어나오지 않게 합니다.</li><li>가이드, 스탠드, 실린더를 붙이고 하루 동안 굳힙니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 2mm 강선을 가이드에 끼우고 판을 세로로 들면 자체 무게로 내려와야 합니다. 직각자를 대어 기울기가 40mm에 0.5mm를 넘지 않는지 봅니다.</p></div><figure data-mstep="0"></figure></li>
+<li><div><h3>디스플레이서와 기체 공간</h3><ul><li>로드의 위쪽 끝에 연결 고리를 붙이고, 로드를 가이드에 위쪽에서 끼웁니다.</li><li>위판 아래로 나온 로드를 디스플레이서의 허브에 직각으로 접착합니다.</li><li>투명 관과 아래판을 실리콘으로 붙이고 나일론 볼트를 고르게 조입니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 로드를 들었다 놓으면 디스플레이서가 천천히 내려갑니다. 관이나 판에 닿는 소리가 나면 기울어진 것입니다. 바닥에서 1.5mm, 천장에서 1.5mm의 여유가 있어야 합니다.</p></div><figure data-mstep="1"></figure></li>
+<li><div><h3>크랭크축과 플라이휠</h3><ul><li>베어링의 방진판을 바늘로 빼고 그리스를 세척제로 씻은 뒤 기계유를 한 방울 넣습니다.</li><li>축에 디스플레이서 크랭크와 허브를 끼우고 CD 네 장을 붙입니다.</li><li>앞에서 볼 때 디스플레이서 핀이 피스톤 핀보다 반시계 방향으로 90도 앞서게 맞춥니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 플라이휠을 손가락으로 튕기면 20초 이상 돌아야 합니다. 멈출 때마다 같은 각도에서 서면 균형추의 위치를 옮깁니다.</p></div><figure data-mstep="2"></figure></li>
+<li><div><h3>링크와 막</h3><ul><li>링크로 디스플레이서 크랭크와 로드를 연결합니다.</li><li>막을 실린더에 덮고 O링으로 묶습니다. 원판이 위아래로 3mm씩 저항 없이 움직일 만큼 여유를 둡니다.</li><li>피스톤 로드의 아래쪽 원판으로 막을 끼워 고정하고, 위쪽 구멍을 핀에 끼웁니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 상온에서 디스플레이서를 고정하고 막을 천천히 누르면 공기의 저항이 느껴지고, 1초 넘게 유지되어야 합니다. 저항이 바로 사라지면 비눗물을 발라 새는 곳을 찾습니다.</p></div><figure data-mstep="3"></figure></li>
+</ol>
+<h3 style="margin-top:28px">시운전</h3><p>엔진을 물이 담긴 컵 위에 올리고 1분 기다립니다. 플라이휠을 반시계 방향으로 손으로 한 번 밀어 줍니다. 회전이 약하면 위판에 얼음주머니를 스탠드 옆에 올려 온도차를 늘립니다. 반대로 얼음물 컵 위에 올리면 아래판이 차가운 쪽이 되어 시계 방향으로 돕니다.</p></div></section>
+
+<section class="band" id="fix"><div class="in"><h2>작동이 이상할 때</h2>
+<table class="stack"><thead><tr><th>증상</th><th>원인</th><th>해결</th></tr></thead><tbody>
+<tr><td>손으로 밀어도 바로 멈춤</td><td>마찰이 큼</td><td>링크를 하나씩 빼고 플라이휠을 돌려 원인을 찾습니다. 가이드, 베어링의 그리스, M2 볼트의 조임을 차례로 확인합니다.</td></tr>
+<tr><td>마찰은 작은데 돌지 않음</td><td>공기 누설</td><td>관과 판의 접합부, 가이드, 스탠드 볼트 구멍, 막의 둘레에 비눗물을 바르고 막을 눌러 거품이 나는 곳을 막습니다.</td></tr>
+<tr><td>반대 방향으로만 돎</td><td>위상이 반대</td><td>디스플레이서 크랭크의 고정 나사를 풀고 핀을 180도 돌려 고정합니다.</td></tr>
+<tr><td>5분쯤 돌다가 느려짐</td><td>위판이 데워져 온도차가 줄어듦</td><td>위판에 젖은 천이나 얼음주머니를 올립니다. 물의 온도도 다시 잽니다.</td></tr>
+<tr><td>한 바퀴에 한 번 딱 소리가 남</td><td>디스플레이서가 판에 닿음</td><td>로드의 연결 고리 위치를 1mm 단위로 옮겨 위아래 여유를 1.5mm로 맞춥니다.</td></tr>
+<tr><td>막이 부풀기만 하고 축이 밀리지 않음</td><td>막의 여유가 지나치게 큼</td><td>원판이 ±3mm 움직일 만큼만 남기고 막을 당겨 다시 묶습니다.</td></tr>
+</tbody></table></div></section>
+
+<section class="band panel" id="why"><div class="in"><h2>공기의 온도 변화가 회전이 되는 과정</h2>
+<p>기체 공간에는 약 0.14g의 공기가 갇혀 있습니다. 이상 기체의 압력은 p = mRT ÷ V이므로, 부피가 거의 같을 때 공기의 평균 온도가 오르면 압력이 오릅니다. 열을 받고 내보내는 과정은 <a href="../mechanics/index.html#thermal">기계 기초의 열과 기체</a>에서 다룹니다.</p>
+<div class="cols" style="margin:24px 0"><div><h3>1. 가열</h3><p>디스플레이서가 위로 올라가면 공기가 아래의 뜨거운 판 쪽으로 옮겨져 데워지고 압력이 오릅니다.</p></div><div><h3>2. 팽창</h3><p>대기압보다 높아진 공기가 막을 밀어 올립니다. 이때 막이 축에 일을 합니다.</p></div><div><h3>3. 냉각</h3><p>디스플레이서가 내려오면 공기가 위의 차가운 판 쪽으로 옮겨져 식고 압력이 대기압보다 낮아집니다.</p></div><div><h3>4. 수축</h3><p>대기압이 막을 눌러 내립니다. 이 구간에서도 축은 일을 받습니다. 플라이휠이 구간 사이의 회전을 이어 줍니다.</p></div></div>
+<h3>온도와 스트로크를 바꿔 계산하기</h3>
+<div class="lab"><div class="calc"><label for="cH">아래판 온도 (°C)<input type="number" id="cH" min="0" max="80" value="70"></label><label for="cC">위판 온도 (°C)<input type="number" id="cC" min="0" max="80" value="40"></label><label for="cP">막의 스트로크 (mm)<input type="number" id="cP" min="1" max="12" step="1" value="6"></label><label for="cW">한 바퀴의 마찰 일 (mJ)<input type="number" id="cW" min=".2" max="20" step=".1" value="1.5"></label></div><div><p class="big" id="cF" aria-live="polite"></p><p id="cS"></p><p class="note">지시 일(공기가 막에 하는 일)과 마찰 일이 같아지는 회전수를 구합니다. 빨리 돌수록 공기가 판 옆에 머무는 시간이 짧아 한 바퀴의 일이 줄어듭니다.</p></div></div>
+<div class="two" style="margin-top:32px">
+<div><h3>디스플레이서와 90도 위상차</h3><p>디스플레이서는 공기를 옮기기만 하므로 위아래 압력이 같고, 움직이는 데 힘이 거의 들지 않습니다. 피스톤보다 90도 앞서면 압력이 가장 높은 때와 막의 상승 속도가 가장 빠른 때가 겹쳐 P-V 선도의 넓이가 최대에 가까워집니다. 위상차가 0도나 180도면 넓이가 0이 되어 일을 얻지 못합니다.</p></div>
+<div><h3>압축비</h3><p>디스플레이서가 옮기는 부피는 π ÷ 4 × 108² × 8 = 73.3cm³, 막이 밀어내는 부피는 유효 넓이 497mm² × 6mm = 2.98cm³로 약 25 : 1입니다. 전체 부피 127.9cm³에서 압축비는 1.024입니다. 콜린(Kolin)의 경험식은 압축비의 상한을 1 + ΔT ÷ 1100으로 제시합니다. 온도차 30K에서 1.027이므로 이 설계는 그 안에 있습니다. 온도차가 26K보다 작으면 스트로크를 줄이는 편이 유리합니다.</p></div>
+<div><h3>막의 유효 넓이</h3><p>지름 30mm인 실린더에 지름 20mm 원판을 달면 가운데는 원판이, 둘레는 막이 압력을 나누어 받습니다. 유효 넓이는 π ÷ 12 × (30² + 30 × 20 + 20²) = 497mm²입니다. 압력차 1.7kPa에서 힘은 0.85N입니다. 막이 부풀며 흡수하는 부피를 고려해 일을 13% 줄여 계산했습니다.</p></div>
+<div><h3>데드 볼륨</h3><p>디스플레이서의 위아래 여유, 둘레의 틈, 실린더 아래 공간은 가열과 냉각에 충분히 참여하지 못합니다. 이 부피가 크면 온도 변화가 희석되어 압력 변화가 줄어듭니다. 둘레의 틈은 22cm³로, 좁히면 데드 볼륨이 줄지만 공기 저항과 접촉 위험이 커집니다.</p></div>
+<div><h3>카르노 효율</h3><p>두 온도 사이에서 작동하는 열기관의 효율은 1 − T<sub>C</sub> ÷ T<sub>H</sub>를 넘지 못합니다. 온도는 절대 온도(K)로 계산합니다. 70°C와 40°C에서는 1 − 313 ÷ 343 = 8.7%입니다. 이 엔진은 재생기(열을 저장했다 돌려주는 부품)가 없고 열이 옆벽으로도 흐릅니다. 축에서 얻는 일률은 수 mW이고 지나가는 열은 약 2W여서 실제 효율은 1%보다 훨씬 작습니다.</p></div>
+<div><h3>지시 일률과 마찰</h3><p>P-V 선도의 넓이가 한 바퀴의 지시 일입니다. 마찰은 베어링 0.4mJ, 피스톤 핀 0.5mJ, 가이드와 링크 0.4mJ, 막의 변형 0.2mJ로 합계 1.5mJ를 가정했습니다. 온도차 30K, 60rpm에서 지시 일은 4.8mJ이므로 마찰이 3배까지 커져도 천천히 돌 수 있습니다. 마찰을 줄이는 방법은 <a href="../mechanics/index.html#friction">마찰과 효율</a>을 참고하세요.</p></div>
+<div><h3>플라이휠의 크기</h3><p>CD 네 장의 관성 모멘트는 ½ × 0.062kg × (0.06² + 0.0075²) = 1.1 × 10⁻⁴kg·m²입니다. 120rpm에서 저장하는 에너지는 9mJ로, 한 바퀴 안의 에너지 변동 1.0mJ보다 충분히 큽니다. 60rpm에서는 2.2mJ와 1.3mJ로 여유가 줄어 이보다 느리면 회전이 고르지 않습니다.</p></div>
+<div><h3>누설</h3><p>가이드의 틈 0.05mm로 새는 공기는 압력차 1.7kPa에서 초당 약 0.4cm³입니다. 120rpm이면 반 바퀴에 약 0.06cm³로 막이 밀어내는 부피의 2%입니다. 틈새 유량은 틈의 세제곱에 비례하므로 틈이 0.1mm가 되면 누설이 8배가 됩니다.</p></div></div>
+<h3 style="margin-top:32px">계산에 쓴 가정</h3><p>공간마다 온도가 일정하고 압력은 어디서나 같다고 보는 등온 모형입니다(슈미트 해석과 같은 가정). 판과 공기 사이의 열전달 계수는 평행판 사이의 층류(Nu ≈ 5)와 평균 틈 5mm에서 구한 15W/m²K입니다. 이 값으로 구한 공기의 온도차는 판 온도차의 44%(60rpm), 23%(120rpm)입니다. 열전달 계수와 마찰은 제작 상태에 따라 2배쯤 달라질 수 있어 회전수의 오차도 그만큼 큽니다.</p>
+<h3 style="margin-top:40px">참고 자료</h3><ul><li><a href="https://sites.ualberta.ca/~dnobes/PDFs/THESIS/2019_Calynn%20Stumpf_MSc.pdf">Stumpf, 저온도차 감마형 스털링 엔진 연구 (앨버타 대학교, 2019)</a>: 콜린의 압축비 식과 실험값 비교</li><li><a href="https://arxiv.org/abs/2003.07157">Stirling engine operating at low temperature difference (arXiv 2003.07157)</a>: 교육용 저온도차 엔진의 측정과 모형</li><li><a href="https://people.ohio.edu/urieli/stirling/engines/gamma.html">오하이오 대학교, 감마형 스털링 엔진</a>: 감마형의 구조와 사례</li><li><a href="https://animatedengines.com/ltdstirling.html">Animated Engines, LTD Stirling</a>: 작동 과정 애니메이션</li><li>J. R. Senft, An Introduction to Low Temperature Differential Stirling Engines (Moriya Press, 1996)</li><li><a href="../mechanics/index.html">기계 기초</a>: 열과 기체, 마찰, 축과 베어링</li></ul></div></section>
+</main>
+<footer class="band sign"><div class="in"><p style="margin:0"><a href="../index.html">다른 설계도 보기</a></p></div></footer>
+<script src="../assets/vendor/three.min.js"></script><script src="../assets/vendor/OrbitControls.js"></script>
+<script src="../assets/diagram.js"></script><script src="../assets/viewer3d.js"></script><script src="../assets/mech3d.js"></script><script src="../assets/mechdraw.js"></script>
+<script src="data.js"></script><script src="model.js"></script>
+<script>{
+drawParts(PARTS,'stirling-engine-parts','M2×10 볼트 4개, M2 너트 4개, M3×5 고정 나사 2개, 중성 실리콘, 2액형 에폭시, 기계유');
+// ── 부품 도면 ── 판은 위에서 본 모습이고 아래쪽이 앞이다
+const h=D.plate/2,B=D.bolt,zc=D.cyl.z,holes=s=>[[1,1],[1,-1],[-1,1],[-1,-1]].forEach(([x,y])=>s.circle(x*B,y*B,2.15).cross(x*B,y*B,6));
+const tp=sheet({w:206,h:186,x:-102,y:-88,k:3.2});tp.rect(-h,-h,130,130,3).pitch(0,0,57);holes(tp);tp.circle(0,0,1.6).cross(0,0,8).circle(0,zc,5).cross(0,zc,9);[-20,20].forEach(x=>tp.circle(x,17,1.6).cross(x,17,6));
+tp.dimH(-h,h,88,h).dimH(-B,B,-74,-B).dimV(-h,h,-88,-h).dimV(-B,B,82,B).dimV(0,zc,-74,-3,'45').dimV(0,17,42,22).dimH(-20,20,30,19).dia(0,0,1.6,14,-22,'Ø3.2').dia(0,zc,5,-22,54,'Ø10').dia(B,-B,2.15,76,-76,'4-Ø4.3').leader(20,17,27,41,'2-Ø3.2 접시머리').leader(-40.3,-40.3,-30,-28,'관의 안쪽 Ø114');
+const bp=sheet({w:180,h:172,x:-84,y:-84,k:2.8});bp.rect(-h,-h,130,130,3);holes(bp);bp.dimH(-h,h,80,h).dimH(-B,B,-74,-B).dimV(-h,h,-76,-h).dimV(-B,B,76,B).dia(B,B,2.15,30,36,'4-Ø4.3').pitch(0,0,60).leader(0,-60,14,-40,'관이 닿는 자리 Ø120');
+const dp=sheet({w:190,h:136,x:-66,y:-66,k:3});dp.circle(0,0,54).circle(0,0,8).circle(0,0,1).cross(0,0,59).rect(84,-54,10,108).hidden(84,-8,94,-8).hidden(84,8,94,8).center(80,0,98,0).dimH(84,94,62,54).dimV(-54,54,110,94,'Ø108').dimV(-8,8,76,84,'Ø16').dia(0,0,8,24,-26,'Ø16 허브').dia(0,0,1,20,24,'Ø2 로드');
+const tb=sheet({w:176,h:62,x:-86,y:-14,k:3});tb.rect(-60,0,120,21).hidden(-57,0,-57,21).hidden(57,0,57,21).center(0,-6,0,27).dimH(-60,60,38,21,'Ø120').dimH(-57,57,-6,0,'Ø114').dimV(0,21,-72,-60);
+const st=sheet({w:150,h:126,x:-56,y:-14,k:3.4}),sp=standPoints().map(([x,y])=>[x,D.S+10-y]);st.poly(sp).circle(0,10,5).circle(0,10,3.6).cross(0,10,14).hidden(-18.5,85,-18.5,90).hidden(-21.5,85,-21.5,90).hidden(18.5,85,18.5,90).hidden(21.5,85,21.5,90).rect(54,0,16,90).hidden(54,5,58,5).hidden(54,15,58,15).hidden(66,5,70,5).hidden(66,15,70,15).hidden(58,5,58,15).hidden(66,5,66,15).center(50,10,74,10)
+.dimH(-26,26,102,90).dimH(-20,20,78,85).dimV(10,90,-42,-26).dimV(0,90,84,70).dimV(85,90,38,26).dimH(54,70,102,90).dimH(54,58,-5,0).dia(0,10,5,16,-6,'Ø10 (베어링)');
+const cy=sheet({w:92,h:40,x:-44,y:-14,k:5});cy.rect(-17,0,34,6).rect(-18,6,36,2).hidden(-15,0,-15,8).hidden(15,0,15,8).center(0,-4,0,12).dimH(-15,15,-5,0,'Ø30').dimH(-18,18,18,8,'Ø36').dimV(0,8,-28,-18).dimV(6,8,27,18);
+const gd=sheet({w:82,h:44,x:-34,y:-10,k:6});gd.rect(-7,0,14,14).rect(-1.5,-1.5,3,17).hidden(-1.05,-1.5,-1.05,15.5).hidden(1.05,-1.5,1.05,15.5).center(0,-5,0,20).dimH(-7,7,26,14,'Ø14').dimV(0,14,-18,-7).leader(1.05,4,15,2,'황동관 안지름 Ø2.1').leader(1.5,-1,15,-6,'외경 Ø3, 길이 17');
+const cr=sheet({w:100,h:50,x:-22,y:-24,k:5});cr.circle(0,0,12).circle(0,0,1.5).circle(0,-4,1).cross(0,0,15).rect(38,-12,5,24).rect(43,-3,1.3,6).rect(33,-5,5,2).hidden(38,-1.5,44.3,-1.5).hidden(38,1.5,44.3,1.5).center(30,0,50,0).dimH(38,43,20,12).dimV(-12,12,56,43,'Ø24').dimV(-4,0,-15,-1,'4').dia(0,0,1.5,12,17,'Ø3').leader(-8,3,-8,19,'M3 고정 나사').leader(34,-4,28,-17,'M2 핀');
+const fh=sheet({w:110,h:56,x:-22,y:-26,k:5});fh.circle(0,0,13).circle(0,0,7.4).circle(0,0,1.5).cross(0,0,16).rect(40,-13,6,26).rect(46,-7.4,5,14.8).rect(39.1,-3,.9,6).hidden(40,-1.5,51,-1.5).hidden(40,1.5,51,1.5).center(35,0,57,0).dimH(40,46,20,13).dimH(46,51,-18,-7.4).dimV(-13,13,32,40,'Ø26').dimV(-7.4,7.4,66,51,'Ø14.8').dia(0,0,1.5,13,17,'Ø3');
+const fp=sheet({w:100,h:50,x:-24,y:-24,k:5});fp.circle(0,0,15).circle(3,0,1).cross(0,0,18).rect(40,-15,5,30).rect(45,-1,4.5,2).center(36,0,54,0).dimH(40,45,21,15).dimH(45,49.5,-9,-1).dimV(-15,15,60,45,'Ø30').dimH(0,3,12,1,'3').leader(3.5,-.7,13,-17,'M2 핀');
+const dl=sheet({w:84,h:34,x:-18,y:-14,k:5.4});dl.poly([[-3,-3.6],[-4.5,-2],[-4.5,2],[-3,3.6],[3,2.4],[41,2.2],[45.5,2.8],[47,1.5],[47,-1.5],[45.5,-2.8],[41,-2.2],[3,-2.4]]).circle(0,0,1.05).circle(44,0,1.05).cross(0,0,6).cross(44,0,5).dimH(0,44,12,3).dimV(-3.6,3.6,-10,-3).leader(44,-1,51,-8,'2-Ø2.1').text(22,-7,'두께 3');
+const pr=sheet({w:112,h:40,x:-14,y:-18,k:5});pr.rect(1,-10,1.5,20).poly([[2.5,-4],[7.5,-2.6],[7.5,2.6],[2.5,4]]).poly([[7.5,-2.5],[69,-2.5],[69,2.5],[7.5,2.5]]).circle(72,0,4).circle(72,0,1.05).cross(72,0,6).center(-4,0,66,0).dimH(0,72,15,10).dimV(-10,10,-7,1,'Ø20').leader(72.7,-.8,80,-9,'Ø2.1').text(38,-6,'두께 3').leader(2,-9,10,-13,'막을 누르는 원판, 두께 1.5');
+drawSheets($('sheets'),[{ref:'TP',name:'위판',mat:'알루미늄 2mm',q:1,s:tp,print:1,wide:1,note:'위에서 본 모습이며 아래쪽이 앞(피스톤 쪽)입니다. 가운데 구멍과 10mm 구멍의 거리 45mm를 지켜야 링크가 수직으로 섭니다.'},{ref:'BP',name:'아래판',mat:'알루미늄 2mm',q:1,s:bp,print:1,note:'위판과 겹쳐서 모서리 구멍을 함께 뚫습니다.'},{ref:'DP',name:'디스플레이서',mat:'XPS 10mm, PLA 허브',q:1,s:dp,print:1,note:'둘레의 흔들림(런아웃)을 0.5mm 이하로 맞춥니다.'},{ref:'TB',name:'투명 관',mat:'아크릴 관',q:1,s:tb,note:'두 절단면의 평행도 0.3mm 이하. 유리판에 사포를 깔고 문질러 맞춥니다.'},{ref:'ST',name:'축 스탠드',mat:'PLA',q:1,s:st,note:'베어링 자리는 앞뒤로 깊이 4mm, 가운데는 Ø7.2로 관통합니다.'},{ref:'CY',name:'피스톤 실린더',mat:'PLA',q:1,s:cy},{ref:'GD',name:'로드 가이드',mat:'PLA, 황동관',q:1,s:gd},{ref:'DC',name:'디스플레이서 크랭크',mat:'PLA',q:1,s:cr},{ref:'FH',name:'플라이휠 허브',mat:'PLA',q:1,s:fh,note:'M3 고정 나사 구멍(Ø2.5)은 플랜지 옆면에 냅니다. CD의 구멍은 Ø15입니다.'},{ref:'FP',name:'피스톤 크랭크',mat:'PLA',q:1,s:fp},{ref:'DL',name:'디스플레이서 링크',mat:'PLA',q:1,s:dl},{ref:'PR',name:'피스톤 로드',mat:'PLA',q:1,s:pr}]);
+// ── 조립도 ── 왼쪽: 옆에서 본 단면(가로가 z, 오른쪽이 앞). 크랭크가 피스톤 핀 0도인 순간을 그린다
+const F='var(--panel)',A=sheet({w:366,h:226,x:-104,y:-184,k:3.1}),K=seKin(0),bx=(ref,z0,y0,z1,y1,f=F,o=0)=>A.part(ref,s=>s.rect(o+z0,-y1,z1-z0,y1-y0,0,f));
+A.raw('');bx('BP',-65,-2,65,0,'var(--line)');bx('TP',-65,21,65,23,'var(--line)');bx('TB',-60,0,-57,21);bx('TB',57,0,60,21);bx('TR',-58,-5,-54,26);bx('TR',54,-5,58,26);bx('DP',-54,K.dp-5,54,K.dp+5,'light-dark(#f6d3d9,#5b3038)');
+bx('GD',-7,23,7,37);bx('DR',-1,K.dp-5,1,K.j+4,'var(--line)');bx('ST',9,23,25,113);bx('BB',9,98,13,108,'var(--line)');bx('BB',21,98,25,108,'var(--line)');bx('SH',2.5,101.5,37,104.5,'var(--line)');bx('DC',2.5,91,7.5,115);bx('DL',-1.5,K.j-3,1.5,110);bx('FH',26,90,32,116);bx('FW',32,43,36.8,163,'light-dark(#d5dbe6,#4b5362)');bx('FP',37,88,42,118);
+bx('CY',28,23,30,31);bx('CY',60,23,62,31);bx('DM',30,30.6,60,31.4,'var(--blue)');bx('DM',35,29,55,30.5);bx('PR',35,32,55,33.5);bx('PR',43.5,33.5,46.5,107);A.part('BW',s=>s.rect(36.8,-D.S+D.nut*Math.sin(Math.atan2(32,9))-3,3.2,7,0,'var(--line)'));
+A.center(0,-128,0,10).center(45,-124,45,-16).center(-14,-103,64,-103).dimH(0,45,14,8).dimV(-103,-23,-30,8,'80').dimV(-21,0,76,65,'21').dimV(-163,-103,84,38,'60').dimH(-65,65,26,3,'130').text(0,38,'옆에서 본 단면 (오른쪽이 앞)',{w:700});
+A.balloon(-50,-22,-76,-50,'TP').balloon(-58.5,-6,-98,-14,'TB').balloon(-56,3,-94,18,'TR').balloon(-40,-11,-52,-68,'DP').balloon(-5,-34,-46,-92,'GD').balloon(0,-52,-60,-116,'DR').balloon(0,-86,-40,-124,'DL').balloon(4,-112,-24,-140,'DC').balloon(17,-60,-12,-160,'ST').balloon(11,-100,8,-148,'BB').balloon(30,-112,24,-172,'FH').balloon(35,-150,56,-170,'FW').balloon(40,-114,66,-126,'FP').balloon(45,-70,88,-84,'PR').balloon(61,-27,90,-48,'CY').balloon(50,-31,92,-64,'DM').balloon(40,1,90,14,'BP');
+// 오른쪽: 앞에서 본 모습(플라이휠은 윤곽만)
+const ox=186;A.part('FW',s=>s.circle(ox,-103,60));bx('BP',-65,-2,65,0,'var(--line)',ox);bx('TP',-65,21,65,23,'var(--line)',ox);bx('TB',-60,0,60,21,F,ox);A.part('DP',s=>s.rect(ox-54,-K.dp-5,108,10,0,'light-dark(#f6d3d9,#5b3038)'));A.part('ST',s=>s.poly(standPoints().map(([x,y])=>[ox+x,-y]),true,F));bx('CY',-18,23,18,31,F,ox);A.part('PR',s=>s.poly([[ox-2,-34],[ox+1,-103],[ox+5,-103],[ox+2,-34]],true,F).rect(ox-10,-33.5,20,1.5,0,F));
+A.part('FP',s=>s.circle(ox,-103,15).circle(ox+3,-103,1.4,'var(--ink)'));A.part('DC',s=>s.circle(ox,-107,1.4,'var(--red)'));A.part('SH',s=>s.circle(ox,-103,1.5));A.part('BW',s=>s.circle(ox+D.nut*Math.cos(Math.atan2(32,9)+Math.PI),-103-D.nut*Math.sin(Math.atan2(32,9)+Math.PI),4,'var(--line)'));bx('TR',-58,-5,-54,26,F,ox);bx('TR',54,-5,58,26,F,ox);
+A.center(ox-68,-103,ox+68,-103).center(ox,-172,ox,-10).balloon(ox+0,-103,ox+76,-72,'SH').balloon(ox+D.nut*Math.cos(Math.atan2(32,9)+Math.PI),-103-D.nut*Math.sin(Math.atan2(32,9)+Math.PI),ox-74,-60,'BW').leader(ox+.8,-107.8,ox-22,-128,'디스플레이서 핀 (뒤쪽)').leader(ox+4,-103.6,ox+22,-118,'피스톤 핀').text(ox,-176,'회전 방향: 반시계',{w:700}).text(ox,38,'앞에서 본 모습',{w:700}).dimH(ox-60,ox+60,26,-43,'Ø120');
+$('asm').innerHTML=A.svg('스털링 엔진 조립도');
+const pick=mechPick(PARTS,'DP');
+mechView($('v3'),{parts:PARTS,steps:STEPS,build:stirlingBuild,pick,rate:6,dir:[-1,.35,.9]});mechFigures('stirling-engine',PARTS,STEPS,stirlingBuild,[-1,.35,.9]);
+// ── 첫 화면 ──
+const S=2.15,cx=172,by=372,X=z=>cx+z*S,Yy=y=>by-y*S,ink='#17160f',mix=(a,b,t)=>`rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*t)).join()})`,HOT=[224,64,40],COLD=[60,130,210],MID=[205,195,190];
+const dots=[...Array(46)].map((_,i)=>[Math.abs(Math.sin(i*12.9898)*43758.5)%1,Math.abs(Math.sin(i*78.233)*12543.1)%1,(i*.618034)%1]);
+let play=false,last=0,cache={};
+const cyc=dt=>cache[dt]??=(()=>{const m=(70+70-dt)/2+T0,d=dt*seReach(1);return seCycle(m+d/2,m-d/2)})();
+const hero=()=>{const a=$('ang').value*Math.PI/180,dt=+$('dt').value,k=seKin(a),C=cyc(dt),n=C.P.length,p=C.P[Math.round(a/(Math.PI*2)*n)%n],heat=Math.min(1,dt/40),hc=mix(MID,HOT,heat),cc=mix(MID,COLD,heat),rpm=seSpeed(70,70-dt)*60;
+ const r=(z0,y0,z1,y1,f,x='')=>`<rect x="${X(z0).toFixed(1)}" y="${Yy(y1).toFixed(1)}" width="${((z1-z0)*S).toFixed(1)}" height="${((y1-y0)*S).toFixed(1)}" fill="${f}" ${x}/>`,b=k.dp-5,t=k.dp+5,pinD=D.S+D.rd*Math.sin(k.b),pinP=D.S+D.rp*Math.sin(a);
+ // 공기 알갱이: 아래 공간과 위 공간의 부피 비율로 나눈다
+ const fr=p.vh/(p.vh+p.vc),dot=dots.map(([u,v,i])=>{const hot=i<fr,z=-52+u*104,y=hot?b*(.12+.76*v):t+(21-t)*(.12+.76*v);return`<circle cx="${X(z).toFixed(1)}" cy="${Yy(y).toFixed(1)}" r="3" fill="${hot?'#fff3c4':'#eaf4ff'}"/>`}).join('');
+ let s=`<path d="M${X(-42)} ${Yy(-2)}v84q0 12 12 12h${84*S-24}q12 0 12-12v-84z" fill="#fff6d6"/><path d="M${X(-38)} ${Yy(-16)}h${76*S}v52q0 8-8 8h-${76*S-16}q-8 0-8-8z" fill="${mix([120,180,210],[214,96,60],heat)}"/><text x="${X(0)}" y="${Yy(-34)}" text-anchor="middle" font-size="18" font-weight="700" fill="#17160f">물 70°C</text>`
+ +r(-57,0,57,21,'#f4f1e2')+r(-57,0,57,b,hc)+r(-57,t,57,21,cc)+`<rect x="${X(-57)}" y="${Yy(t)}" width="${3*S}" height="${10*S}" fill="${mix(MID,[150,100,130],heat)}"/><rect x="${X(54)}" y="${Yy(t)}" width="${3*S}" height="${10*S}" fill="${mix(MID,[150,100,130],heat)}"/>`+r(-54,b,54,t,'#f2b8c2',`stroke="${ink}" stroke-width="1.5"`)+dot
+ +r(-60,0,-57,21,'#9fd0dd')+r(57,0,60,21,'#9fd0dd')+r(-65,-2.4,65,0,mix([154,160,165],HOT,heat*.8))+r(-65,21,40,23.4,mix([154,160,165],COLD,heat*.8))+r(50,21,65,23.4,mix([154,160,165],COLD,heat*.8))
+ +r(9,23,25,113,'#8a5a12')+r(-7,23,7,37,'#8a5a12')+r(-1,t,1,k.j,ink)+`<path d="M${X(0)} ${Yy(k.j)}V${Yy(pinD)}" stroke="#1f7a86" stroke-width="8" stroke-linecap="round"/>`
+ +r(2.5,91,7.5,115,'#1f7a86')+r(2,101.5,42,104.5,ink)+r(32,43,37,163,'#5b6470')+r(37,88,42,118,'#c8201c')+r(-4,pinD-1.4,3,pinD+1.4,ink)
+ +`<path d="M${X(29)} ${Yy(23)}V${Yy(31)}M${X(61)} ${Yy(23)}V${Yy(31)}" stroke="#8a5a12" stroke-width="5"/><path d="M${X(30)} ${Yy(23)}V${Yy(31)}L${X(35)} ${Yy(k.k)}H${X(55)}L${X(60)} ${Yy(31)}V${Yy(23)}z" fill="${cc}" stroke="#2b3fa8" stroke-width="3"/>`+r(35,k.k,55,k.k+2.4,ink)+`<path d="M${X(45)} ${Yy(k.k)}V${Yy(pinP)}" stroke="${ink}" stroke-width="7" stroke-linecap="round"/>`+r(41,pinP-1.4,48,pinP+1.4,ink);
+ // 크랭크 핀의 각도
+ const gx=70,gy=72,q=(g,l,c)=>`<path d="M${gx} ${gy}L${gx+Math.cos(g)*l} ${gy-Math.sin(g)*l}" stroke="${c}" stroke-width="6" stroke-linecap="round"/><circle cx="${gx+Math.cos(g)*l}" cy="${gy-Math.sin(g)*l}" r="7" fill="${c}"/>`;
+ s+=`<circle cx="${gx}" cy="${gy}" r="46" fill="none" stroke="currentColor" stroke-width="2"/>`+q(k.b,36,'#1f7a86')+q(a,28,ink)+`<text x="${gx}" y="142" text-anchor="middle" font-size="16" font-weight="700" fill="var(--onsign)">크랭크 핀</text>`;
+ // P-V 선도
+ const x0=402,y0=60,w=272,hh=230,V0=125.4,V1=130.4,Pm=2.6,px=v=>x0+(v/1000-V0)/(V1-V0)*w,py=v=>y0+hh/2-(v-PA)/1000/Pm*hh/2,line=C.P.map(o=>px(o.V).toFixed(1)+' '+py(o.p).toFixed(1)).join('L');
+ s+=`<rect x="${x0}" y="${y0}" width="${w}" height="${hh}" fill="#fff" rx="6"/><path d="M${x0} ${y0+hh/2}h${w}" stroke="#8b8778" stroke-width="1.5" stroke-dasharray="6 5"/><path d="M${line}z" fill="#f7b3a4" stroke="#c8201c" stroke-width="3"/><circle cx="${px(p.V)}" cy="${py(p.p)}" r="9" fill="${ink}"/><text x="${x0+8}" y="${y0+hh/2-8}" font-size="15" fill="#5b584a">대기압</text><text x="${x0+8}" y="${y0+22}" font-size="15" fill="#17160f">+2.6kPa</text><text x="${x0+8}" y="${y0+hh-10}" font-size="15" fill="#17160f">−2.6kPa</text><text x="${x0}" y="46" font-size="19" font-weight="700" fill="var(--onsign)">압력-부피 선도 (60rpm)</text><text x="${x0+w}" y="${y0+hh+24}" text-anchor="end" font-size="16" fill="var(--onsign)">기체의 부피 ${(Math.min(...C.P.map(o=>o.V))/1000).toFixed(1)}~${(Math.max(...C.P.map(o=>o.V))/1000).toFixed(1)}cm³</text>`;
+ const st=(x,y,l,v)=>`<text x="${x}" y="${y}" font-size="17" font-weight="700" fill="var(--onsign)">${l}</text><text x="${x}" y="${y+34}" font-size="30" font-weight="700" fill="var(--onsign)">${v}</text>`;
+ s+=st(x0,356,'압력차',`${p.p>=PA?'+':'−'}${Math.abs((p.p-PA)/1000).toFixed(2)}kPa`)+st(x0+150,356,'한 바퀴의 일',(C.W*MEMB).toFixed(1)+'mJ')+st(x0,424,'예상 회전수',rpm?rpm.toFixed(0)+'rpm':'정지');
+ $('hs').innerHTML=s;$('an').textContent=$('ang').value+'°';$('dn').textContent=dt+'°C';
+ const deg=+$('ang').value%360,up=Math.cos(a)>0,high=p.p>PA;if(!play)$('say').textContent=dt<1?'두 판의 온도가 같으면 팽창과 수축이 같은 곡선을 따라가 일을 얻지 못합니다.':`공기의 ${Math.round(fr*100)}%가 뜨거운 쪽에 있습니다. 압력이 대기압보다 ${high?'높고':'낮고'} 막이 ${up?'올라가므로':'내려가므로'} ${high===up?'공기가 축을 돌리는 구간입니다.':'플라이휠이 막을 움직이는 구간입니다.'}`};
+const tick=n=>{if(!play)return;$('ang').value=(+$('ang').value+Math.min(50,n-last)*.12)%360;last=n;hero();requestAnimationFrame(tick)};
+$('play').onclick=()=>{play=!play;$('play').setAttribute('aria-pressed',play);$('play').textContent=play?'회전 정지':'회전 시작';last=performance.now();play?requestAnimationFrame(tick):hero()};
+$('ang').oninput=$('dt').oninput=hero;hero();
+const calc=()=>{const v=(i,a,b)=>Math.min(b,Math.max(a,+$(i).value||0)),h=v('cH',0,99),c=v('cC',0,99),sp=v('cP',1,12),wf=v('cW',.1,50),o=seVol(sp),cr=(o.V+o.Vp/2)/(o.V-o.Vp/2),lim=1+(h-c)/1100;if(h<=c){$('cF').textContent='아래판이 더 뜨거워야 합니다';$('cS').textContent='아래판이 더 차가우면 같은 원리로 반대 방향으로 돕니다. 이 계산기는 아래판이 뜨거운 경우만 다룹니다.';return}
+ const f=seSpeed(h,c,wf,sp),W=seWork(h,c,f||.7,sp);$('cF').textContent=f?`약 ${(f*60).toFixed(0)}rpm, 지시 일률 ${(W*f).toFixed(1)}mW`:'마찰을 이기지 못해 정지합니다';
+ $('cS').textContent=`카르노 효율은 ${((1-(c+T0)/(h+T0))*100).toFixed(1)}%입니다. 압축비는 ${cr.toFixed(3)}, 콜린 식의 상한은 ${lim.toFixed(3)}입니다. ${f?'':`42rpm에서 얻는 일은 ${W.toFixed(1)}mJ입니다. `}${cr>lim?'압축비가 상한을 넘습니다. 스트로크를 줄이세요. 이 모형은 누설과 열전달의 지연을 단순하게 다루므로 상한을 넘으면 실제 성능이 계산보다 낮습니다.':'압축비가 상한 안에 있습니다.'}`};
+['cH','cC','cP','cW'].forEach(i=>$(i).oninput=calc);calc();
+}</script><script src="../assets/blueprints.js"></script><script src="../assets/nav.js"></script></body></html>
