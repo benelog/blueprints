@@ -203,5 +203,6 @@
 "초급. 프로그램 없음, 점퍼선 69개를 순서대로 배선":"Beginner. No program; 69 jumper wires to connect in order",
 "74HC86 2개, 74HC08 2개, 74HC32":"2 × 74HC86, 2 × 74HC08, 74HC32",
 "index.html::구멍":"Holes",
-"index.html::점퍼선":"Jumper wires"
+"index.html::점퍼선":"Jumper wires",
+"덧셈기가 CPU 안에서 레지스터, 플래그와 함께 작동하는 과정은 <a href=\"../computing/index.html#cpu\">컴퓨터 기초의 CPU</a>에서 한 단계씩 실행해 볼 수 있습니다.":"In <a href=\"../computing/index.html#cpu\">CPU in Computing Basics</a> you can step through how an adder works with registers and flags inside a CPU."
 }

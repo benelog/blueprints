@@ -243,5 +243,6 @@
 "입문. 프로그램 없음, 브레드보드로 납땜 없이 시작":"Starter. No program; start without soldering on a breadboard",
 "index.html::구멍":"Holes",
 "index.html::점퍼선":"Jumper wires",
-"practice.js::버튼":"Buttons"
+"practice.js::버튼":"Buttons",
+"래치 여러 개에 주소를 붙여 메모리로 쓰는 방법은 <a href=\"../computing/index.html#memory\">컴퓨터 기초의 메모리</a>에 있습니다.":"<a href=\"../computing/index.html#memory\">Memory in Computing Basics</a> shows how many latches with addresses become a memory."
 }

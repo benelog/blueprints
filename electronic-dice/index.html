@@ -104,6 +104,7 @@
 <div class="lab"><svg id="pb" viewBox="0 0 560 240" role="img" aria-label="눈마다의 확률"></svg><div><label for="pf">클록 주파수 (Hz)<input type="number" id="pf" value="1460" min="1" max="100000"></label><label for="ps">누르는 시간의 오차 (ms)<input type="number" id="ps" value="10" min="0.1" max="500" step="0.1"></label><p class="big" id="pt" aria-live="polite"></p><p id="pd"></p></div></div>
 <p>시간 오차 10ms는 가정입니다. 오차가 2ms보다 크면 이 회로의 치우침은 약 2% 이하입니다. 또 하나의 원인은 리셋에 걸리는 시간입니다. 눈 1은 리셋이 끝난 뒤에 시작하므로 데이터시트의 최댓값으로 1.18µs 짧습니다. 클록 한 주기 685µs의 0.17%라 무시할 수 있습니다.</p>
 <p>게이트와 진리표의 기초는 <a href="../basics/index.html#logic">전자 기초의 논리 게이트</a>에 있습니다. 주파수 식은 1.44 ÷ ((R1 + 2 × R2) × C1)입니다. <a href="../basics/index.html#oscillator">전자 기초의 발진</a>에서 값을 바꿔 볼 수 있습니다.</p>
+<p>카운터로 명령의 주소를 세고 디코딩으로 명령을 구분하는 과정은 <a href="../computing/index.html#cpu">컴퓨터 기초의 CPU</a>에 있습니다.</p>
 <h3 style="margin-top:32px">NE555의 내부 구조</h3><div class="figs" style="max-width:640px;grid-template-columns:minmax(0,1fr)"><figure data-fig="ne555" style="margin:0"></figure></div>
 <h3 style="margin-top:40px">참고 자료</h3><ul>
 <li><a href="https://www.ti.com/lit/ds/symlink/cd4017b.pdf">TI CD4017B 데이터시트</a>: 핀 배열, 출력 전류, 판정 전압, 지연 시간</li>

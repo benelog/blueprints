@@ -103,6 +103,7 @@
 <h3 style="margin-top:32px">서보나 솔레노이드를 연결할 때</h3>
 <p>구동 신호는 0V 또는 5V이고 1kΩ을 거쳐 나옵니다. 5V 소형 솔레노이드는 수백 mA가 필요하므로 로직 레벨 MOSFET(IRLZ44N 등)의 게이트에 구동 신호를 연결하고, 솔레노이드는 별도의 5V 전원으로 켭니다. 코일과 나란히 다이오드를 달아 유도 전압을 막고, 두 전원의 GND를 연결합니다. 회로의 구성은 <a href="../desk-fan/index.html#schematic">탁상 선풍기의 모터 구동부</a>와 같습니다. 솔레노이드는 계속 켜 두면 뜨거워지므로 켜는 시간을 제품의 정격 안으로 제한하세요.</p>
 <p>플립플롭의 타이밍은 <a href="../basics/index.html#logic">전자 기초의 논리 게이트</a>에서 직접 그려 볼 수 있습니다.</p>
+<p>D 플립플롭을 나란히 놓은 레지스터가 클록마다 값을 바꾸며 명령을 실행하는 과정은 <a href="../computing/index.html#cpu">컴퓨터 기초의 CPU</a>에 있습니다.</p>
 <h3 style="margin-top:40px">참고 자료</h3><ul>
 <li><a href="https://www.ti.com/lit/ds/symlink/sn74hc74.pdf">TI SN74HC74 데이터시트</a>: 핀 배열, 셋업 시간, CLR과 PRE</li>
 <li><a href="https://www.ti.com/lit/ds/symlink/sn74hc08.pdf">TI SN74HC08 데이터시트</a>: 핀 배열, 출력 전류</li>

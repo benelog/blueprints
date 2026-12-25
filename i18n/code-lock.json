@@ -242,5 +242,6 @@
 "practice.js::구동 신호 단자":"Drive signal",
 "case3d.js::잠김":"LOCK",
 "schematic.js::${0}번 버튼":"Key ${0}",
-"practice.js::버튼":"Buttons"
+"practice.js::버튼":"Buttons",
+"D 플립플롭을 나란히 놓은 레지스터가 클록마다 값을 바꾸며 명령을 실행하는 과정은 <a href=\"../computing/index.html#cpu\">컴퓨터 기초의 CPU</a>에 있습니다.":"<a href=\"../computing/index.html#cpu\">CPU in Computing Basics</a> shows how registers, rows of D flip-flops, change on each clock to execute instructions."
 }

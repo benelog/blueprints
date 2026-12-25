@@ -96,7 +96,8 @@ html[lang=en] h1 span{white-space:nowrap}</style></head><body>
 <div class="two" style="margin-top:24px"><div><h3>반가산기: 입력이 두 개인 덧셈</h3><p>A⊕B와 A·B만 계산하는 회로입니다. 자리올림을 받지 못하므로 1의 자리에만 쓸 수 있습니다. 반가산기 두 개와 OR 하나를 이으면 전가산기가 됩니다. 이 회로의 U1과 U2가 첫째 반가산기, U3과 U4가 둘째 반가산기입니다.</p></div>
 <div><h3>XOR의 결과를 두 번 쓰는 이유</h3><p>Cout은 A·B + B·Cin + A·Cin으로도 쓸 수 있습니다. 이 식은 AND 3개와 OR 2개가 필요합니다. A⊕B를 S의 계산과 함께 쓰면 AND 2개와 OR 1개로 줄어듭니다.</p></div>
 <div><h3>74HC의 출력으로 LED를 켜는 조건</h3><p>LED 저항 1kΩ에서 전류는 (4.8 − 1.9) ÷ 1000 = 2.9mA로 출력 한도 4mA 안입니다. HIGH 출력 전압은 4.8V로 가정했습니다. 합 S는 다른 게이트의 입력으로 가지 않으므로 LED 때문에 전압이 조금 낮아져도 계산에 영향이 없습니다.</p></div>
-<div><h3>뺄셈으로 바꾸는 방법</h3><p>B를 모두 뒤집고 1의 자리의 Cin을 1로 하면 A − B가 됩니다. 2의 보수를 더하는 방법입니다. XOR 네 개를 더 써서 B를 뒤집고 Cin과 같은 신호로 제어하면 덧셈과 뺄셈을 스위치 하나로 바꿀 수 있습니다. <a href="../basics/index.html#logic">전자 기초의 논리 게이트</a>에 2의 보수 실험이 있습니다.</p></div></div>
+<div><h3>뺄셈으로 바꾸는 방법</h3><p>B를 모두 뒤집고 1의 자리의 Cin을 1로 하면 A − B가 됩니다. 2의 보수를 더하는 방법입니다. XOR 네 개를 더 써서 B를 뒤집고 Cin과 같은 신호로 제어하면 덧셈과 뺄셈을 스위치 하나로 바꿀 수 있습니다. <a href="../basics/index.html#logic">전자 기초의 논리 게이트</a>에 2의 보수 실험이 있습니다.</p>
+<p>덧셈기가 CPU 안에서 레지스터, 플래그와 함께 작동하는 과정은 <a href="../computing/index.html#cpu">컴퓨터 기초의 CPU</a>에서 한 단계씩 실행해 볼 수 있습니다.</p></div></div>
 <h3 style="margin-top:32px">자리올림이 전달되는 지연 시간</h3>
 <p>게이트는 입력이 바뀐 뒤 출력이 바뀌기까지 시간이 걸립니다. 이것이 지연 시간입니다. 윗자리는 아랫자리의 자리올림이 도착해야 답이 정해지므로, 자리올림이 1의 자리에서 끝까지 전달될 때 가장 오래 걸립니다. 한 자리마다 AND와 OR 두 단을 지나 4비트에서는 여덟 단입니다. 이렇게 자리올림을 차례로 전달하는 구조를 리플 캐리 가산기라고 합니다.</p>
 <div class="calc"><label for="cN">비트 수<input type="number" id="cN" value="4" min="1" max="64"></label><label for="cT">게이트 지연 시간<select id="cT"><option value="10,10,12">대표값 (AND 10, OR 10, XOR 12ns)</option><option value="20,20,20">25°C 최댓값 (모두 20ns)</option></select></label></div>

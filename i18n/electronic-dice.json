@@ -269,5 +269,6 @@
 "눈 ${0}":"Roll ${0}",
 "초급. 프로그램 없음, 브레드보드로 납땜 없이 시작":"Beginner. No program; start without soldering on a breadboard",
 "index.html::구멍":"Holes",
-"index.html::점퍼선":"Jumper wires"
+"index.html::점퍼선":"Jumper wires",
+"카운터로 명령의 주소를 세고 디코딩으로 명령을 구분하는 과정은 <a href=\"../computing/index.html#cpu\">컴퓨터 기초의 CPU</a>에 있습니다.":"<a href=\"../computing/index.html#cpu\">CPU in Computing Basics</a> shows a counter stepping through instruction addresses and a decoder identifying each instruction."
 }
