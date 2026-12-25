@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>광학 기초</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="반사와 굴절, 렌즈의 초점 거리와 배율, 수차와 조리개, 회절과 분해능, 분광, 초점 거리 측정을 직접 조작하며 익힙니다.">
+<link rel="canonical" href="https://benelog.github.io/maker-blueprints/optics/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="공작 설계도">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="광학 기초">
+<meta property="og:description" content="반사와 굴절, 렌즈의 초점 거리와 배율, 수차와 조리개, 회절과 분해능, 분광, 초점 거리 측정을 직접 조작하며 익힙니다.">
+<meta property="og:url" content="https://benelog.github.io/maker-blueprints/optics/">
+<meta property="og:image" content="https://benelog.github.io/maker-blueprints/optics/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="광학 기초 그림">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+.used{color:var(--soft);margin-top:22px}.lab label b{float:right}.lab .modes{margin-bottom:12px}
+.nums td,.nums th{padding:8px 14px 8px 0}
+.warn{border:3px solid var(--red);border-radius:8px;padding:16px 20px;background:light-dark(#fdecea,#3a1613)}.warn h2{color:var(--red);font-size:26px;margin:0}.warn p{margin:8px 0 0;max-width:none}
+#safety{padding-bottom:0}
+</style></head><body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="sitebar"><a class="home" href="../index.html">공작<span> 설계도</span></a><nav aria-label="사이트"><a data-menu href="../index.html#blueprints">설계도</a><a data-menu="basics" href="../basics/index.html">공통 기초</a><a href="../design/index.html">설계 방법</a></nav></header>
+<div class="band sign top"><div class="in">
+<div class="hero"><div><h1>광학 기초</h1><p>렌즈와 거울로 빛의 경로를 바꾸는 기기를 만들 때 필요한 이론을 모았습니다. 순서대로 읽어도 되고, 만들다가 막힌 부분만 찾아봐도 됩니다. 프리즘에 들어가는 빛의 각도부터 바꿔 보세요.</p>
+<div class="ctl"><label for="hA">입사각<input type="range" id="hA" min="50" max="80" step=".5" value="62"></label><output id="hAo" for="hA"></output></div>
+<p id="hsay" class="note" style="color:inherit;margin-top:8px" aria-live="polite"></p></div>
+<svg id="hs" viewBox="0 0 640 380" role="img" aria-label="흰빛이 프리즘을 지나 여러 색으로 나뉘는 그림"></svg></div></div></div>
+<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#safety">눈의 안전</a><a href="#refraction">반사와 굴절</a><a href="#lens">렌즈와 상</a><a href="#magnify">각배율</a><a href="#aberration">수차와 조리개</a><a href="#diffraction">회절과 분해능</a><a href="#spectrum">분광</a><a href="#measure">초점 거리 측정</a></div></nav>
+<main id="main" tabindex="-1">
+
+<section class="band" id="safety"><div class="in"><div class="warn" role="note"><h2>경고: 태양을 직접 보지 마세요</h2><p>맨눈, 렌즈, 망원경, 분광기의 어느 것으로도 태양을 보지 마세요. 렌즈가 모은 햇빛은 통증 없이 순식간에 망막을 손상시킵니다. 햇빛의 스펙트럼은 흰 종이에서 반사된 빛으로 관찰합니다. 렌즈를 햇빛이 드는 곳에 두면 초점에 있는 물건이 탈 수 있으므로 쓰지 않을 때는 덮어서 보관합니다. 레이저 포인터의 빛도 눈에 직접 비추거나 렌즈로 들여다보지 않습니다.</p></div></div></section>
+
+<section class="band" id="refraction"><div class="in"><h2>반사와 굴절: 경계면에서 꺾이는 각도</h2>
+<p>빛은 같은 물질 안에서 직진하고, 다른 물질을 만나는 경계면에서 일부는 반사되고 일부는 꺾여 들어갑니다. 꺾이는 현상이 굴절입니다. 각도는 경계면에 수직인 선(법선)을 기준으로 측정합니다. 굴절률 n은 진공에서의 빛의 속도를 그 물질에서의 속도로 나눈 값입니다. 두 각도는 n₁ × sin θ₁ = n₂ × sin θ₂ (스넬의 법칙)를 만족합니다.</p>
+<div class="lab"><svg id="rv" viewBox="0 0 560 340" role="img" aria-label="경계면에서 반사되고 굴절하는 광선"></svg><div><label for="rM">빛이 지나는 물질<select id="rM"><option value="1,1.517">공기 → 유리</option><option value="1.517,1">유리 → 공기</option><option value="1,1.333">공기 → 물</option><option value="1.333,1">물 → 공기</option></select></label><label for="rA">입사각 θ₁ <b></b><input type="range" id="rA" min="0" max="89" value="45" data-u="°"></label><p class="big" id="rt" aria-live="polite"></p><p id="rd"></p></div></div>
+<div class="cols"><div><h3>반사의 법칙</h3><p>반사각은 입사각과 같습니다. 거울을 θ만큼 돌리면 반사 광선은 2θ만큼 돌아갑니다. 매끈한 면은 한 방향으로, 종이처럼 거친 면은 여러 방향으로 빛을 반사합니다. 경통 안쪽을 무광으로 처리해도 비스듬히 스치는 빛은 반사되므로 차광판을 함께 씁니다.</p></div>
+<div><h3>전반사</h3><p>빛이 굴절률이 큰 물질에서 작은 물질로 나갈 때 입사각이 임계각을 넘으면 모두 반사됩니다. 임계각은 sin θ = n₂ ÷ n₁입니다. 유리에서 공기로 나갈 때는 약 41°입니다. 쌍안경의 프리즘과 광섬유가 이 성질을 씁니다.</p></div>
+<div><h3>렌즈 표면의 반사 손실</h3><p>유리 표면에 수직으로 들어간 빛은 약 4%가 반사됩니다. 렌즈 한 장은 표면이 두 개이므로 약 8%, 두 장이면 약 16%를 잃습니다. 렌즈의 코팅은 이 손실을 표면당 1% 이하로 줄입니다. 코팅이 없는 렌즈로도 망원경을 만들 수 있습니다.</p></div>
+<div><h3>굴절률의 색 의존성</h3><p>유리의 굴절률은 파란빛에서 조금 더 큽니다. 이 현상이 분산입니다. N-BK7 유리의 굴절률은 파란빛(486nm)에서 1.522, 붉은빛(656nm)에서 1.514입니다. 프리즘은 분산으로 색을 나누고, 렌즈에서는 분산이 색수차의 원인이 됩니다.</p></div></div>
+<details><summary>유리(n = 1.517)에 60°로 들어간 빛의 굴절각은?</summary><p>sin θ₂ = sin 60° ÷ 1.517 = 0.571이므로 θ₂는 약 34.8°입니다. 굴절률이 큰 물질로 들어가면 법선 쪽으로 꺾입니다.</p></details>
+<p class="used">쓰인 곳: <a href="../telescope/index.html#why">망원경의 렌즈</a>, <a href="../telescope/index.html#parts">망원경의 차광판</a></p></div></section>
+
+<section class="band panel" id="lens"><div class="in"><h2>렌즈의 초점 거리와 상의 위치</h2>
+<p>볼록 렌즈는 축에 평행한 광선을 한 점에 모읍니다. 렌즈에서 이 점까지의 거리가 초점 거리 f입니다. 오목 렌즈는 평행한 광선을 한 점에서 나온 것처럼 퍼뜨리며, f를 음수로 표시합니다. 물체까지의 거리 a, 상까지의 거리 b 사이에는 1/a + 1/b = 1/f가 성립합니다.</p>
+<div class="lab"><svg id="lv" viewBox="0 0 560 320" role="img" aria-label="렌즈가 만드는 상의 작도"></svg><div><div class="modes" id="lT"><button data-v="1" aria-pressed="true">볼록 렌즈</button><button data-v="-1" aria-pressed="false">오목 렌즈</button></div><label for="lF">초점 거리의 크기 <b></b><input type="range" id="lF" min="40" max="150" step="5" value="100" data-u="mm"></label><label for="lA">물체까지의 거리 a <b></b><input type="range" id="lA" min="30" max="400" step="5" value="200" data-u="mm"></label><p class="big" id="lt" aria-live="polite"></p><p id="ld"></p></div></div>
+<div class="cols"><div><h3>세 광선으로 상 찾기</h3><p>축에 평행하게 들어간 광선은 초점을 지나고, 렌즈의 중심을 지나는 광선은 직진합니다. 앞쪽 초점을 지난 광선은 축에 평행하게 나갑니다. 세 광선이 만나는 점이 상의 위치입니다. 이 방법은 렌즈가 얇고 광선이 축에 가까울 때(근축 근사) 정확합니다.</p></div>
+<div><h3>실상과 허상</h3><p>광선이 실제로 모이는 상은 실상이고 종이에 비출 수 있습니다. 광선을 거꾸로 이었을 때 만나는 상은 허상이고, 렌즈를 들여다봐야 보입니다. 물체가 초점보다 가까우면 볼록 렌즈도 허상을 만듭니다. 돋보기가 이 경우입니다.</p></div>
+<div><h3>곡률 반지름과 초점 거리</h3><p>얇은 렌즈의 초점 거리는 1/f = (n − 1) × (1/R₁ − 1/R₂)입니다. 양면의 곡률 반지름이 R로 같은 볼록 렌즈는 f = R ÷ (2(n − 1))입니다. n = 1.517인 유리로 초점 거리 500mm를 만들려면 R은 약 517mm입니다. 두께가 있는 실제 렌즈에서는 약 516mm입니다.</p></div>
+<div><h3>디옵터</h3><p>안경 렌즈의 도수(D, 디옵터)는 미터로 나타낸 초점 거리의 역수입니다. 초점 거리 500mm 렌즈는 +2D, −100mm 렌즈는 −10D입니다. 얇은 렌즈 두 장을 붙이면 디옵터를 더합니다.</p></div></div>
+<details><summary>초점 거리 500mm 렌즈로 20m 떨어진 나무를 보면 상은 어디에 맺힐까?</summary><p>b = 500 × 20,000 ÷ (20,000 − 500) = 약 512.8mm입니다. 아주 먼 물체의 상보다 12.8mm 뒤에 맺히므로 망원경의 이동관을 그만큼 빼야 합니다.</p></details>
+<p class="used">쓰인 곳: <a href="../telescope/index.html#why">망원경의 초점 조절 범위</a>, <a href="../telescope/index.html#build">대물렌즈의 초점 거리 측정</a></p></div></section>
+
+<section class="band" id="magnify"><div class="in"><h2>각배율: 물체가 보이는 각도</h2>
+<p>물체의 크기는 눈이 받아들이는 각도(시각)로 느껴집니다. 가까이 가져오면 시각이 커지지만, 보통 눈은 약 250mm보다 가까운 물체에 초점을 맞추기 어렵습니다. 물체를 볼록 렌즈의 초점에 두면 광선이 평행하게 나오므로 더 가까운 거리에서도 선명하게 볼 수 있습니다. 렌즈를 썼을 때의 시각을 맨눈의 시각으로 나눈 값이 각배율입니다.</p>
+<div class="lab"><svg id="mv" viewBox="0 0 560 350" role="img" aria-label="맨눈과 돋보기로 볼 때의 시각 비교"></svg><div><label for="mF">돋보기의 초점 거리 <b></b><input type="range" id="mF" min="25" max="250" step="5" value="50" data-u="mm"></label><label for="mH">글자의 높이 <b></b><input type="range" id="mH" min="1" max="6" step=".5" value="3" data-u="mm"></label><p class="big" id="mt" aria-live="polite"></p><p id="md"></p></div></div>
+<div class="cols"><div><h3>돋보기의 배율</h3><p>250mm를 기준으로 한 각배율은 250 ÷ f입니다. 초점 거리 50mm 렌즈는 5배입니다. 초점 거리가 짧을수록 배율이 높지만 렌즈의 곡면이 급해져 수차가 커지고 지름이 작아집니다.</p></div>
+<div><h3>망원경의 배율</h3><p>먼 물체에는 가까이 갈 수 없으므로 대물렌즈로 상을 만들고, 접안렌즈를 돋보기로 써서 그 상을 봅니다. 초점 거리 f₁인 대물렌즈의 상은 f₁ 떨어진 곳에서 본 것과 같은 크기이고, 접안렌즈는 f₂ 떨어진 곳에서 보게 해 줍니다. 그래서 배율은 f₁ ÷ f₂입니다.</p></div>
+<div><h3>상의 방향</h3><p>대물렌즈의 실상은 상하좌우가 뒤집혀 있습니다. 볼록 접안렌즈(케플러식)는 이 상을 그대로 확대하므로 뒤집혀 보입니다. 오목 접안렌즈(갈릴레이식)는 상이 맺히기 전에 광선을 펴므로 똑바로 보입니다.</p></div>
+<div><h3>사출 동공</h3><p>접안렌즈에서 나오는 광선 다발의 지름은 대물렌즈의 유효 지름 ÷ 배율입니다. 다발이 눈동자(낮 약 2~3mm, 어두운 곳 약 5~7mm)보다 크면 남는 빛은 눈에 들어가지 않습니다. 너무 작으면 상이 어두워집니다.</p></div></div>
+<details><summary>초점 거리 500mm 대물렌즈에 −100mm 오목 접안렌즈를 쓰면?</summary><p>배율은 500 ÷ 100 = 5배이고 상은 똑바로 보입니다. 렌즈 간격은 500 − 100 = 400mm입니다.</p></details>
+<p class="used">쓰인 곳: <a href="../telescope/index.html">갈릴레이·케플러 망원경의 첫 화면 시뮬레이션</a>, <a href="../telescope/index.html#why">두 방식의 비교</a></p></div></section>
+
+<section class="band panel" id="aberration"><div class="in"><h2>수차와 조리개: 상이 번지는 원인</h2>
+<p>실제 렌즈는 모든 광선을 한 점에 모으지 못합니다. 이 오차가 수차입니다. 구면 수차는 렌즈의 가장자리를 지난 광선이 가운데를 지난 광선보다 앞에서 모이는 현상이고, 색수차는 색마다 초점의 위치가 다른 현상입니다. 조리개로 가장자리의 광선을 막으면 두 수차가 모두 줄어듭니다. 아래 그림은 렌즈의 두 곡면에서 스넬의 법칙을 그대로 계산한 결과입니다.</p>
+<div class="lab"><svg id="av" viewBox="0 0 560 400" role="img" aria-label="렌즈를 지난 광선이 초점 근처에서 번지는 모습"></svg><div><label for="aS">렌즈의 모양 (초점 거리 100mm)<select id="aS"><option value="1">평볼록, 볼록한 면이 빛 쪽</option><option value="0">양면 볼록</option><option value="-1">평볼록, 평평한 면이 빛 쪽</option></select></label><label for="aD">조리개 지름 <b></b><input type="range" id="aD" min="4" max="40" value="30" data-u="mm"></label><div class="modes" id="aC"><button data-v="0" aria-pressed="true">초록빛</button><button data-v="1" aria-pressed="false">빨강, 초록, 파랑</button></div><p class="big" id="at" aria-live="polite"></p><p id="ad"></p></div></div>
+<div class="cols"><div><h3>F수</h3><p>F수는 초점 거리 ÷ 조리개 지름입니다. 초점 거리 500mm, 지름 20mm이면 F25입니다. F수가 2배이면 상의 밝기는 4분의 1입니다. 구면 수차로 생기는 번짐의 지름은 조리개 지름의 세제곱에 비례하므로, 지름을 절반으로 줄이면 8분의 1이 됩니다.</p></div>
+<div><h3>평볼록 렌즈의 방향</h3><p>먼 물체를 볼 때는 볼록한 면을 물체 쪽으로 놓습니다. 두 면이 굴절을 나누어 맡아 구면 수차가 줄어듭니다. 반대로 놓으면 번짐이 약 4배로 커집니다. 렌즈의 모양을 바꿔 확인해 보세요.</p></div>
+<div><h3>색수차의 크기</h3><p>파란빛과 붉은빛의 초점은 f ÷ V만큼 떨어집니다. V는 아베 수이고 N-BK7 유리는 약 64입니다. 색수차로 생기는 번짐의 지름은 조리개 지름에 비례합니다. 굴절률이 다른 두 유리를 붙인 색지움 렌즈는 두 색의 초점을 일치시킵니다.</p></div>
+<div><h3>축에서 벗어난 상의 수차</h3><p>시야의 가장자리에서는 비점 수차, 코마, 상면의 휨, 왜곡이 더해집니다. 렌즈 한 장으로 만든 접안부에서는 가장자리가 흐려집니다. 시야 조리개로 가장자리를 가리면 선명한 부분만 볼 수 있습니다.</p></div></div>
+<details><summary>초점 거리 500mm, 아베 수 64인 렌즈에서 파란빛과 붉은빛의 초점 차이는?</summary><p>500 ÷ 64 = 약 7.8mm입니다. 조리개 지름이 20mm이면 두 초점의 중간에서 번짐의 지름은 20 × 3.9 ÷ 500 = 약 0.16mm입니다.</p></details>
+<p class="used">쓰인 곳: <a href="../telescope/index.html#why">망원경의 조리개 지름과 색수차</a>, <a href="../telescope/index.html#fix">색 번짐의 해결</a></p></div></section>
+
+<section class="band" id="diffraction"><div class="in"><h2>회절과 분해능: 구분할 수 있는 가장 작은 각도</h2>
+<p>빛은 파동이므로 구멍을 지나면 퍼집니다. 이 현상이 회절입니다. 수차가 없는 렌즈도 별을 점으로 만들지 못하고, 밝은 원과 고리로 된 무늬(에어리 원반)를 만듭니다. 원형 구멍의 지름이 D, 파장이 λ이면 원반의 중심에서 첫 번째 어두운 고리까지의 각도는 1.22 × λ ÷ D(라디안)입니다. 두 별의 간격이 이 값이면 겨우 구분할 수 있다고 봅니다(레일리 기준).</p>
+<div class="lab"><svg id="dv" viewBox="0 0 560 330" role="img" aria-label="가까운 두 별의 회절 무늬와 밝기 그래프"></svg><div><label for="dD">조리개 지름 <b></b><input type="range" id="dD" min="5" max="100" value="20" data-u="mm"></label><label for="dL">파장 <b></b><input type="range" id="dL" min="420" max="680" step="10" value="550" data-u="nm"></label><label for="dS">두 별의 간격 <b></b><input type="range" id="dS" min="1" max="30" step=".5" value="10" data-u="초각"></label><p class="big" id="dt" aria-live="polite"></p><p id="dd"></p></div></div>
+<div class="cols"><div><h3>각도의 단위</h3><p>1°는 60분각, 1분각은 60초각입니다. 보름달의 시지름은 약 31분각입니다. 1초각은 약 206m 떨어진 곳에 있는 1mm의 크기입니다. 보통 눈의 분해능은 약 1분각(60초각)입니다.</p></div>
+<div><h3>유효 배율</h3><p>망원경의 분해능 × 배율이 눈의 분해능과 같아질 때까지 배율을 높이면 새로운 세부가 보입니다. 지름 20mm의 분해능은 약 7초각이므로 약 9배면 충분합니다. 배율을 더 높이면 같은 무늬가 크고 어둡게 보입니다.</p></div>
+<div><h3>조리개의 두 가지 효과</h3><p>조리개를 줄이면 수차는 줄고 회절은 늘어납니다. 두 번짐의 크기가 비슷한 지름에서 가장 선명합니다. 유리 한 장으로 만든 렌즈는 대부분 색수차가 더 크므로 F수를 크게 합니다.</p></div>
+<div><h3>대기의 영향</h3><p>공기의 온도 차이로 빛이 불규칙하게 굴절되면 별의 상이 흔들리고 퍼집니다. 이 번짐은 보통 1~3초각입니다. 구경이 작은 망원경은 회절이, 큰 망원경은 대기가 분해능을 제한합니다.</p></div></div>
+<details><summary>지름 40mm 조리개와 550nm 빛의 분해능은?</summary><p>1.22 × 550nm ÷ 40mm = 1.68 × 10⁻⁵ rad입니다. 206,265를 곱하면 약 3.5초각입니다. 지름이 20mm일 때의 절반입니다.</p></details>
+<p class="used">쓰인 곳: <a href="../telescope/index.html#why">망원경의 분해능과 배율의 한계</a></p></div></section>
+
+<section class="band panel" id="spectrum"><div class="in"><h2>분광: 회절격자로 파장 나누기</h2>
+<p>회절격자는 가는 홈이 같은 간격 d로 나란히 있는 판입니다. 이웃한 홈을 지난 빛의 경로 차이가 파장의 정수배인 방향에서만 빛이 강해집니다. 수직으로 들어간 빛은 d × sin θ = m × λ인 각도로 나갑니다. m은 0, 1, 2 같은 정수이고 차수라고 합니다. 파장이 길수록 크게 꺾이므로 색이 나뉩니다.</p>
+<div class="lab"><svg id="sv" viewBox="0 0 560 390" role="img" aria-label="광원의 빛이 슬릿과 회절격자를 지나 스펙트럼으로 나뉘는 그림"></svg><div><label for="sS">광원<select id="sS"><option value="hg">형광등의 수은 선</option><option value="led">흰색 LED</option><option value="na">나트륨등</option><option value="h">수소 방전관</option></select></label><label for="sN">격자의 홈 수<select id="sN"><option value="300">300개/mm</option><option value="500">500개/mm</option><option value="600" selected>600개/mm</option><option value="1000">1000개/mm</option></select></label><label for="sW">슬릿의 폭 <b></b><input type="range" id="sW" min=".1" max="2" step=".1" value=".5" data-u="mm"></label><p class="big" id="st" aria-live="polite"></p><p id="sd"></p><p class="note">슬릿과 격자의 거리는 150mm, 격자 바로 뒤에서 보는 구성입니다. 선의 상대적인 밝기는 표시하지 않았습니다.</p></div></div>
+<div class="cols"><div><h3>연속 스펙트럼과 선 스펙트럼</h3><p>백열등처럼 뜨거운 고체는 모든 파장의 빛을 냅니다. 방전관의 기체 원자는 정해진 파장의 빛만 냅니다. 흰색 LED는 약 450nm의 파란빛과 형광체의 넓은 빛을 함께 냅니다. 스펙트럼의 모양으로 광원의 종류를 구별할 수 있습니다.</p></div>
+<div><h3>파장 보정</h3><p>파장을 아는 두 선의 위치를 측정해 위치와 파장의 관계식을 만듭니다. 수은의 435.8nm와 546.1nm 선을 많이 씁니다. 기준선이 세 개 이상이면 관계식의 오차도 확인할 수 있습니다.</p></div>
+<div><h3>슬릿의 폭과 분해능</h3><p>슬릿이 넓으면 밝아지지만 이웃한 색이 겹칩니다. 구분할 수 있는 파장 차이는 대략 슬릿의 폭 × d × cos θ ÷ 슬릿과 격자의 거리입니다. 슬릿을 좁혀 수은의 577.0nm와 579.1nm 선이 나뉘는 조건을 찾아보세요.</p></div>
+<div><h3>프리즘과 격자의 차이</h3><p>프리즘은 파란빛을, 회절격자는 붉은빛을 더 크게 꺾습니다. 격자에서는 sin θ가 파장에 비례하므로 파장을 계산하기 쉽습니다. 격자는 여러 차수로 빛을 나누므로 차수마다 밝기가 줄어듭니다.</p></div></div>
+<details><summary>1mm에 600개의 홈이 있는 격자에서 546.1nm 빛의 1차 각도는?</summary><p>d = 1 ÷ 600mm = 1667nm이고 sin θ = 546.1 ÷ 1667 = 0.328이므로 θ는 약 19.1°입니다.</p></details>
+<p class="note" style="margin-top:22px">분광기로 햇빛을 볼 때는 슬릿을 태양으로 향하지 말고, 흰 종이에 반사된 빛을 향하게 합니다.</p></div></section>
+
+<section class="band" id="measure"><div class="in"><h2>초점 거리의 측정과 렌즈 취급</h2>
+<p>렌즈를 산 뒤에는 초점 거리를 직접 측정합니다. 밝은 물체와 스크린 사이에 렌즈를 놓고 상이 가장 선명한 위치를 찾은 다음, 물체까지의 거리 a와 스크린까지의 거리 b로 f = a × b ÷ (a + b)를 계산합니다. 스크린을 움직여 선명한 위치를 찾고 초점 거리를 구해 보세요.</p>
+<div class="lab"><svg id="fv" viewBox="0 0 560 330" role="img" aria-label="광학 레일 위의 광원, 렌즈, 스크린과 스크린에 맺힌 상"></svg><div><label for="fA">물체와 렌즈의 거리 a <b></b><input type="range" id="fA" min="250" max="600" step="10" value="300" data-u="mm"></label><label for="fB">렌즈와 스크린의 거리 b <b></b><input type="range" id="fB" min="75" max="600" step="1" value="120" data-u="mm"></label><div class="modes"><button id="fs" aria-pressed="false">정답 보기</button><button id="fn">새 렌즈</button></div><p class="big" id="ft" aria-live="polite"></p><p id="fd"></p></div></div>
+<div class="cols"><div><h3>먼 물체로 측정하기</h3><p>50m 이상 떨어진 건물을 흰 종이에 비추면 렌즈와 종이의 거리가 거의 초점 거리입니다. f = 500mm일 때 50m 떨어진 물체의 상은 약 5mm 뒤에 맺히므로 오차는 1%입니다. 태양은 물체로 쓰지 않습니다.</p></div>
+<div><h3>오목 렌즈의 측정</h3><p>오목 렌즈는 실상을 만들지 못합니다. 초점 거리를 아는 더 강한 볼록 렌즈를 붙여 전체 초점 거리 f를 측정한 뒤 1/f = 1/f₁ + 1/f₂로 계산합니다. +20D 렌즈에 −10D 렌즈를 붙이면 +10D, 초점 거리 약 100mm입니다.</p></div>
+<div><h3>렌즈 닦기</h3><p>먼저 송풍기로 먼지를 불어 냅니다. 먼지가 있는 채로 닦으면 표면이 긁힙니다. 지문은 렌즈 세정액을 극세사 천에 묻혀 가운데에서 바깥쪽으로 가볍게 닦습니다. 손으로는 가장자리만 잡습니다.</p></div>
+<div><h3>광축 맞추기</h3><p>렌즈의 중심이 어긋나거나 기울면 상의 한쪽이 흐려집니다. 렌즈를 넣을 때 턱에 평평하게 닿게 하고, 고정 링은 유리가 움직이지 않을 만큼만 조입니다. 유리를 세게 누르면 변형되거나 깨집니다.</p></div></div>
+<details><summary>a = 300mm, b = 150mm에서 상이 가장 선명했습니다. 초점 거리는?</summary><p>300 × 150 ÷ (300 + 150) = 100mm입니다. 상의 크기는 물체의 b ÷ a = 0.5배이고 상하좌우가 뒤집힙니다.</p></details>
+<p class="used">쓰인 곳: <a href="../telescope/index.html#build">망원경의 대물부 조립</a></p>
+<h3 style="margin-top:32px">참고 자료</h3><ul><li><a href="https://openstax.org/books/university-physics-volume-3/pages/1-3-refraction">OpenStax University Physics 1.3</a>: 굴절과 스넬의 법칙</li><li><a href="https://openstax.org/books/university-physics-volume-3/pages/2-8-microscopes-and-telescopes">OpenStax University Physics 2.8</a>: 현미경과 망원경의 배율</li><li><a href="https://openstax.org/books/university-physics-volume-3/pages/4-5-circular-apertures-and-resolution">OpenStax University Physics 4.5</a>: 원형 구멍의 회절과 분해능</li><li><a href="https://openstax.org/books/university-physics-volume-3/pages/4-4-diffraction-gratings">OpenStax University Physics 4.4</a>: 회절격자</li><li><a href="http://hyperphysics.phy-astr.gsu.edu/hbase/geoopt/aber2.html">HyperPhysics</a>: 색수차</li><li><a href="https://refractiveindex.info/?shelf=specs&amp;book=SCHOTT-optical&amp;page=N-BK7">refractiveindex.info</a>: SCHOTT N-BK7 유리의 굴절률</li><li><a href="https://physics.nist.gov/PhysRefData/Handbook/Tables/mercurytable2.htm">NIST</a>: 수은의 스펙트럼 선</li><li><a href="https://science.nasa.gov/eclipses/safety/">NASA 일식 관측 안전</a>: 태양을 볼 때의 위험</li></ul>
+<p style="margin-top:28px"><a class="cta" href="../telescope/game.html">망원경 조립 게임으로 연습하기</a></p></div></section>
+</main>
+<footer class="band sign"><div class="in"><p style="margin:0"><a href="../index.html">설계도 목록으로</a></p></div></footer>
+<script src="../assets/diagram.js"></script>
+<script src="optics.js"></script><script src="../assets/blueprints.js"></script><script src="../assets/nav.js"></script></body></html>

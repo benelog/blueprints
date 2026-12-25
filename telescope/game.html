@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>망원경 조립 게임</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="갈릴레이·케플러 망원경의 부품을 3D 화면에서 순서대로 끼우며 조립을 연습하는 게임입니다.">
+<link rel="canonical" href="https://benelog.github.io/maker-blueprints/telescope/game.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="공작 설계도">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="망원경 조립 게임">
+<meta property="og:description" content="갈릴레이·케플러 망원경의 부품을 3D 화면에서 순서대로 끼우며 조립을 연습하는 게임입니다.">
+<meta property="og:url" content="https://benelog.github.io/maker-blueprints/telescope/game.html">
+<meta property="og:image" content="https://benelog.github.io/maker-blueprints/telescope/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="갈릴레이·케플러 망원경 그림">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/game.css">
+</head><body>
+<noscript><p>게임에는 자바스크립트가 필요합니다. <a href="index.html">설계도 보기</a></p></noscript>
+<script src="../assets/vendor/three.min.js"></script><script src="../assets/vendor/OrbitControls.js"></script>
+<script src="../assets/diagram.js"></script><script src="../assets/viewer3d.js"></script><script src="../assets/mech3d.js"></script>
+<script src="data.js"></script><script src="model.js"></script><script src="../assets/mechgame.js"></script>
+<script>/* 경통이 길어 축 방향으로 뺀 부품이 화면 밖으로 나가므로, 비스듬한 위쪽에서 끼운다 */
+mechGame({id:'telescope',title:'망원경',dir:[-.5,.42,1],rate:1,parts:PARTS.map(p=>({...p,ex:[p.ex[0]*.25,p.ex[1]||70,p.ex[2]]})),steps:STEPS,build:scopeBuild,after:'실제로 만들 때는 접착하기 전에 렌즈의 초점 거리를 먼저 측정하세요. 완성한 망원경으로 태양을 보지 마세요.'})</script>
+<script src="../assets/blueprints.js"></script><script src="../assets/nav.js"></script>
+</body></html>

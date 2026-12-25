@@ -20,6 +20,13 @@ const BASICS = [
   },
   // 제어·로봇
   // 광학
+  {
+    path: "optics/index.html",
+    title: "광학 기초",
+    field: "광학",
+    small: "반사와 굴절, 렌즈, 수차, 회절",
+    desc: "반사와 굴절, 렌즈의 초점 거리와 배율, 수차와 조리개, 회절과 분해능, 분광, 초점 거리 측정을 직접 조작하며 익힙니다.",
+  },
   // 토목·건축
   // 항공우주
   // 음향
@@ -224,6 +231,18 @@ const BLUEPRINTS = [
   },
   // ── 제어·로봇 ──
   // ── 광학 ──
+  {
+    path: "telescope/index.html",
+    game: "telescope/game.html",
+    cover: "telescope/cover.svg",
+    title: "갈릴레이·케플러 망원경",
+    field: "광학",
+    category: "관측",
+    summary: "같은 경통에 접안부만 바꿔 5배 갈릴레이식과 10배 케플러식을 모두 만드는 망원경. 렌즈 간격에 따른 광선 경로와 배율을 확인합니다.",
+    level: "입문. 3D 프린터나 출력 대행 필요, 배선 없음",
+    power: "없음",
+    chips: "볼록 렌즈 2개, 오목 렌즈 1개",
+  },
   // ── 토목·건축 ──
   // ── 항공우주 ──
   // ── 음향 ──

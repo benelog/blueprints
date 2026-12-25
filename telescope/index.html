@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>갈릴레이·케플러 망원경 만들기</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="같은 경통에 접안부만 바꿔 5배 갈릴레이식과 10배 케플러식을 모두 만드는 망원경. 렌즈 간격에 따른 광선 경로와 배율을 확인합니다.">
+<link rel="canonical" href="https://benelog.github.io/maker-blueprints/telescope/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="공작 설계도">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="갈릴레이·케플러 망원경 만들기">
+<meta property="og:description" content="같은 경통에 접안부만 바꿔 5배 갈릴레이식과 10배 케플러식을 모두 만드는 망원경. 렌즈 간격에 따른 광선 경로와 배율을 확인합니다.">
+<meta property="og:url" content="https://benelog.github.io/maker-blueprints/telescope/">
+<meta property="og:image" content="https://benelog.github.io/maker-blueprints/telescope/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="갈릴레이·케플러 망원경 그림">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+.warn{border:3px solid var(--red);border-radius:8px;padding:16px 20px;margin:0 0 28px;background:light-dark(#fdecea,#3a1613)}.warn h3{color:var(--red);font-size:22px}.warn p{margin:6px 0 0;max-width:none}
+.hero .modes{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}.hero .ctl{margin:0}.hero .ctl output{min-width:4.6em}
+.nums td,.nums th{padding:8px 14px 8px 0}
+</style>
+</head><body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="sitebar"><a class="home" href="../index.html">공작<span> 설계도</span></a><nav aria-label="사이트"><a data-menu href="../index.html#blueprints">설계도</a><a data-menu="basics" href="../basics/index.html">공통 기초</a><a href="../design/index.html">설계 방법</a></nav></header>
+<div class="band sign top"><div class="in">
+<div class="hero"><div><h1>갈릴레이·케플러 망원경 만들기</h1>
+<p>렌즈 두 개로 먼 물체를 확대하는 굴절 망원경입니다. 같은 경통에 접안부만 바꿔 5배 갈릴레이식과 10배 케플러식을 모두 만듭니다. 초점 거리와 렌즈 간격을 바꿔 광선의 경로와 배율을 확인해 보세요.</p>
+<div class="modes"><button data-t="G" aria-pressed="false">갈릴레이식 (오목)</button><button data-t="K" aria-pressed="true">케플러식 (볼록)</button></div>
+<div class="ctl"><label for="hO">대물렌즈의 초점 거리<input type="range" id="hO" min="300" max="800" step="10" value="500"></label><output id="hOo" for="hO"></output></div>
+<div class="ctl"><label for="hE">접안렌즈의 초점 거리<input type="range" id="hE" min="20" max="150" step="5" value="50"></label><output id="hEo" for="hE"></output></div>
+<div class="ctl"><label for="hD">렌즈 간격<input type="range" id="hD" min="150" max="950" step="1" value="550"></label><output id="hDo" for="hD"></output></div>
+<button id="hF">먼 물체에 초점 맞추기</button>
+<p id="say" class="note" style="color:inherit;margin-top:12px" aria-live="polite"></p></div>
+<svg id="hs" viewBox="0 0 700 470" role="img" aria-label="대물렌즈와 접안렌즈를 지나는 광선, 망원경으로 본 모습"></svg></div>
+</div></div>
+<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#before">시작 전 확인</a><a href="#drawing">부품 도면</a><a href="#assembly">조립도</a><a href="#view">3D 모습</a><a href="#parts">부품</a><a href="#build">조립</a><a href="#fix">문제 해결</a><a href="#why">원리</a><a class="out" href="game.html">3D 조립 게임</a></div></nav>
+<main id="main" tabindex="-1">
+<section class="band" id="before"><div class="in"><h2>눈의 안전과 관측 대상 확인</h2>
+<div class="warn" role="note"><h3>경고: 태양을 절대로 보지 마세요</h3><p>지름 40mm 렌즈는 햇빛 약 1.3W를 지름 4.7mm의 점에 모읍니다. 이 빛이 눈에 들어가면 통증 없이 순식간에 망막이 손상되고 시력이 회복되지 않을 수 있습니다. 해가 떠 있을 때는 태양의 근처로도 향하지 말고, 해가 완전히 진 뒤에 밤하늘을 관측하세요. 선글라스나 일식 안경을 망원경과 함께 써도 눈을 보호할 수 없습니다.</p></div>
+<div class="two"><div><p><strong>볼 수 있는 것.</strong> 낮에는 먼 산, 건물, 새를, 밤에는 달의 분화구를 봅니다. 케플러식 10배로는 목성의 큰 위성도 조건이 좋으면 점으로 보입니다. 다른 사람의 집이나 사람을 관측하지 마세요.</p><p><strong>화재 예방.</strong> 대물렌즈에 햇빛이 들면 초점 근처의 종이나 플라스틱이 탈 수 있습니다. 쓰지 않을 때는 렌즈를 천으로 덮어 햇빛이 없는 곳에 보관합니다. 어린이는 어른과 함께 사용하세요.</p></div>
+<div><p><strong>제작 방법.</strong> 렌즈 세 개, 나사, 스펀지, 펠트, 벨크로 띠를 사고 나머지는 3D 프린터로 만듭니다. 가장 긴 부품은 210mm이므로 출력 높이가 220mm 이상인 프린터가 필요합니다. 프린터가 없으면 STL 파일을 출력 대행 서비스에 맡깁니다.</p><p><strong>유리 취급.</strong> 유리 렌즈의 가장자리는 날카로울 수 있습니다. 손가락으로 가장자리를 잡고, 깨진 렌즈는 두꺼운 종이로 싸서 버립니다.</p></div></div>
+<div class="facts"><div><b>5배 / 10배</b>갈릴레이식 / 케플러식 배율</div><div><b>400 / 550mm</b>먼 물체를 볼 때의 렌즈 간격</div><div><b>약 4.7m부터</b>초점을 맞출 수 있는 거리</div><div><b>약 440g</b>케플러식의 계산 질량 (받침대 제외)</div></div>
+<p class="note" style="margin-top:20px">치수, 광선의 경로, 시야, 질량은 계산으로 검토했습니다. 실물을 제작해 시험하지는 않았습니다. 저렴한 렌즈의 초점 거리는 표시값과 몇 % 다를 수 있으므로 조립하기 전에 측정하세요.</p></div></section>
+
+<section class="band panel" id="drawing"><div class="in"><h2>부품 도면</h2>
+<p>단위는 mm입니다. 원통형 부품은 중심축을 지나는 단면으로 표시했습니다. 색이 있는 부분이 잘린 재료이고, 빨간 일점쇄선은 광축입니다. 도면의 왼쪽이 대물렌즈 쪽, 오른쪽이 눈 쪽입니다. 완충 링은 실제 크기로 인쇄해 스펀지에 붙이고 자를 수 있습니다.</p>
+<div id="sheets"></div></div></section>
+
+<section class="band" id="assembly"><div class="in"><h2>조립도</h2>
+<p>위는 케플러식, 아래는 갈릴레이식의 단면입니다. 대물부, 경통, 이동관은 같은 부품이고 접안부와 조리개 캡만 바꿉니다. 주황색 선은 먼 물체의 한 점에서 온 광선입니다. 기호를 누르면 부품의 역할이 나옵니다. 나사와 벨크로 띠는 생략했습니다.</p>
+<div class="asm scroll" id="asm" tabindex="0"></div><div class="pickbox" aria-live="polite"></div></div></section>
+
+<section class="band panel" id="view"><div class="in"><h2>3D로 보는 조립과 접안부 교체</h2>
+<p>끌어서 돌려 보고, 분해 정도와 조립 단계를 바꿔 부품이 놓이는 자리를 확인하세요. 작동 시작을 누르면 초점 조절과 접안부 교체를 차례로 보여 줍니다. 내부가 보이도록 관을 반투명하게 그렸습니다. 실제 부품은 무광 검은색으로 출력합니다.</p>
+<div class="v3" id="v3" role="img" aria-label="망원경의 3D 그림"></div>
+<div class="pickbox" aria-live="polite"></div></div></section>
+
+<section class="band" id="parts"><div class="in"><h2>부품 목록과 역할</h2>
+<p>준비한 부품에 표시하면 이 브라우저에 저장됩니다. STL 단추가 있는 부품은 3D 프린터로 만듭니다. 빛이 새지 않도록 무광 검은색 PLA를 쓰고, 적층 높이 0.2mm, 벽 4겹, 내부 채움 30%를 기준으로 합니다.</p>
+<div class="ctl"><button id="copy">구매 목록 복사</button><span id="cnt"></span></div><div id="plist"></div>
+<h3 style="margin-top:32px">필요한 공구와 재료</h3><p>드릴과 2.5mm·3.2mm 날, M3 탭, 1.5mm 육각 렌치, 드라이버, 가위, 줄자, 버니어 캘리퍼스, 에폭시 접착제, 무광 검은 종이, 렌즈용 극세사 천과 송풍기, 카메라 삼각대. 구멍을 뚫을 때는 보안경을 쓰고 부품을 클램프로 고정하세요. 에폭시를 쓸 때는 장갑을 끼고 환기합니다.</p>
+<h3 style="margin-top:24px">렌즈를 고르는 기준</h3><p>지름과 초점 거리가 같으면 제조사가 달라도 됩니다. 대물 셀은 지름 50mm와 50.8mm 렌즈가 모두 들어가고, 스펀지 링이 두께 차이를 흡수합니다. 대물렌즈를 두 종류의 유리를 붙인 색지움 렌즈(지름 50mm, 초점 거리 500mm)로 바꾸면 색 번짐이 크게 줄어듭니다. 색지움 렌즈는 더 두꺼우므로 가장자리 두께를 측정해 고정 링의 두께를 조절하세요.</p></div></section>
+
+<section class="band panel" id="build"><div class="in"><h2>광축을 맞추며 조립합니다</h2>
+<p>광축은 렌즈 두 개의 중심을 잇는 선입니다. 단계마다 부품이 기울지 않고 끝까지 들어갔는지 확인합니다. 출력물에 나사 구멍과 탭을 모두 낸 뒤 찌꺼기를 불어 내고 렌즈를 넣습니다.</p>
+<p><a class="cta" href="game.html">3D 게임으로 먼저 조립해 보기</a></p>
+<ol class="steps">
+<li><div><h3>초점 거리 측정과 대물부 조립</h3><ul><li>해가 보이지 않는 창가에서 렌즈로 먼 건물을 흰 종이에 비추고, 상이 가장 선명할 때 렌즈와 종이의 거리를 측정합니다. 태양의 상을 만들지 마세요.</li><li>셀의 앞쪽 끝에서 3mm인 자리에 120° 간격으로 2.5mm 구멍 세 개를 뚫고 M3 탭을 냅니다.</li><li>렌즈, 스펀지 링, 고정 링을 차례로 넣고 무두 볼트 세 개를 조금씩 번갈아 조입니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 측정한 초점 거리가 480~550mm이면 초점 조절 범위 안에 있습니다. 셀을 가볍게 흔들었을 때 렌즈가 움직이는 소리가 나지 않아야 합니다.</p></div><figure data-mstep="0"></figure></li>
+<li><div><h3>경통 연결</h3><ul><li>두 경통의 안쪽에 무광 검은 종이를 말아 붙입니다. 뒤 경통은 안내통이 들어가는 뒤쪽 65mm를 비워 둡니다.</li><li>앞 경통, 차광판, 뒤 경통의 끝면을 맞대고 연결관으로 덮어 에폭시로 접착합니다.</li><li>앞 경통에 대물 셀의 소켓을 끝까지 끼우고 접착합니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 접착제가 굳기 전에 경통을 평평한 책상에서 굴립니다. 끝이 흔들리지 않으면 두 관이 일직선입니다.</p></div><figure data-mstep="1"></figure></li>
+<li><div><h3>초점 조절부 조립</h3><ul><li>뒤 경통의 끝에서 16mm인 자리에 3.2mm 구멍 세 개를 뚫습니다. 안내통을 끼운 뒤 같은 자리에 2.5mm 구멍을 냅니다.</li><li>안내통 안쪽의 양 끝에 펠트 띠를 붙이고 나사로 안내통을 고정합니다.</li><li>이동관을 돌리면서 밀어 넣습니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 경통을 수직으로 세웠을 때 이동관이 내려가지 않고, 두 손가락으로 밀면 부드럽게 움직여야 합니다. 뻑뻑하면 펠트를 눌러 두께를 줄입니다.</p></div><figure data-mstep="2"></figure></li>
+<li><div><h3>접안부 두 개 조립</h3><ul><li>접안 셀마다 뒤쪽 끝에서 3mm인 자리에 마주 보게 2.5mm 구멍 두 개를 뚫고 M3 탭을 냅니다.</li><li>갈릴레이식: 셀에 오목 렌즈, 스펀지 링, 고정 링을 넣고 조입니다.</li><li>케플러식: 셀에 볼록 렌즈, 스펀지 링, 아이컵을 넣고 조입니다. 연장관에 시야 조리개를 넣고 셀을 끼웁니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 볼록 렌즈로 글자를 보면 커 보이고, 오목 렌즈로 보면 작아 보입니다. 케플러 접안부를 들여다보면 시야 조리개의 가장자리가 또렷해야 합니다.</p></div><figure data-mstep="3"></figure></li>
+<li><div><h3>받침대 고정과 초점 조절</h3><ul><li>받침대에 삼각대 너트를 넣고 벨크로 띠 두 개로 연결관을 묶은 뒤 삼각대에 고정합니다.</li><li>케플러 접안부에는 구멍 20mm, 갈릴레이 접안부에는 구멍 40mm 캡을 씌웁니다.</li><li>100m 이상 떨어진 건물이나 나무를 향하고, 이동관을 천천히 움직여 선명한 위치를 찾습니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 이동관이 안내통 밖으로 나온 길이는 두 방식 모두 약 24mm입니다. 갈릴레이식은 똑바로, 케플러식은 상하좌우가 뒤집혀 보이면 정상입니다.</p></div><figure data-mstep="4"></figure></li>
+</ol></div></section>
+
+<section class="band" id="fix"><div class="in"><h2>잘 보이지 않을 때</h2>
+<table class="stack"><thead><tr><th>증상</th><th>원인</th><th>해결</th></tr></thead><tbody>
+<tr><td>어느 위치에서도 흐림</td><td>렌즈의 초점 거리가 표시와 다름, 물체가 4.7m보다 가까움</td><td>먼 물체로 다시 시험합니다. 렌즈 간격이 대물렌즈와 접안렌즈의 초점 거리의 합(오목 렌즈는 차)인지 측정합니다.</td></tr>
+<tr><td>밝은 물체의 둘레가 파랗거나 붉음</td><td>렌즈 한 장의 색수차</td><td>구멍 20mm 캡을 씌웁니다. 남은 색은 정상입니다. 더 줄이려면 색지움 렌즈를 씁니다.</td></tr>
+<tr><td>케플러식에서 둥근 시야의 일부가 검게 가려짐</td><td>눈의 위치가 사출 동공에서 벗어남</td><td>아이컵 끝에서 약 13mm 떨어져 보며 눈을 상하좌우로 조금씩 옮깁니다.</td></tr>
+<tr><td>갈릴레이식의 시야가 매우 좁음</td><td>갈릴레이식의 특성, 눈과 렌즈의 거리</td><td>눈을 접안렌즈에 가까이 대고 구멍 40mm 캡을 씁니다. 눈을 옆으로 옮기면 다른 부분이 보입니다.</td></tr>
+<tr><td>전체가 뿌옇고 어두운 부분이 회색임</td><td>경통 안쪽의 반사광, 렌즈의 지문이나 이슬</td><td>검은 종이와 차광판을 확인하고 렌즈를 닦습니다. 이슬은 실온에서 말립니다.</td></tr>
+<tr><td>상의 한쪽만 흐림</td><td>렌즈가 기울어짐</td><td>고정 나사를 풀고 렌즈를 턱에 평평하게 놓은 뒤 같은 힘으로 조입니다.</td></tr>
+<tr><td>상이 계속 흔들림</td><td>10배에서는 손의 움직임도 10배로 보임</td><td>삼각대에 고정하고, 초점을 맞춘 뒤 손을 떼고 봅니다.</td></tr>
+</tbody></table></div></section>
+
+<section class="band panel" id="why"><div class="in"><h2>렌즈 간격과 각배율</h2>
+<p>망원경은 물체가 보이는 각도(시각)를 확대합니다. 먼 물체에서 온 광선은 거의 평행하고, 대물렌즈는 이 광선을 초점 거리 f₁인 곳에 모읍니다. 접안렌즈의 초점을 같은 자리에 맞추면 광선이 다시 평행해져 눈이 편하게 볼 수 있습니다. 이때 배율은 f₁ ÷ f₂이고, 렌즈 간격은 볼록 접안렌즈에서 f₁ + f₂, 오목 접안렌즈에서 f₁ − |f₂|입니다. <a href="../optics/index.html#magnify">광학 기초의 각배율</a>에서 한 장의 렌즈부터 확인할 수 있습니다.</p>
+<h3 style="margin-top:28px">조건을 바꿔 계산하기</h3>
+<div class="lab"><div class="calc"><label for="cO">대물렌즈 f₁ (mm)<input type="number" id="cO" min="50" value="500"></label><label for="cE">접안렌즈 f₂ (mm, 오목은 음수)<input type="number" id="cE" value="50"></label><label for="cA">조리개 지름 (mm)<input type="number" id="cA" min="1" value="20"></label><label for="cS">물체까지 거리 (m)<input type="number" id="cS" min="1" step="1" value="100"></label></div><div><p class="big" id="cM" aria-live="polite"></p><p id="cT"></p><p class="note">시야는 케플러식에서 지름 18mm 시야 조리개, 갈릴레이식에서 눈동자의 지름 4mm, 접안렌즈와 눈동자의 거리 20mm를 기준으로 계산합니다. 갈릴레이식의 시야는 가장자리의 밝기가 절반이 되는 범위입니다.</p></div></div>
+<h3 style="margin-top:32px">두 방식의 비교</h3>
+<table class="stack nums"><thead><tr><th>항목</th><th>갈릴레이식</th><th>케플러식</th></tr></thead><tbody>
+<tr><td>접안렌즈</td><td>오목 렌즈, −100mm</td><td>볼록 렌즈, 50mm</td></tr>
+<tr><td>배율과 상의 방향</td><td>5배, 똑바로 선 상</td><td>10배, 상하좌우가 뒤집힌 상</td></tr>
+<tr><td>렌즈 간격</td><td>500 − 100 = 400mm</td><td>500 + 50 = 550mm</td></tr>
+<tr><td>실제 시야</td><td>약 0.9°, 가장자리가 서서히 어두워짐</td><td>약 2.1°, 가장자리가 또렷함 (보름달의 약 4배)</td></tr>
+<tr><td>눈의 위치</td><td>접안렌즈에 최대한 가까이</td><td>접안렌즈에서 약 55mm 뒤</td></tr>
+<tr><td>알맞은 용도</td><td>풍경, 공연</td><td>달, 별</td></tr>
+</tbody></table>
+<div class="two" style="margin-top:32px"><div><h3>조리개의 지름을 다르게 한 근거</h3><p>케플러식은 구멍을 20mm로 줄여 색 번짐을 줄입니다. 갈릴레이식에서 나오는 광선 다발의 지름은 40 ÷ 5 = 8mm로 눈동자보다 큽니다. 눈동자의 지름이 4mm이면 상의 한 점에는 대물렌즈의 20mm만 쓰이므로 색 번짐은 늘지 않습니다. 넓은 구멍은 시야를 넓히는 데 쓰입니다.</p></div>
+<div><h3>색수차의 크기</h3><p>유리의 굴절률은 파란빛에서 더 큽니다. N-BK7 유리의 아베 수(색에 따른 굴절률 차이를 나타내는 값)는 64이므로, 파란빛과 붉은빛의 초점은 500 ÷ 64 = 약 7.8mm 떨어집니다. 구멍이 20mm이고 배율이 10배이면 가장 바깥의 두 색은 약 11분각으로 번집니다. 눈이 민감한 초록빛 근처에서는 이보다 작습니다.</p></div>
+<div><h3>가까운 물체의 초점</h3><p>물체가 s만큼 떨어져 있으면 상은 f₁ × s ÷ (s − f₁)에 맺힙니다. 20m에서는 약 13mm, 4.7m에서는 약 60mm 뒤로 이동합니다. 이동관은 기준 위치에서 뒤로 60mm, 앞으로 22mm 움직입니다. 근시인 사람은 안경을 쓰고 보면 같은 위치에서 볼 수 있습니다.</p></div>
+<div><h3>분해능과 배율의 한계</h3><p>빛의 회절 때문에 지름 20mm 조리개로 구분할 수 있는 각도는 약 7초각입니다. 10배로 확대하면 약 70초각이 되어 눈의 분해능인 약 60초각과 비슷합니다. 배율을 더 높이면 상이 어둡고 흐려집니다.</p></div>
+<div><h3>받침대의 하중</h3><p>케플러식의 무게중심은 대물렌즈에서 약 260mm, 받침대의 중심은 214mm입니다. 0.44kg이 46mm 떨어진 곳에서 만드는 토크는 약 0.2N·m로, 소형 카메라 삼각대가 지탱할 수 있는 크기입니다.</p></div>
+<div><h3>실제 갈릴레이 망원경</h3><p>갈릴레오 박물관이 소장한 망원경 하나는 대물렌즈의 초점 거리 1330mm, 접안렌즈 −94mm, 배율 14배, 시야 15분각(0.25°)입니다. 배율을 높인 갈릴레이식의 시야가 보름달의 절반에 그쳤다는 것을 확인할 수 있습니다.</p></div></div>
+<h3 style="margin-top:40px">참고 자료</h3><ul><li><a href="https://openstax.org/books/university-physics-volume-3/pages/2-8-microscopes-and-telescopes">OpenStax University Physics 2.8</a>: 망원경의 구조와 각배율</li><li><a href="https://science.nasa.gov/eclipses/safety/">NASA 일식 관측 안전</a>: 망원경으로 태양을 볼 때의 위험</li><li><a href="https://www.newport.com/p/KBX178">Newport KBX178</a>: 지름 50.8mm, 초점 거리 500mm 볼록 렌즈의 치수</li><li><a href="https://www.edmundoptics.com/p/25mm-dia-x-50mm-fl-uncoated-double-convex-lens/2460/">Edmund Optics 25mm, 50mm 볼록 렌즈</a>, <a href="https://www.edmundoptics.com/p/25mm-dia-x100mm-fl-uncoated-double-concave-lens/2759/">25mm, −100mm 오목 렌즈</a>: 접안렌즈의 치수</li><li><a href="https://catalogue.museogalileo.it/object/GalileosTelescope.html">갈릴레오 박물관</a>: 갈릴레이가 만든 망원경의 제원</li><li><a href="../optics/index.html">광학 기초</a>: 굴절, 렌즈, 수차, 회절</li></ul></div></section>
+</main>
+<footer class="band sign"><div class="in"><p style="margin:0"><a href="../index.html">다른 설계도 보기</a></p></div></footer>
+<script src="../assets/vendor/three.min.js"></script><script src="../assets/vendor/OrbitControls.js"></script>
+<script src="../assets/diagram.js"></script><script src="../assets/viewer3d.js"></script><script src="../assets/mech3d.js"></script><script src="../assets/mechdraw.js"></script>
+<script src="data.js"></script><script src="model.js"></script><script src="scope.js"></script>
+<script src="../assets/blueprints.js"></script><script src="../assets/nav.js"></script></body></html>
