@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>AM 라디오 만들기</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="sitebar"><a class="home" href="../index.html">전자공작 설계도</a><nav aria-label="사이트"><a data-menu href="../index.html#blueprints">설계도</a><a href="../textbook/index.html">교과서</a></nav></header>
+<div class="band sign top"><div class="in">
+<div class="hero"><div><h1>AM 라디오 만들기</h1>
+<p>전파를 고르고, 소리를 꺼내고, 키웁니다. IC 두 개와 흔한 부품 20여 개로 스피커가 울리는 라디오를 만듭니다. 다이얼을 돌려 공진 주파수가 어떻게 바뀌는지 먼저 보세요.</p>
+<div class="ctl"><label for="dial">선국 다이얼<input type="range" id="dial" min="0" max="1000" value="700"></label><output id="fr" for="dial"></output></div>
+<div class="ctl"><label for="city">KBS 제1라디오 주파수로 맞추기<br><select id="city"></select></label></div>
+<p id="cap" class="note" style="color:inherit;margin-top:12px"></p></div>
+<svg viewBox="0 0 700 440" role="img" aria-label="다이얼과 스피커가 있는 라디오 그림">
+<path d="M40 392h620l22 26H18z" fill="#00000030"/><path d="M200 70V46q0-18 18-18h264q18 0 18 18v24" stroke="#17160f" stroke-width="13" fill="none"/>
+<rect x="40" y="66" width="620" height="326" rx="30" fill="#c8201c"/><path d="M40 344h620v18a30 30 0 0 1-30 30H70a30 30 0 0 1-30-30z" fill="#971613"/><path d="M68 80h564" stroke="#ef6a60" stroke-width="6" stroke-linecap="round"/>
+<circle cx="190" cy="212" r="112" fill="#17160f"/><g fill="none" stroke="#57543f" stroke-width="8"><circle cx="190" cy="212" r="94"/><circle cx="190" cy="212" r="70"/><circle cx="190" cy="212" r="46"/><circle cx="190" cy="212" r="22"/></g>
+<rect x="326" y="104" width="306" height="118" rx="10" fill="#fff6d6"/><g id="scale" fill="#17160f" font-size="16" font-family="sans-serif" text-anchor="middle"></g><path id="needle" d="M0 112v102" stroke="#c8201c" stroke-width="5"/>
+<g><circle cx="410" cy="292" r="42" fill="#17160f"/><circle cx="410" cy="292" r="30" fill="#33312a"/><path d="M410 292l-17-21" stroke="#fff6d6" stroke-width="6" stroke-linecap="round"/></g>
+<circle cx="548" cy="292" r="42" fill="#17160f"/><circle cx="548" cy="292" r="30" fill="#33312a"/><path id="knob" d="M548 292v-28" stroke="#fff6d6" stroke-width="6" stroke-linecap="round"/>
+<g fill="#fff6d6" font-size="17" text-anchor="middle" font-family="sans-serif"><text x="410" y="362">볼륨</text><text x="548" y="362">선국</text></g><circle cx="480" cy="250" r="7" fill="#ff9d8f"/></svg></div>
+</div></div>
+<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#before">시작 전 확인</a><a href="#schematic">회로도</a><a href="#board">배선도</a><a href="#view">3D 모습</a><a href="#parts">부품</a><a href="#build">조립</a><a href="#fix">문제 해결</a><a href="#why">원리</a><a class="out" href="game.html">3D 조립 게임</a></div></nav>
+<main id="main" tabindex="-1">
+<section class="band" id="before"><div class="in"><h2>AM 방송은 줄고 있으니 수신부터 확인하세요</h2>
+<div class="two"><div><p>방송미디어통신위원회는 2026년 12월 9일 AM 방송국 13곳(KBS 11곳, MBC 2곳)의 폐지 및 변경 처리 방침을 정했습니다. 보도에 따르면 2027년 상반기에 마무리되고, 이후 KBS 16곳, MBC 1곳, 극동방송 2곳, CBS 1곳이 남습니다.</p>
+<p>어느 주파수가 폐지되는지는 확인하지 못했습니다. 부품을 사기 전에 AM이 되는 라디오나 카오디오로 우리 집에서 잡히는 방송이 있는지 들어 보세요.</p></div>
+<div><p>수도권에서는 소래 송신소의 KBS 제1라디오 711kHz(500kW)가 가장 좋은 첫 목표입니다. 이 회로는 구조가 단순한 대신 가까운 강한 방송에 알맞고, 약한 방송이나 주파수가 붙어 있는 방송을 가르는 능력은 시판 제품보다 떨어집니다.</p>
+<p>철근콘크리트 건물 안에서는 창가에서 시험하세요. LED 조명, 충전기, 모니터는 AM 잡음의 주된 원인입니다.</p></div></div>
+<div class="facts"><div><b>6V</b>AA 건전지 4개</div><div><b>약 6mA</b>소리가 없을 때 소비 전류(계산값)</div><div><b>0.3W</b>8Ω 스피커 최대 출력(LM386N-1 표준값)</div><div><b>531~1602kHz</b>목표 수신 범위</div></div>
+<p class="note" style="margin-top:20px">이 설계는 데이터시트 값과 연결 대조로 검토한 것이며 실물을 제작해 측정하지는 않았습니다. 그래서 조립 순서마다 전압을 확인하는 단계를 두었습니다.</p></div></section>
+
+<section class="band panel" id="schematic"><div class="in"><h2>회로도</h2>
+<p>신호는 왼쪽에서 오른쪽으로 흐릅니다. 부품을 누르면 아래에 역할이 나오고, 배선도에서도 같은 부품이 표시됩니다. 점이 찍힌 교차점만 연결된 곳입니다.</p>
+<div class="draw scroll" tabindex="0"><svg id="sch" viewBox="0 0 1240 530" role="group" aria-label="AM 라디오 회로도"></svg></div>
+<div class="pickbox" aria-live="polite"></div></div></section>
+
+<section class="band" id="board"><div class="in"><h2>브레드보드 배선도</h2>
+<p>30열 하프 사이즈 브레드보드를 위에서 본 그림입니다. 세로로 놓인 5개 구멍(a~e, f~j)은 안에서 서로 이어져 있고, 위아래의 긴 줄은 전원 레일입니다. 구멍 번호는 부품 다리를 꽂을 위치입니다.</p>
+<div class="draw scroll" style="color-scheme:light" tabindex="0"><svg id="bb" viewBox="0 0 1010 560" role="group" aria-label="브레드보드 배선도"></svg></div>
+<p class="note">레일 구멍은 제품마다 위치가 조금 다릅니다. 같은 줄이면 옆 구멍을 써도 됩니다. 긴 레일이 가운데에서 끊긴 제품은 점퍼선으로 이으세요. 아래쪽 + 레일은 쓰지 않습니다.</p>
+<div class="two" style="margin-top:28px"><div><h3>부품별 꽂을 위치</h3><table><thead><tr><th>부품</th><th>구멍</th></tr></thead><tbody id="pos1"></tbody></table></div>
+<div><h3>점퍼선</h3><table><tbody id="pos2"></tbody></table><h3 style="margin-top:26px">기판 밖으로 나가는 선</h3><table><tbody id="pos3"></tbody></table></div></div><h3 style="margin-top:40px;font-size:24px">이 그림만 보고 납땜할 수 있나요?</h3>
+<div class="two"><div><p><strong>브레드보드형 만능기판이면 그대로 됩니다.</strong> a~e, f~j가 5칸씩, 전원 레일이 길게 이어진 기판입니다. 위 배선도의 칸 번호대로 꽂고 뒷면에서 다리만 납땜하세요. 처음이라면 이쪽이 쉽습니다.</p></div>
+<div><p><strong>구멍이 모두 떨어진 일반 만능기판이면 아래 납땜도가 더 필요합니다.</strong> 브레드보드 속에서 이어져 있던 칸을 뒷면에서 직접 이어야 합니다. 가로 30칸, 세로 18칸 이상인 기판을 고르세요.</p></div></div>
+<div class="draw scroll" style="color-scheme:light" tabindex="0"><svg id="sb" viewBox="-26 0 1064 530" role="img" aria-label="만능기판 뒷면 납땜도"></svg></div>
+<p class="note">뒷면(납땜하는 면)에서 본 그림이라 <strong>좌우가 뒤집혀 있습니다.</strong> 동그라미 안은 그 구멍으로 나온 부품 다리, '선'은 점퍼선입니다. 굵은 선으로 묶인 <span id="sn"></span>곳을 자른 다리나 주석도금선으로 이으세요. 빨강은 + 전원, 파랑은 GND, 흰색은 신호입니다. 부품과 점퍼선은 앞면에서 배선도와 같은 번호에 꽂습니다. 다 잇고 나면 전원을 넣기 전에 멀티미터로 굵은 선마다 이어졌는지, 옆 선과는 떨어졌는지 확인하세요.</p>
+</div></section>
+
+<section class="band panel" id="view"><div class="in"><h2>3D로 보는 조립 모습</h2>
+<p>끌어서 돌려 보고, 앞판을 열어 부품이 놓이는 자리와 전선이 가는 길을 확인하세요. 부품을 누르면 역할이 나옵니다. 기판 위 부품은 위 배선도의 구멍 위치와 같습니다.</p>
+<div class="v3" id="v3" role="img" aria-label="AM 라디오 조립 모습 3D 그림"></div>
+<div class="pickbox" aria-live="polite"></div>
+<p class="note">상자는 안쪽 200×114×60mm 크기의 플라스틱이나 나무 상자를 가정한 배치 예시입니다. 부품 크기는 흔한 규격에 맞춘 것이니 구멍을 뚫기 전에 산 부품의 크기를 직접 측정하세요. 안테나 막대는 스피커 자석과 건전지에서 멀리 둡니다.</p></div></section>
+
+<section class="band" id="parts"><div class="in"><h2>부품 목록과 역할</h2>
+<p>장보기 목록으로 쓰세요. 산 부품에 표시하면 이 브라우저에 저장됩니다. TA7642, 바리콘, 페라이트 안테나는 취급하는 가게가 적으니 전화로 먼저 확인하고, 없으면 온라인 부품점에서 구하세요. 고장 난 휴대용 AM 라디오에서 바리콘과 안테나 코일을 함께 떼어 쓰면 서로 값이 맞아 가장 편합니다.</p>
+<div class="ctl"><button id="copy">구매 목록 복사</button><span id="cnt"></span></div><div id="plist"></div>
+<h3 style="margin-top:32px">필요한 공구</h3><p>멀티미터, 니퍼, 십자드라이버, 반고정 저항용 작은 일자드라이버, 에나멜 피복을 벗길 사포. 만능기판에 옮길 때만 온도 조절형 인두와 받침대, 실납이 더 필요합니다.</p></div></section>
+
+<section class="band panel" id="build"><div class="in"><h2>뒤에서부터 조립하고 단계마다 확인합니다</h2>
+<p>소리가 나는 앰프를 먼저 완성하면, 문제가 생겨도 방금 추가한 부분만 살펴보면 됩니다. 부품을 꽂을 때는 항상 전원을 끄세요.</p>
+<p><a class="cta" href="game.html">3D 게임으로 먼저 조립해 보기</a></p>
+<div class="ok" style="margin-top:24px"><p><strong>납땜이 꼭 필요한가요?</strong> 1~6단계는 필요 없습니다. 브레드보드는 다리를 꽂기만 하면 됩니다. 스피커, 볼륨, 바리콘처럼 다리를 꽂을 수 없는 부품은 악어클립 점퍼선으로 물리면 됩니다. 납땜은 완성품을 오래 쓰려고 굳히는 7단계에서만 씁니다.</p></div>
+<ol class="steps" id="steps">
+<li><div><h3>전원 레일 연결</h3><ul><li>T−1과 B−1을 점퍼선으로 이어 위아래 GND를 하나로 만듭니다.</li><li>건전지 +는 SW1을 거쳐 T+1에, −는 T−2에 꽂습니다.</li><li>C9와 C10을 레일에 꽂습니다. C9는 +를 T+ 쪽으로 둡니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 스위치를 켜고 T+와 T− 사이가 6~6.5V인지 측정합니다. 건전지나 선이 뜨거워지면 바로 끄고 단락을 찾으세요.</p></div><figure class="stepfig" data-step="0"></figure><div class="figs"><figure data-fig="polar"></figure><figure data-fig="volt"></figure></div></li>
+<li><div><h3>앰프 조립</h3><ul><li>U2 소켓을 홈이 왼쪽을 향하게 꽂고 IC를 끼웁니다. 1번 핀이 f20입니다.</li><li>18, 20, 21, 22, 23열 점퍼선과 C5, C6, C7, R4, C8을 꽂습니다.</li><li>스피커와 볼륨의 1번, 2번 선을 연결합니다. 볼륨 3번은 아직 비워 둡니다.</li></ul></div><div class="ok"><p><strong>확인</strong> U2의 5번 핀(e23 열)이 약 3V여야 합니다. 볼륨을 올리고 3번 단자를 손가락으로 만지면 '웅' 또는 '틱' 소리가 납니다.</p></div><figure class="stepfig" data-step="1"></figure><div class="figs"><figure data-fig="dip"></figure><figure data-fig="clip"></figure><figure data-fig="pot"></figure></div></li>
+<li><div><h3>U1용 낮은 전압 만들기</h3><ul><li>R2, LED1, C4와 12-13, 13-15, 17열 점퍼선을 꽂습니다.</li><li>RV1을 11, 12, 13열에 꽂습니다. U1은 아직 꽂지 않습니다.</li></ul></div><div class="ok"><p><strong>확인</strong> LED가 켜지고 13열이 1.7~2.0V여야 합니다. LED가 꺼져 있거나 거꾸로면 U1에 높은 전압이 걸리므로 해결하기 전에는 넘어가지 마세요.</p></div><figure class="stepfig" data-step="2"></figure><div class="figs"><figure data-fig="resistor"></figure></div></li>
+<li><div><h3>라디오 IC 연결</h3><ul><li>전원을 끄고 R1, R3, C1, C2, C3와 5열 점퍼선을 꽂습니다.</li><li>L1의 두 선을 b3과 b6에, VC1의 A를 a6, G를 T−4에 연결합니다. 에나멜선 끝은 사포로 피복을 벗깁니다.</li><li>볼륨 3번을 a9에 연결합니다.</li><li>U1의 평평한 면이 f열(아래)을 향하게 c5, c6, c7에 꽂습니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 7열(U1 출력)의 전압을 측정하면서 RV1을 돌려 약 1.3V로 맞춥니다. 방송이 없는 곳에 다이얼을 두고 맞추세요.</p></div><figure class="stepfig" data-step="3"></figure><div class="figs"><figure data-fig="to92:GND,IN,OUT"></figure><figure data-fig="enamel"></figure></div></li>
+<li><div><h3>방송 잡기</h3><ul><li>볼륨을 중간에 두고 다이얼을 아주 천천히 돌립니다.</li><li>희미한 소리가 나면 막대를 수평으로 눕힌 채 방향을 돌려 가장 큰 곳을 찾습니다. 막대 끝이 송신소를 가리키면 가장 약하고, 옆면이 향하면 가장 큽니다.</li><li>'삐' 소리가 나면 RV1을 조금 돌려 소리가 사라지는 곳에 둡니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 7열 전압은 방송이 잡히면 조금 내려갑니다. AGC가 일하고 있다는 뜻입니다.</p></div><div class="figs"><figure data-fig="aim"></figure></div></li>
+<li><div><h3>수신 범위 맞추기</h3><ul><li>낮은 주파수 쪽은 코일로 맞춥니다. 가장 낮은 방송이 다이얼 끝을 넘어가 잡히지 않으면 코일을 막대 가운데로 밀거나 몇 회 더 감습니다.</li><li>낮은 쪽은 남는데 높은 방송이 잡히지 않으면 코일을 막대 끝으로 밀거나 몇 회 풉니다.</li><li>높은 주파수 쪽의 미세 조정은 바리콘 뒷면의 작은 트리머로 맞춥니다.</li><li>맞춘 뒤 코일을 테이프나 양초로 고정합니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 시판 라디오로 같은 방송을 들으며 다이얼 위치를 종이 눈금에 표시하면 나만의 주파수판이 됩니다.</p></div><div class="figs"><figure data-fig="ferrite"></figure></div></li>
+<li><div><h3>상자에 넣기, 원하면 납땜하기</h3><ul><li>브레드보드째로 상자에 붙여도 됩니다. 흔들리면 선이 빠질 수 있으니 들고 다닐 것이라면 아래처럼 납땜하세요.</li><li>만능기판에 같은 칸 번호로 옮깁니다. 일반 만능기판이면 <a href="#board">뒷면 납땜도</a>를 함께 보세요. 점퍼선, 저항, 소켓, 커패시터처럼 낮은 부품부터 납땜합니다.</li><li>U1은 다리마다 3초 안에 끝내거나 3핀 소켓을 씁니다.</li><li>안테나 막대는 스피커 자석과 건전지에서 5cm 이상 떨어뜨리고, 금속 띠로 감아 고정하지 마세요.</li><li>바리콘 고정 나사는 짧은 것을 쓰세요. 길면 내부 판을 눌러 망가집니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 전원을 켜기 전에 T+와 T−가 단락되지 않았는지 멀티미터로 확인하고, 앞 단계의 전압을 다시 측정합니다. 납땜은 환기하며 하고 끝나면 손을 씻으세요.</p></div><div class="figs"><figure data-fig="perf"></figure><figure data-fig="solder"></figure><figure data-fig="cont"></figure></div></li>
+</ol></div></section>
+
+<section class="band" id="fix"><div class="in"><h2>소리가 이상할 때</h2>
+<table class="stack"><thead><tr><th>증상</th><th>원인</th><th>해결</th></tr></thead><tbody>
+<tr><td>아무 소리도 없음</td><td>전원, C7 방향, U2 방향</td><td>U2 6번 핀이 6V, 5번 핀이 약 3V인지 봅니다. 5번이 0V나 6V면 U2의 방향과 주변 단락을 확인합니다.</td></tr>
+<tr><td>'쉬' 소리만 나고 방송이 없음</td><td>코일 단선, 피복이 남은 에나멜선, 약한 전파</td><td>전원을 끄고 L1 양 끝의 저항을 측정합니다. 수 Ω 정도로 이어져야 합니다. 창가에서 다시 시험합니다.</td></tr>
+<tr><td>U1 출력이 1.3V로 맞춰지지 않음</td><td>U1 핀 순서, R1 누락</td><td>0V 근처면 단락이나 핀 순서를, 1.8V 근처면 U1의 GND와 R1을 확인합니다.</td></tr>
+<tr><td>'삐', '부부부' 하는 소리</td><td>출력이 입력으로 되돌아옴</td><td>안테나와 스피커 선을 떼어 놓고 C4, C9, C10을 확인합니다. 계속되면 C5에 1.2kΩ을 직렬로 넣어 증폭도를 50배로 낮춥니다.</td></tr>
+<tr><td>한 방송이 다이얼 전체에서 들림</td><td>송신소가 가까워 신호가 너무 강함</td><td>막대 방향을 돌려 약하게 받고, RV1로 감도를 낮춥니다.</td></tr>
+<tr><td>'지지직' 잡음이 큼</td><td>충전기, LED 조명, 모니터</td><td>주변 기기를 하나씩 꺼 봅니다. 전원은 반드시 건전지를 씁니다.</td></tr>
+<tr><td>볼륨을 올리면 소리가 찌그러짐</td><td>건전지 소모, 앰프 한계</td><td>소리가 날 때 전원이 4.5V 아래로 내려가면 건전지를 바꿉니다.</td></tr>
+</tbody></table></div></section>
+
+<section class="band panel" id="why"><div class="in"><h2>전파가 소리가 되기까지</h2>
+<p>AM(진폭 변조)은 일정한 빠르기로 떨리는 반송파의 <strong>크기</strong>를 소리 모양대로 바꿔 보내는 방식입니다. 라디오는 그 크기의 윤곽만 다시 꺼내면 됩니다. 저항, 커패시터, 전파의 기초는 <a href="../textbook/index.html">교과서</a>에 따로 정리했습니다.</p>
+<div class="waves" id="waves"></div>
+<div class="two" style="margin-top:44px"><div><h3>동조: L1과 VC1의 공진</h3><p>L1과 VC1은 특정 주파수에서만 크게 반응하는 <a href="../textbook/index.html#resonance">공진회로</a>입니다. 다이얼을 돌리면 VC1의 용량이 바뀌어 그 주파수가 움직입니다.</p>
+<p>531~1602kHz는 양 끝이 약 3배 차이이고 주파수는 용량의 제곱근에 반비례하므로, 용량은 약 9배 변해야 합니다. 바리콘을 살 때 최소 용량도 중요한 이유입니다.</p></div>
+<div><h3>내 바리콘에 맞는 코일 계산</h3><div class="calc"><label for="cmax">최대 용량 (pF)<input type="number" id="cmax" value="266" min="50" max="600"></label><label for="cmin">최소 용량 (pF)<input type="number" id="cmin" value="10" min="1" max="100"></label></div>
+<p class="big" id="cres" style="margin-top:16px" aria-live="polite"></p><p class="note">배선 등에 숨은 용량 15pF를 더하고 아래쪽 끝을 520kHz로 잡은 계산입니다. 감는 횟수는 지름 10mm, 길이 80~100mm 막대에 60회를 약 330µH로 본 어림값이라 막대에 따라 달라집니다.</p></div>
+<div><h3>왜 막대 안테나인가</h3><p>711kHz 전파의 파장은 약 422m입니다. 길이로 맞춘 안테나는 집에 둘 수 없습니다. 페라이트는 자기장을 끌어모으는 성질이 있어 손바닥만 한 막대로도 전파의 자기장을 잡습니다. 자기장이 막대를 길이 방향으로 지나야 하므로 방향에 따라 소리 크기가 달라집니다.</p></div>
+<div><h3>검파: 윤곽만 남기기</h3><p>안테나 신호는 평균이 0이라 그대로 스피커에 넣으면 밀고 당기는 힘이 상쇄됩니다. U1은 신호를 키운 뒤 한쪽만 남기고, C2가 빠른 떨림을 메워 소리 윤곽만 남깁니다. TA7642의 검파 출력은 표준 15mV입니다.</p></div>
+<div><h3>AGC: 저절로 맞는 감도</h3><p>강한 방송이 들어오면 U1의 전류가 늘어 R3와 RV1에서 전압이 더 떨어집니다. 낮아진 출력이 R1을 거쳐 입력으로 돌아가 증폭도를 낮춥니다. 데이터시트의 AGC 범위는 약 30dB입니다.</p></div>
+<div><h3>증폭: 15mV를 스피커까지</h3><p>LM386이 200배로 키우면 15mV는 계산상 3V가 됩니다. 6V 전원으로는 여기까지 깨끗하게 낼 수 없으므로 볼륨으로 줄여 씁니다. 즉 약한 방송도 키울 여유가 있다는 뜻입니다.</p></div></div>
+<h3 style="margin-top:40px">참고 자료</h3><ul>
+<li><a href="https://www.kyohritsu.com/eclib/PDF/7/7642.pdf">UTC 7642 데이터시트</a>: 핀 배열, 동작 전압, 시험 회로</li>
+<li><a href="https://www.ti.com/lit/ds/symlink/lm386.pdf">TI LM386 데이터시트</a>: 증폭도 200 회로, 출력</li>
+<li><a href="https://www.kanga-products.co.uk/sitefiles/72/2/1/722175/ta7642.pdf">Kanga TA7642 자료</a>: 3~4인치 막대에 약 60회</li>
+<li><a href="https://siliconchip.com.au/Issue/2012/January/Build+A+Simple+AM+Radio">Silicon Chip, Build a Simple AM Radio</a>: 같은 IC 조합의 제작 기사</li>
+<li><a href="https://news.nate.com/view/20261211n01062">머니투데이, AM라디오 단계적 폐지</a> (2026년 12월)</li>
+<li><a href="https://ko.wikipedia.org/wiki/KBS_제1라디오">위키백과, KBS 제1라디오</a>: 지역별 주파수. 실제 송출 여부는 바뀔 수 있습니다.</li></ul></div></section>
+</main>
+<footer class="band sign"><div class="in"><p style="margin:0"><a href="../index.html">다른 설계도 보기</a></p></div></footer>
+<script src="../assets/diagram.js"></script>
+<script src="radio.js"></script><script src="../assets/figures.js"></script>
+<script src="../assets/vendor/three.min.js"></script><script src="../assets/vendor/OrbitControls.js"></script>
+<script src="../assets/viewer3d.js"></script><script src="../assets/parts3d.js"></script><script src="radio3d.js"></script>
+<script>{
+// ── 회로도 ──
+{
+const {I,w,dot,gnd,t,lab,g,box,rv,cv,ch}=schematicKit(PARTS);
+let s='';
+// 전원선
+s+=w([440,40],[1090,40])+t(446,30,'+6V','start','--red',16);
+s+=rv('R2','2.2kΩ',440,40,120)+dot(440,120)+w([440,120],[650,120])+dot(560,120);
+s+=g('LED1',w([560,120],[560,150])+`<path ${I} d="M546 150h28l-14 22zM546 172h28M579 150l12-9M583 160l12-9"/>`+w([560,172],[560,205])+lab(600,160,'LED1','1.8V'),540,120,60,85)+gnd(560,205);
+s+=cv('C4','100µF',670,120,205,1)+w([650,120],[670,120])+gnd(670,205);
+s+=g('RV1',w([440,120],[440,137])+box(432,137,16,40)+w([440,177],[440,195])+w([408,157],[430,157])+`<path d="M432 157l-10-5v10z" fill="var(--ink)"/>`+w([408,157],[408,128],[440,128])+lab(400,150,'RV1','5kΩ','end'),350,122,104,70)+dot(440,128);
+s+=rv('R3','1kΩ',440,195,300)+dot(440,300);
+// 동조부
+s+=w([80,300],[300,300])+dot(190,300);
+s+=g('VC1',w([80,300],[80,375])+w([62,375],[98,375])+w([62,386],[98,386])+w([80,386],[80,470])+w([56,404],[104,358])+`<path d="M104 358l-12 3 9 9z" fill="var(--ink)"/>`+lab(56,340,'VC1','266pF','end').replace(/x="56"/g,'x="70"'),20,300,90,170)+gnd(80,470);
+s+=g('L1',`<path ${I} d="M190 300v10${'a10 10 0 0 1 0 20'.repeat(4)}v10"/>`+w([172,306],[172,394])+w([165,306],[165,394])+lab(210,346,'L1','330µH'),158,300,110,100)+dot(190,400);
+s+=cv('C1','10nF',190,400,470)+gnd(190,470);
+s+=w([190,400],[270,400])+g('R1',w([270,400],[290,400])+box(290,392,46,16)+w([336,400],[360,400])+lab(313,430,'R1','100kΩ','middle'),270,385,90,65)+w([360,400],[440,400],[440,300]);
+s+=g('U1',box(300,262,92,76)+t(346,295,'U1','middle')+t(346,315,'TA7642','middle')+t(296,290,'2 IN','end','--soft',13)+t(396,290,'3','start','--soft',13)+t(352,353,'1','start','--soft',13),300,262,92,76)+w([346,338],[346,360])+gnd(346,360);
+s+=w([392,300],[545,300])+dot(520,300)+cv('C2','22nF',520,300,470)+gnd(520,470);
+s+=ch('C3','100nF',545,640,300)+w([640,300],[690,300],[690,318]);
+s+=g('VR1',box(682,318,16,60)+w([690,378],[690,470])+`<path d="M700 348l11-5v10z" fill="var(--ink)"/>`+lab(674,346,'VR1','10kΩ A','end'),610,318,102,70)+gnd(690,470)+w([704,348],[800,348]);
+// 앰프
+s+=g('U2',`<path ${I} d="M800 285L960 370L800 455Z"/>`+t(808,354,'3 +')+t(808,398,'2 −')+t(868,376,'U2','middle')+t(880,394,'LM386','middle','--soft',13),800,285,160,170);
+s+=w([800,392],[770,392],[770,470])+gnd(770,470);
+s+=dot(840,40)+w([840,40],[840,306])+t(846,296,'6','start','--soft',13);
+s+=w([840,434],[840,470])+gnd(840,470)+t(846,452,'4','start','--soft',13);
+s+=w([880,328],[880,230])+w([920,349],[920,230])+t(875,318,'1','end','--soft',13)+t(926,338,'8','start','--soft',13);
+s+=ch('C5','10µF',880,920,230,1);
+s+=w([900,402],[900,412])+t(907,412,'7','start','--soft',13)+cv('C6','10µF',900,412,470,1)+gnd(900,470);
+s+=w([960,370],[1040,370])+t(964,362,'5','start','--soft',13)+dot(1010,370);
+s+=rv('R4','10Ω',1010,370,430)+cv('C8','47nF',1010,430,474)+gnd(1010,474);
+s+=ch('C7','220µF',1040,1120,370,1)+w([1120,370],[1160,370],[1160,390]);
+s+=g('SP1',box(1150,390,18,44)+`<path ${I} d="M1168 390l24-18v80l-24-18"/>`+lab(1160,350,'SP1','','middle')+t(1198,418,'8Ω','start','--soft',14.5),1150,340,75,115)+w([1160,434],[1160,470])+gnd(1160,470);
+s+=dot(960,40)+cv('C10','100nF',960,40,130)+gnd(960,130)+dot(1050,40)+cv('C9','100µF',1050,40,130,1)+gnd(1050,130);
+s+=g('SW1',w([1090,40],[1112,40])+dot(1112,40)+w([1112,40],[1142,24])+dot(1148,40)+w([1148,40],[1170,40])+t(1130,64,'SW1','middle'),1090,14,80,55);
+s+=g('BT1',w([1170,40],[1170,88])+w([1152,88],[1188,88])+w([1161,98],[1179,98])+w([1170,98],[1170,130])+t(1150,82,'+','end')+lab(1194,92,'BT1','6V'),1140,70,96,60)+gnd(1170,130);
+$('sch').innerHTML=s;
+}
+drawBoard(PARTS,LAYOUT);
+drawSolder(LAYOUT);
+drawSteps(PARTS,LAYOUT,STEPS);
+drawParts(PARTS,'am-radio-parts','8핀 IC 소켓, 바리콘·볼륨 손잡이');
+const pick=setupPick(PARTS,'U1');
+radio3d($('v3'),pick);
+partPictures(partStudio(PARTS,LAYOUT,radioBuild));
+// ── 선국 다이얼: L=333µH, C=10~266pF + 배선 용량 15pF ──
+const L=333e-6,F=c=>1/(2*Math.PI*Math.sqrt(L*c*1e-12))/1e3,X=f=>345+(Math.log(f/520)/Math.log(1760/520))*268;
+$('scale').innerHTML=`<path d="M345 176h268" stroke="#17160f" stroke-width="3"/>`+[531,700,900,1200,1602].map(f=>`<path d="M${X(f)} 160v16" stroke="#17160f" stroke-width="3"/><text x="${X(f)}" y="150">${f}</text>`).join('')+'<text x="479" y="206">kHz</text>';
+const cities={서울:711,춘천:657,원주:1152,강릉:864,대전:882,청주:1062,부산:891,대구:738,광주:747,목포:1467,제주:963};
+$('city').innerHTML='<option value="">직접 맞춤</option>'+Object.entries(cities).map(([k,v])=>`<option value="${v}">${k} ${v}kHz</option>`).join('');
+const tune=()=>{const c=281-$('dial').value/1000*256,f=F(c),x=X(f);$('fr').textContent=Math.round(f)+'kHz';$('needle').setAttribute('transform',`translate(${x})`);$('knob').setAttribute('transform',`rotate(${-135+$('dial').value*.27} 548 292)`);
+ $('cap').textContent=`바리콘 ${Math.round(c-15)}pF + 배선 용량 15pF, 코일 333µH일 때의 공진 주파수입니다.`};
+$('dial').oninput=()=>{$('city').value='';tune()};
+$('dial').step='any';$('city').value='711';
+const go=()=>{const f=+$('city').value;const c=1/((2*Math.PI*f*1e3)**2*L)*1e12;$('dial').value=(281-c)/256*1000;tune()};
+$('city').onchange=()=>$('city').value&&go();go();
+// ── 코일 계산 ──
+const calc=()=>{const a=+$('cmax').value,b=+$('cmin').value;if(!(a>b&&b>0)){$('cres').textContent='최대 용량을 최소 용량보다 크게 넣으세요.';return}
+ const l=1/((2*Math.PI*520e3)**2*(a+15)*1e-12),hi=1/(2*Math.PI*Math.sqrt(l*(b+15)*1e-12))/1e3;
+ $('cres').textContent=`약 ${Math.round(l*1e6)}µH, ${Math.round(60*Math.sqrt(l*1e6/330))}회. 위쪽 끝 ${Math.round(hi)}kHz${hi<1602?' (1602kHz까지는 닿지 않음)':''}`};
+$('cmax').oninput=$('cmin').oninput=calc;calc();
+// ── 파형 ──
+const N=520,env=t=>1+.7*Math.sin(t*Math.PI*4),car=t=>Math.sin(t*Math.PI*56);
+const W=[['안테나에 닿은 전파','여러 방송과 잡음이 뒤섞여 있습니다.',t=>.25*env(t)*car(t)+.25*Math.sin(t*173)*(1+.5*Math.sin(t*9))+.2*Math.sin(t*97+1)],
+['L1과 VC1이 고른 전파','한 방송만 남습니다. 바깥 윤곽이 소리 모양입니다.',t=>.55*env(t)*car(t)],
+['U1이 꺼낸 소리','빠른 떨림이 사라지고 윤곽만 남습니다. 크기는 수십 mV 이하입니다.',t=>.28*Math.sin(t*Math.PI*4)],
+['U2가 키운 소리','모양은 같고 크기만 커져 스피커를 밀고 당깁니다.',t=>.95*Math.sin(t*Math.PI*4)]];
+$('waves').innerHTML=W.map(([h,d,f],i)=>`<div><svg viewBox="0 0 260 150" aria-hidden="true"><path d="M10 75h240" stroke="var(--line)"/>${i==1?`<path d="M${Array.from({length:61},(_,k)=>`${10+k*4} ${75-.55*env(k/60)*62}`).join('L')}" fill="none" stroke="var(--red)" stroke-width="3"/>`:''}<path d="M${Array.from({length:N+1},(_,k)=>`${(10+k/N*240).toFixed(1)} ${(75-f(k/N)*62).toFixed(1)}`).join('L')}" fill="none" stroke="var(${i>1?'--red':'--ink'})" stroke-width="${i>1?3.5:1.4}"/></svg><h3>${h}</h3><p>${d}</p></div>`).join('');
+}</script><script src="../assets/blueprints.js"></script><script src="../assets/nav.js"></script></body></html>

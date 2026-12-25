@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>탁상 선풍기 만들기</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="sitebar"><a class="home" href="../index.html">전자공작 설계도</a><nav aria-label="사이트"><a data-menu href="../index.html#blueprints">설계도</a><a href="../textbook/index.html">교과서</a></nav></header>
+<div class="band sign top"><div class="in">
+<div class="hero"><div><h1>탁상 선풍기 만들기</h1>
+<p>손잡이를 돌리면 바람 세기가 부드럽게 바뀌는 선풍기입니다. 전압을 낮추는 대신 모터를 1초에 2만 번 껐다 켜는 방법을 씁니다. 손잡이를 돌려 켜진 시간의 비율을 바꿔 보세요.</p>
+<div class="ctl"><label for="duty">속도 조절<input type="range" id="duty" min="2" max="98" value="55"></label><output id="du" for="duty"></output></div>
+<p id="say" class="note" style="color:inherit;margin-top:12px" aria-live="polite"></p></div>
+<svg viewBox="0 0 700 440" role="img" aria-label="보호망이 있는 탁상 선풍기와 켜짐 꺼짐 파형 그림"><path d="M60 400h270l18 22H42z" fill="#00000030"/><rect x="184" y="250" width="22" height="90" fill="#0b5560"/><rect x="76" y="318" width="238" height="86" rx="18" fill="#0f6f7c"/><circle cx="130" cy="360" r="24" fill="#17160f"/><g id="fk"><path d="M130 360v-17" stroke="#fff6d6" stroke-width="5" stroke-linecap="round"/></g><rect x="236" y="350" width="44" height="20" rx="4" fill="#17160f"/><rect x="258" y="353" width="19" height="14" rx="2" fill="#d8d4c4"/>
+<circle cx="195" cy="150" r="124" fill="#ffffff66"/><g id="fb" fill="#e8542f"><path id="bl" d="M187 138C150 108 154 58 190 44C222 54 220 106 203 138Z"/><use href="#bl" transform="rotate(90 195 150)"/><use href="#bl" transform="rotate(180 195 150)"/><use href="#bl" transform="rotate(270 195 150)"/><circle cx="195" cy="150" r="22"/></g>
+<g fill="none" stroke="#17160f"><circle cx="195" cy="150" r="124" stroke-width="7"/><circle cx="195" cy="150" r="82" stroke-width="2.5"/><circle cx="195" cy="150" r="42" stroke-width="2.5"/><path d="M195 150L195 26" stroke-width="2.5" transform="rotate(0 195 150)"/><path d="M195 150L195 26" stroke-width="2.5" transform="rotate(30 195 150)"/><path d="M195 150L195 26" stroke-width="2.5" transform="rotate(60 195 150)"/><path d="M195 150L195 26" stroke-width="2.5" transform="rotate(90 195 150)"/><path d="M195 150L195 26" stroke-width="2.5" transform="rotate(120 195 150)"/><path d="M195 150L195 26" stroke-width="2.5" transform="rotate(150 195 150)"/><path d="M195 150L195 26" stroke-width="2.5" transform="rotate(180 195 150)"/><path d="M195 150L195 26" stroke-width="2.5" transform="rotate(210 195 150)"/><path d="M195 150L195 26" stroke-width="2.5" transform="rotate(240 195 150)"/><path d="M195 150L195 26" stroke-width="2.5" transform="rotate(270 195 150)"/><path d="M195 150L195 26" stroke-width="2.5" transform="rotate(300 195 150)"/><path d="M195 150L195 26" stroke-width="2.5" transform="rotate(330 195 150)"/></g>
+<rect x="378" y="96" width="292" height="210" rx="12" fill="#17160f"/><g id="pw"></g></svg></div>
+</div></div>
+<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#before">시작 전 확인</a><a href="#schematic">회로도</a><a href="#board">배선도</a><a href="#view">3D 모습</a><a href="#parts">부품</a><a href="#build">조립</a><a href="#fix">문제 해결</a><a href="#why">원리</a><a class="out" href="game.html">3D 조립 게임</a></div></nav>
+<main id="main" tabindex="-1">
+<section class="band" id="before"><div class="in"><h2>모터와 날개를 고르는 일이 회로보다 중요합니다</h2>
+<div class="two"><div><p>모터는 막혀서 돌지 못할 때 가장 큰 전류가 흐릅니다. 브레드보드의 접점과 USB 전원이 견딜 수 있게 <strong>막혔을 때 전류가 1A 이하인 소형 모터</strong>를 고르세요. 상품 설명에 '구속 전류'나 'stall current'로 나옵니다. 정보가 없으면 저항 모드로 모터 두 단자 사이를 측정해 5Ω 이상인 것을 쓰세요. 5V ÷ 5Ω = 1A입니다.</p>
+<p>날개는 휴대용 선풍기에 쓰는 부드러운 재질을 고릅니다.</p></div><div><p>돌아가는 날개는 부드러워도 눈과 머리카락에 위험합니다. 보호망 없이 얼굴 가까이에서 돌리지 마세요. 어린이가 만들 때는 날개를 끼우는 단계부터 어른이 함께하세요.</p>
+<p>퓨즈 F1은 날개가 막혔을 때를 대비한 부품이니 빼지 마세요. 자리를 비울 때는 스위치를 끕니다.</p></div></div>
+<div class="facts"><div><b>5V</b>USB 충전기나 보조배터리(2A 이상)</div><div><b>0.75A</b>퓨즈가 계속 허용하는 전류</div><div><b>약 22kHz</b>켜고 끄는 빠르기(계산값)</div><div><b>프로그램 없음</b>컴퓨터가 필요 없습니다</div></div>
+<p class="note" style="margin-top:20px">켜고 끄는 빠르기는 데이터시트의 식과 다이오드 전압을 넣어 계산했고 배선은 회로도와 자동 대조했습니다. 실물을 제작해 측정하지는 않았습니다. 바람 세기와 소비 전류는 고른 모터와 날개에 따라 달라집니다.</p></div></section>
+
+<section class="band panel" id="schematic"><div class="in"><h2>회로도</h2>
+<p>왼쪽의 555가 켜짐과 꺼짐을 반복하는 신호를 만들고, 오른쪽의 Q1이 그 신호대로 모터를 켜고 끕니다. 부품을 누르면 아래에 역할이 나오고, 배선도에서도 같은 부품이 표시됩니다. 점이 찍힌 교차점만 연결된 곳입니다.</p>
+<div class="draw scroll" tabindex="0"><svg id="sch" viewBox="0 0 1240 600" role="group" aria-label="탁상 선풍기 회로도"></svg></div>
+<div class="pickbox" aria-live="polite"></div></div></section>
+
+<section class="band" id="board"><div class="in"><h2>브레드보드 배선도</h2>
+<p>30열 하프 사이즈 브레드보드를 위에서 본 그림입니다. 세로로 놓인 5개 구멍(a~e, f~j)은 안에서 서로 이어져 있고, 위아래의 긴 줄은 전원 레일입니다. 구멍 번호는 부품 다리를 꽂을 위치입니다.</p>
+<p>위아래 + 레일은 모두 5V입니다. USB의 +는 퓨즈 F1을 지난 뒤에야 레일에 도착합니다. 모터의 큰 전류는 17~24열과 레일만 지나므로 이 근처의 선을 짧게 하세요.</p>
+<div class="draw scroll" style="color-scheme:light" tabindex="0"><svg id="bb" viewBox="0 0 1010 560" role="group" aria-label="브레드보드 배선도"></svg></div>
+<p class="note">레일 구멍은 제품마다 위치가 조금 다릅니다. 같은 줄이면 옆 구멍을 써도 됩니다. 긴 레일이 가운데에서 끊긴 제품은 점퍼선으로 이으세요.</p>
+<div class="two" style="margin-top:28px"><div><h3>부품별 꽂을 위치</h3><table><thead><tr><th>부품</th><th>구멍</th></tr></thead><tbody id="pos1"></tbody></table></div>
+<div><h3>점퍼선</h3><table><tbody id="pos2"></tbody></table><h3 style="margin-top:26px">기판 밖으로 나가는 선</h3><table><tbody id="pos3"></tbody></table></div></div><h3 style="margin-top:40px;font-size:24px">이 그림만 보고 납땜할 수 있나요?</h3>
+<div class="two"><div><p><strong>브레드보드형 만능기판이면 그대로 됩니다.</strong> a~e, f~j가 5칸씩, 전원 레일이 길게 이어진 기판입니다. 위 배선도의 칸 번호대로 꽂고 뒷면에서 다리만 납땜하세요. 처음이라면 이쪽이 쉽습니다.</p></div>
+<div><p><strong>구멍이 모두 떨어진 일반 만능기판이면 아래 납땜도가 더 필요합니다.</strong> 브레드보드 속에서 이어져 있던 칸을 뒷면에서 직접 이어야 합니다. 가로 30칸, 세로 18칸 이상인 기판을 고르세요.</p></div></div>
+<div class="draw scroll" style="color-scheme:light" tabindex="0"><svg id="sb" viewBox="-26 0 1064 530" role="img" aria-label="만능기판 뒷면 납땜도"></svg></div>
+<p class="note">뒷면(납땜하는 면)에서 본 그림이라 <strong>좌우가 뒤집혀 있습니다.</strong> 동그라미 안은 그 구멍으로 나온 부품 다리, '선'은 점퍼선입니다. 굵은 선으로 묶인 <span id="sn"></span>곳을 자른 다리나 주석도금선으로 이으세요. 빨강은 + 전원, 파랑은 GND, 흰색은 신호입니다. 부품과 점퍼선은 앞면에서 배선도와 같은 번호에 꽂습니다. 다 잇고 나면 전원을 넣기 전에 멀티미터로 굵은 선마다 이어졌는지, 옆 선과는 떨어졌는지 확인하세요.</p>
+</div></section>
+
+<section class="band panel" id="view"><div class="in"><h2>3D로 보는 조립 모습</h2>
+<p>끌어서 돌려 보고, 앞판을 열어 부품이 놓이는 자리와 전선이 가는 길을 확인하세요. 부품을 누르면 역할이 나옵니다. 기판 위 부품은 위 배선도의 구멍 위치와 같습니다.</p>
+<div class="v3" id="v3" role="img" aria-label="탁상 선풍기 조립 모습 3D 그림"></div>
+<div class="pickbox" aria-live="polite"></div>
+<p class="note">안쪽 144×72×62mm 상자 위에 기둥을 세운 배치 예시입니다. 받침이 가벼우면 넘어지니 상자 바닥에 무게를 더하세요. 기둥은 모터 지름에 맞춰 파이프나 나무로 만들고 케이블타이로 모터를 고정합니다.</p></div></section>
+
+<section class="band" id="parts"><div class="in"><h2>부품 목록과 역할</h2>
+<p>장보기 목록으로 쓰세요. 산 부품에 표시하면 이 브라우저에 저장됩니다. 이름이 비슷한 MOSFET이 많으니 IRLZ44N이라는 이름을 그대로 보여 주고 사세요. 모터, 날개, 보호망은 휴대용 선풍기를 분해해 함께 쓰면 서로 크기가 맞아 편합니다.</p>
+<div class="ctl"><button id="copy">구매 목록 복사</button><span id="cnt"></span></div><div id="plist"></div>
+<h3 style="margin-top:32px">필요한 공구</h3><p>멀티미터, 니퍼, 드라이버, 상자와 기둥에 구멍을 뚫을 드릴, 케이블타이. 모터에 선이 없으면 인두와 실납이 필요합니다.</p></div></section>
+
+<section class="band panel" id="build"><div class="in"><h2>모터는 신호를 확인한 뒤에 연결합니다</h2>
+<p>전원, 신호, 모터 순서로 만듭니다. 부품을 꽂을 때는 항상 USB를 뽑으세요. 날개는 가장 마지막에 끼웁니다.</p>
+<p><a class="cta" href="game.html">3D 게임으로 먼저 조립해 보기</a></p>
+<div class="ok" style="margin-top:24px"><p><strong>납땜이 꼭 필요한가요?</strong> 선이 달린 모터를 사면 1~4단계는 필요 없습니다. 선이 없는 모터는 단자에 선을 납땜하거나 악어클립으로 물립니다. 진동으로 선이 빠지기 쉬우니 오래 쓸 때는 만능기판에 납땜하는 편이 좋습니다.</p></div>
+<ol class="steps">
+<li><div><h3>전원과 퓨즈 연결</h3><ul><li>T−1과 B−1, T+3과 B+3을 점퍼선으로 잇습니다.</li><li>F1을 b26과 b29에 꽂고 a29를 T+29에 연결합니다. F1은 방향이 없습니다.</li><li>C4는 +를 T+ 쪽으로 꽂습니다.</li><li>USB 단자의 5V는 SW1을 거쳐 a26에, GND는 T−28에 연결합니다.</li></ul></div><div class="ok"><p><strong>확인</strong> USB를 꽂고 스위치를 켜 T+와 T− 사이가 4.75~5.25V인지 측정합니다. C to C 케이블에서만 0V가 나오면 CC 저항이 없는 단자 기판입니다.</p></div><figure class="stepfig" data-step="0"></figure><div class="figs"><figure data-fig="polar"></figure><figure data-fig="volt"></figure></div></li>
+<li><div><h3>켜고 끄는 신호 만들기</h3><ul><li>U1을 홈이 왼쪽을 향하게 꽂습니다. 1번 핀이 f8입니다.</li><li>8~13열의 점퍼선과 R1, C1, C2를 꽂습니다.</li><li>D1은 띠가 c5를, D2는 띠가 d9를 향하게 꽂습니다. 두 개의 방향이 반대입니다.</li><li>속도 조절 볼륨의 1번을 a5에, 2번을 c13에, 3번을 a3에 연결합니다.</li></ul></div><div class="ok"><p><strong>확인</strong> j10과 GND 사이를 직류 전압으로 측정하며 볼륨을 끝까지 돌립니다. 0.2V 근처에서 3.6V 근처까지 부드럽게 변하면 정상입니다. 멀티미터가 평균값을 보여 주는 것입니다.</p></div><figure class="stepfig" data-step="1"></figure><div class="figs"><figure data-fig="dip"></figure><figure data-fig="diode"></figure><figure data-fig="pot"></figure></div></li>
+<li><div><h3>모터 스위치 조립</h3><ul><li>Q1의 글자 면이 아래쪽(j열)을 향하게 f17, f18, f19에 꽂습니다.</li><li>R2, R3과 19열 점퍼선을 꽂습니다.</li><li>D3은 <strong>은색 띠가 h22(5V 쪽)</strong>를 향하게 꽂습니다. 거꾸로 꽂으면 모터를 켜는 순간 5V와 GND가 단락됩니다.</li><li>C3과 22열 점퍼선을 꽂고 모터의 두 선을 j18과 B+24에 연결합니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 날개 없이 전원을 켜고 속도를 올리면 모터가 돕니다. 1분 뒤 Q1을 살짝 만져 미지근하거나 차가우면 정상입니다. 뜨거우면 바로 끄고 부품 이름을 확인하세요.</p></div><figure class="stepfig" data-step="2"></figure><div class="figs"><figure data-fig="to220:G,D,S"></figure><figure data-fig="cont"></figure></div></li>
+<li><div><h3>날개와 보호망 달기</h3><ul><li>전원을 끄고 날개를 축에 끼웁니다.</li><li>모터를 기둥에 고정하고 보호망을 씌웁니다.</li><li>바람이 뒤로 가면 모터의 두 선을 서로 바꿉니다. D3은 그대로 둡니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 손으로 날개를 돌려 보호망에 닿지 않는지 확인한 뒤 켭니다. 최대로 켜고 T+ 전압이 4.75V 아래로 떨어지면 충전기나 케이블을 바꾸세요.</p></div><div class="figs"><figure data-fig="blade"></figure></div></li>
+<li><div><h3>상자에 넣기, 원하면 납땜하기</h3><ul><li>브레드보드째로 상자에 붙여도 됩니다. 진동으로 빠지지 않게 선을 테이프로 고정하세요.</li><li>만능기판에 같은 칸 번호로 옮깁니다. 일반 만능기판이면 <a href="#board">뒷면 납땜도</a>를 함께 보세요.</li><li>모터 전류가 지나는 Q1, D3, F1과 레일 사이는 굵은 선으로 납땜합니다.</li><li>모터 선은 기둥 안쪽이나 뒤쪽으로 보내 날개에 닿지 않게 묶습니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 전원을 켜기 전에 5V와 GND가 단락되지 않았는지 확인합니다. 10분 동안 돌린 뒤 모터와 Q1이 만질 수 없을 만큼 뜨겁지 않은지 확인하세요.</p></div><div class="figs"><figure data-fig="perf"></figure><figure data-fig="solder"></figure></div></li>
+</ol></div></section>
+
+<section class="band" id="fix"><div class="in"><h2>바람이 이상할 때</h2>
+<table class="stack"><thead><tr><th>증상</th><th>원인</th><th>해결</th></tr></thead><tbody>
+<tr><td>모터가 전혀 돌지 않음</td><td>전원, F1, 신호</td><td>T+가 5V인지, j10의 전압이 변하는지 차례로 측정합니다. 둘 다 정상이면 Q1의 방향을 확인합니다.</td></tr>
+<tr><td>속도 조절과 상관없이 최대로 돎</td><td>Q1 고장이나 방향, R3 누락</td><td>f17의 전압이 볼륨을 따라 변하는지 측정합니다. 변하는데도 최대로 돌면 Q1이 망가진 것입니다.</td></tr>
+<tr><td>손잡이를 돌리는 방향이 반대</td><td>볼륨 1번과 3번이 바뀜</td><td>두 선을 서로 바꿉니다.</td></tr>
+<tr><td>약하게 두면 윙 소리만 나고 돌지 않음</td><td>처음 돌 때 필요한 힘이 모자람</td><td>속도를 올려 돌게 한 뒤 줄입니다. 정상적인 현상입니다.</td></tr>
+<tr><td>돌다가 저절로 멈추고 잠시 뒤 다시 돎</td><td>F1이 전류를 제한함</td><td>날개가 걸리는지 보고, 모터의 막혔을 때 전류가 1A 이하인지 확인합니다.</td></tr>
+<tr><td>'삐' 하는 높은 소리</td><td>C1 용량이 너무 큼</td><td>C1의 표시가 471인지 확인합니다. 472나 102면 귀에 들리는 빠르기가 됩니다.</td></tr>
+<tr><td>Q1이 뜨거움</td><td>로직 레벨이 아닌 MOSFET</td><td>이름이 IRL로 시작하는지 확인합니다. IRFZ44N이나 IRF540N은 바꾸세요.</td></tr>
+</tbody></table></div></section>
+
+<section class="band panel" id="why"><div class="in"><h2>껐다 켜서 세기를 바꾸는 방법</h2>
+<p>수도꼭지를 반만 여는 대신, 활짝 열었다 잠그기를 아주 빨리 반복해도 평균 물의 양은 절반이 됩니다. 모터는 무거워서 1초에 2만 번 바뀌는 힘을 따라가지 못하고 평균만큼 돕니다. 이 방법을 <strong>PWM(펄스 폭 변조)</strong>이라고 합니다.</p>
+<div class="two" style="margin-top:32px"><div><h3>전압을 낮추지 않는 이유</h3><p>저항으로 전압을 낮추면 남는 힘이 모두 열이 됩니다. Q1은 켜지면 저항이 거의 0이고 꺼지면 전류가 0이라, 어느 쪽이든 열이 거의 나지 않습니다. 전기자동차와 LED 조명도 같은 방법을 씁니다.</p></div>
+<div><h3>D1과 D2: 길을 둘로 나누기</h3><p>C1을 채우는 전류는 D1을 지나 볼륨의 1번 쪽으로, 비우는 전류는 3번 쪽에서 D2를 지나갑니다. 손잡이를 돌리면 한쪽이 길어진 만큼 다른 쪽이 짧아지므로 비율만 바뀌고 빠르기는 그대로입니다.</p></div>
+<div><h3>D3: 코일의 고집 달래기</h3><p>모터의 코일은 흐르던 전류를 계속 흘리려 합니다. Q1이 갑자기 끊으면 코일이 전압을 수십 V까지 올려서라도 흘리려 해 Q1이 망가집니다. D3이 되돌아갈 길을 만들어 줍니다. <a href="../textbook/index.html#motor">교과서의 모터와 스위치</a>에서 더 볼 수 있습니다.</p></div>
+<div><h3>2만 번보다 빨라야 하는 이유</h3><p>모터의 코일은 켜고 끌 때마다 조금씩 움찔합니다. 1초에 수백~수천 번이면 그 떨림이 '삐' 소리로 들립니다. 사람이 들을 수 있는 가장 높은 음이 약 2만 Hz라서 그보다 빠르게 했습니다.</p></div></div>
+<h3 style="margin-top:40px">참고 자료</h3><ul>
+<li><a href="https://www.ti.com/lit/gpn/NE555">TI NE555 데이터시트</a>: 출력 전압, 주파수 식</li>
+<li><a href="https://www.infineon.com/assets/row/public/documents/24/49/infineon-irlz44npbf-datasheet-en.pdf">Infineon IRLZ44N 데이터시트</a>: 게이트 전압, 핀 배열</li></ul></div></section>
+</main>
+<footer class="band sign"><div class="in"><p style="margin:0"><a href="../index.html">다른 설계도 보기</a></p></div></footer>
+<script src="../assets/diagram.js"></script>
+<script src="parts.js"></script>
+<script src="../assets/figures.js"></script>
+<script src="../assets/vendor/three.min.js"></script><script src="../assets/vendor/OrbitControls.js"></script>
+<script src="../assets/viewer3d.js"></script><script src="../assets/parts3d.js"></script><script src="fan3d.js"></script>
+<script>{
+// ── 회로도 ──
+{
+const {I,w,dot,gnd,t,lab,g,box,rv,cv,ch,up,rh,ledv,dh,npn,btn,pinL,pinR}=schematicKit(PARTS);
+let s='';
+s+=g('U1',box(430,110,150,220)+t(508,215,'U1','middle')+t(508,235,'NE555','middle','--soft',13)+pinL(430,150,'7')+pinL(430,240,'6')+pinL(430,290,'2')+pinR(580,240,'3')+t(470,128,'8','middle')+t(540,128,'4','middle')+t(470,324,'1','middle')+t(540,324,'5','middle'),430,110,150,220);
+s+=up(470,96,'5V')+w([470,96],[470,110])+up(540,96,'5V')+w([540,96],[540,110])+w([470,330],[470,350])+gnd(470,350)+cv('C2','10nF',540,330,390)+gnd(540,390);
+s+=up(370,70,'5V')+rv('R1','1kΩ',370,70,150)+dot(370,150)+w([370,150],[430,150])+w([370,150],[270,150])+dot(270,150);
+s+=dh('D1','1N4148',160,270,150,1)+w([160,150],[110,150],[110,200])+g('VR1',box(102,200,16,90)+`<path d="M120 245l11-5v10z" fill="var(--ink)"/>`+t(94,204,'1','end','--soft',13)+t(94,292,'3','end','--soft',13)+lab(88,240,'VR1','100kΩ B','end'),20,195,110,100)+w([110,290],[110,350],[160,350])+dh('D2','1N4148',160,270,350)+w([270,350],[270,150]);
+s+=w([122,245],[330,245],[330,240],[430,240])+dot(330,240)+cv('C1','470pF',330,240,350)+gnd(330,350)+w([430,290],[395,290],[395,240])+dot(395,240);
+s+=w([580,240],[610,240])+rh('R2','220Ω',610,700,240)+w([700,240],[770,240])+dot(720,240)+rv('R3','10kΩ',720,240,350)+gnd(720,350);
+s+=g('Q1',w([770,218],[770,262])+w([780,214],[780,228])+w([780,233],[780,247])+w([780,252],[780,266])+w([780,221],[804,221],[804,190])+w([780,259],[804,259],[804,300])+w([780,240],[804,240],[804,259])+`<path d="M782 240l11-5v10z" fill="var(--ink)"/>`+lab(816,244,'Q1','IRLZ44N'),762,195,130,105)+w([804,300],[804,350])+gnd(804,350)+t(796,204,'D','end','--soft',13)+t(796,292,'S','end','--soft',13)+t(758,234,'G','end','--soft',13);
+s+=up(804,50,'5V')+w([804,50],[804,96])+g('M1',`<circle cx="804" cy="122" r="26" ${I}/>`+t(804,128,'M','middle')+t(790,92,'+','end')+lab(770,118,'M1','모터','end'),730,92,102,60)+w([804,148],[804,190]);
+s+=w([804,70],[1010,70])+dot(804,70)+w([804,176],[1010,176])+dot(804,176)+g('D3',w([900,70],[900,112])+`<path ${I} d="M888 134h24l-12 -22zM888 112h24"/>`+w([900,134],[900,176])+lab(920,122,'D3','1N5819'),884,70,100,106)+dot(900,70)+dot(900,176)+cv('C3','100nF',1010,70,176);
+s+=g('J1',box(120,470,150,70)+t(195,500,'J1','middle')+t(195,520,'USB-C 5V','middle','--soft',13),120,470,150,70)+w([195,540],[195,556])+gnd(195,556)+w([270,490],[320,490])+g('SW1',w([320,490],[340,490])+dot(340,490)+w([340,490],[372,472])+dot(380,490)+w([380,490],[400,490])+t(360,514,'SW1','middle'),318,464,84,56);
+s+=w([400,490],[440,490])+g('F1',box(440,480,56,20)+w([432,508],[448,508],[488,472],[504,472])+t(468,460,'F1','middle')+t(468,528,'0.75A','middle','--soft',13),430,446,80,90)+w([496,490],[760,490])+up(580,474,'5V')+w([580,474],[580,490])+dot(580,490)+dot(650,490)+cv('C4','220µF',650,490,556,1)+gnd(650,556)+cv('C5','100nF',760,490,556)+gnd(760,556);
+$('sch').innerHTML=s;
+}
+drawBoard(PARTS,LAYOUT);
+drawSolder(LAYOUT);
+drawSteps(PARTS,LAYOUT,STEPS);
+drawParts(PARTS,'desk-fan-parts','속도 조절 손잡이, 보호망 고정용 나사나 케이블타이');
+const pick=setupPick(PARTS,'Q1');
+fan3d($('v3'),pick);
+partPictures(partStudio(PARTS,LAYOUT,fanBuild));
+
+// ── 켜진 시간의 비율과 날개 ──
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;let a=0,v=0,last=0;
+const show=()=>{const d=+$('duty').value/100;$('du').textContent=Math.round(d*100)+'%';$('fk').setAttribute('transform',`rotate(${-135+d*270} 130 360)`);
+ let p='M396 240';for(let i=0;i<4;i++){const x=396+i*64;p+=`V140H${x+64*d}V240H${x+64}`}
+ $('pw').innerHTML=`<text x="396" y="122" font-size="16" fill="#fff6d6">Q1이 켜진 시간</text><path d="M396 ${240-100*d}H652" stroke="#ff9a52" stroke-width="4" stroke-dasharray="9 7"/><path d="${p}" fill="none" stroke="#ffd21f" stroke-width="5"/><text x="396" y="284" font-size="18" fill="#ff9a52">평균 ${(5*d).toFixed(1)}V</text><text x="652" y="284" text-anchor="end" font-size="16" fill="#fff6d6">한 번에 약 0.045ms</text>`;
+ $('say').textContent=d<.25?'평균 힘이 약해 멈춰 있던 모터는 돌지 못할 수 있습니다.':d<.7?'켜진 시간만큼만 힘을 받아 중간 빠르기로 돕니다.':'거의 계속 켜져 있어 센 바람이 나옵니다.'};
+$('duty').oninput=show;show();
+const spin=n=>{const dt=Math.min(50,n-last);last=n;v+=(Math.max(0,$('duty').value-20)*.011-v)*.03;a=(a+v*dt)%360;$('fb').setAttribute('transform',`rotate(${a} 195 150)`);requestAnimationFrame(spin)};if(!calm)requestAnimationFrame(spin);
+}</script><script src="../assets/blueprints.js"></script><script src="../assets/nav.js"></script></body></html>

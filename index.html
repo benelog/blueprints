@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>전자공작 설계도</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:32px;align-items:center}
+.hero p{font-size:18px;margin-top:18px}.hero svg{width:100%;height:auto;display:block}
+#filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 24px}
+#filters[hidden]{display:none}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:28px}
+#list article{display:flex;flex-direction:column;background:var(--panel);border-radius:10px;overflow:hidden}
+#list img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+#list .t{padding:22px 24px 24px;flex:1;display:flex;flex-direction:column}#list .links{margin-top:auto;padding-top:18px}
+#list h3{font-size:25px}#list h3 a{color:inherit;text-decoration:none}#list h3 a:hover{text-decoration:underline}#list dl{font-size:15.5px}
+.line{background:none;color:inherit!important;box-shadow:inset 0 0 0 2px currentColor}.line:hover{background:var(--ink);color:var(--bg)!important}
+#filters span{margin-left:6px;opacity:.75}
+dl{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:4px 12px;margin:0}dt{color:var(--soft)}dd{margin:0}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 0}.alt{background:var(--red);color:light-dark(#fff,#17160f)!important}
+.book{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 40px;align-items:center}.book p{margin:0}
+@media(max-width:760px){.book{grid-template-columns:minmax(0,1fr)}.hero{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="sitebar"><a class="home" href="index.html">전자공작 설계도</a><nav aria-label="사이트"><a data-menu href="index.html#blueprints">설계도</a><a href="textbook/index.html">교과서</a></nav></header>
+<div class="band sign"><div class="in hero">
+<div><h1>전자공작 설계도</h1><p>전자상가에서 부품을 사서 직접 만드는 전자제품 모음입니다. 제품마다 회로도, 배선도, 부품 설명, 조립 순서, 3D 조립 모습, 동작 원리를 한 페이지에 담았습니다.</p><p class="links"><a class="cta" href="#blueprints">설계도 고르기</a><a class="cta line" href="textbook/index.html">교과서부터 읽기</a></p></div>
+<svg viewBox="0 0 620 330" role="img" aria-label="저항, 전해 커패시터, LED, 8핀 IC, 페라이트 코일 그림">
+<g stroke="#8b8b86" stroke-width="7" fill="none" stroke-linecap="round"><path d="M10 78H250M395 170V270M425 170V250M520 170V270M555 170V290"/></g>
+<rect x="55" y="48" width="150" height="60" rx="24" fill="#ecd3a0"/><path d="M55 84h150q-2 24-24 24H79q-22 0-24-24" fill="#cfb27a"/>
+<g><rect x="80" y="48" width="14" height="60" fill="#7a4219"/><rect x="106" y="48" width="14" height="60" fill="#17160f"/><rect x="132" y="48" width="14" height="60" fill="#e9c400"/><rect x="172" y="48" width="12" height="60" fill="#b98a22"/></g>
+<rect x="370" y="30" width="80" height="150" rx="10" fill="#1550a8"/><rect x="426" y="30" width="24" height="150" fill="#dfe8f5"/><path d="M432 60h12M432 105h12M432 150h12" stroke="#17160f" stroke-width="4"/><ellipse cx="410" cy="32" rx="40" ry="11" fill="#c9ccd0"/>
+<path d="M500 165V95a38 38 0 0 1 76 0v70z" fill="#e02a24"/><path d="M512 150V96a26 26 0 0 1 20-25" stroke="#ff9d92" stroke-width="7" fill="none" stroke-linecap="round"/><rect x="492" y="155" width="92" height="20" rx="4" fill="#b21814"/>
+<g fill="#a9aaa6"><path d="M50 165h14v-22h-14zM95 165h14v-22h-14zM140 165h14v-22h-14zM185 165h14v-22h-14zM50 225h14v24h-14zM95 225h14v24h-14zM140 225h14v24h-14zM185 225h14v24h-14z"/></g>
+<rect x="30" y="160" width="190" height="70" rx="5" fill="#232219"/><path d="M30 182a14 14 0 0 1 0 28" fill="#4c4a3b"/><text x="125" y="203" text-anchor="middle" fill="#e8e5d5" font-size="24" font-family="monospace">LM386</text>
+<rect x="20" y="277" width="470" height="34" rx="17" fill="#3b3a36"/><rect x="20" y="277" width="470" height="10" rx="5" fill="#66645c"/>
+<g id="turns" stroke="#c5662a" stroke-width="6"></g>
+</svg></div></div>
+<section class="band panel"><div class="in book"><div><h2>처음이라면 교과서부터</h2><p>전압과 전류, 회로도와 브레드보드 읽는 법, 저항·커패시터·코일의 역할, 발진과 모터, 센서, 전파의 원리를 직접 움직여 보며 익힙니다. 모든 설계도에 공통으로 쓰이는 내용입니다.</p></div><p><a class="cta" href="textbook/index.html">교과서 펼치기</a></p></div></section>
+<main class="band" id="main" tabindex="-1"><div class="in" id="blueprints"><h2>설계도 목록</h2><div id="filters" role="group" aria-label="분류로 고르기"></div><div id="list"></div>
+<noscript><p><a href="am-radio/index.html">AM 라디오</a>, <a href="walkie-talkie/index.html">무전기</a>, <a href="air-monitor/index.html">CO₂·온습도 측정기</a>, <a href="organ/index.html">전자 오르간</a>, <a href="desk-fan/index.html">탁상 선풍기</a>, <a href="bt-speaker/index.html">블루투스 스피커</a>, <a href="metal-detector/index.html">금속 탐지기</a></p></noscript></div></main>
+<script src="assets/blueprints.js"></script>
+<script>{
+document.getElementById('turns').innerHTML=Array.from({length:22},(_,i)=>`<path d="M${150+i*9} 273l4 42"/>`).join('');
+const list=document.getElementById('list'),filters=document.getElementById('filters');
+const cats=['전체',...new Set(BLUEPRINTS.map(b=>b.category))],of=c=>BLUEPRINTS.filter(b=>c==='전체'||b.category===c);
+// 분류가 둘 이상일 때만 필터를 보여준다. 고른 분류는 주소에 남겨 뒤로 가기로 돌아와도 유지한다
+const asked=new URLSearchParams(location.search).get('category');let cur=cats.includes(asked)?asked:'전체';
+filters.hidden=cats.length<3;
+filters.innerHTML=cats.map(c=>`<button data-c="${c}">${c}<span>${of(c).length}</span></button>`).join('');
+const draw=()=>{
+  filters.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===cur));
+  list.innerHTML=of(cur).map(b=>`<article><a href="${b.path}" tabindex="-1" aria-hidden="true"><img src="${b.cover}" alt=""></a><div class="t"><h3><a href="${b.path}">${b.title}</a></h3><p>${b.summary}</p><dl><dt>분류</dt><dd>${b.category}</dd><dt>난이도</dt><dd>${b.level}</dd><dt>전원</dt><dd>${b.power}</dd><dt>핵심 부품</dt><dd>${b.chips}</dd></dl><p class="links"><a class="cta" href="${b.path}">설계도 보기</a>${b.game?`<a class="cta alt" href="${b.game}">3D 조립 게임</a>`:''}</p></div></article>`).join('');
+};
+filters.onclick=e=>{const b=e.target.closest('button');if(!b)return;cur=b.dataset.c;const u=new URL(location);cur==='전체'?u.searchParams.delete('category'):u.searchParams.set('category',cur);history.replaceState(null,'',u);draw()};draw();
+}</script><script src="assets/nav.js"></script></body></html>

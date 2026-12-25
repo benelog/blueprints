@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>CO₂·온습도 측정기 만들기</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head><body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="sitebar"><a class="home" href="../index.html">전자공작 설계도</a><nav aria-label="사이트"><a data-menu href="../index.html#blueprints">설계도</a><a href="../textbook/index.html">교과서</a></nav></header>
+<div class="band sign top"><div class="in">
+<div class="hero"><div><h1>CO₂·온습도 측정기 만들기</h1>
+<p>방 안의 CO₂ 농도를 숫자와 그래프로 보여 주고, 환기할 때가 되면 LED 색으로 알려 줍니다. 사람 수와 창문을 바꿔 두 시간 동안 농도가 어떻게 달라지는지 먼저 보세요.</p>
+<div class="ctl"><label for="ppl">방 안의 사람 <output id="pplo"></output><input type="range" id="ppl" min="0" max="6" value="2"></label></div>
+<div class="ctl" id="win"><button data-a=".3">창문 닫힘</button><button data-a="2">조금 열기</button><button data-a="8">활짝 열기</button></div>
+<p id="say" class="note" style="color:inherit;margin-top:12px" aria-live="polite"></p></div>
+<svg viewBox="0 0 700 440" role="img" aria-label="화면과 LED 세 개가 있는 CO2 측정기 그림"><path d="M40 392h620l22 26H18z" fill="#00000030"/><rect x="40" y="50" width="620" height="342" rx="34" fill="#1d7a5a"/><path d="M40 344h620v14a34 34 0 0 1-34 34H74a34 34 0 0 1-34-34z" fill="#125440"/>
+<rect x="76" y="86" width="420" height="230" rx="16" fill="#0a0f14"/><g id="scr"></g><g fill="#0d4433"><circle cx="548" cy="110" r="8"/><circle cx="548" cy="136" r="8"/><circle cx="548" cy="162" r="8"/><circle cx="548" cy="188" r="8"/><circle cx="574" cy="110" r="8"/><circle cx="574" cy="136" r="8"/><circle cx="574" cy="162" r="8"/><circle cx="574" cy="188" r="8"/><circle cx="600" cy="110" r="8"/><circle cx="600" cy="136" r="8"/><circle cx="600" cy="162" r="8"/><circle cx="600" cy="188" r="8"/><circle cx="626" cy="110" r="8"/><circle cx="626" cy="136" r="8"/><circle cx="626" cy="162" r="8"/><circle cx="626" cy="188" r="8"/></g>
+<g id="lamps"></g><circle cx="586" cy="286" r="24" fill="#0d4433"/><circle cx="586" cy="286" r="16" fill="#ffd21f"/></svg></div>
+</div></div>
+<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#before">시작 전 확인</a><a href="#schematic">회로도</a><a href="#board">배선도</a><a href="#view">3D 모습</a><a href="#parts">부품</a><a href="#code">프로그램</a><a href="#build">조립</a><a href="#fix">문제 해결</a><a href="#why">원리</a><a class="out" href="game.html">3D 조립 게임</a></div></nav>
+<main id="main" tabindex="-1">
+<section class="band" id="before"><div class="in"><h2>CO₂를 직접 측정하는 센서인지 먼저 확인하세요</h2>
+<div class="two"><div><p>싼 공기질 센서 중에는 CO₂를 측정하지 않으면서 'eCO₂'라는 숫자를 내는 것이 많습니다. CCS811이나 SGP30은 알코올이나 화장품에도 반응하는 센서로, CO₂는 추정값일 뿐입니다. 이 설계는 CO₂가 흡수하는 빛을 이용해 직접 측정하는 SCD41을 씁니다.</p>
+<p>SCD41은 이 제품에서 가장 비싼 부품입니다. 가격은 판매처마다 차이가 크니 두세 곳을 비교하세요.</p></div><div><p>실내공기질 관리법은 지하역사, 학원 같은 다중이용시설의 CO₂를 1,000ppm 이하로 유지하게 합니다. 학교 교실도 1,000ppm이 기준이고, 기계 환기를 주로 하는 교실은 1,500ppm까지입니다. LED 색이 바뀌는 농도를 이 숫자에 맞췄습니다.</p>
+<p>환기 시점을 알려 주는 생활용 기기입니다. 일산화탄소(CO)나 가스 누출은 감지하지 못하므로 <strong>안전 경보기로 쓰지 마세요.</strong></p></div></div>
+<div class="facts"><div><b>400~5,000ppm</b>CO₂ 측정 범위</div><div><b>±(50ppm+2.5%)</b>400~1,000ppm에서의 정확도(SCD41 데이터시트)</div><div><b>5초</b>새 측정값이 나오는 간격</div><div><b>5V</b>USB 충전기</div></div>
+<p class="note" style="margin-top:20px">이 설계는 데이터시트 값과 배선 자동 대조로 검토했고, 프로그램은 Arduino ESP32 코어 4.0.0과 U8g2 2.36.19에서 컴파일을 확인했습니다. 실물을 제작해 측정하지는 않았습니다.</p></div></section>
+
+<section class="band panel" id="schematic"><div class="in"><h2>회로도</h2>
+<p>센서와 화면이 SDA, SCL 두 선을 함께 쓰는 것이 이 회로의 핵심입니다. 같은 이름의 전원 기호(3.3V, GND)끼리는 서로 이어져 있습니다. 부품을 누르면 아래에 역할이 나오고, 배선도에서도 같은 부품이 표시됩니다. 점이 찍힌 교차점만 연결된 곳입니다.</p>
+<div class="draw scroll" tabindex="0"><svg id="sch" viewBox="0 0 1240 580" role="group" aria-label="CO₂·온습도 측정기 회로도"></svg></div>
+<div class="pickbox" aria-live="polite"></div></div></section>
+
+<section class="band" id="board"><div class="in"><h2>브레드보드 배선도</h2>
+<p>30열 하프 사이즈 브레드보드를 위에서 본 그림입니다. 세로로 놓인 5개 구멍(a~e, f~j)은 안에서 서로 이어져 있고, 위아래의 긴 줄은 전원 레일입니다. 구멍 번호는 부품 다리를 꽂을 위치입니다.</p>
+<p>ESP32, 센서, 화면은 기판 밖에 두고 암-수 점퍼선으로 연결합니다. <strong>이 제품은 위아래 + 레일이 모두 3.3V입니다.</strong> 8열이 SDA, 11열이 SCL이고, 가운데 홈을 건너는 두 점퍼선이 아래쪽 화면까지 이어 줍니다.</p>
+<div class="draw scroll" style="color-scheme:light" tabindex="0"><svg id="bb" viewBox="0 0 1010 560" role="group" aria-label="브레드보드 배선도"></svg></div>
+<p class="note">레일 구멍은 제품마다 위치가 조금 다릅니다. 같은 줄이면 옆 구멍을 써도 됩니다. 긴 레일이 가운데에서 끊긴 제품은 점퍼선으로 이으세요.</p>
+<div class="two" style="margin-top:28px"><div><h3>부품별 꽂을 위치</h3><table><thead><tr><th>부품</th><th>구멍</th></tr></thead><tbody id="pos1"></tbody></table></div>
+<div><h3>점퍼선</h3><table><tbody id="pos2"></tbody></table><h3 style="margin-top:26px">기판 밖으로 나가는 선</h3><table><tbody id="pos3"></tbody></table></div></div><h3 style="margin-top:40px;font-size:24px">이 그림만 보고 납땜할 수 있나요?</h3>
+<div class="two"><div><p><strong>브레드보드형 만능기판이면 그대로 됩니다.</strong> a~e, f~j가 5칸씩, 전원 레일이 길게 이어진 기판입니다. 위 배선도의 칸 번호대로 꽂고 뒷면에서 다리만 납땜하세요. 처음이라면 이쪽이 쉽습니다.</p></div>
+<div><p><strong>구멍이 모두 떨어진 일반 만능기판이면 아래 납땜도가 더 필요합니다.</strong> 브레드보드 속에서 이어져 있던 칸을 뒷면에서 직접 이어야 합니다. 가로 30칸, 세로 18칸 이상인 기판을 고르세요.</p></div></div>
+<div class="draw scroll" style="color-scheme:light" tabindex="0"><svg id="sb" viewBox="-26 0 1064 530" role="img" aria-label="만능기판 뒷면 납땜도"></svg></div>
+<p class="note">뒷면(납땜하는 면)에서 본 그림이라 <strong>좌우가 뒤집혀 있습니다.</strong> 동그라미 안은 그 구멍으로 나온 부품 다리, '선'은 점퍼선입니다. 굵은 선으로 묶인 <span id="sn"></span>곳을 자른 다리나 주석도금선으로 이으세요. 빨강은 + 전원, 파랑은 GND, 흰색은 신호입니다. 부품과 점퍼선은 앞면에서 배선도와 같은 번호에 꽂습니다. 다 잇고 나면 전원을 넣기 전에 멀티미터로 굵은 선마다 이어졌는지, 옆 선과는 떨어졌는지 확인하세요.</p>
+</div></section>
+
+<section class="band panel" id="view"><div class="in"><h2>3D로 보는 조립 모습</h2>
+<p>끌어서 돌려 보고, 앞판을 열어 부품이 놓이는 자리와 전선이 가는 길을 확인하세요. 부품을 누르면 역할이 나옵니다. 기판 위 부품은 위 배선도의 구멍 위치와 같습니다.</p>
+<div class="v3" id="v3" role="img" aria-label="CO₂·온습도 측정기 조립 모습 3D 그림"></div>
+<div class="pickbox" aria-live="polite"></div>
+<p class="note">안쪽 170×104×44mm 상자를 가정한 배치 예시입니다. LED와 버튼은 브레드보드에 꽂은 것을 앞판으로 선을 늘여 옮긴 모습입니다. 센서는 ESP32에서 떨어뜨리고 구멍 바로 안쪽에 둡니다.</p></div></section>
+
+<section class="band" id="parts"><div class="in"><h2>부품 목록과 역할</h2>
+<p>장보기 목록으로 쓰세요. 산 부품에 표시하면 이 브라우저에 저장됩니다. ESP32, SCD41, OLED 모듈은 아두이노 부품을 파는 매장이나 온라인 부품점에서 찾으면 됩니다.</p>
+<div class="ctl"><button id="copy">구매 목록 복사</button><span id="cnt"></span></div><div id="plist"></div>
+<h3 style="margin-top:32px">필요한 공구</h3><p>컴퓨터(프로그램 넣기용), 멀티미터, 니퍼, 상자에 구멍을 뚫을 드릴. 핀이 따로 든 모듈을 샀거나 만능기판에 옮길 때는 인두와 실납이 필요합니다.</p></div></section>
+
+<section class="band panel" id="code"><div class="in"><h2>프로그램 넣기</h2>
+<div class="two"><div><h3>준비</h3><ol><li><a href="https://www.arduino.cc/en/software">Arduino IDE</a>를 설치합니다.</li><li>환경설정의 '추가 보드 관리자 URL'에 아래 주소를 넣습니다.<br><code>https://espressif.github.io/arduino-esp32/package_esp32_index.json</code></li><li>보드 관리자에서 esp32(Espressif Systems) 4.0.0을 설치합니다.</li><li>라이브러리 매니저에서 <strong>U8g2</strong>(oliver)를 설치합니다.</li></ol></div>
+<div><h3>넣기</h3><ol><li><a href="air_monitor/air_monitor.ino">air_monitor.ino</a>를 엽니다. 파일은 같은 이름의 폴더 안에 있어야 합니다.</li><li>보드는 'ESP32 Dev Module', 포트는 새로 생긴 것을 고르고 업로드합니다.</li><li>'Connecting...'에서 멈추면 보드의 BOOT 버튼을 누르고 있으세요.</li></ol></div></div>
+<p>맨 위의 <code>VENTILATE</code>와 <code>BAD</code>가 LED 색이 바뀌는 농도입니다. 그래프는 1분에 한 칸씩 그려 약 2시간을 보여 줍니다. 센서와 주고받는 명령은 데이터시트를 따라 직접 작성해 센서용 라이브러리가 필요 없습니다.</p>
+<button id="cc">프로그램 복사</button><pre class="code" tabindex="0"><code id="src">// CO2·온습도 측정기: SCD41로 측정하고 OLED와 LED로 알린다.
+// 보드: &quot;ESP32 Dev Module&quot;, Arduino ESP32 코어 4.0.0. 라이브러리: U8g2
+#include &lt;Wire.h&gt;
+#include &lt;U8g2lib.h&gt;
+
+// ── 바꿔도 되는 값 ──
+const int VENTILATE = 1000;       // 노랑 LED가 켜지는 농도(ppm)
+const int BAD = 1500;             // 빨강 LED가 켜지는 농도(ppm)
+const int OUTDOOR = 430;          // 보정할 때 바깥 공기로 볼 농도(ppm)
+const uint32_t GRAPH_MS = 60000;  // 그래프 한 칸의 간격. 1분이면 약 2시간이 보인다
+
+// ── 핀 ──
+const int SDA_PIN = 21, SCL_PIN = 22;
+const int GREEN = 25, YELLOW = 26, RED = 27, BUTTON = 23;
+
+U8G2_SSD1306_128X64_NONAME_F_HW_I2C screen(U8G2_R0, U8X8_PIN_NONE);
+const uint8_t SENSOR = 0x62;
+int co2 = 0;
+float temperature = 0, humidity = 0;
+uint16_t history[128];
+int points = 0;
+bool graph = false;
+uint32_t lastGraph = 0, lastData = 0, startedAt = 0;
+
+// SCD41은 숫자 두 바이트마다 검사값(CRC)을 붙여 보낸다. 전선 잡음으로 틀어진 값을 걸러낸다.
+uint8_t crc8(uint8_t a, uint8_t b) {
+  uint8_t crc = 0xFF, data[2] = {a, b};
+  for (uint8_t d : data) {
+    crc ^= d;
+    for (int i = 0; i &lt; 8; i++) crc = crc &amp; 0x80 ? (crc &lt;&lt; 1) ^ 0x31 : crc &lt;&lt; 1;
+  }
+  return crc;
+}
+bool command(uint16_t code) {
+  Wire.beginTransmission(SENSOR);
+  Wire.write(code &gt;&gt; 8);
+  Wire.write(code &amp; 0xFF);
+  return Wire.endTransmission() == 0;
+}
+bool readWords(uint16_t *out, int count) {
+  if (Wire.requestFrom(SENSOR, (uint8_t)(count * 3)) != count * 3) return false;
+  for (int i = 0; i &lt; count; i++) {
+    uint8_t a = Wire.read(), b = Wire.read(), c = Wire.read();
+    if (crc8(a, b) != c) return false;
+    out[i] = a &lt;&lt; 8 | b;
+  }
+  return true;
+}
+bool measure() {
+  uint16_t w[3];
+  if (!command(0xE4B8)) return false;  // 새 값이 준비됐는지 묻기
+  delay(1);
+  if (!readWords(w, 1) || (w[0] &amp; 0x07FF) == 0) return false;
+  if (!command(0xEC05)) return false;  // 측정값 읽기
+  delay(1);
+  if (!readWords(w, 3)) return false;
+  co2 = w[0];
+  temperature = -45 + 175.0f * w[1] / 65535;
+  humidity = 100.0f * w[2] / 65535;
+  return true;
+}
+void message(const char *a, const char *b) {
+  screen.clearBuffer();
+  screen.setFont(u8g2_font_unifont_t_korean2);
+  screen.drawUTF8(0, 26, a);
+  screen.drawUTF8(0, 50, b);
+  screen.sendBuffer();
+}
+// 바깥 공기를 기준으로 센서를 보정한다 (강제 재보정, FRC)
+void calibrate() {
+  if (millis() - startedAt &lt; 180000) {
+    message(&quot;바깥에서 3분&quot;, &quot;기다린 뒤 다시&quot;);
+    delay(2500);
+    return;
+  }
+  message(&quot;보정 중&quot;, &quot;가까이 가지 마세요&quot;);
+  command(0x3F86);  // 측정 멈춤
+  delay(500);
+  uint8_t hi = OUTDOOR &gt;&gt; 8, lo = OUTDOOR &amp; 0xFF;
+  Wire.beginTransmission(SENSOR);
+  Wire.write(0x36);
+  Wire.write(0x2F);
+  Wire.write(hi);
+  Wire.write(lo);
+  Wire.write(crc8(hi, lo));
+  Wire.endTransmission();
+  delay(400);
+  uint16_t r = 0xFFFF;
+  bool ok = readWords(&amp;r, 1) &amp;&amp; r != 0xFFFF;
+  if (ok) Serial.printf(&quot;보정 완료: %d ppm 만큼 고침\n&quot;, (int)r - 0x8000);
+  message(ok ? &quot;보정 완료&quot; : &quot;보정 실패&quot;, &quot;&quot;);
+  delay(2000);
+  command(0x21B1);
+}
+void showLight() {
+  digitalWrite(GREEN, co2 &gt; 0 &amp;&amp; co2 &lt; VENTILATE);
+  digitalWrite(YELLOW, co2 &gt;= VENTILATE &amp;&amp; co2 &lt; BAD);
+  digitalWrite(RED, co2 &gt;= BAD);
+}
+void show() {
+  char t[32];
+  screen.clearBuffer();
+  if (graph) {
+    int top = 1500;
+    for (int i = 0; i &lt; points; i++) top = max(top, (int)history[i]);
+    for (int i = 0; i &lt; points; i++) {
+      int h = constrain(map(history[i], 400, top, 1, 46), 1, 46);
+      screen.drawVLine(i, 63 - h, h);
+    }
+    int y = 63 - map(VENTILATE, 400, top, 1, 46);
+    for (int x = 0; x &lt; 128; x += 4) {
+      screen.setDrawColor(2);  // 막대 위에서도 보이게 색을 뒤집어 그린다
+      screen.drawPixel(x, y);
+    }
+    screen.setDrawColor(1);
+    screen.setFont(u8g2_font_6x12_tf);
+    snprintf(t, sizeof(t), &quot;%d ppm  (max %d)&quot;, co2, top);
+    screen.drawStr(0, 10, t);
+  } else {
+    screen.setFont(u8g2_font_logisoso32_tn);
+    snprintf(t, sizeof(t), &quot;%d&quot;, co2);
+    screen.drawStr(0, 34, t);
+    screen.setFont(u8g2_font_6x12_tf);
+    screen.drawStr(104, 34, &quot;ppm&quot;);
+    screen.setFont(u8g2_font_unifont_t_korean2);
+    screen.drawUTF8(94, 14, co2 &lt; VENTILATE ? &quot;좋음&quot; : co2 &lt; BAD ? &quot;환기&quot; : &quot;나쁨&quot;);
+    screen.setFont(u8g2_font_7x14_tf);
+    snprintf(t, sizeof(t), &quot;%.1f\xb0&quot; &quot;C   %.0f%%&quot;, temperature, humidity);
+    screen.drawStr(0, 60, t);
+  }
+  screen.sendBuffer();
+}
+void setup() {
+  Serial.begin(115200);
+  for (int p : {GREEN, YELLOW, RED}) pinMode(p, OUTPUT);
+  pinMode(BUTTON, INPUT_PULLUP);
+  for (int p : {GREEN, YELLOW, RED}) {  // LED 배선 확인
+    digitalWrite(p, HIGH);
+    delay(300);
+    digitalWrite(p, LOW);
+  }
+  Wire.begin(SDA_PIN, SCL_PIN);
+  screen.begin();
+  Wire.beginTransmission(SENSOR);
+  if (Wire.endTransmission() != 0) {
+    message(&quot;센서가 없습니다&quot;, &quot;배선 확인&quot;);
+    Serial.println(&quot;시작 실패: SCD41&quot;);
+  } else {
+    message(&quot;측정 준비 중&quot;, &quot;5초 기다리세요&quot;);
+    Serial.println(&quot;준비 완료&quot;);
+  }
+  command(0x3F86);  // 전원을 켠 채 다시 시작한 경우를 위해 한 번 멈춘다
+  delay(500);
+  command(0x21B1);  // 5초마다 측정 시작
+  startedAt = lastData = millis();
+}
+void loop() {
+  static uint32_t pressed = 0;
+  if (digitalRead(BUTTON) == LOW) {
+    if (!pressed) pressed = millis();
+    if (millis() - pressed &gt; 5000) {
+      calibrate();
+      while (digitalRead(BUTTON) == LOW) delay(10);
+      pressed = 0;
+    }
+  } else if (pressed) {
+    if (millis() - pressed &gt; 30) {
+      graph = !graph;
+      if (co2) show();
+    }
+    pressed = 0;
+  }
+  static uint32_t asked = 0;
+  if (millis() - asked &gt; 500) {
+    asked = millis();
+    if (measure()) {
+      lastData = millis();
+      if (points == 0 || millis() - lastGraph &gt;= GRAPH_MS) {
+        lastGraph = millis();
+        if (points == 128) memmove(history, history + 1, sizeof(history) - sizeof(history[0]));
+        else points++;
+        history[points - 1] = co2;
+      }
+      Serial.printf(&quot;CO2 %d ppm, %.1f C, %.0f %%\n&quot;, co2, temperature, humidity);
+      showLight();
+      show();
+    } else if (millis() - lastData &gt; 20000) {
+      lastData = millis();
+      message(&quot;측정값이 없음&quot;, &quot;센서 배선 확인&quot;);
+    }
+  }
+  delay(10);
+}
+</code></pre></div></section>
+
+<section class="band" id="build"><div class="in"><h2>하나씩 연결하고 화면으로 확인합니다</h2>
+<p>배선을 바꿀 때는 USB를 먼저 뽑으세요. 화면을 센서보다 먼저 완성하면, 그 뒤의 문제는 화면에 나오는 글로 알 수 있습니다.</p>
+<p><a class="cta" href="game.html">3D 게임으로 먼저 조립해 보기</a></p>
+<div class="ok" style="margin-top:24px"><p><strong>납땜이 꼭 필요한가요?</strong> 모듈은 핀이 이미 납땜된 제품을 사면 납땜 없이 할 수 있습니다. 핀이 따로 든 제품은 그 핀만큼은 납땜해야 접촉이 확실합니다. 완성품을 오래 쓰려고 굳힐 때만 만능기판에 옮겨 납땜합니다.</p></div>
+<ol class="steps">
+<li><div><h3>ESP32에 프로그램 넣기</h3><ul><li>아무것도 연결하지 않은 ESP32에 프로그램을 넣습니다.</li><li>시리얼 모니터를 115200으로 열고 보드의 EN(리셋) 버튼을 누릅니다.</li></ul></div><div class="ok"><p><strong>확인</strong> '시작 실패: SCD41'이 나오면 정상입니다. 센서를 아직 연결하지 않았기 때문입니다.</p></div></li>
+<li><div><h3>3.3V 전원 연결</h3><ul><li>T−1과 B−1, T+3과 B+3을 점퍼선으로 이어 위아래 레일을 하나로 만듭니다.</li><li>C1은 +를 T+ 쪽으로 꽂고, C2를 꽂습니다.</li><li>ESP32의 3V3을 T+1에, GND를 T−2에 연결합니다.</li></ul></div><div class="ok"><p><strong>확인</strong> USB를 꽂고 T+와 T− 사이가 3.2~3.4V인지 측정합니다. 5V가 나오면 바로 뽑고 ESP32 쪽 핀을 다시 확인하세요.</p></div><figure class="stepfig" data-step="0"></figure><div class="figs"><figure data-fig="polar"></figure><figure data-fig="volt"></figure></div></li>
+<li><div><h3>화면 연결</h3><ul><li>USB를 뽑고 8열과 11열의 홈을 건너는 점퍼선을 꽂습니다.</li><li>ESP32의 21번을 a8에, 22번을 a11에 연결합니다.</li><li>화면의 GND, VCC, SDA, SCL을 기판에 인쇄된 이름대로 연결합니다. GND와 VCC를 바꾸면 화면이 망가집니다.</li></ul></div><div class="ok"><p><strong>확인</strong> USB를 꽂으면 화면에 '센서가 없습니다'가 나옵니다. 화면이 정상이라는 뜻입니다.</p></div><figure class="stepfig" data-step="1"></figure><div class="figs"><figure data-fig="dupont"></figure></div></li>
+<li><div><h3>CO₂ 센서 연결</h3><ul><li>USB를 뽑고 센서의 VDD를 T+6에, GND를 T−7에 연결합니다.</li><li>SDA는 c8, SCL은 c11에 꽂습니다. 화면과 같은 줄입니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 켜고 5초 뒤 숫자가 나옵니다. 환기한 방은 보통 400~800ppm입니다. 처음 몇 분은 값이 오르내립니다.</p></div><figure class="stepfig" data-step="2"></figure></li>
+<li><div><h3>LED와 버튼 연결</h3><ul><li>R1~R3을 13-17, 18-22, 23-27열에 꽂습니다. 세 개 모두 같은 값입니다.</li><li>LED의 긴 다리를 a17, a22, a27에, 짧은 다리를 T− 레일에 꽂습니다. 왼쪽부터 초록, 노랑, 빨강입니다.</li><li>SW1과 30열 점퍼선을 꽂고 ESP32의 25, 26, 27, 23번을 연결합니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 켜는 순간 초록, 노랑, 빨강이 차례로 한 번씩 켜집니다. 센서 가까이에서 입김을 불면 1분 안에 빨강까지 올라갑니다.</p></div><figure class="stepfig" data-step="3"></figure><div class="figs"><figure data-fig="resistor"></figure><figure data-fig="tact"></figure></div></li>
+<li><div><h3>바깥 공기로 보정하기</h3><ul><li>센서는 일주일에 한 번 이상 바깥 공기 수준(약 400ppm)을 만나면 저절로 보정됩니다. 매일 환기하는 방이라면 이 단계는 건너뛰어도 됩니다.</li><li>직접 보정하려면 보조배터리로 켜서 바깥에 두고 3분 넘게 기다립니다.</li><li>버튼을 5초 누르고 물러섭니다. 날숨이 닿으면 잘못된 값으로 보정됩니다.</li></ul></div><div class="ok"><p><strong>확인</strong> '보정 완료'가 나온 뒤 바깥에서 430ppm 근처가 나옵니다.</p></div></li>
+<li><div><h3>상자에 넣기, 원하면 납땜하기</h3><ul><li>센서는 앞판 구멍 바로 안쪽에, ESP32는 반대쪽에 둡니다. 상자 옆면에도 통풍 구멍을 냅니다.</li><li>LED와 버튼을 앞판으로 옮기려면 브레드보드 자리에서 점퍼선을 늘여 연결합니다.</li><li>만능기판에 같은 칸 번호로 옮깁니다. 일반 만능기판이면 <a href="#board">뒷면 납땜도</a>를 함께 보세요.</li><li>센서 덮개의 흰 막에 물이나 접착제가 닿지 않게 하세요.</li></ul></div><div class="ok"><p><strong>확인</strong> 전원을 넣기 전에 3.3V와 GND가 단락되지 않았는지 멀티미터의 연결 확인 모드로 확인합니다. 온도가 실제보다 2°C 넘게 높으면 센서를 ESP32에서 더 멀리 옮깁니다.</p></div><div class="figs"><figure data-fig="airflow"></figure><figure data-fig="perf"></figure><figure data-fig="solder"></figure></div></li>
+</ol></div></section>
+
+<section class="band panel" id="fix"><div class="in"><h2>값이 이상할 때</h2>
+<table class="stack"><thead><tr><th>증상</th><th>원인</th><th>해결</th></tr></thead><tbody>
+<tr><td>화면이 켜지지 않음</td><td>VCC와 GND, SDA와 SCL이 바뀜</td><td>기판에 인쇄된 이름을 다시 확인합니다. 그래도 안 되면 화면이 SSD1306이 아니라 SH1106일 수 있습니다. 프로그램의 <code>SSD1306</code>을 <code>SH1106</code>으로 바꿔 보세요.</td></tr>
+<tr><td>'센서가 없습니다'가 계속 나옴</td><td>센서 배선, 납땜 불량</td><td>센서 VDD와 GND 사이가 3.3V인지 측정하고, SDA가 8열, SCL이 11열인지 확인합니다.</td></tr>
+<tr><td>'측정값이 없음'이 나옴</td><td>전원이 순간적으로 떨어짐</td><td>C1의 방향과 위치를 확인하고 센서 선을 20cm보다 짧게 합니다.</td></tr>
+<tr><td>숫자가 늘 400 근처에 머묾</td><td>측정 중 바깥 공기를 계속 만남</td><td>입김을 불어 값이 오르는지 봅니다. 오르면 정상입니다.</td></tr>
+<tr><td>숫자가 다른 측정기보다 크게 높음</td><td>자동 보정이 아직 안 됨</td><td>6단계대로 바깥에서 보정합니다.</td></tr>
+<tr><td>온도가 높게 나옴</td><td>ESP32의 열, 센서 자체의 열</td><td>센서를 밖으로 빼 비교합니다. 센서는 스스로 내는 열을 감안해 4°C를 빼고 알려 주도록 설정되어 있어, 상자가 다르면 1~2°C 차이가 날 수 있습니다.</td></tr>
+<tr><td>LED 하나만 켜지지 않음</td><td>LED 방향, 고휘도 초록 LED</td><td>켤 때 세 개가 차례로 켜지는지 봅니다. 긴 다리가 위쪽 a열에 있어야 합니다.</td></tr>
+</tbody></table></div></section>
+
+<section class="band" id="why"><div class="in"><h2>빛으로 CO₂를 측정하는 방법</h2>
+<p>CO₂ 분자는 특정한 적외선만 골라 흡수합니다. 흡수한 빛은 열이 되고, 열은 공기를 아주 조금 부풀립니다. SCD41은 빛을 깜박이며 이 팽창을 <strong>작은 소리</strong>로 듣습니다. CO₂가 많을수록 소리가 큽니다. 이 방식을 광음향 방식이라고 합니다.</p>
+<div class="two" style="margin-top:32px"><div><h3>ppm: 100만 개 중 몇 개</h3><p>1,000ppm은 공기 분자 100만 개 중 1,000개, 곧 0.1%가 CO₂라는 뜻입니다. 바깥 공기는 약 430ppm이고 사람의 날숨은 약 4만 ppm입니다.</p></div>
+<div><h3>환기의 신호로 쓰는 이유</h3><p>CO₂는 사람이 내쉰 공기가 얼마나 쌓였는지 알려 줍니다. 냄새, 습기, 바이러스가 든 작은 물방울도 함께 쌓이므로 CO₂가 높으면 환기가 부족하다고 볼 수 있습니다.</p></div>
+<div><h3>I2C: 두 선에 여러 부품</h3><p>센서와 화면은 주소가 다릅니다. ESP32가 주소를 먼저 부르면 그 부품만 대답하므로 같은 두 선을 함께 쓸 수 있습니다. 자세한 원리는 <a href="../textbook/index.html#sensor">교과서의 센서와 I2C</a>에 있습니다.</p></div>
+<div><h3>첫 화면의 계산</h3><p>30m³(약 4평) 방, 한 사람이 1시간에 내쉬는 CO₂ 18L를 가정했습니다. 창문을 닫으면 1시간에 공기의 30%, 조금 열면 2배, 활짝 열면 8배가 바뀐다고 본 어림 계산입니다. 실제 값은 바람과 틈새에 따라 달라집니다.</p></div>
+<div><h3>검사값: 틀린 숫자 걸러내기</h3><p>센서는 숫자 두 바이트마다 검사값 한 바이트를 붙여 보냅니다. 받은 숫자로 같은 계산을 해서 다르면 전선에서 값이 바뀐 것이므로 버립니다.</p></div>
+<div><h3>C1이 필요한 이유</h3><p>평소 센서가 쓰는 전류는 평균 15mA지만 빛을 켜는 순간에는 최대 205mA가 흐릅니다. 멀리 있는 전원보다 바로 옆의 커패시터가 먼저 전류를 공급합니다.</p></div></div>
+<h3 style="margin-top:40px">참고 자료</h3><ul>
+<li><a href="https://cdn.sparkfun.com/assets/9/7/5/7/0/Sensirion_SCD4x_Datasheet.pdf">Sensirion SCD4x 데이터시트</a>: 정확도, 전류, 명령, 보정 절차</li>
+<li><a href="https://www.easylaw.go.kr/CSA/template/hwp/csm/1394/3-2-2-5/parsed/content.view.html">찾기쉬운 생활법령, 실내공기질 유지기준</a></li>
+<li><a href="https://www.easylaw.go.kr/CSA/template/hwp/csm/1394/4-3-2-2/parsed/content.view.html">찾기쉬운 생활법령, 학교 실내공기질 기준</a></li>
+<li><a href="https://github.com/olikraus/u8g2">U8g2</a>: 화면 라이브러리</li></ul></div></section>
+</main>
+<footer class="band sign"><div class="in"><p style="margin:0"><a href="../index.html">다른 설계도 보기</a></p></div></footer>
+<script src="../assets/diagram.js"></script>
+<script src="parts.js"></script>
+<script src="../assets/figures.js"></script>
+<script src="../assets/vendor/three.min.js"></script><script src="../assets/vendor/OrbitControls.js"></script>
+<script src="../assets/viewer3d.js"></script><script src="../assets/parts3d.js"></script><script src="air3d.js"></script>
+<script>{
+// ── 회로도 ──
+{
+const {I,w,dot,gnd,t,lab,g,box,rv,cv,ch,up,rh,ledv,dh,npn,btn,pinL,pinR}=schematicKit(PARTS);
+let s='';
+s+=g('U1',box(470,80,240,380)+t(590,260,'U1','middle')+t(590,282,'ESP32-WROOM-32E','middle','--soft',14)+pinL(470,150,'21')+pinL(470,200,'22')+pinL(470,400,'23')+pinR(710,130,'25')+pinR(710,250,'26')+pinR(710,370,'27')+t(590,100,'3V3','middle')+t(530,452,'GND','middle')+t(650,452,'USB','middle'),470,80,240,380);
+s+=up(590,66,'3.3V')+w([590,66],[590,80])+w([530,460],[530,486])+gnd(530,486)+w([650,460],[650,510],[700,510])+g('BT1',box(700,486,150,48)+t(775,506,'BT1','middle')+t(775,525,'USB 충전기 5V','middle','--soft',13),700,486,150,48);
+s+=g('U2',box(60,90,150,150)+t(120,160,'U2','middle')+t(120,180,'SCD41','middle','--soft',13)+pinR(210,150,'SDA')+pinR(210,200,'SCL')+t(100,110,'VDD','middle')+t(100,232,'GND','middle'),60,90,150,150)+up(100,76,'3.3V')+w([100,76],[100,90])+w([100,240],[100,256])+gnd(100,256);
+s+=g('U3',box(60,350,150,150)+t(120,420,'U3','middle')+t(120,440,'OLED','middle','--soft',13)+pinR(210,400,'SDA')+pinR(210,450,'SCL')+t(100,370,'VCC','middle')+t(100,492,'GND','middle'),60,350,150,150)+up(100,336,'3.3V')+w([100,336],[100,350])+w([100,500],[100,516])+gnd(100,516);
+s+=w([210,150],[470,150])+w([210,200],[470,200])+w([210,400],[270,400],[270,150])+dot(270,150)+w([210,450],[320,450],[320,200])+dot(320,200)+t(380,140,'SDA','middle','--soft',14)+t(380,190,'SCL','middle','--soft',14);
+s+=btn('SW1','화면 전환·보정',360,470,400)+w([360,400],[352,400],[352,430])+gnd(352,430);
+[['R1','LED1','초록',130],['R2','LED2','노랑',250],['R3','LED3','빨강',370]].forEach(([r,l,n,y])=>{s+=w([710,y],[740,y])+rh(r,'330Ω',740,850,y)+w([850,y],[890,y])+ledv(l,n,890,y,y+58)+gnd(890,y+58)});
+s+=up(1110,130,'3.3V')+w([1110,130],[1110,150])+w([1050,150],[1160,150])+dot(1110,150)+cv('C2','100nF',1050,150,240)+gnd(1050,240)+cv('C1','100µF',1160,150,240,1)+gnd(1160,240);
+$('sch').innerHTML=s;
+}
+drawBoard(PARTS,LAYOUT);
+drawSolder(LAYOUT);
+drawSteps(PARTS,LAYOUT,STEPS);
+drawParts(PARTS,'air-monitor-parts','핀 헤더, 상자 고정용 나사나 양면테이프');
+const pick=setupPick(PARTS,'U2');
+air3d($('v3'),pick);
+partPictures(partStudio(PARTS,LAYOUT,airBuild));
+$('cc').onclick=async()=>{const s=$('src').textContent;try{await navigator.clipboard.writeText(s)}catch{const r=document.createRange();r.selectNodeContents($('src'));getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand('copy')}$('cc').textContent='복사했습니다';setTimeout(()=>$('cc').textContent='프로그램 복사',1800)};
+// ── 두 시간 동안의 CO2 계산: 30m³, 한 사람 18L/h, 바깥 430ppm ──
+let air=.3;const calc=()=>{const n=+$('ppl').value,eq=430+n*600/air,f=h=>eq+(600-eq)*Math.exp(-air*h),v=Math.round(f(2)),k=v<1000?0:v<1500?1:2;
+ $('pplo').textContent=n+'명';document.querySelectorAll('#win button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.a===air));
+ const top=Math.max(1600,v*1.1),Y=c=>300-(c-300)/(top-300)*100,X=h=>92+h*194;
+ $('scr').innerHTML=`<text x="96" y="160" font-size="66" font-weight="700" fill="#bfe9ff" font-family="sans-serif">${v}</text><text x="300" y="160" font-size="26" fill="#bfe9ff">ppm</text><text x="476" y="128" text-anchor="end" font-size="28" fill="#bfe9ff">${['좋음','환기','나쁨'][k]}</text><path d="M92 ${Y(1000)}H480" stroke="#bfe9ff" stroke-width="2" stroke-dasharray="4 7"/><path d="M${Array.from({length:49},(_,i)=>`${X(i/24).toFixed(1)} ${Y(f(i/24)).toFixed(1)}`).join('L')}" stroke="#bfe9ff" stroke-width="5" fill="none"/>`;
+ $('lamps').innerHTML=['#2fae4e','#ffd21f','#ff4a3a'].map((c,i)=>(i===k?`<circle cx="${130+i*80}" cy="352" r="26" fill="${c}" opacity=".35"/>`:'')+`<circle cx="${130+i*80}" cy="352" r="15" fill="${c}" opacity="${i===k?1:.35}"/>`).join('');
+ const hit=eq>1000?Math.log((eq-600)/(eq-1000))/air*60:Infinity;$('say').textContent=hit<=120?`600ppm에서 시작하면 약 ${Math.round(hit)}분 뒤 1,000ppm을 넘습니다.`:'두 시간 동안 1,000ppm을 넘지 않습니다.'};
+$('ppl').oninput=calc;$('win').onclick=e=>{if(e.target.dataset.a){air=+e.target.dataset.a;calc()}};calc();
+}</script><script src="../assets/blueprints.js"></script><script src="../assets/nav.js"></script></body></html>

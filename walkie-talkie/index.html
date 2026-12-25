@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>무전기 만들기</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+.tl{display:grid;gap:8px;margin:16px 0;padding:0;list-style:none}.tl li{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr);gap:12px;align-items:center}.tl i{display:block;height:26px;background:var(--red);border-radius:4px}
+@media(max-width:760px){.tl li{grid-template-columns:minmax(0,1fr);gap:2px}}
+</style></head><body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="sitebar"><a class="home" href="../index.html">전자공작 설계도</a><nav aria-label="사이트"><a data-menu href="../index.html#blueprints">설계도</a><a href="../textbook/index.html">교과서</a></nav></header>
+<div class="band sign top"><div class="in">
+<div class="hero"><div><h1>무전기 만들기</h1>
+<p>버튼을 누르고 말하면 상대편 스피커에서 들립니다. 통신사도 공유기도 필요 없습니다. 목소리를 숫자로 바꿔 2.4GHz 전파로 주고받는 디지털 무전기를 두 대 만듭니다.</p>
+<div class="ctl"><button id="ta" aria-pressed="true">왼쪽이 말하기</button><button id="tb" aria-pressed="false">오른쪽이 말하기</button></div>
+<p id="say" class="note" style="color:inherit;margin-top:12px" aria-live="polite"></p></div>
+<svg viewBox="-10 0 720 420" role="img" aria-label="무전기 두 대가 전파로 소리를 주고받는 그림"><defs><g id="hs"><path d="M-6 384h172l20 18H-24z" fill="#00000030"/><rect x="108" y="20" width="34" height="40" rx="6" fill="#17160f"/><rect y="50" width="160" height="340" rx="24" fill="#1550a8"/><path d="M0 344h160v22a24 24 0 0 1-24 24H24a24 24 0 0 1-24-24z" fill="#0f3c80"/><path d="M20 62h120" stroke="#5c8fdc" stroke-width="5" stroke-linecap="round"/><circle cx="80" cy="140" r="54" fill="#17160f"/><g fill="none" stroke="#57543f" stroke-width="7"><circle cx="80" cy="140" r="40"/><circle cx="80" cy="140" r="24"/></g><rect x="28" y="230" width="104" height="44" rx="7" fill="#fff6d6"/><text x="80" y="259" text-anchor="middle" font-size="20" font-family="sans-serif" fill="#17160f">채널 6</text><circle cx="80" cy="318" r="6" fill="#17160f"/></g></defs>
+<g transform="translate(40 0)"><rect id="pa" x="-14" y="130" width="18" height="70" rx="7" fill="#c8201c"/><use href="#hs"/><circle id="la" cx="136" cy="214" r="7"/></g><g transform="translate(500 0)"><rect id="pb" x="156" y="130" width="18" height="70" rx="7" fill="#c8201c"/><use href="#hs"/><circle id="lb" cx="136" cy="214" r="7"/></g>
+<g id="sky"></g><g id="snd" fill="none" stroke="#17160f" stroke-width="6" stroke-linecap="round"></g></svg></div>
+</div></div>
+<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#before">시작 전 확인</a><a href="#schematic">회로도</a><a href="#board">배선도</a><a href="#view">3D 모습</a><a href="#parts">부품</a><a href="#code">프로그램</a><a href="#build">조립</a><a href="#fix">문제 해결</a><a href="#why">원리</a><a class="out" href="game.html">3D 조립 게임</a></div></nav>
+<main id="main" tabindex="-1">
+<section class="band" id="before"><div class="in"><h2>전파를 내보내는 기기라서 인증된 모듈을 씁니다</h2>
+<div class="two"><div><p>라디오와 달리 무전기는 전파를 쏩니다. 전파법 시행령 제25조에 따라 신고 없이 쓸 수 있는 생활무전기나 소출력 기기는 적합성평가를 받은 기기를 전제로 합니다. 그래서 27MHz나 400MHz 송신 회로를 직접 만드는 방식은 싣지 않았습니다.</p>
+<p>대신 송신부 전체가 KC 인증을 받은 ESP32-WROOM-32E 모듈을 그대로 씁니다. 안테나를 바꾸거나 출력 증폭기를 붙이면 인증받은 상태가 아니게 되므로 하지 마세요.</p></div>
+<div><p>인증된 모듈로 개인이 만들어 쓰는 경우를 직접 다룬 공식 안내는 찾지 못했습니다. 완성품을 팔거나 나눠 주려면 완성품의 적합성평가가 따로 필요할 수 있으니 <a href="https://www.rra.go.kr/ko/notice/D_e_faq2_1.do?fa_type=b&amp;fa_category=compt">국립전파연구원</a>에 문의하세요.</p>
+<p>방송 방식이라 암호화되지 않습니다. 같은 프로그램을 쓰는 사람은 들을 수 있고, 등산이나 물놀이처럼 안전이 걸린 연락 수단으로는 쓰지 마세요.</p></div></div>
+<div class="facts"><div><b>2대</b>부품은 모두 두 벌 필요</div><div><b>100~200m</b>트인 곳에서 기대할 거리. 벽이 있으면 크게 줄어듭니다</div><div><b>5V</b>USB 보조배터리</div><div><b>0.1~0.2초</b>말이 전달되는 시간(계산값)</div></div>
+<p class="note" style="margin-top:20px">거리는 비슷한 부품으로 만든 제작자들의 보고(200m, 외장 안테나 사용 시 600m)를 참고해 낮춰 잡은 값입니다. 프로그램은 Arduino ESP32 코어 4.0.0에서 컴파일을 확인했고 배선은 회로도와 자동 대조했습니다. 실물 두 대로 통화해 보지는 않았습니다.</p></div></section>
+
+<section class="band panel" id="schematic"><div class="in"><h2>회로도</h2>
+<p>두 대의 회로는 똑같습니다. 같은 이름의 전원 기호(5V, 3.3V, GND)끼리는 서로 이어져 있습니다. 부품을 누르면 역할이 나옵니다.</p>
+<div class="draw scroll" tabindex="0"><svg id="sch" viewBox="0 0 1240 580" role="group" aria-label="무전기 회로도"></svg></div>
+<div class="pickbox" aria-live="polite"></div></div></section>
+
+<section class="band" id="board"><div class="in"><h2>브레드보드 배선도</h2>
+<p>ESP32와 마이크는 기판 밖에 두고 점퍼선으로 연결합니다. 구멍 읽는 법은 a~e와 f~j의 세로 5개가 한 묶음이고, 위아래의 긴 줄이 전원 레일입니다.</p>
+<p><strong>위쪽 + 레일은 5V, 아래쪽 + 레일은 3.3V입니다.</strong> 둘을 바꾸면 마이크와 ESP32가 망가집니다.</p>
+<div class="draw scroll" style="color-scheme:light" tabindex="0"><svg id="bb" viewBox="0 0 1010 560" role="group" aria-label="브레드보드 배선도"></svg></div>
+<div class="two" style="margin-top:28px"><div><h3>부품별 꽂을 위치</h3><table><thead><tr><th>부품</th><th>구멍</th></tr></thead><tbody id="pos1"></tbody></table><h3 style="margin-top:26px">점퍼선</h3><table><tbody id="pos2"></tbody></table></div>
+<div><h3>기판 밖으로 나가는 선</h3><table><tbody id="pos3"></tbody></table></div></div><h3 style="margin-top:40px;font-size:24px">이 그림만 보고 납땜할 수 있나요?</h3>
+<div class="two"><div><p><strong>브레드보드형 만능기판이면 그대로 됩니다.</strong> a~e, f~j가 5칸씩, 전원 레일이 길게 이어진 기판입니다. 위 배선도의 칸 번호대로 꽂고 뒷면에서 다리만 납땜하세요. 처음이라면 이쪽이 쉽습니다.</p></div>
+<div><p><strong>구멍이 모두 떨어진 일반 만능기판이면 아래 납땜도가 더 필요합니다.</strong> 브레드보드 속에서 이어져 있던 칸을 뒷면에서 직접 이어야 합니다. 가로 30칸, 세로 18칸 이상인 기판을 고르세요.</p></div></div>
+<div class="draw scroll" style="color-scheme:light" tabindex="0"><svg id="sb" viewBox="-26 0 1064 530" role="img" aria-label="만능기판 뒷면 납땜도"></svg></div>
+<p class="note">뒷면(납땜하는 면)에서 본 그림이라 <strong>좌우가 뒤집혀 있습니다.</strong> 동그라미 안은 그 구멍으로 나온 부품 다리, '선'은 점퍼선입니다. 굵은 선으로 묶인 <span id="sn"></span>곳을 자른 다리나 주석도금선으로 이으세요. 빨강은 + 전원(위쪽은 5V, 아래쪽은 3.3V이니 서로 이으면 안 됩니다), 파랑은 GND, 흰색은 신호입니다. 부품과 점퍼선은 앞면에서 배선도와 같은 번호에 꽂습니다. 다 잇고 나면 전원을 넣기 전에 멀티미터로 굵은 선마다 이어졌는지, 옆 선과는 떨어졌는지 확인하세요.</p>
+</div></section>
+
+<section class="band panel" id="view"><div class="in"><h2>3D로 보는 조립 모습</h2>
+<p>끌어서 돌려 보고, 앞판을 열어 부품이 놓이는 자리와 전선이 가는 길을 확인하세요. 부품을 누르면 역할이 나옵니다.</p>
+<div class="v3" id="v3" role="img" aria-label="무전기 조립 모습 3D 그림"></div>
+<div class="pickbox" aria-live="polite"></div>
+<p class="note">안쪽 78×186×53mm 상자를 가정한 배치 예시입니다. ESP32의 안테나 쪽 끝은 위를 향하게 하고 스피커 자석, 배터리, 전선에서 떨어뜨리세요. 실제 부품 크기를 측정한 뒤 구멍을 뚫으세요.</p></div></section>
+
+<section class="band" id="parts"><div class="in"><h2>부품 목록과 역할</h2>
+<p>아래는 <strong>한 대 분량</strong>입니다. 두 대를 만들려면 모두 두 배로 사세요. ESP32, INMP441, MAX98357A는 아두이노 부품을 파는 매장이나 온라인 부품점에서 찾으면 됩니다.</p>
+<div class="ctl"><button id="copy">구매 목록 복사</button><span id="cnt"></span></div><div id="plist"></div>
+<h3 style="margin-top:32px">필요한 공구</h3><p>컴퓨터(프로그램 넣기용), 멀티미터, 니퍼, 드라이버, 상자에 구멍을 뚫을 드릴. 핀이 따로 든 모듈을 샀거나 만능기판에 옮길 때는 인두와 실납이 필요합니다.</p></div></section>
+
+<section class="band panel" id="code"><div class="in"><h2>두 대에 같은 프로그램을 넣습니다</h2>
+<div class="two"><div><h3>준비</h3><ol><li><a href="https://www.arduino.cc/en/software">Arduino IDE</a>를 설치합니다.</li><li>환경설정의 '추가 보드 관리자 URL'에 아래 주소를 넣습니다.<br><code>https://espressif.github.io/arduino-esp32/package_esp32_index.json</code></li><li>보드 관리자에서 esp32(Espressif Systems) 4.0.0을 설치합니다.</li></ol></div>
+<div><h3>넣기</h3><ol><li><a href="walkie_talkie/walkie_talkie.ino">walkie_talkie.ino</a>를 엽니다. 파일은 같은 이름의 폴더 안에 있어야 합니다.</li><li>보드는 'ESP32 Dev Module', 포트는 새로 생긴 것을 고르고 업로드합니다.</li><li>'Connecting...'에서 멈추면 보드의 BOOT 버튼을 누르고 있으세요.</li></ol></div></div>
+<p>맨 위의 <code>CHANNEL</code>과 <code>GROUP</code>은 함께 쓰는 무전기끼리 같아야 합니다. 옆 모둠과 섞이면 <code>GROUP</code>을, 와이파이가 붐벼 끊기면 <code>CHANNEL</code>을 1, 6, 11 중 다른 값으로 바꾸세요. 옛 예제에 나오는 <code>driver/i2s.h</code>는 코어 4.0에서 없어져 이 코드에서는 쓰지 않습니다.</p>
+<button id="cc">프로그램 복사</button><pre class="code" tabindex="0"><code id="src">// ESP32 무전기: 버튼을 누르는 동안 말하고, 떼면 듣는다.
+// 보드: &quot;ESP32 Dev Module&quot;, Arduino ESP32 코어 4.0.0. 추가 라이브러리는 필요 없다.
+#include &lt;WiFi.h&gt;
+#include &lt;esp_now.h&gt;
+#include &lt;esp_wifi.h&gt;
+#include &lt;ESP_I2S.h&gt;
+
+// ── 함께 쓰는 무전기끼리 같게 맞출 값 ──
+const uint8_t CHANNEL = 6;  // Wi-Fi 채널 1~13
+const uint8_t GROUP = 1;    // 다른 무리의 소리를 걸러내는 번호
+
+// ── 핀 ──
+const int MIC_SCK = 32, MIC_WS = 25, MIC_SD = 33;
+const int AMP_BCLK = 26, AMP_LRC = 27, AMP_DIN = 22, AMP_SD = 21;
+const int PTT = 23, LED = 19, VOLUME = 34;
+
+const int RATE = 16000;     // 1초에 16,000번 측정
+const int N = 240;          // 패킷 하나에 담는 샘플 수 (15ms)
+const int MIC_SHIFT = 13;   // 작을수록 마이크 소리가 커진다 (11~15)
+const int START_PACKETS = 4;  // 이만큼 모은 뒤 재생해 끊김을 줄인다 (60ms)
+
+struct __attribute__((packed)) Packet {
+  uint8_t magic[2];
+  uint8_t group;
+  uint8_t seq;
+  uint8_t audio[N];
+};
+static_assert(sizeof(Packet) &lt;= 250, &quot;ESP-NOW v1 패킷은 250바이트까지&quot;);
+
+I2SClass mic, amp;
+QueueHandle_t rxQueue;
+const uint8_t EVERYONE[6] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
+volatile bool talking = false;
+volatile int lastRssi = 0;
+bool playing = false;
+uint8_t txSeq = 0, rxSeq = 0;
+uint32_t lost = 0, waitingSince = 0;
+
+// [codec] 16비트 소리를 8비트로 줄이고 되돌린다 (μ-law)
+uint8_t encodeULaw(int16_t pcm) {
+  int s = pcm, sign = 0;
+  if (s &lt; 0) { s = -s; sign = 0x80; }
+  if (s &gt; 32635) s = 32635;
+  s += 132;
+  int exponent = 7;
+  for (int mask = 0x4000; exponent &gt; 0 &amp;&amp; !(s &amp; mask); mask &gt;&gt;= 1) exponent--;
+  return ~(sign | (exponent &lt;&lt; 4) | ((s &gt;&gt; (exponent + 3)) &amp; 0x0F));
+}
+
+int16_t decodeULaw(uint8_t u) {
+  u = ~u;
+  int s = ((((u &amp; 0x0F) &lt;&lt; 3) + 132) &lt;&lt; ((u &gt;&gt; 4) &amp; 7)) - 132;
+  return (u &amp; 0x80) ? -s : s;
+}
+// [/codec]
+
+// 소리 240개를 앰프로 보낸다. 앞 소리가 재생될 때까지 기다리므로 속도가 저절로 맞는다.
+void playBlock(const int16_t *mono, int volume) {
+  static int16_t stereo[N * 2];
+  for (int i = 0; i &lt; N; i++) stereo[2 * i] = stereo[2 * i + 1] = (int32_t)mono[i] * volume / 256;
+  amp.write((const uint8_t *)stereo, sizeof(stereo));
+}
+
+void tone240(int16_t *out, float hz, float &amp;phase) {
+  for (int i = 0; i &lt; N; i++) {
+    out[i] = 5000 * sinf(phase);
+    phase += 2 * PI * hz / RATE;
+    if (phase &gt; 2 * PI) phase -= 2 * PI;
+  }
+}
+
+void silence(int blocks) {
+  static const int16_t zero[N] = {0};
+  while (blocks-- &gt; 0) playBlock(zero, 0);
+}
+
+void beep(float hz, int blocks) {
+  int16_t b[N];
+  float phase = 0;
+  digitalWrite(AMP_SD, HIGH);
+  while (blocks-- &gt; 0) { tone240(b, hz, phase); playBlock(b, 128); }
+  silence(6);
+  digitalWrite(AMP_SD, LOW);
+}
+
+int readVolume() {  // 0~256, 귀에 자연스럽게 제곱 곡선으로
+  int v = analogRead(VOLUME) &gt;&gt; 4;
+  return v * v / 254;
+}
+
+void sendAudio(const int16_t *pcm) {
+  static Packet p = {{&#x27;W&#x27;, &#x27;T&#x27;}, GROUP, 0, {0}};
+  p.seq = txSeq++;
+  for (int i = 0; i &lt; N; i++) p.audio[i] = encodeULaw(pcm[i]);
+  esp_now_send(EVERYONE, (const uint8_t *)&amp;p, sizeof(p));
+}
+
+// Wi-Fi 작업에서 불린다. 오래 붙잡지 않도록 대기열에 넣기만 한다.
+void onReceive(const esp_now_recv_info_t *info, const uint8_t *data, int len) {
+  if (talking || len != sizeof(Packet)) return;
+  const Packet *p = (const Packet *)data;
+  if (p-&gt;magic[0] != &#x27;W&#x27; || p-&gt;magic[1] != &#x27;T&#x27; || p-&gt;group != GROUP) return;
+  lastRssi = info-&gt;rx_ctrl-&gt;rssi;
+  xQueueSend(rxQueue, p, 0);
+}
+
+void stopPlaying() {
+  silence(6);
+  digitalWrite(AMP_SD, LOW);
+  playing = false;
+  Serial.printf(&quot;수신 끝: 신호 %d dBm, 잃은 패킷 %lu\n&quot;, lastRssi, (unsigned long)lost);
+}
+
+void talk() {
+  if (playing) stopPlaying();
+  talking = true;
+  xQueueReset(rxQueue);
+  digitalWrite(LED, HIGH);
+  static int32_t raw[N];
+  int16_t pcm[N];
+  for (int i = 0; i &lt; 6; i++) mic.readBytes((char *)raw, sizeof(raw));  // 묵은 소리 버리기
+  float x1 = 0, y1 = 0;
+  int peak = 0, count = 0;
+  while (digitalRead(PTT) == LOW) {
+    if (mic.readBytes((char *)raw, sizeof(raw)) != sizeof(raw)) continue;
+    for (int i = 0; i &lt; N; i++) {
+      float x = raw[i] &gt;&gt; MIC_SHIFT;
+      float y = x - x1 + 0.98f * y1;  // 직류와 웅웅거리는 낮은 소리 제거
+      x1 = x; y1 = y;
+      pcm[i] = constrain((int)y, -32000, 32000);
+      peak = max(peak, abs(pcm[i]));
+    }
+    sendAudio(pcm);
+    if (++count % 33 == 0) { Serial.printf(&quot;마이크 최댓값 %d\n&quot;, peak); peak = 0; }
+  }
+  float phase = 0;
+  for (int i = 0; i &lt; 8; i++) { tone240(pcm, 1200, phase); sendAudio(pcm); delay(15); }  // 끝 알림음
+  digitalWrite(LED, LOW);
+  talking = false;
+}
+
+void listen() {
+  int waiting = uxQueueMessagesWaiting(rxQueue);
+  if (!playing) {
+    if (waiting == 0) { waitingSince = millis(); delay(2); return; }
+    if (waiting &lt; START_PACKETS &amp;&amp; millis() - waitingSince &lt; 150) { delay(2); return; }
+    playing = true;
+    lost = 0;
+    Packet first;
+    if (xQueuePeek(rxQueue, &amp;first, 0)) rxSeq = first.seq;
+    digitalWrite(AMP_SD, HIGH);
+  }
+  Packet p;
+  if (!xQueueReceive(rxQueue, &amp;p, pdMS_TO_TICKS(60))) { stopPlaying(); return; }
+  lost += (uint8_t)(p.seq - rxSeq);
+  rxSeq = p.seq + 1;
+  int16_t pcm[N];
+  for (int i = 0; i &lt; N; i++) pcm[i] = decodeULaw(p.audio[i]);
+  playBlock(pcm, readVolume());
+}
+
+void fail(const char *what) {
+  Serial.printf(&quot;시작 실패: %s\n&quot;, what);
+  for (;;) { digitalWrite(LED, !digitalRead(LED)); delay(150); }
+}
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(PTT, INPUT_PULLUP);
+  pinMode(LED, OUTPUT);
+  pinMode(AMP_SD, OUTPUT);
+  digitalWrite(AMP_SD, LOW);
+
+  mic.setPins(MIC_SCK, MIC_WS, -1, MIC_SD);
+  if (!mic.begin(I2S_MODE_STD, RATE, I2S_DATA_BIT_WIDTH_32BIT, I2S_SLOT_MODE_MONO, I2S_STD_SLOT_LEFT)) fail(&quot;마이크 I2S&quot;);
+  amp.setPins(AMP_BCLK, AMP_LRC, AMP_DIN);
+  if (!amp.begin(I2S_MODE_STD, RATE, I2S_DATA_BIT_WIDTH_16BIT, I2S_SLOT_MODE_STEREO)) fail(&quot;앰프 I2S&quot;);
+
+  rxQueue = xQueueCreate(16, sizeof(Packet));
+  WiFi.mode(WIFI_STA);
+  WiFi.setSleep(false);  // 절전하면 소리가 끊긴다
+  if (esp_wifi_set_channel(CHANNEL, WIFI_SECOND_CHAN_NONE) != ESP_OK) fail(&quot;채널&quot;);
+  if (esp_now_init() != ESP_OK) fail(&quot;ESP-NOW&quot;);
+  esp_now_peer_info_t peer = {};
+  memcpy(peer.peer_addr, EVERYONE, 6);
+  peer.channel = CHANNEL;
+  peer.ifidx = WIFI_IF_STA;
+  if (esp_now_add_peer(&amp;peer) != ESP_OK) fail(&quot;상대 등록&quot;);
+  esp_now_register_recv_cb(onReceive);
+
+  Serial.printf(&quot;준비 완료: 채널 %d, 그룹 %d\n&quot;, CHANNEL, GROUP);
+  beep(880, 10);
+  beep(1320, 10);
+}
+
+void loop() {
+  if (digitalRead(PTT) == LOW) talk();
+  else listen();
+}
+</code></pre></div></section>
+
+<section class="band" id="build"><div class="in"><h2>한 대씩 만들고 단계마다 확인합니다</h2>
+<p>배선을 바꿀 때는 USB를 먼저 뽑으세요. 한 대를 4단계까지 끝낸 뒤 같은 방법으로 두 번째를 만듭니다.</p>
+<p><a class="cta" href="game.html">3D 게임으로 먼저 조립해 보기</a></p>
+<div class="ok" style="margin-top:24px"><p><strong>납땜이 꼭 필요한가요?</strong> 핀이 이미 납땜된 마이크와 앰프 모듈을 사면 1~6단계는 납땜 없이 할 수 있습니다. 볼륨과 스피커는 악어클립 점퍼선으로 연결합니다. 핀이 따로 든 모듈은 그 핀만큼은 납땜해야 접촉이 확실합니다.</p></div>
+<ol class="steps">
+<li><div><h3>ESP32에 프로그램 넣기</h3><ul><li>아무것도 연결하지 않은 ESP32에 프로그램을 넣습니다.</li><li>시리얼 모니터를 115200으로 열고 보드의 EN(리셋) 버튼을 누릅니다.</li></ul></div><div class="ok"><p><strong>확인</strong> '준비 완료: 채널 6, 그룹 1'이 나옵니다. 두 보드 모두 여기까지 해 두면 불량을 먼저 걸러낼 수 있습니다.</p></div></li>
+<li><div><h3>전원과 앰프</h3><ul><li>T−1과 B−1을 이어 GND를 하나로 만듭니다.</li><li>C1, C2, 앰프 모듈과 13, 14열 점퍼선을 꽂고 스피커를 앰프 단자에 연결합니다.</li><li>ESP32의 5V, GND와 27, 26, 22, 21번을 연결합니다.</li></ul></div><div class="ok"><p><strong>확인</strong> USB를 꽂으면 T+가 4.5~5.2V이고, '삐-삑' 두 음이 납니다. 앰프와 스피커가 정상이라는 뜻입니다.</p></div><figure class="stepfig" data-step="0"></figure><div class="figs"><figure data-fig="dupont"></figure><figure data-fig="polar"></figure><figure data-fig="volt"></figure></div></li>
+<li><div><h3>송신 버튼과 표시등</h3><ul><li>SW1, R1, LED1과 20열 점퍼선을 꽂습니다.</li><li>ESP32의 23번과 19번을 연결합니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 버튼을 누르는 동안만 LED가 켜집니다. 늘 켜져 있으면 선이 대각선 두 다리(e18, f20)에 연결됐는지 보세요.</p></div><figure class="stepfig" data-step="1"></figure><div class="figs"><figure data-fig="tact"></figure><figure data-fig="resistor"></figure></div></li>
+<li><div><h3>마이크와 볼륨</h3><ul><li>ESP32의 3V3을 B+2에 연결합니다. 켜서 아래쪽 + 레일이 3.3V인지 먼저 측정하고 다시 뽑습니다.</li><li>마이크의 VDD는 B+6, GND는 B−9, L/R은 B−12에 연결합니다.</li><li>마이크의 SCK는 32번, WS는 25번, SD는 33번에 바로 연결합니다.</li><li>볼륨 1번은 B−24, 3번은 B+27, 2번은 ESP32 34번에 연결합니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 버튼을 누르고 말하면 시리얼 모니터의 '마이크 최댓값'이 조용할 때보다 뚜렷하게 커집니다.</p></div><figure class="stepfig" data-step="2"></figure><div class="figs"><figure data-fig="pot"></figure><figure data-fig="clip"></figure></div></li>
+<li><div><h3>두 대로 통화하기</h3><ul><li>두 번째도 완성한 뒤 서로 다른 방에 둡니다. 가까이 두면 '삐' 하는 소리가 돌 수 있습니다.</li><li>볼륨을 중간에 두고, 버튼을 누른 뒤 반 박자 쉬고 입에서 5~10cm 거리로 말합니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 버튼을 떼면 상대편에서 짧은 '삑' 소리가 납니다. 이제 상대가 말할 차례라는 신호입니다.</p></div><div class="figs"><figure data-fig="talk"></figure></div></li>
+<li><div><h3>통신 거리 측정하기</h3><ul><li>한 대를 노트북에 연결해 두고 다른 한 대를 들고 멀어집니다.</li><li>말이 끝날 때마다 시리얼 모니터에 신호 세기와 잃은 패킷 수가 나옵니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 신호는 0에 가까울수록 강합니다. 대략 −70dBm이면 여유가 있고 −90dBm 근처면 끊기기 시작합니다. 몸으로 안테나를 가리지 마세요.</p></div></li>
+<li><div><h3>상자에 넣기, 원하면 납땜하기</h3><ul><li>브레드보드째로 상자에 붙여도 됩니다. 들고 다니면 선이 빠지기 쉬우므로 오래 쓸 때는 아래처럼 납땜하세요.</li><li>만능기판에 같은 칸 번호로 옮깁니다. 일반 만능기판이면 <a href="#board">뒷면 납땜도</a>를 함께 보세요. ESP32는 핀 소켓을 써서 뺄 수 있게 합니다.</li><li>큰 송신 버튼은 SW1 자리(e18, f20)에서 선을 뽑아 상자 옆면에 답니다.</li><li>마이크는 앞판 안쪽에 붙이고 소리 구멍 앞에 지름 2~3mm 구멍을 냅니다. 스피커와는 멀리 둡니다.</li><li>보조배터리는 충전할 수 있게 떼어낼 수 있도록 고정합니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 켜기 전에 5V와 GND, 3.3V와 GND, 5V와 3.3V가 서로 단락되지 않았는지 멀티미터로 확인합니다.</p></div><div class="figs"><figure data-fig="perf"></figure><figure data-fig="solder"></figure><figure data-fig="cont"></figure></div></li>
+</ol></div></section>
+
+<section class="band panel" id="fix"><div class="in"><h2>통화가 안 될 때</h2>
+<table class="stack"><thead><tr><th>증상</th><th>원인</th><th>해결</th></tr></thead><tbody>
+<tr><td>켤 때 '삐-삑' 소리가 없음</td><td>앰프 전원, SD, DIN 배선</td><td>앰프 VIN이 약 5V인지, SD가 21번, DIN이 22번에 연결됐는지 봅니다. BCLK(26)와 LRC(27)가 바뀌어도 소리가 안 납니다.</td></tr>
+<tr><td>LED가 빠르게 깜박임</td><td>시작 실패</td><td>시리얼 모니터의 '시작 실패' 뒤에 나오는 이름을 확인합니다.</td></tr>
+<tr><td>마이크 최댓값이 0이거나 변하지 않음</td><td>L/R 미연결, SCK·WS·SD 배선, 납땜 불량</td><td>L/R이 GND에 연결됐는지 먼저 보고 마이크 핀을 다시 납땜합니다.</td></tr>
+<tr><td>송신은 되는데 상대가 조용함</td><td>채널·그룹 불일치, 볼륨 0</td><td>두 대의 <code>CHANNEL</code>과 <code>GROUP</code>을 비교합니다. 볼륨 1번과 3번이 바뀌면 돌리는 방향이 반대가 됩니다.</td></tr>
+<tr><td>큰 소리에서 ESP32가 다시 켜짐</td><td>전원 전압이 순간적으로 떨어짐</td><td>C1 방향과 위치를 확인하고 짧고 굵은 USB 케이블을 씁니다. 볼륨을 낮춰 비교해 봅니다.</td></tr>
+<tr><td>목소리가 작거나 찌그러짐</td><td>마이크 감도</td><td>작으면 <code>MIC_SHIFT</code>를 12로, 찌그러지면 14로 바꿉니다. 1을 바꾸면 크기가 두 배 달라집니다.</td></tr>
+<tr><td>뚝뚝 끊김</td><td>거리, 붐비는 와이파이</td><td>채널을 바꾸고, 그래도 끊기면 <code>START_PACKETS</code>를 6으로 늘립니다. 대신 조금 늦게 들립니다.</td></tr>
+<tr><td>몇십 초 뒤 저절로 꺼짐</td><td>보조배터리의 자동 꺼짐</td><td>저전류 모드가 있는 제품으로 바꿉니다.</td></tr>
+</tbody></table></div></section>
+
+<section class="band" id="why"><div class="in"><h2>목소리가 숫자가 되어 날아가기까지</h2>
+<p>AM 라디오는 전파의 크기에 소리 모양을 그대로 싣습니다. 이 무전기는 소리를 숫자로 바꿔 보냅니다. 숫자는 조금 흐려져도 0과 1만 구분되면 원래대로 되살릴 수 있어, 거리가 멀어져도 잡음이 끼지 않다가 한계를 넘으면 뚝 끊깁니다.</p>
+<p>이 무전기는 소리를 1초에 16,000번 측정해 8kHz 음까지 담습니다. 1초에 128kbit, 패킷으로는 약 67개입니다. 측정 횟수를 바꾸면 어떻게 되는지는 <a href="../textbook/index.html#sampling">교과서의 소리를 숫자로</a>에서 직접 바꿔 보세요.</p>
+<h3 style="margin-top:44px">말한 순간부터 들릴 때까지</h3>
+<ul class="tl" id="tl"></ul>
+<p class="note">프로그램 설정에서 계산한 최댓값입니다. 앰프 대기열은 덜 찼을 때 더 짧습니다.</p>
+<div class="two" style="margin-top:36px"><div><h3>압축: 작은 소리는 자세히, 큰 소리는 대충</h3><p>16비트 숫자를 8비트로 줄이면 보낼 양이 절반이 됩니다. μ-law는 작은 소리에 눈금을 촘촘히, 큰 소리에 넓게 배정합니다. 귀도 큰 소리의 작은 차이는 잘 못 느끼므로 티가 덜 납니다. 전화망에서 오래 써 온 방식입니다.</p></div>
+<div><h3>패킷: 240개씩 묶어 보내기</h3><p>소리 숫자 240개에 구분용 4바이트를 붙여 244바이트로 보냅니다. ESP-NOW 기본 규격의 한도인 250바이트 안에 들어갑니다. 번호를 붙여 두었으므로 중간에 몇 개를 잃었는지 알 수 있습니다.</p></div>
+<div><h3>ESP-NOW: 공유기 없는 와이파이</h3><p>와이파이 전파를 쓰지만 연결 과정 없이 바로 외치는 방식입니다. 이 무전기는 모두에게 보내는 주소를 쓰므로 세 대, 네 대로 늘려도 프로그램을 바꿀 필요가 없습니다. 대신 잘 받았다는 응답이 없어 잃은 패킷은 다시 오지 않습니다.</p></div>
+<div><h3>대기열: 일부러 조금 기다리기</h3><p>전파는 들쭉날쭉하게 도착합니다. 오자마자 재생하면 다음 패킷이 늦을 때마다 끊깁니다. 패킷 4개를 모은 뒤 재생을 시작해 그 틈을 메웁니다.</p></div>
+<div><h3>2.4GHz와 작은 안테나</h3><p><a href="../textbook/index.html#wave">파장</a>이 약 12.5cm라서 그 4분의 1인 3cm 남짓이면 안테나가 됩니다. 모듈 끝의 구불구불한 금색 선이 그것입니다. 물에 잘 흡수되므로 몸으로 가리면 거리가 줄어듭니다.</p></div>
+<div><h3>I2S: 숫자 소리를 나르는 세 가닥</h3><p>한 가닥은 박자(BCLK, SCK), 한 가닥은 왼쪽·오른쪽 구분(LRC, WS), 한 가닥은 숫자(DIN, SD)입니다. ESP32에는 이 통로가 두 벌 있어 마이크와 앰프가 하나씩 씁니다.</p></div></div>
+<h3 style="margin-top:40px">참고 자료</h3><ul>
+<li><a href="https://www.espressif.com/sites/default/files/ESP32-WROOM-32E%20%26%20ESP32-WROOM-32UE%20KCC%20Certification.pdf">ESP32-WROOM-32E KC 적합인증서</a>, <a href="https://www.espressif.com/sites/default/files/advisory_downloads/AR2021-T-001%20Notice%20on%20Invalid%20KC%20Certification.pdf">구형 모듈 인증 취소 공지</a></li>
+<li><a href="https://lawplayer.com/kr/article/004771/002500">전파법 시행령 제25조</a>: 신고하지 않고 개설할 수 있는 무선국</li>
+<li><a href="https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/network/esp_now.html">ESP-NOW 공식 문서</a>: 패킷 한도, 속도, 방송 방식</li>
+<li><a href="https://learn.adafruit.com/adafruit-max98357-i2s-class-d-mono-amp/pinouts">Adafruit MAX98357 핀 설명</a>: 전원 범위, SD 핀 동작, 스피커 연결</li>
+<li><a href="https://docs.espressif.com/projects/arduino-esp32/en/latest/migration_guides/3.x_to_4.0.html">Arduino ESP32 4.0 변경 사항</a></li>
+<li>거리 보고: <a href="https://www.hackster.io/trivanidverma/esp32-walkie-talkie-4867b2">Hackster</a>, <a href="https://hackaday.io/project/205897-esp32-walkie-talkie">Hackaday.io</a></li></ul></div></section>
+</main>
+<footer class="band sign"><div class="in"><p style="margin:0"><a href="../index.html">다른 설계도 보기</a></p></div></footer>
+<script src="../assets/diagram.js"></script>
+<script src="parts.js"></script><script src="../assets/figures.js"></script>
+<script src="../assets/vendor/three.min.js"></script><script src="../assets/vendor/OrbitControls.js"></script>
+<script src="../assets/viewer3d.js"></script><script src="../assets/parts3d.js"></script><script src="walkie3d.js"></script>
+<script>{
+// ── 회로도 ──
+{
+const {I,w,dot,gnd,t,lab,g,box,rv,cv}=schematicKit(PARTS);
+const up=(x,y,s)=>w([x,y],[x,y-14])+w([x-7,y-7],[x,y-15],[x+7,y-7])+t(x,y-21,s,'middle','--red',15);
+const pinL=(x,y,s)=>t(x+8,y+5,s),pinR=(x,y,s)=>t(x-8,y+5,s,'end');
+let s='';
+// ESP32
+s+=g('U1',box(480,70,230,400)+t(595,250,'U1','middle')+t(595,272,'ESP32-WROOM-32E','middle','--soft',14)+[['32',110],['25',150],['33',190],['34',325],['23',415]].map(([n,y])=>pinL(480,y,n)).join('')+[['27',110],['26',150],['22',190],['21',230],['19',415]].map(([n,y])=>pinR(710,y,n)).join('')+t(550,90,'5V','middle')+t(640,90,'3V3','middle')+t(550,462,'GND','middle')+t(640,462,'USB','middle'),480,70,230,400);
+s+=w([550,70],[550,58])+up(550,58,'5V')+w([640,70],[640,58])+up(640,58,'3.3V')+w([550,470],[550,500])+gnd(550,500);
+s+=w([640,470],[640,520],[700,520])+g('BT1',box(700,496,150,48)+t(775,516,'BT1','middle')+t(775,535,'보조배터리 5V','middle','--soft',13),700,496,150,48);
+// 마이크
+s+=g('MIC1',box(130,80,150,160)+t(180,150,'MIC1','middle')+t(182,170,'INMP441','middle','--soft',13)+pinR(280,110,'SCK')+pinR(280,150,'WS')+pinR(280,190,'SD')+t(160,100,'VDD','middle')+t(160,232,'GND','middle')+t(220,232,'L/R','middle'),130,80,150,160);
+s+=w([280,110],[480,110])+w([280,150],[480,150])+w([280,190],[480,190])+w([160,80],[160,66])+up(160,66,'3.3V')+w([160,240],[160,262])+w([220,240],[220,252],[160,252])+dot(160,252)+gnd(160,262);
+// 볼륨
+s+=g('VR1',w([340,275],[340,295])+box(332,295,16,60)+w([340,355],[340,372])+`<path d="M350 325l11-5v10z" fill="var(--ink)"/>`+lab(322,322,'VR1','10kΩ B','end'),250,275,112,97)+up(340,275,'3.3V')+gnd(340,372)+w([352,325],[480,325]);
+// 송신 버튼
+s+=w([480,415],[400,415])+g('SW1',w([400,415],[384,415])+dot(384,415)+w([332,415],[316,415])+dot(332,415)+w([328,400],[388,400])+w([358,400],[358,388])+lab(358,446,'SW1','누르면 송신','middle'),310,384,92,86)+w([316,415],[280,415],[280,440])+gnd(280,440);
+// 앰프
+s+=g('U2',box(880,80,150,180)+t(965,170,'U2','middle')+t(968,190,'MAX98357A','middle','--soft',13)+pinL(880,110,'LRC')+pinL(880,150,'BCLK')+pinL(880,190,'DIN')+pinL(880,230,'SD')+pinR(1030,120,'OUT+')+pinR(1030,220,'OUT−')+t(955,100,'VIN','middle')+t(955,252,'GND','middle'),880,80,150,180);
+s+=w([710,110],[880,110])+w([710,150],[880,150])+w([710,190],[880,190])+w([710,230],[880,230])+w([955,80],[955,66])+up(955,66,'5V')+w([955,260],[955,280])+gnd(955,280);
+s+=w([1030,120],[1110,120],[1110,150])+w([1030,220],[1110,220],[1110,190])+g('SP1',w([1110,150],[1110,152])+box(1100,150,20,40)+`<path ${I} d="M1120 150l26-20v80l-26-20"/>`+lab(1156,166,'SP1','8Ω'),1095,125,100,90);
+// 표시등
+s+=w([710,415],[740,415])+g('R1',w([740,415],[757,415])+box(757,407,46,16)+w([803,415],[820,415])+lab(780,382,'R1','330Ω','middle'),740,366,80,60)+w([820,415],[870,415]);
+s+=g('LED1',w([870,415],[870,428])+`<path ${I} d="M856 428h28l-14 22zM856 450h28M889 428l12-9M893 438l12-9"/>`+w([870,450],[870,474])+lab(912,444,'LED1','송신 표시'),850,415,150,60)+gnd(870,474);
+// 앰프 전원 커패시터
+s+=up(1080,360,'5V')+w([1080,360],[1080,380])+w([1020,380],[1140,380])+dot(1080,380)+cv('C2','100nF',1020,380,460)+gnd(1020,460)+cv('C1','220µF',1140,380,460,1)+gnd(1140,460);
+$('sch').innerHTML=s;
+}
+drawBoard(PARTS,LAYOUT);
+drawSolder(LAYOUT);
+drawSteps(PARTS,LAYOUT,STEPS);
+drawParts(PARTS,'walkie-talkie-parts','(위 부품은 한 대 분량)');
+const pick=setupPick(PARTS,'U1');
+walkie3d($('v3'),pick);
+partPictures(partStudio(PARTS,LAYOUT,walkieBuild));
+$('cc').onclick=async()=>{const s=$('src').textContent;try{await navigator.clipboard.writeText(s)}catch{const a=document.createElement('textarea');a.value=s;document.body.append(a);a.select();document.execCommand('copy');a.remove()}$('cc').textContent='복사했습니다';setTimeout(()=>$('cc').textContent='프로그램 복사',1800)};
+// ── 첫 그림: 패킷이 오간다 ──
+let left=true;const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const sky=n=>{const k=still?.35:(n/1600)%1;let s='';for(let i=0;i<5;i++){const u=(k+i/5)%1,x=left?230+u*240:470-u*240,y=150-Math.sin(u*Math.PI)*46;s+=`<g transform="translate(${x} ${y})" opacity="${Math.min(1,Math.sin(u*Math.PI)*2.5)}"><rect x="-19" y="-13" width="38" height="26" rx="5" fill="#17160f"/><text y="5" text-anchor="middle" font-size="14" font-family="monospace" fill="#ffd21f">${['0110','1011','0011','1101','1000'][i]}</text></g>`}$('sky').innerHTML=s;if(!still)requestAnimationFrame(sky)};
+const talk=l=>{left=l;$('ta').setAttribute('aria-pressed',l);$('tb').setAttribute('aria-pressed',!l);$('la').setAttribute('fill',l?'#ff5a4d':'#0b2a5c');$('lb').setAttribute('fill',l?'#0b2a5c':'#ff5a4d');$('pa').setAttribute('x',l?-7:-14);$('pb').setAttribute('x',l?156:149);
+ $('snd').innerHTML=l?'<path d="M668 104a52 52 0 0 1 0 72M682 88a76 76 0 0 1 0 104"/>':'<path d="M32 104a52 52 0 0 0 0 72M18 88a76 76 0 0 0 0 104"/>';
+ $('say').textContent=(l?'왼쪽':'오른쪽')+' 무전기가 버튼을 눌러 송신 중입니다. 표시등이 켜지고 자기 스피커는 꺼집니다. 반대쪽은 받은 숫자를 소리로 바꿉니다.'};
+$('ta').onclick=()=>talk(true);$('tb').onclick=()=>talk(false);talk(true);sky(0);
+// ── 지연 ──
+const T=[['240개 모으기',15],['전파로 보내기',2.5],['패킷 4개 모으기',60],['앰프 대기열',90]],M=T.reduce((a,x)=>a+x[1],0);let at=0;
+$('tl').innerHTML=T.map(([n,v])=>{const h=`<li><span>${n}, <strong>${v}ms</strong></span><i style="width:${v/M*100}%;margin-left:${at/M*100}%"></i></li>`;at+=v;return h}).join('');
+}</script><script src="../assets/blueprints.js"></script><script src="../assets/nav.js"></script></body></html>

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>전자 오르간 만들기</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>.kb{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin-top:8px}.kb button{padding:4px 0;min-height:64px;font-weight:700}</style></head><body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="sitebar"><a class="home" href="../index.html">전자공작 설계도</a><nav aria-label="사이트"><a data-menu href="../index.html#blueprints">설계도</a><a href="../textbook/index.html">교과서</a></nav></header>
+<div class="band sign top"><div class="in">
+<div class="hero"><div><h1>전자 오르간 만들기</h1>
+<p>펜으로 구리 건반을 누르면 소리가 나는 악기입니다. 프로그램 없이 IC 두 개와 저항만으로 한 옥타브를 만듭니다. 아래 건반을 눌러 저항이 음을 어떻게 바꾸는지 들어 보세요.</p>
+<div class="kb" id="kb" role="group" aria-label="건반"></div>
+<p id="say" class="note" style="color:inherit;margin-top:12px" aria-live="polite"></p></div>
+<svg viewBox="0 0 700 440" role="img" aria-label="구리 건반과 펜이 있는 전자 오르간 그림"><path d="M30 394h640l20 24H10z" fill="#00000030"/><rect x="30" y="60" width="640" height="334" rx="30" fill="#b8322b"/><rect x="48" y="78" width="604" height="298" rx="18" fill="#fff6d6"/><circle cx="140" cy="164" r="66" fill="#17160f"/><g fill="none" stroke="#57543f" stroke-width="7"><circle cx="140" cy="164" r="52"/><circle cx="140" cy="164" r="34"/><circle cx="140" cy="164" r="16"/></g>
+<rect x="236" y="100" width="388" height="118" rx="10" fill="#17160f"/><g id="wv"></g><g id="hk"></g><g id="pn"></g></svg></div>
+</div></div>
+<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#before">시작 전 확인</a><a href="#schematic">회로도</a><a href="#board">배선도</a><a href="#view">3D 모습</a><a href="#parts">부품</a><a href="#build">조립</a><a href="#fix">문제 해결</a><a href="#why">원리</a><a class="out" href="game.html">3D 조립 게임</a></div></nav>
+<main id="main" tabindex="-1">
+<section class="band" id="before"><div class="in"><h2>절대 음보다 음 사이의 간격을 맞추는 악기입니다</h2>
+<div class="two"><div><p>음의 높이는 C1의 실제 용량에 따라 통째로 조금 오르내립니다. 필름 커패시터의 오차가 5%라면 약 반음 가까이 달라질 수 있습니다. 대신 <strong>음과 음 사이의 간격은 저항이 정하므로</strong> 그대로 유지됩니다. 혼자 연주하면 자연스럽게 들립니다.</p>
+<p>피아노와 함께 연주하려면 C1을 몇 개 사서 가장 잘 맞는 것을 고르세요.</p></div><div><p>한 번에 한 음만 납니다. 건반 두 개를 함께 누르면 저항 일부가 건너뛰어져 엉뚱한 음이 납니다.</p>
+<p>흔한 규격의 저항만 쓰도록 값을 골랐습니다. 저항 값이 정확하고 RV1을 맞췄을 때 계산한 음 간격의 오차는 14센트 이내입니다. 100센트가 반음입니다.</p></div></div>
+<div class="facts"><div><b>6V</b>AA 건전지 4개</div><div><b>523~1,047Hz</b>낮은 도에서 높은 도까지(목표값)</div><div><b>8음</b>구리 테이프 건반</div><div><b>프로그램 없음</b>컴퓨터가 필요 없습니다</div></div>
+<p class="note" style="margin-top:20px">음높이는 데이터시트의 주파수 식으로 계산했고 배선은 회로도와 자동 대조했습니다. 실물을 제작해 측정하지는 않았습니다. 그래서 조립 순서마다 전압이나 소리를 확인하는 단계를 두었습니다.</p></div></section>
+
+<section class="band panel" id="schematic"><div class="in"><h2>회로도</h2>
+<p>왼쪽의 555가 음을 만들고 오른쪽의 LM386이 키웁니다. 아래의 저항 줄이 건반입니다. 펜이 닿은 자리부터 오른쪽에 있는 저항만 회로에 들어갑니다. 부품을 누르면 아래에 역할이 나오고, 배선도에서도 같은 부품이 표시됩니다. 점이 찍힌 교차점만 연결된 곳입니다.</p>
+<div class="draw scroll" tabindex="0"><svg id="sch" viewBox="0 0 1330 640" role="group" aria-label="전자 오르간 회로도"></svg></div>
+<div class="pickbox" aria-live="polite"></div></div></section>
+
+<section class="band" id="board"><div class="in"><h2>브레드보드 배선도</h2>
+<p>30열 하프 사이즈 브레드보드를 위에서 본 그림입니다. 세로로 놓인 5개 구멍(a~e, f~j)은 안에서 서로 이어져 있고, 위아래의 긴 줄은 전원 레일입니다. 구멍 번호는 부품 다리를 꽂을 위치입니다.</p>
+<p>왼쪽이 앰프, 오른쪽이 발진기입니다. 아래쪽에 가로로 이어진 저항 여덟 개가 건반의 음을 정합니다. 위아래 + 레일은 모두 6V입니다. 앰프 IC의 1번, 7번, 8번 핀은 비워 둡니다.</p>
+<div class="draw scroll" style="color-scheme:light" tabindex="0"><svg id="bb" viewBox="0 0 1010 560" role="group" aria-label="브레드보드 배선도"></svg></div>
+<p class="note">레일 구멍은 제품마다 위치가 조금 다릅니다. 같은 줄이면 옆 구멍을 써도 됩니다. 긴 레일이 가운데에서 끊긴 제품은 점퍼선으로 이으세요.</p>
+<div class="two" style="margin-top:28px"><div><h3>부품별 꽂을 위치</h3><table><thead><tr><th>부품</th><th>구멍</th></tr></thead><tbody id="pos1"></tbody></table></div>
+<div><h3>점퍼선</h3><table><tbody id="pos2"></tbody></table><h3 style="margin-top:26px">기판 밖으로 나가는 선</h3><table><tbody id="pos3"></tbody></table></div></div><h3 style="margin-top:40px;font-size:24px">이 그림만 보고 납땜할 수 있나요?</h3>
+<div class="two"><div><p><strong>브레드보드형 만능기판이면 그대로 됩니다.</strong> a~e, f~j가 5칸씩, 전원 레일이 길게 이어진 기판입니다. 위 배선도의 칸 번호대로 꽂고 뒷면에서 다리만 납땜하세요. 처음이라면 이쪽이 쉽습니다.</p></div>
+<div><p><strong>구멍이 모두 떨어진 일반 만능기판이면 아래 납땜도가 더 필요합니다.</strong> 브레드보드 속에서 이어져 있던 칸을 뒷면에서 직접 이어야 합니다. 가로 30칸, 세로 18칸 이상인 기판을 고르세요.</p></div></div>
+<div class="draw scroll" style="color-scheme:light" tabindex="0"><svg id="sb" viewBox="-26 0 1064 530" role="img" aria-label="만능기판 뒷면 납땜도"></svg></div>
+<p class="note">뒷면(납땜하는 면)에서 본 그림이라 <strong>좌우가 뒤집혀 있습니다.</strong> 동그라미 안은 그 구멍으로 나온 부품 다리, '선'은 점퍼선입니다. 굵은 선으로 묶인 <span id="sn"></span>곳을 자른 다리나 주석도금선으로 이으세요. 빨강은 + 전원, 파랑은 GND, 흰색은 신호입니다. 부품과 점퍼선은 앞면에서 배선도와 같은 번호에 꽂습니다. 다 잇고 나면 전원을 넣기 전에 멀티미터로 굵은 선마다 이어졌는지, 옆 선과는 떨어졌는지 확인하세요.</p>
+</div></section>
+
+<section class="band panel" id="view"><div class="in"><h2>3D로 보는 조립 모습</h2>
+<p>끌어서 돌려 보고, 앞판을 열어 부품이 놓이는 자리와 전선이 가는 길을 확인하세요. 부품을 누르면 역할이 나옵니다. 기판 위 부품은 위 배선도의 구멍 위치와 같습니다.</p>
+<div class="v3" id="v3" role="img" aria-label="전자 오르간 조립 모습 3D 그림"></div>
+<div class="pickbox" aria-live="polite"></div>
+<p class="note">안쪽 230×122×42mm 상자를 가정한 배치 예시입니다. 건반은 두꺼운 종이나 아크릴 판에 구리 테이프를 붙여 앞판에 고정합니다. 부품 크기를 직접 측정한 뒤 구멍을 뚫으세요.</p></div></section>
+
+<section class="band" id="parts"><div class="in"><h2>부품 목록과 역할</h2>
+<p>장보기 목록으로 쓰세요. 산 부품에 표시하면 이 브라우저에 저장됩니다. NE555, LM386, 저항, 커패시터는 전자상가의 부품 매장 대부분에서 살 수 있습니다. 구리 테이프는 공예용이나 전자파 차폐용으로 팝니다.</p>
+<div class="ctl"><button id="copy">구매 목록 복사</button><span id="cnt"></span></div><div id="plist"></div>
+<h3 style="margin-top:32px">필요한 공구</h3><p>멀티미터, 니퍼, 가위, 반고정 저항용 작은 일자드라이버. 만능기판에 옮길 때만 인두와 받침대, 실납이 더 필요합니다.</p></div></section>
+
+<section class="band panel" id="build"><div class="in"><h2>앰프부터 만들고 소리로 확인합니다</h2>
+<p>앰프를 먼저 완성하면 발진기가 만든 소리를 바로 들을 수 있습니다. 부품을 꽂을 때는 항상 전원을 끄세요.</p>
+<p><a class="cta" href="game.html">3D 게임으로 먼저 조립해 보기</a></p>
+<div class="ok" style="margin-top:24px"><p><strong>납땜이 꼭 필요한가요?</strong> 1~5단계는 필요 없습니다. 건반, 펜, 볼륨, 스피커는 악어클립 점퍼선으로 물리면 됩니다. 납땜은 완성품을 오래 쓰려고 굳히는 마지막 단계에서만 씁니다.</p></div>
+<ol class="steps">
+<li><div><h3>전원 레일 연결</h3><ul><li>T−1과 B−1, T+3과 B+3을 점퍼선으로 이어 위아래 레일을 하나로 만듭니다.</li><li>C7은 +를 T+ 쪽으로 꽂고, C8을 꽂습니다.</li><li>건전지 +는 SW1을 거쳐 T+1에, −는 T−2에 꽂습니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 스위치를 켜고 T+와 T− 사이가 6~6.5V인지 측정합니다. 건전지나 선이 뜨거워지면 바로 끄고 단락을 찾으세요.</p></div><figure class="stepfig" data-step="0"></figure><div class="figs"><figure data-fig="polar"></figure><figure data-fig="volt"></figure></div></li>
+<li><div><h3>앰프 조립</h3><ul><li>U2 소켓을 홈이 왼쪽을 향하게 꽂고 LM386을 끼웁니다. 1번 핀이 f8입니다.</li><li>9, 10, 11열 점퍼선과 C5, R11, C6, C4를 꽂습니다.</li><li>스피커와 볼륨의 선 세 개를 악어클립으로 연결합니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 11열이 약 3V여야 합니다. 볼륨을 올리고 3번 단자를 손가락으로 만지면 '웅' 또는 '틱' 소리가 납니다.</p></div><figure class="stepfig" data-step="1"></figure><div class="figs"><figure data-fig="dip"></figure><figure data-fig="pot"></figure><figure data-fig="clip"></figure></div></li>
+<li><div><h3>발진기 조립</h3><ul><li>전원을 끄고 U1을 홈이 왼쪽을 향하게 꽂습니다. 1번 핀이 f23입니다. U2와 바꿔 꽂지 않도록 글자를 확인하세요.</li><li>23~30열의 점퍼선과 R1, C1, C2, RV1, R9를 꽂습니다.</li><li>C3과 R10으로 555의 출력을 볼륨에 연결합니다.</li><li>펜으로 쓸 점퍼선을 c24에 꽂습니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 전원을 켜고 펜 끝을 27열의 빈 구멍에 꽂으면 높은 소리가 납니다. 빼면 조용해집니다.</p></div><figure class="stepfig" data-step="2"></figure><div class="figs"><figure data-fig="resistor"></figure></div></li>
+<li><div><h3>건반 만들고 연결하기</h3><ul><li>R8에서 R2까지 색띠를 확인하며 아래쪽 줄에 꽂습니다. 2.2kΩ이 두 개, 1kΩ이 한 개 들어갑니다.</li><li>판에 구리 테이프 8줄을 붙이고 악어클립으로 하나씩 연결합니다.</li><li>왼쪽 끝이 1열(낮은 도), 오른쪽 끝이 27열(높은 도)입니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 왼쪽부터 차례로 누르면 음이 점점 높아집니다. 순서가 뒤바뀐 음이 있으면 그 자리의 저항 색띠를 확인하세요.</p></div><figure class="stepfig" data-step="3"></figure><div class="figs"><figure data-fig="keyboard"></figure><figure data-fig="pen"></figure></div></li>
+<li><div><h3>조율하기</h3><ul><li>낮은 도와 높은 도를 번갈아 누르며 RV1을 돌립니다.</li><li>간격이 한 옥타브보다 좁게 들리면 RV1의 저항을 줄이고, 넓게 들리면 늘립니다.</li><li>휴대전화의 튜너 앱을 쓰면 높은 도의 주파수가 낮은 도의 정확히 두 배인 자리를 찾을 수 있습니다.</li></ul></div><div class="ok"><p><strong>확인</strong> '도도솔솔라라솔'을 연주해 봅니다. 모든 음이 함께 조금 높거나 낮은 것은 정상입니다.</p></div></li>
+<li><div><h3>상자에 넣기, 원하면 납땜하기</h3><ul><li>브레드보드째로 상자에 붙여도 됩니다.</li><li>만능기판에 같은 칸 번호로 옮깁니다. 일반 만능기판이면 <a href="#board">뒷면 납땜도</a>를 함께 보세요.</li><li>IC는 소켓을 납땜한 뒤 마지막에 끼웁니다.</li><li>건반 선은 테이프 뒷면에 납땜하면 빠지지 않습니다. 열이 오래 닿으면 접착제가 녹으니 2초 안에 끝냅니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 전원을 켜기 전에 +와 GND가 단락되지 않았는지, 건반끼리 이어지지 않았는지 멀티미터로 확인합니다.</p></div><div class="figs"><figure data-fig="perf"></figure><figure data-fig="solder"></figure><figure data-fig="cont"></figure></div></li>
+</ol></div></section>
+
+<section class="band" id="fix"><div class="in"><h2>소리가 이상할 때</h2>
+<table class="stack"><thead><tr><th>증상</th><th>원인</th><th>해결</th></tr></thead><tbody>
+<tr><td>아무 소리도 없음</td><td>전원, 앰프 배선</td><td>2단계로 돌아가 볼륨 3번 단자를 만져 봅니다. 소리가 나면 앰프는 정상이고 발진기를 확인합니다.</td></tr>
+<tr><td>앰프는 되는데 건반 소리가 없음</td><td>U1 방향, 4번 핀, 펜 선</td><td>U1의 8번과 4번 핀이 6V인지 측정합니다. 25열과 24열이 25-28, 28-28, 24-28 점퍼선으로 이어졌는지 확인합니다.</td></tr>
+<tr><td>특정 건반부터 왼쪽이 모두 조용함</td><td>저항 줄이 끊김</td><td>소리가 나는 마지막 건반과 그 왼쪽 건반 사이의 저항이 두 열에 제대로 꽂혔는지 봅니다.</td></tr>
+<tr><td>음의 순서가 뒤섞임</td><td>저항 값이 바뀜</td><td>2.7kΩ(빨·보·빨)과 2.2kΩ(빨·빨·빨), 1.5kΩ과 1.8kΩ을 헷갈리기 쉽습니다. 뽑아서 저항을 측정합니다.</td></tr>
+<tr><td>모든 음이 크게 높거나 낮음</td><td>C1 용량이 다름</td><td>C1에 473이라고 표시되어 있는지 확인합니다.</td></tr>
+<tr><td>음이 떨리거나 흔들림</td><td>펜 접촉, 건전지 소모</td><td>구리 테이프의 손때를 닦고 펜을 꾹 누릅니다. 전원이 4.8V 아래면 건전지를 바꿉니다.</td></tr>
+<tr><td>소리가 너무 날카로움</td><td>네모난 파형의 배음</td><td>C4를 47nF로 바꾸면 더 부드러워집니다.</td></tr>
+</tbody></table></div></section>
+
+<section class="band panel" id="why"><div class="in"><h2>채우고 비우는 빠르기가 음이 되기까지</h2>
+<p>C1은 물통, 저항은 수도꼭지와 같습니다. 555는 물통이 3분의 2까지 차면 비우고, 3분의 1까지 비면 다시 채웁니다. 이 반복이 1초에 440번이면 440Hz, '라' 음입니다. 저항이 크면 천천히 차므로 음이 낮아집니다.</p>
+<p class="big">주파수 = 1.44 ÷ ((R1 + 2 × RB) × C1)</p>
+<p>RB는 펜이 닿은 자리에서 555까지 이어진 저항의 합입니다. 채우고 비우는 모습은 <a href="../textbook/index.html#oscillator">교과서의 발진</a>에서 직접 바꿔 볼 수 있습니다.</p>
+<div class="two" style="margin-top:32px"><div><h3>건반마다 저항 값이 다른 이유</h3><p>반음 하나를 올리면 주파수가 약 1.06배가 됩니다. 더하기가 아니라 곱하기라서, 같은 온음이라도 낮은 쪽은 저항을 많이, 높은 쪽은 적게 바꿔야 합니다. 도와 레 사이가 3.3kΩ인데 라와 시 사이는 1.8kΩ인 까닭입니다.</p></div>
+<div><h3>나사 하나로 여덟 음이 맞는 이유</h3><p>한 옥타브는 정확히 두 배입니다. 건반 저항의 합은 정해져 있으므로, 바탕 저항만 알맞으면 양 끝이 두 배가 되고 그 사이의 음도 제자리에 옵니다.</p></div>
+<div><h3>네모난 소리</h3><p>555는 켜짐과 꺼짐만 있는 네모난 파형을 냅니다. 여기에는 원래 음의 3배, 5배 높은 소리가 섞여 있어 오락기 같은 음색이 됩니다. C4가 높은 쪽을 조금 깎습니다.</p></div>
+<div><h3>펜을 떼면 조용한 이유</h3><p>펜은 회로의 한가운데를 잇는 스위치입니다. 떼면 C1이 채워질 길도 비워질 길도 없어 그 자리에 멈춥니다. 떨림이 없으니 소리도 없습니다.</p></div></div>
+<h3 style="margin-top:40px">참고 자료</h3><ul>
+<li><a href="https://www.ti.com/lit/gpn/NE555">TI NE555 데이터시트</a>: 핀 배열, 주파수 식, 동작 전압</li>
+<li><a href="https://www.ti.com/lit/ds/symlink/lm386.pdf">TI LM386 데이터시트</a>: 증폭도 20 회로</li></ul></div></section>
+</main>
+<footer class="band sign"><div class="in"><p style="margin:0"><a href="../index.html">다른 설계도 보기</a></p></div></footer>
+<script src="../assets/diagram.js"></script>
+<script src="parts.js"></script>
+<script src="../assets/figures.js"></script>
+<script src="../assets/vendor/three.min.js"></script><script src="../assets/vendor/OrbitControls.js"></script>
+<script src="../assets/viewer3d.js"></script><script src="../assets/parts3d.js"></script><script src="organ3d.js"></script>
+<script>{
+// ── 회로도 ──
+{
+const {I,w,dot,gnd,t,lab,g,box,rv,cv,ch,up,rh,ledv,dh,npn,btn,pinL,pinR}=schematicKit(PARTS);
+let s='';
+s+=g('U1',box(480,90,150,190)+t(558,190,'U1','middle')+t(558,210,'NE555','middle','--soft',13)+pinL(480,130,'7')+pinL(480,180,'6')+pinL(480,225,'2')+pinR(630,170,'3')+t(520,108,'8','middle')+t(590,108,'4','middle')+t(520,274,'1','middle')+t(590,274,'5','middle'),480,90,150,190);
+s+=up(520,76,'6V')+w([520,76],[520,90])+up(590,76,'6V')+w([590,76],[590,90])+w([520,280],[520,300])+gnd(520,300)+w([590,280],[590,284])+cv('C2','10nF',590,280,330)+gnd(590,330);
+s+=up(410,60,'6V')+rv('R1','1kΩ',410,60,130)+dot(410,130)+w([410,130],[480,130])+w([410,130],[60,130],[60,400]);
+s+=g('PEN1',w([60,400],[92,440])+`<path d="M92 440l20 26-28-14z" fill="var(--ink)"/>`+lab(92,392,'PEN1','펜'),40,370,110,100);
+s+=w([480,180],[440,180],[440,372],[1010,372],[1010,540])+w([480,225],[440,225])+dot(440,225)+w([440,260],[330,260])+dot(440,260)+cv('C1','47nF',330,260,340)+gnd(330,340);
+const X=[110,215,320,425,530,635,740,845];
+X.forEach((x,i)=>{s+=w([x,480],[x,540])+dot(x,540)});
+s+=g('KB1',X.map((x,i)=>`<rect x="${x-26}" y="462" width="52" height="18" fill="#c5662a" stroke="var(--ink)" stroke-width="2"/>`+t(x+(i?0:14),i?452:500,['낮은 도','레','미','파','솔','라','시','높은 도'][i],i?'middle':'start','--ink',14)).join('')+t(930,476,'KB1 건반','middle'),80,436,900,48);
+['3.3kΩ','2.7kΩ','1.5kΩ','2.2kΩ','2.2kΩ','1.8kΩ','1kΩ'].forEach((v,i)=>{s+=rh('R'+(i+2),v,X[i],X[i+1],540).replace(/(<text[^>]*?) y="508"/,'$1 y="572"').replace(/(<text[^>]*?) y="526"/,'$1 y="590"')});
+s+=rh('R9','10kΩ',845,925,540).replace(/(<text[^>]*?) y="508"/,'$1 y="572"').replace(/(<text[^>]*?) y="526"/,'$1 y="590"');
+s+=g('RV1',w([925,540],[940,540])+box(940,532,46,16)+w([986,540],[1010,540])+w([963,518],[963,530])+`<path d="M963 532l-5-10h10z" fill="var(--ink)"/>`+w([963,518],[1010,518])+lab(963,572,'RV1','10kΩ','middle'),925,505,85,90)+dot(1010,518);
+s+=w([630,170],[650,170])+ch('C3','100nF',650,710,170)+rh('R10','100kΩ',710,800,170)+w([800,170],[880,170],[880,190])+dot(820,170)+cv('C4','22nF',820,170,330)+gnd(820,330);
+s+=g('VR1',box(872,190,16,60)+w([880,250],[880,330])+`<path d="M890 220l11-5v10z" fill="var(--ink)"/>`+lab(898,262,'VR1','10kΩ A'),866,180,90,110)+gnd(880,330)+w([890,220],[980,220]);
+s+=g('U2',`<path ${I} d="M980 155L1130 240L980 325Z"/>`+t(988,226,'3 +')+t(988,268,'2 −')+t(1040,246,'U2','middle')+t(1046,264,'LM386','middle','--soft',13),980,155,150,170);
+s+=w([980,262],[956,262],[956,330])+gnd(956,330)+up(1020,140,'6V')+w([1020,140],[1020,177])+t(1026,166,'6','start','--soft',13)+w([1020,303],[1020,330])+gnd(1020,330)+t(1026,322,'4','start','--soft',13);
+s+=w([1130,240],[1150,240])+dot(1150,240)+rv('R11','10Ω',1150,240,310)+cv('C6','47nF',1150,310,356)+gnd(1150,356)+ch('C5','220µF',1150,1230,240,1)+w([1230,240],[1230,260])+g('SP1',box(1220,260,18,40)+`<path ${I} d="M1238 260l22-18v76l-22-18"/>`+lab(1262,196,'SP1','8Ω','middle'),1210,210,80,110)+w([1230,300],[1230,330])+gnd(1230,330);
+s+=g('BT1',w([1060,480],[1060,510])+w([1042,510],[1078,510])+w([1051,520],[1069,520])+w([1060,520],[1060,560])+t(1040,504,'+','end')+lab(1046,540,'BT1','6V','end'),1036,470,70,95)+gnd(1060,560)+g('SW1',w([1060,480],[1060,440],[1076,440])+dot(1076,440)+w([1076,440],[1104,424])+dot(1110,440)+w([1110,440],[1130,440])+t(1094,462,'SW1','middle'),1055,414,80,55);
+s+=w([1130,440],[1236,440])+up(1190,424,'6V')+w([1190,424],[1190,440])+dot(1190,440)+cv('C8','100nF',1145,440,530)+gnd(1145,530)+cv('C7','100µF',1236,440,530,1)+gnd(1236,530);
+$('sch').innerHTML=s;
+}
+drawBoard(PARTS,LAYOUT);
+drawSolder(LAYOUT);
+drawSteps(PARTS,LAYOUT,STEPS);
+drawParts(PARTS,'organ-parts','볼륨 손잡이, 고무줄이나 펜 고리');
+const pick=setupPick(PARTS,'U1');
+organ3d($('v3'),pick);
+partPictures(partStudio(PARTS,LAYOUT,organBuild));
+
+// ── 건반: 배선도의 저항 값으로 음을 계산한다. RV1은 4.2kΩ ──
+const N='도레미파솔라시도'.split(''),STEP=[3300,2700,1500,2200,2200,1800,1000],RB=N.map((_,i)=>14200+STEP.slice(i).reduce((a,b)=>a+b,0)),HZ=RB.map(r=>1/(Math.log(2)*(1000+2*r)*47e-9));
+$('kb').innerHTML=N.map((n,i)=>`<button data-n="${i}" aria-label="${i===0?'낮은 ':i===7?'높은 ':''}${n}">${n}</button>`).join('');
+let ac;const show=i=>{$('say').textContent=`${i===0?'낮은 ':i===7?'높은 ':''}${N[i]}: 저항 ${(RB[i]/1000).toFixed(1)}kΩ, 1초에 ${Math.round(HZ[i])}번 떨립니다.`;
+ const p=150-i*11,y0=132,y1=186;let d=`M246 ${y1}`,x=246,k=0;while(x<614){k^=1;const nx=Math.min(614,x+p/3.2);d+=`V${k?y0:y1}H${nx}`;x=nx}$('wv').innerHTML=`<path d="${d}" fill="none" stroke="#ffd21f" stroke-width="5"/>`;
+ $('hk').innerHTML=N.map((n,j)=>`<rect data-n="${j}" x="${66+j*72}" y="246" width="62" height="114" rx="5" fill="${j===i?'#ff9a52':'#c5662a'}" style="cursor:pointer"/><text x="${97+j*72}" y="346" text-anchor="middle" font-size="22" font-weight="700" fill="#17160f" pointer-events="none">${n}</text>`).join('');
+ const X=97+i*72;$('pn').innerHTML=`<path d="M${X} 292l10 -34 12 6z" fill="#c9ccd0"/><path d="M${X+16} 262L${X+58} 150" stroke="#0e6f6a" stroke-width="20" stroke-linecap="round"/>`};
+const play=i=>{show(i);try{ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume();const o=ac.createOscillator(),f=ac.createBiquadFilter(),g=ac.createGain(),n=ac.currentTime;o.type='square';o.frequency.value=HZ[i];f.type='lowpass';f.frequency.value=1800;g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(.09,n+.01);g.gain.setValueAtTime(.09,n+.3);g.gain.linearRampToValueAtTime(0,n+.36);o.connect(f).connect(g).connect(ac.destination);o.start(n);o.stop(n+.4)}catch{}};
+$('kb').onclick=$('hk').onclick=e=>{const i=e.target.dataset.n;if(i!==undefined)play(+i)};show(5);
+}</script><script src="../assets/blueprints.js"></script><script src="../assets/nav.js"></script></body></html>
