@@ -16,7 +16,7 @@ const{S,M,H,R,cam,ctl}=X,order=steps.flatMap((s,i)=>s.add.map(r=>[r,i])),KEY='as
 let sv={mode:'guide',i:0,miss:0,hint:0,ask:false,best:{}};try{Object.assign(sv,JSON.parse(localStorage.getItem(KEY))||{})}catch{}if(!(sv.i<=order.length))sv.i=0;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(sv))}catch{}};
 let held=null,run=false,q=0,last=0,queued=false,anim=null;const ghost=new THREE.MeshStandardMaterial({color:'#e0241c',emissive:'#e0241c',emissiveIntensity:.35,transparent:true,opacity:.4,depthWrite:false});let mark=null;
-const frame=n=>{queued=false;const dt=Math.min(.05,(n-last)/1000);last=n;if(run){q+=dt*rate;M.pose?.(q,M.params||{});draw()}if(anim&&!anim(n))anim=null;if(anim||mark){if(mark)ghost.opacity=calm3()?.45:.35+.2*Math.sin(n/220);draw()}R.render(S,cam)};
+const frame=n=>{queued=false;const dt=Math.max(0,Math.min(.05,(n-last)/1000));last=n;if(run){q+=dt*rate;M.pose?.(q,M.params||{});draw()}if(anim&&!anim(n))anim=null;if(anim||mark){if(mark)ghost.opacity=calm3()?.45:.35+.2*Math.sin(n/220);draw()}R.render(S,cam)};
 const draw=()=>{if(!queued){queued=true;requestAnimationFrame(frame)}};ctl.addEventListener('change',draw);
 const view=()=>{ctl.target.copy(X.all.center);cam.position.copy(fitCam(cam,Object.values(H),dir,.9));ctl.update();draw()};
 const unmark=()=>{if(mark){S.remove(mark);mark=null}};

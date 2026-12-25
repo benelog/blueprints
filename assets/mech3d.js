@@ -83,7 +83,8 @@ function mechView(el,{parts,steps,build,dir=[-.55,.35,1],pick=()=>{},rate=1.5,zo
   el.after(bar);const B=s=>bar.querySelector(s),box=B('[type=checkbox]'),run=B('[data-a=run]');if(!M.pose)run.hidden=true;
   const place=()=>{for(const r in H){H[r].position.copy(H[r].userData.ex).multiplyScalar(ex);H[r].visible=(stepOf[r]??0)<=upto}
     B('output').textContent=upto===steps.length-1&&ex===0?'전체':`${upto+1}. ${steps[upto].name}`;B('[data-r=ex]').value=ex;B('[data-r=st]').value=upto+1};
-  const frame=n=>{queued=false;if(on&&seen){q+=Math.min(.05,(n-last)/1000)*rate;M.pose(q,params);draw()}last=n;R.render(S,cam);
+  // 첫 프레임의 시각 n이 단추를 누른 시각보다 앞설 수 있으므로 음수를 막는다
+  const frame=n=>{queued=false;if(on&&seen){q+=Math.max(0,Math.min(.05,(n-last)/1000))*rate;M.pose(q,params);draw()}last=n;R.render(S,cam);
     const W=el.clientWidth,h=el.clientHeight,b=[];for(const t of tags){const v=H[t.ref].visible&&(box.checked||t.ref===cur);t.e.style.display=v?'':'none';if(!v)continue;t.e.classList.toggle('on',t.ref===cur);
       const p=new THREE.Box3().expandByObject(H[t.ref]).getCenter(V3()).project(cam),w=t.e.offsetWidth;let x=Math.max(2,Math.min(W-w-2,(p.x+1)/2*W-w/2)),y=(1-p.y)/2*h-11;const y0=Math.max(2,Math.min(h-26,y)),hit=y=>b.some(c=>x<c[0]+c[2]+2&&x+w+2>c[0]&&Math.abs(y-c[1])<23);y=y0;for(let i=1;i<100&&hit(y);i++){const u=y0+(i%2?1:-1)*Math.ceil(i/2)*8;if(u>=2&&u<=h-26)y=u}b.push([x,y,w]);t.e.style.transform=`translate(${x}px,${y}px)`}};
   const draw=()=>{if(!queued){queued=true;requestAnimationFrame(frame)}};
