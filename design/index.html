@@ -32,7 +32,7 @@ fieldset{border:0;padding:0;margin:0}legend{font-size:19px;font-weight:700;paddi
 <div class="hero"><div><h1>새 기기 설계 방법</h1><p>만들고 싶은 기기를 요구 사양, 블록도, 부품, 회로, 시제품 순서로 구체화하는 방법입니다. 단계마다 이 사이트의 제품을 예로 들고, 마지막에는 새 기기 하나를 처음부터 설계합니다.</p>
 <p>옴의 법칙과 회로도 기호가 낯설다면 <a href="../basics/index.html">공통 기초</a>를 먼저 보세요.</p></div>
 <svg id="flow" viewBox="0 0 640 380" role="img" aria-label="요구 사양, 블록도, 부품 선정, 회로 설계, 시제품, 검증이 순서대로 이어지고 검증에서 앞 단계로 되돌아가는 그림"></svg></div></div></div>
-<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#process">설계 절차</a><a href="#spec">요구 사양</a><a href="#block">블록도</a><a href="#choice">부품 선정</a><a href="#power">전원</a><a href="#interface">신호 연결</a><a href="#tolerance">공차</a><a href="#review">회로도 검토</a><a href="#proto">시제품과 검증</a><a href="#pcb">기판</a><a href="#safety">안전과 규정</a><a href="#example">설계 예제</a></div></nav>
+<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#process">설계 절차</a><a href="#spec">요구 사양</a><a href="#block">블록도</a><a href="#choice">부품 선정</a><a href="#power">전원</a><a href="#interface">신호 연결</a><a href="#tolerance">공차</a><a href="#tools">설계 도구</a><a href="#review">회로도 검토</a><a href="#proto">시제품과 검증</a><a href="#pcb">기판</a><a href="#safety">안전과 규정</a><a href="#example">설계 예제</a></div></nav>
 <main id="main" tabindex="-1">
 <section class="band" id="process"><div class="in"><h2>설계 절차와 단계별 결과물</h2>
 <p>각 단계는 다음 단계의 입력이 되는 결과물을 남깁니다. 계산이나 시험에서 사양을 만족하지 못하면 원인이 된 단계로 돌아가 고칩니다. 앞 단계에서 찾은 문제일수록 고치는 비용이 작습니다.</p>
@@ -56,11 +56,11 @@ fieldset{border:0;padding:0;margin:0}legend{font-size:19px;font-weight:700;paddi
 <tr><td>제작 조건</td><td>예산, 공구, 납땜 여부, 부품 구입처</td><td>핀이 달린 모듈, 브레드보드 조립</td></tr>
 <tr><td>제외 범위</td><td>이번 설계에서 다루지 않는 기능</td><td>일산화탄소와 가스 누출 경보</td></tr></tbody></table>
 <div class="cols" style="margin-top:28px"><div><h3>필수와 선택 구분</h3><p>항목마다 필수인지 선택인지 표시합니다. 비용이나 크기가 한도를 넘을 때 선택 항목부터 조정할 수 있습니다.</p></div>
-<div><h3>검증 방법을 함께 적기</h3><p>사양을 정할 때 측정 방법도 정합니다. 측정할 방법이 없는 항목은 완성한 뒤에도 만족 여부를 확인할 수 없습니다.</p></div></div></div></section>
+<div><h3>항목별 검증 방법 정의</h3><p>사양을 정할 때 측정 방법도 정합니다. 측정할 방법이 없는 항목은 완성한 뒤에도 만족 여부를 확인할 수 없습니다.</p></div></div></div></section>
 <section class="band" id="block"><div class="in"><h2>블록도: 기능 분할과 신호 정의</h2>
 <p>대부분의 전자기기는 입력, 처리, 출력, 전원의 네 블록으로 나눌 수 있습니다. 블록 사이를 지나는 신호의 종류와 전압을 정하면 블록을 하나씩 따로 설계하고 시험할 수 있습니다. 제품을 골라 구조를 비교해 보세요.</p>
 <div class="modes" id="bsel" role="group" aria-label="제품 고르기"></div><div class="blocks" id="bview" aria-live="polite"></div>
-<div class="cols" style="margin-top:28px"><div><h3>신호 목록 만들기</h3><p>블록을 잇는 선마다 이름, 방향, 전압 범위, 최대 전류, 주파수나 통신 규격을 적습니다. 이 목록이 회로도와 시험표의 기준이 됩니다.</p></div>
+<div class="cols" style="margin-top:28px"><div><h3>신호 목록 만들기</h3><p>블록을 잇는 선마다 이름, 방향, 전압 범위, 최대 전류, 주파수나 통신 규격을 명시합니다. 이 목록이 회로도와 시험표의 기준이 됩니다.</p></div>
 <div><h3>검증된 회로 활용하기</h3><p>블록마다 데이터시트의 '대표 응용 회로(Typical Application)'나 이미 동작하는 설계를 먼저 찾습니다. LM386 증폭부는 AM 라디오와 전자 오르간에, MAX98357A 증폭부는 무전기와 블루투스 스피커에 함께 쓰였습니다.</p></div></div></div></section>
 <section class="band panel" id="choice"><div class="in"><h2>부품 선정: 제어 방식과 정격</h2>
 <h3>마이크로컨트롤러가 필요한지 판단하기</h3>
@@ -70,7 +70,7 @@ fieldset{border:0;padding:0;margin:0}legend{font-size:19px;font-weight:700;paddi
 <tr><td>무선 기능이 있는 모듈</td><td>휴대전화나 다른 기기와 통신하는 기기</td><td>송신 순간의 전류가 큽니다. 인증받은 모듈을 씁니다.</td><td>무전기, 블루투스 스피커</td></tr></tbody></table>
 <div class="cols" style="margin-top:32px"><div><h3>데이터시트를 읽는 순서</h3><ol><li><strong>권장 동작 조건:</strong> 전원 전압과 온도가 사양에 맞는지 확인합니다.</li><li><strong>절대 최대 정격:</strong> 어떤 순간에도 넘지 않을 한계값입니다.</li><li><strong>전기적 특성:</strong> 최소, 표준, 최대값 중 설계에 불리한 쪽으로 계산합니다. 표준값(typ)은 참고값이고, 제조사가 보증하는 값은 최소값과 최대값입니다.</li><li><strong>대표 응용 회로:</strong> 주변 부품의 값과 배치를 확인합니다.</li><li><strong>핀 배열과 패키지:</strong> 브레드보드에 꽂을 수 있는 DIP형이나 모듈이 있는지 봅니다.</li></ol></div>
 <div><h3>정격에 여유 두기</h3><p>정격의 한계에서 쓰면 온도와 부품 편차 때문에 고장이 늘어납니다. 아래는 취미 제작에서 흔히 쓰는 기준입니다.</p><ul><li>저항: 계산한 전력의 2배 이상인 정격</li><li>전해 커패시터: 걸리는 전압의 1.5배 이상인 내압</li><li>세라믹 커패시터: 직류 전압이 걸리면 용량이 줄어드는 종류(X5R, X7R)가 있으므로 내압 2배 이상</li><li>트랜지스터와 MOSFET: 최대 전압의 1.5배 이상, 발열 계산은 따로</li><li>전원: 최대 전류의 1.3배 이상</li></ul></div>
-<div><h3>후보 비교표</h3><p>후보 두세 개를 사양 항목별로 비교하고 선택한 이유를 적어 둡니다. 부품을 구하지 못해 바꿔야 할 때 같은 기준으로 다시 고를 수 있습니다.</p></div>
+<div><h3>후보 비교표</h3><p>후보 두세 개를 사양 항목별로 비교하고 선택한 이유를 기록합니다. 부품을 구하지 못해 바꿔야 할 때 같은 기준으로 다시 고를 수 있습니다.</p></div>
 <div><h3>구입과 유지 보수</h3><p>두 곳 이상에서 살 수 있고 단종 예정(NRND)이 아닌 부품을 고릅니다. 모듈은 이름이 같아도 핀 순서와 레귤레이터가 다를 수 있으므로 구입한 제품의 자료로 다시 확인합니다.</p></div></div></div></section>
 <section class="band" id="power"><div class="in"><h2>전원 설계: 전류, 발열, 사용 시간</h2>
 <p>전원은 최대 전류와 평균 전류를 나눠서 계산합니다. 최대 전류로 전원 용량과 배선을 정하고, 평균 전류로 건전지의 사용 시간을 구합니다.</p>
@@ -101,26 +101,45 @@ fieldset{border:0;padding:0;margin:0}legend{font-size:19px;font-weight:700;paddi
 <div class="lab"><svg id="tsvg" viewBox="0 0 560 190" role="img" aria-label="부품 편차에 따른 주파수 범위"></svg><div><label for="tr">저항 오차<select id="tr"><option value="1">±1%</option><option value="5" selected>±5%</option></select></label><label for="tc">커패시터 오차<select id="tc"><option value="1">±1%</option><option value="5">±5%</option><option value="10" selected>±10%</option><option value="20">±20%</option></select></label><p class="big" id="tout" aria-live="polite"></p><p id="tsay"></p></div></div>
 <div class="cols"><div><h3>편차를 줄이는 방법</h3><ul><li>오차가 작은 부품을 씁니다. 결과에 영향이 큰 부품부터 바꿉니다.</li><li>가변저항으로 보정합니다. 전자 오르간의 RV1이 이 방법입니다.</li><li>측정값을 기준값과 비교해 프로그램으로 보정합니다.</li></ul></div>
 <div><h3>시뮬레이션의 용도</h3><p>LTspice나 Falstad 같은 도구로 파형과 주파수 특성을 조립 전에 확인할 수 있습니다. 브레드보드의 접촉 저항, 배선의 기생 성분, 부품의 불량은 모델에 넣지 않으면 나타나지 않으므로 측정으로 다시 확인합니다.</p></div></div></div></section>
-<section class="band panel" id="review"><div class="in"><h2>회로도 작성과 검토 항목</h2>
-<p>신호는 왼쪽에서 오른쪽으로, 전원은 위에, GND는 아래에 배치하면 읽기 쉽습니다. 부품마다 번호와 값을 적고, 선에는 신호 이름을 붙입니다. 조립하기 전에 아래 항목을 확인하세요. 표시한 내용은 이 브라우저에 저장됩니다.</p>
+<section class="band panel" id="tools"><div class="in"><h2>설계 도구: 회로도, PCB, 시뮬레이션</h2>
+<p>회로도와 PCB를 함께 설계하는 프로그램을 EDA(전자 설계 자동화) 도구라고 합니다. 회로도에서 부품의 연결 목록인 네트리스트를 만들고, 이를 바탕으로 PCB를 배선한 뒤 제조용 거버 파일을 출력합니다.</p>
+<h3 style="margin-top:28px">회로도와 PCB 설계</h3>
+<table class="stack"><thead><tr><th>프로그램</th><th>지원 OS</th><th>비용</th><th>특징과 용도</th></tr></thead><tbody>
+<tr><td><a href="https://www.kicad.org/">KiCad</a></td><td>Windows, macOS, Linux</td><td>무료, 오픈소스</td><td>회로도, 전기 규칙 검사, PCB, 3D 보기, SPICE 시뮬레이션을 지원합니다. 개인 제작부터 상용 제품까지 쓸 수 있습니다.</td></tr>
+<tr><td><a href="https://easyeda.com/">EasyEDA</a></td><td>웹 브라우저, Windows, macOS, Linux</td><td>무료로 시작</td><td>부품 판매처 LCSC, 기판 제조사 JLCPCB와 연결되어 부품 검색과 기판 주문이 간편합니다.</td></tr>
+<tr><td><a href="https://fritzing.org/">Fritzing</a></td><td>Windows, macOS, Linux</td><td>소액 유료</td><td>브레드보드 그림으로 배선도를 만듭니다. 입문과 설명 자료에 알맞고, 복잡한 PCB에는 기능이 부족합니다.</td></tr>
+<tr><td><a href="https://www.altium.com/altium-designer">Altium Designer</a></td><td>Windows</td><td>상용</td><td>고속 신호, 다층 기판, 협업 기능을 갖춘 기업용 도구입니다.</td></tr>
+<tr><td><a href="https://www.cadence.com/en_US/home/tools/pcb-design-and-analysis/orcad.html">OrCAD X, Allegro X</a></td><td>Windows. Linux 지원은 제품과 버전별로 확인</td><td>상용</td><td>대규모 기판과 고속 회로의 설계와 해석에 쓰는 기업용 도구입니다.</td></tr>
+</tbody></table>
+<h3 style="margin-top:36px">회로 시뮬레이션</h3>
+<table class="stack"><thead><tr><th>프로그램</th><th>지원 OS</th><th>비용</th><th>특징과 용도</th></tr></thead><tbody>
+<tr><td><a href="https://www.analog.com/ltspice">LTspice</a></td><td>Windows, macOS. Linux는 Wine으로 실행</td><td>무료</td><td>아날로그 회로와 전원 회로의 전압, 전류, 주파수 특성을 해석합니다.</td></tr>
+<tr><td><a href="https://www.falstad.com/circuit/">Falstad Circuit Simulator</a></td><td>웹 브라우저</td><td>무료</td><td>전류의 흐름과 파형을 애니메이션으로 표시합니다. RC 회로나 555 발진 회로의 동작을 익히기 좋습니다.</td></tr>
+<tr><td><a href="https://www.tinkercad.com/circuits">Tinkercad Circuits</a></td><td>웹 브라우저</td><td>무료</td><td>가상의 브레드보드에 Arduino와 부품을 연결하고 프로그램까지 실행합니다.</td></tr>
+</tbody></table>
+<p class="note" style="margin-top:12px">지원 OS는 2026년 12월에 각 제품의 공식 자료를 기준으로 정리했습니다. 필요한 OS 버전은 설치하기 전에 확인하세요.</p>
+<div class="cols" style="margin-top:28px"><div><h3>처음 쓸 도구 고르기</h3><p>PCB까지 만들 계획이면 세 가지 OS를 모두 지원하고 기능 제한이 없는 KiCad로 시작합니다. 설치하지 않고 회로의 동작만 확인하려면 Falstad를 씁니다. 첫 연습으로는 부품이 적은 <a href="../desk-fan/index.html#schematic">탁상 선풍기 회로도</a>를 옮겨 그려 보세요.</p></div>
+<div><h3>EAGLE 자료를 볼 때</h3><p>오래된 강좌에 자주 나오는 EAGLE은 2026년 6월 7일에 <a href="https://www.autodesk.com/eagleannouncement">판매와 지원이 끝났습니다</a>. EAGLE로 만든 회로도와 라이브러리 파일은 Autodesk Fusion에서 열 수 있습니다.</p></div></div></div></section>
+<section class="band" id="review"><div class="in"><h2>회로도 작성과 검토 항목</h2>
+<p>신호는 왼쪽에서 오른쪽으로, 전원은 위에, GND는 아래에 배치하면 읽기 쉽습니다. 부품마다 번호와 값을 표기하고, 선에는 신호 이름을 붙입니다. 조립하기 전에 아래 항목을 확인하세요. 표시한 내용은 이 브라우저에 저장됩니다.</p>
 <div id="chk"></div><p class="big" id="chkn" aria-live="polite" style="margin-top:16px"></p></div></section>
-<section class="band" id="proto"><div class="in"><h2>시제품 제작과 검증</h2>
-<ol class="steps"><li><div><h3>측정할 값을 먼저 적기</h3><p>측정 지점마다 계산으로 얻은 예상 전압과 허용 범위를 적습니다. 예상값이 있어야 측정값이 정상인지 판정할 수 있습니다.</p></div></li>
+<section class="band panel" id="proto"><div class="in"><h2>시제품 제작과 검증</h2>
+<ol class="steps"><li><div><h3>측정 지점별 예상값 계산</h3><p>측정 지점마다 예상 전압과 허용 범위를 계산해 시험표에 기록합니다. 예상값이 있어야 측정값이 정상인지 판정할 수 있습니다.</p></div></li>
 <li><div><h3>전원부 단독 시험</h3><p>IC와 모듈을 연결하기 전에 전원만 켜서 전압을 측정합니다. 처음 켤 때는 전류 제한이 있는 전원 장치를 쓰거나 퓨즈를 넣습니다.</p></div></li>
 <li><div><h3>블록 하나씩 추가</h3><p>전원, 제어, 출력, 입력 순서로 더하고 그때마다 측정합니다. 문제가 생기면 마지막에 더한 블록과 그 경계부터 확인합니다.</p></div></li>
 <li><div><h3>전체 동작과 한계 조건 시험</h3><p>정상 조건에서 동작하면 전압이 낮을 때, 온도가 높을 때, 가장 큰 부하일 때, 오래 켜 두었을 때를 시험합니다.</p></div></li>
-<li><div><h3>사양표로 판정</h3><p>요구 사양의 모든 항목에 측정값과 합격 여부를 적습니다. 불합격 항목은 원인이 된 단계로 돌아가 고친 뒤 다시 시험합니다.</p></div></li></ol>
+<li><div><h3>사양표로 판정</h3><p>요구 사양의 모든 항목에 측정값과 합격 여부를 기록합니다. 불합격 항목은 원인이 된 단계로 돌아가 고친 뒤 다시 시험합니다.</p></div></li></ol>
 <div class="cols" style="margin-top:32px"><div><h3>고장 원인을 좁히는 방법</h3><p>신호 경로의 가운데를 측정해 정상이면 뒤쪽, 비정상이면 앞쪽을 조사합니다. 이 과정을 반복하면 확인할 범위가 절반씩 줄어듭니다. 한 번에 한 가지만 바꾸고 결과를 기록합니다.</p></div>
 <div><h3>측정 도구</h3><p>직류 전압과 연결 상태는 멀티미터로 확인합니다. PWM, 발진, 통신 파형은 오실로스코프나 로직 분석기가 필요합니다. 측정기를 연결하면 회로의 동작이 달라질 수 있으므로 입력 임피던스도 고려합니다.</p></div>
 <div><h3>프로그램도 블록별로 시험</h3><p>센서 읽기, 화면 표시, 통신을 각각 작은 프로그램으로 확인한 뒤 합칩니다. 시작할 때 부품의 응답 여부를 시리얼로 출력하면 배선 오류를 빨리 찾을 수 있습니다.</p></div>
 <div><h3>기록과 버전 관리</h3><p>회로도, 부품표, 프로그램에 같은 버전 번호를 붙입니다. 바꾼 내용과 이유, 측정값, 사진을 남기면 이전 상태로 돌아가거나 다시 만들 수 있습니다.</p></div></div></div></section>
-<section class="band panel" id="pcb"><div class="in"><h2>만능기판과 PCB로 옮기기</h2>
+<section class="band" id="pcb"><div class="in"><h2>만능기판과 PCB로 옮기기</h2>
 <p>한두 개만 만든다면 브레드보드와 구멍 배치가 같은 만능기판이 간단합니다. 여러 개를 만들거나 크기를 줄여야 하면 KiCad 같은 도구로 PCB를 설계합니다.</p>
 <div class="cols"><div><h3>배치와 배선</h3><ul><li>커넥터와 스위치의 위치를 상자에 맞춰 먼저 정합니다.</li><li>100nF 바이패스 커패시터는 IC의 전원 핀 바로 옆에 둡니다.</li><li>한쪽 면은 되도록 끊기지 않은 GND 면으로 만듭니다.</li><li>모터와 스피커의 큰 전류가 센서의 GND 경로를 지나지 않게 나눕니다.</li><li>무선 모듈의 안테나 주변에는 동박, 부품, 금속을 두지 않습니다.</li></ul></div>
 <div><h3>배선 폭</h3><table><thead><tr><th>전류</th><th>계산값</th><th>권장</th></tr></thead><tbody><tr><td>0.5A</td><td>0.12mm</td><td>0.3mm 이상</td></tr><tr><td>1A</td><td>0.3mm</td><td>0.6mm 이상</td></tr><tr><td>2A</td><td>0.8mm</td><td>1.5mm 이상</td></tr></tbody></table><p class="note" style="margin-top:10px">IPC-2221 식으로 바깥층, 동박 두께 35µm, 온도 상승 10°C를 계산한 값입니다. 권장 폭은 제조 편차와 전압 강하를 고려해 약 2배로 잡았습니다.</p></div>
 <div><h3>주문 전 확인</h3><ul><li>전기 규칙 검사(ERC)와 설계 규칙 검사(DRC)를 통과시킵니다.</li><li>1:1로 인쇄한 종이에 실제 부품을 올려 크기와 핀 순서를 비교합니다.</li><li>전원과 주요 신호에 측정용 패드를 넣습니다.</li><li>극성, 1번 핀, 버전 번호를 기판에 표시합니다.</li></ul></div>
 <div><h3>상자 설계</h3><ul><li>발열 부품과 온도 센서를 떨어뜨리고 통풍구를 냅니다.</li><li>케이블을 당겨도 납땜 부위에 힘이 가지 않게 고정합니다.</li><li>무선 기기와 AM 라디오에는 금속 상자를 쓰지 않습니다.</li><li>건전지를 교체하고 프로그램을 다시 넣을 수 있게 만듭니다.</li></ul></div></div></div></section>
-<section class="band" id="safety"><div class="in"><h2>안전과 규정 검토</h2>
+<section class="band panel" id="safety"><div class="in"><h2>안전과 규정 검토</h2>
 <p>부품 하나가 고장 나도 화재나 부상으로 이어지지 않게 설계합니다. 부품마다 단락, 단선, 잘못된 연결이 생겼을 때의 결과를 표로 정리합니다.</p>
 <table class="stack"><thead><tr><th>고장 상황</th><th>결과</th><th>대책</th></tr></thead><tbody>
 <tr><td>전원 단락</td><td>전선과 부품 과열</td><td>전원 입구에 퓨즈를 넣고, 허용 전류가 퓨즈 정격보다 큰 전선을 씁니다.</td></tr>
@@ -130,7 +149,7 @@ fieldset{border:0;padding:0;margin:0}legend{font-size:19px;font-weight:700;paddi
 <tr><td>프로그램 정지</td><td>출력이 마지막 상태로 고정</td><td>워치독 타이머를 켜고, 위험한 출력에는 하드웨어 차단 장치를 더합니다.</td></tr></tbody></table>
 <div class="cols" style="margin-top:28px"><div><h3>첫 설계에서 제외할 회로</h3><p>220V에 직접 연결하는 회로, 보호 회로가 없는 리튬 전지의 충전, 인체에 전극을 붙이는 기기, 화재나 가스 경보처럼 생명과 관련된 기기는 전문 지식과 인증이 필요합니다. 전원은 인증받은 USB 충전기나 건전지로 한정하세요.</p></div>
 <div><h3>전파와 전기용품 규정</h3><p>무선 기능에는 KC 인증을 받은 모듈을 쓰고 안테나와 출력을 바꾸지 않습니다. 모듈이 인증을 받았어도 완성품을 판매하거나 나눠 주려면 별도의 적합성평가나 안전인증이 필요할 수 있습니다. <a href="https://www.rra.go.kr/">국립전파연구원</a>과 <a href="https://www.safetykorea.kr/">제품안전정보센터</a>에서 대상인지 확인하세요.</p></div></div></div></section>
-<section class="band panel" id="example"><div class="in"><h2>설계 예제: 화분 수분 알림이</h2>
+<section class="band" id="example"><div class="in"><h2>설계 예제: 화분 수분 알림이</h2>
 <p>흙이 마르면 LED를 깜박이는 건전지 기기를 앞의 절차대로 설계합니다. 데이터시트 값으로 계산한 예제이며, 실물을 제작해 측정하지는 않았습니다.</p>
 <ol class="steps wide"><li><div><h3>요구 사양</h3><ul><li>흙의 수분이 기준보다 낮으면 LED가 4초마다 한 번 깜박입니다.</li><li>수분 변화를 10분 안에 반영합니다.</li><li>AA 건전지로 1년 이상 동작합니다.</li><li>실내에서 쓰고, 기준값은 화분에 맞게 바꿀 수 있습니다.</li></ul></div></li>
 <li><div><h3>평균 전류 한도 계산</h3><p>AA 건전지 용량을 2,000mAh로 보고 70%만 쓰면 1,400mAh입니다. 1년은 8,760시간이므로 평균 전류는 <strong>1,400 ÷ 8,760 = 약 0.16mA</strong> 이하여야 합니다. 이 값이 부품 선정의 기준이 됩니다.</p></div></li>
