@@ -1,11 +1,10 @@
-# 전자·기계 공작 설계도
+# 공작 설계도
 
-회로와 기구를 직접 만들며 배우는 설계도 모음입니다. 제품마다 도면, 부품 설명, 조립 순서, 3D 조립 모습, 동작 원리를 한 페이지에 담았습니다.
+직접 만들며 원리를 배우는 설계도 모음입니다. 제품마다 도면, 부품 설명, 조립 순서, 3D 조립 모습, 동작 원리를 한 페이지에 담았습니다.
 
 https://benelog.github.io/maker-blueprints/
 
-- 설계도: 전자, 기계, 전자+기계 제품. 전체 목록은 사이트의 첫 페이지와 `assets/blueprints.js`에 있습니다.
-- 공통 기초: 전자 기초(`basics/`)와 기계 기초(`mechanics/`)
+- 설계도와 공통 기초: 분야마다 이론 페이지와 제품이 있습니다. 전체 목록은 사이트의 첫 페이지와 `assets/blueprints.js`에 있습니다.
 - 설계 방법: 요구 사양부터 검증까지 새 기기를 설계하는 절차, 계산기, 예제(`design/`)
 - 3D 조립 게임: 부품을 순서대로 끼우는 연습
 
@@ -20,9 +19,22 @@ python3 -m http.server 8000
 ## 설계도 추가하기
 
 1. 제품 폴더를 만들고 `index.html`, `game.html`, `cover.svg`(640×400)를 넣습니다. 전자 제품은 `am-radio/`, 기계 제품은 `gear-winch/`를 기준으로 삼습니다.
-2. `assets/blueprints.js`에 항목을 추가합니다. 첫 페이지 목록, 상단의 설계도 메뉴, 이전/다음 링크에 함께 나타납니다.
-3. `<head>`의 `og:` 태그를 제품에 맞게 바꾸고, `node tools/og.mjs <폴더 이름>`으로 공유 미리보기 이미지를 만듭니다. 제품은 계속 늘어나므로 제품 개수는 넣지 않습니다.
+2. `assets/blueprints.js`의 해당 분야에 항목을 추가합니다. 첫 페이지 목록, 상단 메뉴, 이전/다음 링크에 함께 나타납니다. `index.html`의 noscript 목록에도 링크를 추가합니다.
+3. `<head>`에 `<!--META-->`를 두고 `node tools/meta.mjs <폴더 이름>`으로 설명과 OG 태그를, `node tools/og.mjs <폴더 이름>`으로 공유 미리보기 이미지를 만듭니다. 제품은 계속 늘어나므로 제품 개수는 넣지 않습니다.
 4. 페이지 끝에서 `assets/blueprints.js`와 `assets/nav.js`를 차례로 불러옵니다.
+
+## 점검하기
+
+```sh
+node tools/check.mjs <폴더 이름>    # 화면 저장, 3D, 조립 게임까지 자세히
+node tools/check.mjs --part 1/6     # 전체 페이지를 나눠서: 링크, 넘침, 스크립트 오류
+```
+
+## 이슈로 작업하기
+
+Claude Code에서는 `/issue`로 열린 이슈를 처리하고 `/file-issues`로 후속 작업을 등록합니다. 이슈마다 `issue-N` 브랜치와 worktree를 하나씩 쓰며, 작업 기준은 `.claude/agents/issue-worker.md`에 있습니다.
+
+## 공용 코드
 
 기계 제품의 공용 코드는 다음과 같습니다.
 

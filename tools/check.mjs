@@ -1,0 +1,83 @@
+// 페이지를 Chrome에서 열어 점검한다. Chrome과 Node.js 22 이상이 필요하다. 실패가 있으면 종료 코드가 1이다.
+//   node tools/check.mjs                       전체: 목록 데이터, 파일, 메타 태그, 링크와 앵커, 가로 넘침, 스크립트 오류
+//   node tools/check.mjs line-tracer optics    이름을 준 폴더만 자세히: 위 항목에 더해 절마다 화면 저장, 3D 분해와 작동, 조립 게임 완주
+//   --page, --game                             이름을 준 폴더에서 화면만, 또는 게임만 점검한다. 두 명령을 동시에 실행하면 빨리 끝난다
+//   --part 1/6                                 전체 점검을 나눈 조각. 여섯 조각을 동시에 실행하면 1분 안에 끝난다
+//   --shots DIR                                화면을 저장할 폴더 (기본값: 임시 폴더의 maker-check)
+import {spawn} from 'node:child_process';import fs from 'node:fs';import os from 'node:os';import path from 'node:path';import http from 'node:http';
+const root=path.resolve(import.meta.dirname,'..'),args=process.argv.slice(2);
+const flag=n=>{const i=args.indexOf(n);return i>=0&&!!args.splice(i,1)},opt=n=>{const i=args.indexOf(n);return i>=0?args.splice(i,2)[1]:null};
+const only=flag('--page')?'page':flag('--game')?'game':'',[part,parts]=(opt('--part')||'1/1').split('/').map(Number),shots=path.resolve(opt('--shots')||path.join(os.tmpdir(),'maker-check')),want=args.map(a=>a.replace(/\/$/,'')),sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let bad=0;const fail=(...m)=>{bad++;console.log('FAIL',...m)},ok=(n,v,x='')=>v?console.log('ok  ',n):fail(n,x);
+const read=p=>fs.readFileSync(path.join(root,p),'utf8'),has=p=>fs.existsSync(path.join(root,p)),dir=p=>p.split('/')[0];
+const {FIELDS,BASICS,BLUEPRINTS}=new Function(read('assets/blueprints.js')+';return {FIELDS,BASICS,BLUEPRINTS}')();
+
+// ── 목록 데이터와 파일 ──
+const pages=['index.html',...BASICS.map(b=>b.path),...BLUEPRINTS.flatMap(b=>[b.path,b.game].filter(Boolean)),...fs.readdirSync(root,{withFileTypes:true}).filter(d=>d.isDirectory()&&!d.name.startsWith('.')&&has(d.name+'/index.html')).map(d=>d.name+'/index.html')].filter((p,i,a)=>a.indexOf(p)===i);
+for(const n of want)if(!pages.some(p=>dir(p)===n))fail('폴더에 index.html이 없음',n);
+const mine=want.length?pages.filter(p=>want.includes(dir(p))&&(!only||(only==='game')===p.endsWith('game.html'))):pages.filter((p,i)=>i%parts===part-1),home=read('index.html'),listed=[...BASICS,...BLUEPRINTS].flatMap(b=>[b.path,b.game]);
+for(const b of [...BASICS,...BLUEPRINTS]){if(want.length&&!want.includes(dir(b.path)))continue;
+  if(!FIELDS.includes(b.field))fail(b.path,'FIELDS에 없는 분야',b.field);
+  for(const k of BLUEPRINTS.includes(b)?['title','category','summary','level','power','chips','cover']:['title','small','desc'])if(!b[k])fail(b.path,'빈 항목',k);
+  for(const f of [b.path,b.game,b.cover,dir(b.path)+'/og.png'])if(f&&!has(f))fail(b.path,'파일 없음',f);
+  if(!home.includes(`href="${b.path}"`))fail(b.path,'index.html의 noscript 목록에 없음')}
+for(const p of mine){if(!has(p))continue;const s=read(p),u='https://benelog.github.io/maker-blueprints/'+(p.endsWith('game.html')?p:p.replace(/index\.html$/,''));
+  if(s.includes('<!--META-->'))fail(p,'node tools/meta.mjs를 실행하지 않음');
+  for(const t of [`rel="canonical" href="${u}"`,`property="og:url" content="${u}"`,'property="og:title"','property="og:image"','name="description"'])if(!s.includes(t))fail(p,'메타 태그 없음',t);
+  if(p!=='index.html'&&!p.startsWith('design/')&&!listed.includes(p))console.log('note',p,'blueprints.js 목록에 없는 페이지')}
+
+// ── 서버와 Chrome ──
+const TYPE={'.html':'text/html;charset=utf-8','.js':'text/javascript;charset=utf-8','.css':'text/css;charset=utf-8','.svg':'image/svg+xml','.png':'image/png'};
+const srv=http.createServer((q,r)=>{let f=path.join(root,decodeURIComponent(new URL(q.url,'http://x').pathname));if(f.startsWith(root)&&fs.existsSync(f)&&fs.statSync(f).isDirectory())f=path.join(f,'index.html');if(!f.startsWith(root)||!fs.existsSync(f)){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':TYPE[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(r)});
+await new Promise(r=>srv.listen(0,'127.0.0.1',r));const R=`http://127.0.0.1:${srv.address().port}/`;
+const prof=fs.mkdtempSync(path.join(os.tmpdir(),'check-')),chrome=spawn(process.env.CHROME||'google-chrome',['--headless=new','--remote-debugging-port=0','--user-data-dir='+prof,'--no-first-run','--hide-scrollbars','--mute-audio','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','about:blank'],{stdio:'ignore'});
+try{
+  const pf=path.join(prof,'DevToolsActivePort');for(let i=0;i<150&&!fs.existsSync(pf);i++)await sleep(100);await sleep(150);
+  const port=fs.readFileSync(pf,'utf8').split('\n')[0],t=(await(await fetch(`http://127.0.0.1:${port}/json`)).json()).find(x=>x.type==='page'),ws=new WebSocket(t.webSocketDebuggerUrl);await new Promise(r=>ws.onopen=r);
+  let id=0,errs=[];const wait=new Map();ws.onmessage=e=>{const d=JSON.parse(e.data);if(d.id){wait.get(d.id)?.(d.result);wait.delete(d.id)}
+    else if(d.method==='Runtime.exceptionThrown')errs.push(d.params.exceptionDetails.exception?.description||d.params.exceptionDetails.text);
+    else if(d.method==='Network.responseReceived'&&d.params.response.status>=400&&!d.params.response.url.endsWith('favicon.ico')&&d.params.response.url.startsWith(R))errs.push(d.params.response.status+' '+d.params.response.url)};
+  const send=(method,params={})=>new Promise(r=>{wait.set(++id,r);ws.send(JSON.stringify({id,method,params}))});
+  const ev=async x=>{const r=await send('Runtime.evaluate',{expression:x,awaitPromise:true,returnByValue:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||r.exceptionDetails.text);return r.result.value};
+  for(const d of ['Page','Runtime','Network'])await send(d+'.enable');
+  const size=(w,h=900)=>send('Emulation.setDeviceMetricsOverride',{width:w,height:h,deviceScaleFactor:1,mobile:w<700});
+  const go=async(p,ms=200)=>{errs=[];await send('Page.navigate',{url:'about:blank'});await send('Page.navigate',{url:R+p});for(let i=0;i<150;i++){await sleep(60);if(await ev(`document.readyState==='complete'&&location.href===${JSON.stringify(R+p)}`))break}await sleep(ms)};
+  const shot=async n=>{fs.mkdirSync(shots,{recursive:true});fs.writeFileSync(path.join(shots,n+'.png'),Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'))};
+  const clean=p=>{if(errs.length)fail(p,'스크립트나 파일 오류',errs.slice(0,3).join('\n'));errs=[]};
+
+  // ── 모든 페이지: 넘침, 중복 id, 메뉴, 링크와 앵커 ──
+  const ids={},links=[],seen=new Map();
+  const look=()=>ev(`({over:document.documentElement.scrollWidth-innerWidth,ids:[...document.querySelectorAll('[id]')].map(e=>e.id),h1:document.querySelectorAll('h1').length,menu:!!document.querySelector('.menubtn'),pager:!!document.querySelector('.pager'),links:[...document.querySelectorAll('a[href]')].map(a=>a.href),imgs:[...document.images].filter(i=>i.complete&&!i.naturalWidth).map(i=>i.src)})`);
+  for(const p of mine){if(!has(p))continue;let n=bad;
+    for(const w of [1280,390,320]){await size(w);if(w===320||(w===390&&p.endsWith('game.html')))await sleep(300);else await go(p);const v=await look();
+      if(v.over>0)fail(p,w+'px에서 가로 넘침',v.over+'px');
+      if(w===1280){ids[p]=v.ids;links.push(...v.links.map(l=>[p,l]));const dup=v.ids.filter((x,i)=>v.ids.indexOf(x)!==i);if(dup.length)fail(p,'중복 id',dup.join());if(v.h1!==1&&!p.endsWith('game.html'))fail(p,'h1 개수',v.h1);if(!v.menu)fail(p,'메뉴 없음');if(!v.pager&&listed.includes(p)&&!p.endsWith('game.html'))fail(p,'이전/다음 없음');if(v.imgs.length)fail(p,'읽지 못한 그림',v.imgs.join())}
+      clean(p)}
+    if(n===bad)console.log('ok  ',p)}
+  for(const [p,l] of links){if(!l.startsWith(R))continue;const [u,h]=l.slice(R.length).split('#'),k=(u.split('?')[0]||'index.html').replace(/\/$/,'/index.html');
+    if(!seen.has(k)){seen.set(k,has(k));if(!has(k))fail(p,'없는 파일로 가는 링크',k)}
+    if(h&&seen.get(k)&&k.endsWith('.html')){if(!ids[k]){await size(1280);await go(k);ids[k]=(await look()).ids}if(!ids[k].includes(decodeURIComponent(h)))fail(p,'없는 앵커',k+'#'+h)}}
+
+  // ── 이름을 준 폴더: 화면 저장, 3D, 조립 게임 ──
+  for(const d of want){
+    if(only!=='game'&&has(d+'/index.html')){
+      await size(390);await go(d+'/index.html',500);await shot(d+'-hero-m');await size(1280);await go(d+'/index.html',500);await shot(d+'-hero-d');
+      for(const s of await ev(`[...document.querySelectorAll('main section[id]')].map(s=>s.id)`)){const [y,h]=await ev(`(()=>{const e=document.getElementById('${s}');e.scrollIntoView();return [scrollY,e.offsetHeight]})()`);
+        for(let k=0;k*760<h&&k<12;k++){await ev(`scrollTo(0,${y+k*760})`);await sleep(350);await shot(`${d}-${s}${k?'-'+(k+1):''}`)}}
+      if(await ev(`!!document.querySelector('#v3 .v3bar [data-a=ex],.v3bar [data-a=ex]')`)){
+        await ev(`document.getElementById('v3').scrollIntoView({block:'center'})`);const c=s=>ev(`document.querySelector('.v3bar ${s}')?.click()`);
+        await c('[data-a=ex]');await sleep(1300);await shot(d+'-3d-ex');await c('[data-a=ex]');await c('[data-a=run]');await sleep(1800);await shot(d+'-3d-run');await c('[data-a=run]')}
+      clean(d+'/index.html')}
+    if(only==='page'||!has(d+'/game.html'))continue;
+    const key=`assembly-${d}`;await size(480,400);await go(d+'/game.html',400);await ev(`localStorage.removeItem('${key}')`);await go(d+'/game.html',400);
+    // 그리기 부담을 줄이려고 작은 화면에서 진행한다. 마지막 화면이 나올 때까지 '대신 끼우기'와 확인 카드를 차례로 누른다
+    const done=await ev(`(async()=>{const $=i=>document.getElementById(i),w=ms=>new Promise(r=>setTimeout(r,ms));
+      const t0=performance.now();while($('final').hidden&&performance.now()-t0<40000){
+        if(!$('card').hidden){for(const x of document.querySelectorAll('#cans button')){if(!$('cnext').hidden)break;x.click()}for(const x of document.querySelectorAll('#cfx button')){if(!$('cnext').disabled)break;x.click()}$('cnext').hidden=$('cnext').disabled=false;$('cnext').click();await w(20);continue}
+        const n=document.querySelector('#tray .next');if($('put').hidden&&n)n.click();if(!$('put').hidden)$('put').click();await w(25)}
+      return $('final').hidden?$('stname').textContent+' '+$('count').textContent:true})()`);ok(d+' 조립 게임 완주',done===true,done);await size(1280);await shot(d+'-game-end');
+    await ev(`localStorage.removeItem('${key}')`);await go(d+'/game.html',400);await ev(`document.querySelector('#tray .next')?.click()`);await sleep(300);await shot(d+'-game');
+    await size(390,800);await go(d+'/game.html',400);await shot(d+'-game-m');clean(d+'/game.html')}
+  ws.close();
+}finally{chrome.kill();srv.close();srv.closeAllConnections();await sleep(300);fs.rmSync(prof,{recursive:true,force:true,maxRetries:5})}
+if(want.length)console.log('화면',shots);console.log(bad?`실패 ${bad}건`:'모두 통과');process.exit(bad?1:0);

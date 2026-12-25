@@ -22,14 +22,13 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menus.forEach(m=>{if
 const toButton=(html,id)=>{const b=document.createElement('button');b.type='button';b.className='menubtn';b.innerHTML=html;b.setAttribute('aria-controls',id);return b};
 
 // ── 설계도 전환 메뉴, 공통 기초 메뉴 ──
-const FIELDS=[['전자','전자'],['기계','기계'],['전자+기계','전자와 기계']],at0=p=>here===url(p)?' aria-current="page"':'';
-const BASICS=[['basics/index.html','전자 기초','회로 이론, 부품, 측정과 납땜'],['mechanics/index.html','기계 기초','힘과 토크, 기계요소, 재료, 공차']];
+const at0=p=>here===url(p)?' aria-current="page"':'',has=f=>BLUEPRINTS.some(b=>b.field===f);
 const item=(b,i)=>`<li${i===cur?' class="cur"':''}><a class="go1" href="${url(b.path)}"${at0(b.path)}><img src="${url(b.cover)}" alt="" width="64" height="40" loading="lazy"><span><b>${b.title}</b><small>${b.category} · ${b.level.split('.')[0]}</small></span></a>${b.game?`<a class="go2" href="${url(b.game)}"${at0(b.game)} aria-label="${b.title} 조립 게임">게임</a>`:''}</li>`;
 document.querySelectorAll('a[data-menu]').forEach((a,n)=>{
   const id='bpmenu'+n,btn=toButton(a.innerHTML,id),panel=document.createElement('div'),basics=a.dataset.menu==='basics';
   panel.id=id;panel.className='menupanel '+(basics?'basmenu':'bpmenu');
-  panel.innerHTML=basics?'<ul>'+BASICS.map(([p,t,d])=>`<li><a href="${url(p)}"${at0(p)}><b>${t}</b><small>${d}</small></a></li>`).join('')+'</ul>'
-    :'<div class="cols3">'+FIELDS.map(([f,t])=>`<section><h2>${t}</h2><ul>${BLUEPRINTS.map((b,i)=>b.field===f?item(b,i):'').join('')}</ul></section>`).join('')+`</div><p><a href="${url('index.html#blueprints')}">설계도 목록 전체 보기</a></p>`;
+  panel.innerHTML=basics?'<ul>'+BASICS.map(b=>`<li><a href="${url(b.path)}"${at0(b.path)}><b>${b.title}</b><small>${b.small}</small></a></li>`).join('')+'</ul>'
+    :'<div class="cols3">'+FIELDS.filter(has).map(f=>`<section><h2>${f}</h2><ul>${BLUEPRINTS.map((b,i)=>b.field===f?item(b,i):'').join('')}</ul></section>`).join('')+`</div><p><a href="${url('index.html#blueprints')}">설계도 목록 전체 보기</a></p>`;
   if(basics&&panel.querySelector('[aria-current]'))btn.setAttribute('aria-current','true');
   a.replaceWith(btn);btn.after(panel);menu(btn,panel);
 });
@@ -66,9 +65,11 @@ const queue=()=>{if(!wait){wait=true;requestAnimationFrame(onScroll)}};
 addEventListener('scroll',queue,{passive:true});addEventListener('resize',queue);addEventListener('load',queue);
 bar?.addEventListener('focusin',()=>doc.classList.remove('barup'));spy();
 
-// ── 이전/다음: 전자 기초, 전자 제품, 기계 기초, 기계 제품, 설계 방법 순서 ──
-const foot=document.querySelector('footer .in'),doc2=(path,title,kind)=>({path,title,kind}),mech=BLUEPRINTS.findIndex(b=>b.field==='기계');
-const seq=[doc2('basics/index.html','전자 기초','시작하기 전에'),...BLUEPRINTS.slice(0,mech),doc2('mechanics/index.html','기계 기초','시작하기 전에'),...BLUEPRINTS.slice(mech),doc2('design/index.html','새 기기 설계 방법','직접 설계하기')],at=seq.findIndex(b=>here===url(b.path));
+// ── 이전/다음: 제품은 목록 순서, 공통 기초는 같은 분야의 첫 제품 앞, 설계 방법은 끝 ──
+const foot=document.querySelector('footer .in'),left=[...BASICS],doc2=b=>({...b,kind:'시작하기 전에'});
+const seq=BLUEPRINTS.flatMap(b=>{const k=left.findIndex(x=>x.field===b.field);return k<0?[b]:[doc2(left.splice(k,1)[0]),b]});
+seq.push(...left.map(doc2),{path:'design/index.html',title:'새 기기 설계 방법',kind:'직접 설계하기'});
+const at=seq.findIndex(b=>here===url(b.path));
 if(foot&&at>=0){
   const card=(b,k,t)=>b?`<a class="${k}" href="${url(b.path)}"><small>${b.kind||t}</small><b>${b.title}</b></a>`:'';
   foot.insertAdjacentHTML('afterbegin',`<nav class="pager" aria-label="이전 다음 문서">${card(seq[at-1],'prev','이전 설계도')}${card(seq[at+1],'next','다음 설계도')}</nav>`);
