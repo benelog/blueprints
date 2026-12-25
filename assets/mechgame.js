@@ -11,7 +11,7 @@ const wrap=document.createElement('div');wrap.innerHTML=`<header class="gh0 sign
 document.body.prepend(...wrap.childNodes);
 const P=byRef(parts),el=$('stage'),X=mechRenderer(el,parts,build),studio=X&&mechStudio(parts,build);
 if(!X||!studio){el.innerHTML=NO3D;return}
-el.style.background='linear-gradient(light-dark(#e9eef5,#23262b),light-dark(#c3cddb,#101215))';
+el.style.background='linear-gradient(#e9eef5,#c3cddb)';el.style.background='linear-gradient(light-dark(#e9eef5,#23262b),light-dark(#c3cddb,#101215))';
 const{S,M,H,R,cam,ctl}=X,order=steps.flatMap((s,i)=>s.add.map(r=>[r,i])),KEY='assembly-'+id;
 let sv={mode:'guide',i:0,miss:0,hint:0,ask:false,best:{}};try{Object.assign(sv,JSON.parse(localStorage.getItem(KEY))||{})}catch{}if(!(sv.i<=order.length))sv.i=0;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(sv))}catch{}};

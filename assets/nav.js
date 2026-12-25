@@ -1,5 +1,12 @@
 // 모든 페이지가 함께 쓰는 탐색: 설계도 전환 메뉴, 목차의 현재 위치, 이전/다음 설계도.
 // 링크는 HTML에 이미 있으므로 이 파일이 없어도 이동할 수 있다. blueprints.js 다음에 불러온다.
+// light-dark(밝은 색, 어두운 색)를 모르는 브라우저(Safari 17.4 이하 등)에서는 페이지의 style과 SVG 속성을 밝은 색으로 바꾼다. 나중에 그린 그림도 화면에 나오기 전에 바꾼다
+if(!CSS.supports('color','light-dark(red,red)')){
+  const has=s=>s.includes('light-dark('),fix=s=>s.replace(/light-dark\(([^(),]+),[^()]+\)/g,'$1');
+  const one=e=>{if(e.tagName==='STYLE'){if(has(e.textContent))e.textContent=fix(e.textContent)}else for(const a of [...e.attributes])if(has(a.value))e.setAttribute(a.name,fix(a.value))};
+  const all=e=>{if(e.nodeType!==1)return;one(e);e.querySelectorAll('*').forEach(one)};all(document.documentElement);
+  new MutationObserver(l=>l.forEach(m=>m.type==='attributes'?one(m.target):m.addedNodes.forEach(all))).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['style','fill','stroke','stop-color']});
+}
 {
 const root=new URL('../',document.currentScript.src).href,url=p=>root+p;
 const doc=document.documentElement,here=location.href.replace(/[?#].*/,'').replace(/\/$/,'/index.html');

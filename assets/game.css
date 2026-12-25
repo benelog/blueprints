@@ -9,14 +9,14 @@
 #play h2{font:700 21px/1.35 "IBM Plex Sans KR","Noto Sans KR","Noto Sans CJK KR",sans-serif;margin:0 0 6px}#play p{margin:0 0 8px}
 .prog{height:10px;background:var(--line);border-radius:5px;overflow:hidden;margin:6px 0}.prog i{display:block;height:100%;width:0;background:var(--red)}
 #pask b{font-size:20px}#pask .note{display:block}
-#msg{min-height:3.4em;font-weight:700}.bad{color:var(--red)}.good{color:light-dark(#12683a,#7fd6a2)}
+#msg{min-height:3.4em;font-weight:700}.bad{color:var(--red)}.good{color:#12683a;color:light-dark(#12683a,#7fd6a2)}
 .btns{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}[hidden]{display:none!important}
 #card{background:var(--sign);color:var(--onsign);border-radius:8px;padding:16px}#card:not([hidden])+#task{display:none}#card .good{color:inherit;font-weight:700;min-height:1.7em}
 .go{background:var(--ink);color:var(--bg)}button:disabled{opacity:.4;cursor:default}.pttb{background:#c8201c;color:#fff;border-color:#c8201c;touch-action:none;user-select:none;min-height:64px;width:100%}
 .opts{margin-top:auto;display:grid;gap:8px}.opts label{display:flex;gap:10px;align-items:center;min-height:32px}
 .view{grid-area:2/1;display:flex;gap:6px;padding:8px 12px 0;background:var(--bg)}
 #tray{grid-area:3/1;display:flex;gap:8px;overflow-x:auto;padding:8px 12px 12px;background:var(--bg);min-height:142px}
-#tray button{flex:none;width:122px;padding:4px;display:grid;gap:2px;border-color:var(--line);line-height:1.25}#tray canvas{width:106px;height:80px;margin:auto;background:light-dark(#e6ebf2,#2b2f36);border-radius:4px}
+#tray button{flex:none;width:122px;padding:4px;display:grid;gap:2px;border-color:var(--line);line-height:1.25}#tray canvas{width:106px;height:80px;margin:auto;background:#e6ebf2;background:light-dark(#e6ebf2,#2b2f36);border-radius:4px}
 #tray span{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #tray .next{border-color:var(--red)}#tray .held{background:var(--sign);color:var(--onsign);border-color:var(--ink)}
 @media(max-width:760px){

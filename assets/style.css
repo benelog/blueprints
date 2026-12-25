@@ -4,6 +4,8 @@
 --sign:light-dark(#ffd21f,#3a3006);--onsign:light-dark(#17160f,#ffe684);
 --line:light-dark(#d9d5c4,#403d2e);--panel:light-dark(#f6f4ea,#211f16);
 --red:light-dark(#c8201c,#ff7a6b);--blue:light-dark(#1550a8,#8db8ff);--board:light-dark(#fbfaf5,#2a281d)}
+/* light-dark()를 모르는 브라우저(Safari 17.4 이하 등)에서는 밝은 색만 쓴다. 페이지와 SVG 안의 light-dark()는 nav.js가 바꾼다 */
+@supports not (color:light-dark(red,red)){:root{color-scheme:light;--bg:#fff;--ink:#17160f;--soft:#5b584a;--sign:#ffd21f;--onsign:#17160f;--line:#d9d5c4;--panel:#f6f4ea;--red:#c8201c;--blue:#1550a8;--board:#fbfaf5}}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{--bar:48px;scroll-padding-top:108px}
@@ -58,16 +60,16 @@ ol.steps>li{grid-template-columns:44px minmax(0,1fr)}.ok{grid-column:2}}
 @media(max-width:560px){.waves{grid-template-columns:minmax(0,1fr)}}
 
 /* 3D 보기 */
-.v3{position:relative;height:min(74vh,620px,110vw);background:linear-gradient(light-dark(#e9eef5,#23262b),light-dark(#c3cddb,#101215));border-radius:8px;overflow:hidden;margin:20px 0 12px}
+.v3{position:relative;height:min(74vh,620px,110vw);background:linear-gradient(#e9eef5,#c3cddb);background:linear-gradient(light-dark(#e9eef5,#23262b),light-dark(#c3cddb,#101215));border-radius:8px;overflow:hidden;margin:20px 0 12px}
 .v3 canvas{display:block;cursor:grab}.v3 canvas:active{cursor:grabbing}
 .v3 .tag{position:absolute;left:0;top:0;background:#17160f;color:#fff;border-radius:10px;padding:1px 9px;font-size:13px;line-height:20px;white-space:nowrap;pointer-events:none}
 .v3 .tag.on{background:#c8201c}
 .v3bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.v3bar label{display:flex;gap:10px;align-items:center;flex:1 1 220px;white-space:nowrap}
 .pickbox{min-height:92px;border-top:3px solid var(--red);padding:12px 0;margin-top:12px}.pickbox p{margin:0}
-pre.code{background:light-dark(#17160f,#0c0b07);color:#f4f1e2;padding:20px;border-radius:8px;max-height:560px;overflow:auto;font:14px/1.6 ui-monospace,"Noto Sans Mono CJK KR",monospace;margin:14px 0}
+pre.code{background:#17160f;background:light-dark(#17160f,#0c0b07);color:#f4f1e2;padding:20px;border-radius:8px;max-height:560px;overflow:auto;font:14px/1.6 ui-monospace,"Noto Sans Mono CJK KR",monospace;margin:14px 0}
 
 /* 부품 3D 그림: 끌면 돌아간다 */
-.pic{width:128px;height:104px;border-radius:8px;background:light-dark(#e6ebf2,#2b2f36);cursor:grab;touch-action:pan-y;display:block}
+.pic{width:128px;height:104px;border-radius:8px;background:#e6ebf2;background:light-dark(#e6ebf2,#2b2f36);cursor:grab;touch-action:pan-y;display:block}
 .part .pic{align-self:start}@media(max-width:700px){.part .pic{width:112px;height:91px}}
 .cta{display:inline-block;background:var(--ink);color:var(--bg)!important;text-decoration:none;border-radius:6px;padding:10px 18px;min-height:44px;font-weight:700}
 .cta:hover{background:var(--red)}
@@ -144,6 +146,6 @@ details{border-top:1px solid var(--line);padding:12px 0;max-width:68ch}summary{c
 .sheet svg,.asm svg{display:block;width:100%;height:auto;max-height:620px}.sheet .scroll{padding:10px;margin:auto 0}
 .sheet figcaption{border-top:1px solid var(--line);padding:12px 16px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}.sheet figcaption p{flex-basis:100%;margin:0}.sheet figcaption span{color:var(--soft)}.sheet figcaption button{margin-left:auto}
 .asm{background:var(--board);border:1px solid var(--line);border-radius:8px;margin:20px 0 12px;padding:10px}
-canvas.shot{width:100%;height:auto;display:block;background:linear-gradient(light-dark(#e9eef5,#23262b),light-dark(#c3cddb,#101215));border-radius:8px}
+canvas.shot{width:100%;height:auto;display:block;background:linear-gradient(#e9eef5,#c3cddb);background:linear-gradient(light-dark(#e9eef5,#23262b),light-dark(#c3cddb,#101215));border-radius:8px}
 .stl{margin-top:4px}
 .v3bar output{min-width:9.5em;overflow:hidden;text-overflow:ellipsis}
