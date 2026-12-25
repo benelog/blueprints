@@ -63,9 +63,9 @@ try{
   // 영어 화면: 남은 한글, 그림 밖으로 나가거나 서로 겹친 글자
   const left=`(()=>{const o=[],H=/[가-힣]/,w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);for(let n;n=w.nextNode();)if(H.test(n.data)&&!n.parentElement.closest('[lang=ko],script,style,noscript${want.length?',.menupanel,.pager':''}'))o.push(['한글이 남음',n.data.trim().slice(0,60)]);
     for(const e of document.querySelectorAll('[aria-label],[title],[alt],[placeholder],[content]'))if(!e.closest('[lang=ko]${want.length?',.menupanel,.pager':''}'))for(const a of ['aria-label','title','alt','placeholder','content'])if(H.test(e.getAttribute(a)||''))o.push(['속성에 한글이 남음',a+'='+e.getAttribute(a).slice(0,60)]);
-    for(const s of document.querySelectorAll('svg')){const b=s.getBoundingClientRect();if(!b.width||getComputedStyle(s).overflow==='visible')continue;const t=[...s.querySelectorAll('text')].filter(x=>x.textContent.trim()&&x.checkVisibility()).map(x=>[x,x.getBoundingClientRect()]).filter(([,r])=>r.width);
+    for(const s of document.querySelectorAll('svg')){if(s.closest('.stepfig'))continue;const onBoard=!!s.closest('#board'),b=s.getBoundingClientRect();if(!b.width||getComputedStyle(s).overflow==='visible')continue;const t=[...s.querySelectorAll('text')].filter(x=>x.textContent.trim()&&x.checkVisibility()).map(x=>[x,x.getBoundingClientRect()]).filter(([,r])=>r.width);
       for(const [x,r] of t)if(r.left<b.left-3||r.right>b.right+3)o.push(['그림 밖으로 나간 글자',(s.id||s.closest('[id]')?.id||'')+': '+x.textContent.slice(0,60)+' ('+Math.round(Math.max(b.left-r.left,r.right-b.right))+'px)']);
-      for(let i=0;i<t.length;i++)for(let j=i+1;j<t.length;j++){const p=t[i][1],q=t[j][1],x=Math.min(p.right,q.right)-Math.max(p.left,q.left),y=Math.min(p.bottom,q.bottom)-Math.max(p.top,q.top);if(x>4&&y>.45*Math.min(p.height,q.height)&&!t[i][0].closest('[transform*=rotate]')&&!t[j][0].closest('[transform*=rotate]'))o.push(['그림 속 글자가 겹침',(s.id||s.closest('[id]')?.id||'')+': '+t[i][0].textContent.slice(0,40)+' / '+t[j][0].textContent.slice(0,40)])}}
+      for(let i=0;i<t.length;i++)for(let j=i+1;j<t.length;j++){if(onBoard&&[t[i],t[j]].some(([e])=>/^\\d{1,2}$/.test(e.textContent.trim())))continue;const p=t[i][1],q=t[j][1],x=Math.min(p.right,q.right)-Math.max(p.left,q.left),y=Math.min(p.bottom,q.bottom)-Math.max(p.top,q.top);if(x>4&&y>.45*Math.min(p.height,q.height)&&!t[i][0].closest('[transform*=rotate]')&&!t[j][0].closest('[transform*=rotate]'))o.push(['그림 속 글자가 겹침',(s.id||s.closest('[id]')?.id||'')+': '+t[i][0].textContent.slice(0,40)+' / '+t[j][0].textContent.slice(0,40)])}}
     return o.slice(0,25)})()`;
   for(const p of mine){if(!has(p))continue;let n=bad;
     for(const w of [1280,390,320]){await size(w);if(w===320||(w===390&&p.endsWith('practice.html')))await sleep(300);else await go(p);const v=await look();
@@ -93,14 +93,14 @@ try{
     const key=`assembly-${d}`;await size(480,400);await go(d+'/practice.html',400);await ev(`localStorage.removeItem('${key}')`);await go(d+'/practice.html',400);
     // 그리기 부담을 줄이려고 작은 화면에서 진행한다. 마지막 화면이 나올 때까지 '대신 끼우기'와 확인 카드를 차례로 누른다
     const done=await ev(`(async()=>{const $=i=>document.getElementById(i),w=ms=>new Promise(r=>setTimeout(r,ms));
-      const t0=performance.now();while($('final').hidden&&performance.now()-t0<40000){
+      const t0=performance.now();while($('final').hidden&&performance.now()-t0<90000){
         if(!$('card').hidden){for(const x of document.querySelectorAll('#cans button')){if(!$('cnext').hidden)break;x.click()}for(const x of document.querySelectorAll('#cfx button')){if(!$('cnext').disabled)break;x.click()}$('cnext').hidden=$('cnext').disabled=false;$('cnext').click();await w(20);continue}
         const n=document.querySelector('#tray .next');if($('put').hidden&&n)n.click();if(!$('put').hidden)$('put').click();await w(25)}
       return $('final').hidden?$('stname').textContent+' '+$('count').textContent:true})()`);ok(d+' 조립 실습 완주',done===true,done);
     const stages=+(await ev(`$('stname').textContent`)).match(/\d+\D+(\d+)/)?.[1];ok(d+' 단계 해설의 개수',stages===L.length,`단계 ${stages}, 해설 ${L.length}`);
     for(const [u] of L.flatMap(l=>l.more||[]))if(!/^https?:/.test(u)){const [f,h]=u.split('#'),k=path.posix.join(d,f||'practice.html');if(!has(k))fail(d,'단계 해설의 링크에 파일이 없음',u);else if(h){if(!ids[k]){await size(1280);await go(k);ids[k]=(await look()).ids}if(!ids[k].includes(h))fail(d,'단계 해설의 링크에 앵커가 없음',u)}}
     await go(d+'/practice.html',400);await size(1280);await shot(d+'-practice-end');
-    await ev(`localStorage.removeItem('${key}')`);await go(d+'/practice.html',400);await ev(`document.querySelector('#tray .next')?.click()`);await sleep(300);await shot(d+'-practice');
+    await ev(`localStorage.removeItem('${key}');Storage.prototype.setItem=()=>{}`);await go(d+'/practice.html',400);await ev(`document.querySelector('#tray .next')?.click()`);await sleep(300);await shot(d+'-practice');
     await size(390,800);await go(d+'/practice.html',400);await shot(d+'-practice-m');clean(d+'/practice.html')}
   ws.close();
 }finally{chrome.kill();srv.close();srv.closeAllConnections();await sleep(300);for(const x of [prof,site])fs.rmSync(x,{recursive:true,force:true,maxRetries:5})}

@@ -49,7 +49,7 @@ function turbineBuild(){
   const sh=rod(M.shaft/2,M.sl,STEEL(),0,0,M.z0+M.l+M.sl/2);parts.GM.add(sh);
   parts.MB=group('',...[-1,1].flatMap(a=>[-1,1].map(b=>bolt3(3,8,a*M.hole,b*M.hole,M.z0+M.l+n.face))));
   const zt=D.boom.z1-D.boom.l;parts.TL=group('',block(10,10,D.boom.l,WOOD,0,-17,D.boom.z1-D.boom.l/2),...[-28,-50].map(z=>{const b=group('',rod(1.5,22,STEEL(),0,0,0,'x'),rod(2.7,2.4,STEEL(),10.4,0,0,'x'),rod(2.8,2.4,STEEL(),-10.4,0,0,'x',2.8,6));b.position.set(0,-17,z);return b}));
-  const fin=slab([[0,-50],[-70,-60],[-100,-60],[-100,60],[-55,60],[0,-8]],D.fin.t,RED);fin.rotation.y=-Math.PI/2;fin.position.set(6.5,-17,zt+D.fin.l);
+  const fin=slab([[0,-50],[-30,-60],[-100,-60],[-100,60],[-55,60],[0,-8]],D.fin.t,RED);fin.rotation.y=-Math.PI/2;fin.position.set(6.5,-17,zt+D.fin.l);
   parts.FN=group('',fin,...[-22,-78].map(z=>{const b=group('',rod(1.5,17,STEEL(),1,0,0,'x'),rod(2.7,2.4,STEEL(),9.2,0,0,'x'),rod(2.8,2.4,STEEL(),-6.2,0,0,'x',2.8,6));b.position.set(0,-17,zt+D.fin.l+z);return b}));
   // 회전 날개
   const HBm=hubHalf(T,M.shaft+.1);HBm.position.z=H.z;HBm.add(ring3(H.boss,M.shaft/2+.05,H.bl,T,0,0,-H.w-H.bl/2));const nubs=[0,1].map(i=>{const a=i*Math.PI/2;const o=rod(1.6,3,STEEL(),10.5*Math.cos(a),10.5*Math.sin(a),-H.w-4);o.rotation.set(0,0,a-Math.PI/2);return o});HBm.add(...nubs);parts.HB=group('',HBm);

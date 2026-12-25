@@ -5,7 +5,7 @@ function drawSchematic(K){
   // 입력: 스위치, 풀다운
   ['A3','A2','A1','A0','B3','B2','B1','B0'].forEach((n,i)=>{const x=60+i*160,p=NETS[n].find(q=>q.startsWith('DSW1.')).slice(5),v=17-p;
     K.pin('DSW1.'+v,x,60);K.pin('DSW1.'+p,x,110);
-    s+=up(x,60)+K.g('DSW1',`<path ${K.I} d="M${x} 60V70M${x} 100V110M${x} 100L${x-17} 74"/>`+K.t(x+10,78,'DSW1','start','--ink',14)+K.t(x+10,95,(i+1)+'번','start','--soft',13)+`<circle cx="${x}" cy="70" r="4" fill="var(--ink)"/><circle cx="${x}" cy="100" r="4" fill="var(--ink)"/>`,x-20,56,90,58)
+    s+=up(x,60)+K.g('DSW1',`<path ${K.I} d="M${x} 60V70M${x} 100V110M${x} 100L${x-17} 74"/>`+K.t(x+10,78,'DSW1','start','--ink',14)+K.t(x+10,95,`${i+1}번`,'start','--soft',13)+`<circle cx="${x}" cy="70" r="4" fill="var(--ink)"/><circle cx="${x}" cy="100" r="4" fill="var(--ink)"/>`,x-20,56,90,58)
       +w([x,110],[x,140])+dot(x,130)+w([x,130],[x+24,130])+tag(n,x+24,130)+K.rv('R'+(i+1),'10kΩ',x,140,220)+gnd(x,220)});
   // 전가산기 네 개
   for(let n=0;n<4;n++){const X=20+n%2*665,Y=280+(n>>1)*290,at=(x,y)=>[X+x,Y+y];

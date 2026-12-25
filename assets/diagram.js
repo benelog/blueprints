@@ -32,7 +32,7 @@ const boardCols=()=>typeof BOARD_COLS==='undefined'?30:BOARD_COLS,boardW=()=>boa
 // 구멍 하나의 그림 좌표
 const BROW={'T+':96,'T-':120,a:158,b:182,c:206,d:230,e:254,f:302,g:326,h:350,i:374,j:398,'B+':436,'B-':460};
 const holeXY=h=>{const m=h.match(/^(T[+-]|B[+-]|[a-j])(\d+)$/);return[+m[2]*31+25,BROW[m[1]]]};
-const extXY=c=>{const W=c.l.length*12+14;return[Math.min(boardW()-10-W/2,Math.max(W/2+4,c.at[0]*31+25)),[22,54,512][c.at[1]],W]};
+const extXY=c=>{const W=c.l.length*(/[가-힣]/.test(c.l)?12:8.5)+14;return[Math.min(boardW()-10-W/2,Math.max(W/2+4,c.at[0]*31+25)),[22,54,512][c.at[1]],W]};
 // 배선도 그림. state(부품)이 'hide'면 그리지 않고 'dim'이면 흐리게 그린다. 조립 단계 그림에서 쓴다.
 function boardSvg(PARTS,LAYOUT,state=()=>''){
 const P=byRef(PARTS);

@@ -4,7 +4,7 @@ const $=i=>document.getElementById(i),num=i=>Math.max(0,+$(i).value||0);
 // ── 첫 화면의 설계 흐름 ──
 const F=[['요구 사양',20,40],['블록도',230,40],['부품 선정',440,40],['상세 설계',440,220],['시제품',230,220],['검증',20,220]];
 $('flow').innerHTML='<g fill="none" stroke="#17160f" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M200 90h22m-11-11l11 11-11 11M410 90h22m-11-11l11 11-11 11M530 148v62m-13-13l13 13 13-13M440 270h-22m11-11l-11 11 11 11M230 270h-22m11-11l-11 11 11 11"/><path stroke="#c8201c" stroke-dasharray="4 14" d="M110 212v-56"/><path stroke="#c8201c" d="M97 165l13-13 13 13"/></g>'
- +F.map(([t,x,y],i)=>`<rect x="${x}" y="${y}" width="180" height="100" rx="12" fill="${i===5?'#c8201c':'#17160f'}"/><text x="${x+90}" y="${y+40}" text-anchor="middle" font-size="22" font-weight="700" fill="#ffd21f">${i+1}</text><text x="${x+90}" y="${y+74}" text-anchor="middle" font-size="26" font-weight="700" fill="#fff">${t}</text>`).join('')
+ +F.map(([t,x,y],i)=>`<rect x="${x}" y="${y}" width="180" height="100" rx="12" fill="${i===5?'#c8201c':'#17160f'}"/><text x="${x+90}" y="${y+40}" text-anchor="middle" font-size="22" font-weight="700" fill="#ffd21f">${i+1}</text><text x="${x+90}" y="${y+74}" text-anchor="middle" font-size="${t.length>7?21:26}" font-weight="700" fill="#fff">${t}</text>`).join('')
  +'<text x="128" y="190" font-size="20" font-weight="700" fill="var(--onsign)">사양 미달이면 수정</text>';
 // ── 블록도 ──
 const B={

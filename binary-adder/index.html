@@ -22,11 +22,12 @@
 .tt{width:auto;min-width:min(100%,420px)}.tt th,.tt td{text-align:center;padding:5px 10px}.tt tr.now td{background:var(--sign);color:var(--onsign);font-weight:700}
 .calc label{display:block}.calc select{width:100%}.warn{border-left:6px solid var(--red);padding:4px 0 4px 16px;margin:20px 0}
 .steps details{margin-top:8px;padding:8px 0}
-@media(min-width:861px){.hero{grid-template-columns:minmax(0,4fr) minmax(0,7fr)}}</style></head><body>
+@media(min-width:861px){.hero{grid-template-columns:minmax(0,4fr) minmax(0,7fr)}}
+html[lang=en] h1 span{white-space:nowrap}</style></head><body>
 <a class="skip" href="#main">본문으로 건너뛰기</a>
 <header class="sitebar"><a class="home" href="../index.html">공작<span> 설계도</span></a><nav aria-label="사이트"><a data-menu href="../index.html#blueprints">설계도</a><a data-menu="basics" href="../basics/index.html">공통 기초</a><a href="../design/index.html">설계 방법</a></nav></header>
 <div class="band sign top"><div class="in">
-<div class="hero"><div><h1>4비트 덧셈기 만들기</h1>
+<div class="hero"><div><h1><span>4비트 덧셈기</span> 만들기</h1>
 <p>스위치로 0~15의 두 수를 입력하면 LED 다섯 개가 합을 이진수로 표시합니다. 게이트 20개로 자리마다 전가산기를 만들고 자리올림을 다음 자리로 보냅니다. 그림의 A와 B를 누르거나 숫자를 바꿔 보세요.</p>
 <div class="ctl"><label for="iA">A <output id="oA"></output><input type="range" id="iA" min="0" max="15" value="11"></label><label for="iB">B <output id="oB"></output><input type="range" id="iB" min="0" max="15" value="6"></label></div><p class="big" id="sum" aria-live="polite"></p>
 <p id="say" class="note" style="color:inherit;margin-top:12px" aria-live="polite"></p></div>

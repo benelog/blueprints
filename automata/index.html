@@ -114,7 +114,7 @@ const br=sheet({w:78,h:172,x:-34,y:-150,k:4});br.poly(up(SHAPE.rod)).center(0,-1
 const cm=sheet({w:190,h:76,x:-34,y:-34,k:4});cm.circle(10,0,22).circle(0,0,4).center(-18,0,38,0).center(10,-27,10,27).center(0,-9,0,31).dimH(0,10,29,22).dia(10,0,22,-16,-28,'Ø44').leader(-2.8,2.8,-20,24,'Ø8').line(4,0,32,0);
 cm.circle(74,0,18).circle(70,0,4).center(50,0,98,0).center(74,-23,74,23).center(70,-9,70,31).dimH(70,74,29,18).dia(74,0,18,52,-28,'Ø36').line(74,0,92,0);
 cm.poly(up(SHAPE.oval,128,0)).circle(128,0,4).center(102,0,154,0).center(128,-19,128,19).dimH(106,150,29,0).dimV(-14,14,155,128,'28').text(10,40,'날개 캠').text(74,40,'몸통 캠 (편심 원)').text(128,40,'몸통 캠 (타원)');
-const cr=sheet({w:192,h:60,x:-18,y:-24,k:4});cr.poly(up(SHAPE.crank)).circle(0,0,4).circle(30,0,4).cross(0,0,12).cross(30,0,12).dimH(0,30,18,9).dimV(-9,9,-14,0).dia(0,0,4,12,-17,'2-Ø8').text(15,32,'크랭크');
+const cr=sheet({w:196,h:60,x:-22,y:-24,k:4});cr.poly(up(SHAPE.crank)).circle(0,0,4).circle(30,0,4).cross(0,0,12).cross(30,0,12).dimH(0,30,18,9).dimV(-9,9,-14,0).dia(0,0,4,12,-17,'2-Ø8').text(15,32,'크랭크');
 cr.circle(62,0,12).circle(62,0,4).cross(62,0,15).dia(62,0,12,46,-17,'Ø24').leader(62+4*Math.cos(.9),-4*Math.sin(.9),76,-17,'Ø8').text(62,32,'멈춤 원판');
 cr.rect(90,-5,78,10).circle(95,0,.8).circle(163,0,.8).center(129,-9,129,9).dimH(95,163,16,1).dimH(90,168,-14,-5).dimV(-5,5,116,116,'10').leader(163,0,152,24,'2-Ø1.6').text(129,32,'가로대');
 const bd=sheet({w:92,h:104,x:-46,y:-62,k:5});bd.poly(up(SHAPE.body)).circle(-14,0,1.6).circle(14,0,1.6).cross(-14,0,5).cross(14,0,5).hidden(-6,22,-6,-14).hidden(6,22,6,-14).hidden(-6,-14,6,-14).dimH(-14,14,32,2).dimV(-50,0,36,24).dimV(0,22,36,16).dimH(-22.5,22.5,-56,-50).leader(-14,0,-30,12,'2-Ø3.2');

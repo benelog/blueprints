@@ -37,7 +37,7 @@ const net=(r,c)=>r.trim()==='+'||r.trim()==='−'?r:('abcde'.includes(r)?'위':'
 const bread=()=>{const n=net(...sel);let s='<rect x="8" y="8" width="544" height="336" rx="8" fill="light-dark(#efece0,#37342a)"/>'+`<path d="M20 ${ry('e')+19}H540" stroke="var(--line)" stroke-width="12"/>`;
   for(const r of rows){s+=tx(24,ry(r)+5,r.trim(),'middle',14,r.trim()==='+'?'--red':r.trim()==='−'?'--blue':'--soft');for(let c=1;c<=15;c++){const hit=net(r,c)===n,me=sel[0]===r&&sel[1]===c;s+=`<rect data-h="${r},${c}" x="${cx(c)-16}" y="${ry(r)-10}" width="32" height="20" fill="transparent"/><rect pointer-events="none" x="${cx(c)-5}" y="${ry(r)-5}" width="10" height="10" rx="2" fill="${me?'var(--red)':hit?'#e0a800':'light-dark(#8d8976,#0f0e0a)'}"/>`}}
   $('bv').innerHTML=s;const rail=/[+−]/.test(sel[0]);$('bt').textContent=rail?`${rows.indexOf(sel[0])<2?'위쪽':'아래쪽'} ${sel[0].trim()} 레일`:`${sel[0]}${sel[1]} 구멍`;
-  $('bd').textContent=rail?'가로 한 줄이 모두 이어져 있습니다. +에는 전원, −에는 GND를 연결해 여러 곳에서 나눠 씁니다. 위아래 레일끼리는 이어져 있지 않습니다.':`${sel[1]}열의 ${'abcde'.includes(sel[0])?'a~e':'f~j'} 다섯 구멍이 이어져 있습니다. 이 중 어디에 꽂아도 전기적으로 같습니다.`};
+  $('bd').textContent=rail?'가로 한 줄이 모두 이어져 있습니다. +에는 전원, −에는 GND를 연결해 여러 곳에서 나눠 씁니다. 위아래 레일끼리는 이어져 있지 않습니다.':`${sel[1]}열의 ${'abcde'.includes(sel[0])?'a':'f'}~${'abcde'.includes(sel[0])?'e':'j'} 다섯 구멍이 이어져 있습니다. 이 중 어디에 꽂아도 전기적으로 같습니다.`};
 $('bv').onclick=$('bv').onpointermove=e=>{const h=e.target.dataset?.h;if(h){const[r,c]=h.split(',');if(r!==sel[0]||+c!==sel[1]){sel=[r,+c];bread()}}};bread();
 // ── 색띠 ──
 const CL=[['검정','#17160f'],['갈색','#7a4219'],['빨강','#c8201c'],['주황','#e87511'],['노랑','#e9c400'],['초록','#2e8b3d'],['파랑','#1f5fc4'],['보라','#7a3fb0'],['회색','#8a8a88'],['흰색','#f7f7f2']];

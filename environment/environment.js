@@ -40,7 +40,7 @@ const media=()=>({df:+$('fD').value*1e-6,t:+$('fT').value*1e-3});
 const eff=v=>v>.9999?'99.99% 이상':(v*100).toFixed(v>.99?2:v>.1?1:2)+'%';
 const lab1=()=>{const U=R('fU')/100,m={df:R('fD')*1e-6,t:R('fT')*1e-3,U},X=u=>62+(Math.log10(u)+2)/Math.log10(500)*478,Y=v=>300-v*250,P=[];for(let i=0;i<=150;i++){const u=.01*500**(i/150);P.push([u,fiber(u*1e-6,m)])}
   const[e,d]=worst(m),dp=fiberDP(m),xs=[.01,.03,.1,.3,1,3];$('fv').innerHTML=[0,.25,.5,.75,1].map(v=>pa(`M62 ${Y(v)}H540`,'var(--line)',1)+tx(54,Y(v)+5,v*100+'%','end',14)).join('')+xs.map(v=>pa(`M${X(v)} 300v5`)+tx(X(v),321,v,'middle',14)).join('')+pa('M62 300H540')+tx(540,343,'입자의 지름 (µm)','end',14)+tx(20,28,'여과 효율','start',14)
-   +pa(poly(P,X,Y),BLU,4)+pa(`M${X(d*1e6)} ${Y(e)}V300`,RED,1.6,'stroke-dasharray="4 4"')+ci(X(d*1e6),Y(e),7,RED)+tx(X(d*1e6)+(e>.5?0:0),e>.35?Y(e)+28:Y(e)-16,`가장 낮은 효율 ${eff(e)}`,'middle',16,RED,700);
+   +pa(poly(P,X,Y),BLU,4)+pa(`M${X(d*1e6)} ${Y(e)}V300`,RED,1.6,'stroke-dasharray="4 4"')+ci(X(d*1e6),Y(e),7,RED)+tx(Math.max(200,Math.min(410,X(d*1e6))),e>.35?Y(e)+28:Y(e)-16,`가장 낮은 효율 ${eff(e)}`,'middle',16,RED,700);
   $('ft').textContent=`최저 효율 ${eff(e)}, 압력 손실 ${f1(dp)}Pa`;$('fd').textContent=`효율은 지름 ${(d*1e6).toFixed(2)}µm인 입자에서 가장 낮습니다. 2.5µm 입자의 효율은 ${eff(fiber(2.5e-6,m))}, 0.05µm 입자의 효율은 ${eff(fiber(.05e-6,m))}입니다. 압력 손실은 두께와 면속도에 비례하고 섬유 지름의 제곱에 반비례합니다.`;lab2()};
 // ── 여과지의 넓이 ── 팬이 만드는 압력과 여과지의 압력 손실이 같아지는 풍량
 const areaAt=S=>{const m=media(),n=rpmOf(100),Q=solve(q=>fiberDP({...m,U:q/3600/S})-fanP(q,n),0,200),U=Q/3600/S;return{Q,U,P:fiberDP({...m,U}),e:worst({...m,U:Math.max(U,1e-5)})[0]}};
@@ -61,16 +61,18 @@ bind('bP bC bL',()=>{const P=R('bP'),C=R('bC'),L=R('bL');let b=C,lost=0,short=0,
   // 하루를 밤(사용량의 절반)과 낮(발전과 나머지 사용량)으로 나눈다
   DAYS.forEach((g,i)=>{b-=L/2;if(b<0){short-=b;b=0}lo=Math.min(lo,b);S.push([i+.5,b/C*100]);b+=P*g*.7-L/2;if(b>C){lost+=b-C;b=C}if(b<0){short-=b;b=0}lo=Math.min(lo,b);S.push([i+1,b/C*100])});
   const X=v=>62+v/14*478,Y=v=>286-v/100*180,m=lo/C*100,gen=DAYS.reduce((a,g)=>a+P*g*.7,0)/14;
-  $('bv').innerHTML=DAYS.map((g,i)=>re(X(i)+4,84-g*11,X(1)-X(0)-8,g*11,'light-dark(#f0b429,#c98d13)')+tx(X(i+.5),98,g,'middle',12)).join('')+tx(20,16,'하루 일사량 (kWh/m²)','start',14)+[0,20,50,100].map(v=>pa(`M62 ${Y(v)}H540`,v===20?RED:'var(--line)',v===20?1.6:1,v===20?'stroke-dasharray="6 4"':'')+tx(54,Y(v)+5,v+'%','end',14)).join('')+[1,3,5,7,9,11,13].map(v=>tx(X(v-.5),306,v+'일','middle',13)).join('')+pa(poly(S,X,Y),BLU,3.5)+tx(540,330,'배터리 잔량','end',14,BLU,700);
+  $('bv').innerHTML=DAYS.map((g,i)=>re(X(i)+4,84-g*11,X(1)-X(0)-8,g*11,'light-dark(#f0b429,#c98d13)')+tx(X(i+.5),98,g,'middle',12)).join('')+tx(20,16,'하루 일사량 (kWh/m²)','start',14)+[0,20,50,100].map(v=>pa(`M62 ${Y(v)}H540`,v===20?RED:'var(--line)',v===20?1.6:1,v===20?'stroke-dasharray="6 4"':'')+tx(54,Y(v)+5,v+'%','end',14)).join('')+[1,3,5,7,9,11,13].map(v=>tx(X(v-.5),306,`${v}일`,'middle',13)).join('')+pa(poly(S,X,Y),BLU,3.5)+tx(540,330,'배터리 잔량','end',14,BLU,700);
   $('bt').textContent=short>.01?`${f1(short)}Wh 부족`:`최저 잔량 ${Math.round(m)}%`;$('bd').textContent=`하루 평균 ${f1(gen)}Wh를 만들고 ${L}Wh를 씁니다. `+(short>.01?(gen<L?'발전량이 사용량보다 적어 배터리를 늘려도 결국 방전됩니다. 패널을 키우거나 사용량을 줄여야 합니다.':'흐린 날이 이어질 때 배터리가 비어 장치가 멈춥니다. 용량을 늘려 보세요.'):m<20?'장치는 계속 작동하지만 잔량이 20% 아래로 내려가 배터리의 수명이 짧아집니다.':'흐린 날에도 잔량이 20%보다 많습니다.')+(lost>1?` 배터리가 가득 차서 쓰지 못한 전기는 ${f1(lost)}Wh입니다.`:'')});
 
+// 가로축의 눈금 글자. 단위가 긴 언어에서 그림(폭 560) 밖으로 나가지 않게 한다
+const tickAt=(x,y,s)=>tx(Math.min(x,560-3.9*String(s).length),y,s,'middle',13);
 // ── 열 손실 ──
 bind('kT kV kA kE',()=>{const t=R('kT')/1000,v=R('kV'),Ta=R('kA'),eps=+$('kE').value,o={t,v,eps},a=heat(90,Ta,o),C=cool(90,Ta,o,120),ref=cool(90,Ta,{t:0,v:0,eps:.9},120),s=560,ow=100+2*t*s*1.2,cx=132,top=60,W=Math.min(190,ow),y0=196;
   const w1=Math.max(2,a.qc*.34),w2=Math.max(2,a.qr*.34),X=m=>70+m/120*470,Y=q=>370-(q+10)/100*128;
   let g=re(cx-W/2,y0-W*1,W,W,'light-dark(#f3d9de,#5d3a42)',INK,4)+re(cx-50,y0-(W-100)/2-100,100,100,'light-dark(#f08c7a,#a2402f)',INK,3)+tx(cx,y0-(W-100)/2-44,'90℃','middle',22,INK,700)+tx(cx,y0+20,'바깥 면 '+Math.round(a.Ts)+'℃','middle',15);
   const ar=(y,w,c,l,q)=>`<path d="M236 ${y}h64" stroke="${c}" stroke-width="${Math.min(44,w).toFixed(1)}"/><path d="M326 ${y}l-28 ${-(10+Math.min(44,w)/2)}v${20+Math.min(44,w)}z" fill="${c}"/>`+tx(338,y-3,l,'start',16,INK,700)+tx(338,y+19,f1(q)+'W','start',18,c,700);
   g+=ar(68,w1,BLU,'대류'+(v?` (바람 ${v}m/s)`:' (바람 없음)'),a.qc)+ar(152,w2,RED,'복사',a.qr);
-  g+=[0,30,60,90].map(q=>pa(`M70 ${Y(q)}H540`,'var(--line)',1)+tx(62,Y(q)+5,q+'℃','end',13)).join('')+[0,30,60,90,120].map(m=>tx(X(m),388,m+(m===120?'분':''),'middle',13)).join('')+pa(poly(ref.map((q,i)=>[i,q]),X,Y),SOFT,2,'stroke-dasharray="5 5"')+pa(poly(C.map((q,i)=>[i,q]),X,Y),RED,3.5)+tx(540,Y(90)-6,'점선: 단열재와 바람이 없고 방사율 0.9일 때','end',13,SOFT);
+  g+=[0,30,60,90].map(q=>pa(`M70 ${Y(q)}H540`,'var(--line)',1)+tx(62,Y(q)+5,q+'℃','end',13)).join('')+[0,30,60,90,120].map(m=>tickAt(X(m),388,m+(m===120?'분':''))).join('')+pa(poly(ref.map((q,i)=>[i,q]),X,Y),SOFT,2,'stroke-dasharray="5 5"')+pa(poly(C.map((q,i)=>[i,q]),X,Y),RED,3.5)+tx(540,Y(90)-6,'점선: 단열재와 바람이 없고 방사율 0.9일 때','end',13,SOFT);
   $('kv').innerHTML=g;$('kt').textContent=`열 손실 ${f1(a.q)}W, 1시간 뒤 ${Math.round(C[60])}℃`;
   $('kd').textContent=`대류가 ${Math.round(a.qc/a.q*100)}%, 복사가 ${Math.round(a.qr/a.q*100)}%입니다. 대류 열전달 계수는 ${f1(a.h)}W/(m²·K)입니다. ${t?`단열재를 지난 ${f1(a.q)}W가 바깥 면에서 대류와 복사로 나뉩니다. 이 단열재에 의한 온도 차이는 ${Math.round(90-a.Ts)}℃입니다.`:'단열재가 없어 바깥 면이 물과 같은 90℃입니다.'}`});
 
@@ -84,7 +86,7 @@ bind('wH wD wL',()=>{const H=R('wH'),D=R('wD')/1000,L=R('wL'),p=pipe(H,D,L),q=p.
 // ── 수위 제어 ──
 bind('lM lG lP lU lF',()=>{const M=R('lM'),d=R('lG'),P=R('lP'),U=R('lU'),fail=$('lF').checked,o={lo:Math.max(1,M-d/2),hi:Math.min(59,M+d/2),pump:P,use:U,V0:M,fail},r=level(o),gap=o.hi-o.lo,X=m=>62+m/120*478,Y=v=>250-v/60*206;
   let bars='',s=null;for(const[m,,on]of[...r.L,[120,0,false]]){if(on&&s===null)s=m;if(!on&&s!==null){bars+=re(X(s),284,Math.max(1,X(m)-X(s)),16,RED);s=null}}
-  $('lv').innerHTML=[0,20,40,60].map(v=>pa(`M62 ${Y(v)}H540`,'var(--line)',1)+tx(54,Y(v)+5,v+'L','end',14)).join('')+[0,30,60,90,120].map(m=>tx(X(m),272,m+(m===120?'분':''),'middle',13)).join('')+[[o.hi,'끄는 수위',-7],[o.lo,'켜는 수위',18]].map(([v,n,k])=>pa(`M62 ${Y(v)}H540`,SOFT,1.6,'stroke-dasharray="7 5"')+tx(540,Y(v)+k,`${n} ${f1(v)}L`,'end',14,SOFT)).join('')+pa(poly(r.L,X,Y),BLU,3)+re(62,284,478,16,'none','var(--line)',0,1)+bars+tx(62,320,'빨강: 펌프가 켜진 시간','start',14)+tx(20,20,'물의 양','start',14);
+  $('lv').innerHTML=[0,20,40,60].map(v=>pa(`M62 ${Y(v)}H540`,'var(--line)',1)+tx(54,Y(v)+5,v+'L','end',14)).join('')+[0,30,60,90,120].map(m=>tickAt(X(m),272,m+(m===120?'분':''))).join('')+[[o.hi,'끄는 수위',-7],[o.lo,'켜는 수위',18]].map(([v,n,k])=>pa(`M62 ${Y(v)}H540`,SOFT,1.6,'stroke-dasharray="7 5"')+tx(540,Y(v)+k,`${n} ${f1(v)}L`,'end',14,SOFT)).join('')+pa(poly(r.L,X,Y),BLU,3)+re(62,284,478,16,'none','var(--line)',0,1)+bars+tx(62,320,'빨강: 펌프가 켜진 시간','start',14)+tx(20,20,'물의 양','start',14);
   const ok=P>U;$('lt').textContent=r.over>.1?`${f1(r.over)}L가 넘침`:r.dry>.1?'물통이 빔':`2시간에 ${r.starts}번 켜짐`;
   $('ld').textContent=fail?(ok?'펌프가 꺼지지 않아 물이 넘칩니다. 위쪽 센서를 하나 더 달거나, 계산한 채우는 시간보다 오래 켜져 있으면 펌프를 끄고 경보를 내도록 합니다.':'펌프의 유량이 사용량보다 크지 않아 넘치지는 않지만, 펌프가 계속 켜져 있습니다.'):ok?`채우는 데 ${f1(gap/(P-U))}분, 비는 데 ${f1(gap/U)}분이 걸려 ${f1(cycle(gap,P,U))}분마다 한 번 켜집니다. ${cycle(gap,P,U)<2?'너무 자주 켜져 펌프와 릴레이의 수명이 짧아집니다.':''}`:'펌프의 유량이 사용량보다 크지 않아 끄는 수위까지 채우지 못합니다. 펌프가 계속 켜져 있습니다.'});
 $('lF').onchange=$('lM').oninput;

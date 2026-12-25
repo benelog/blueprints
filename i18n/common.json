@@ -164,5 +164,6 @@
 "타이머 IC (8핀 DIP)":"Timer IC (8-pin DIP)",
 "옆면":"Side",
 "옆에서 본 조립도":"Assembly drawing, side view",
-"구조":"Structure"
+"구조":"Structure",
+"index.html::점퍼선":"Jumper wires"
 }

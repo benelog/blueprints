@@ -42,7 +42,7 @@ const mat0=mesh(new THREE.PlaneGeometry(900,700),mat('#2f6b62',{roughness:.95}),
 const grid=new THREE.GridHelper(900,90,'#3c7d73','#3c7d73');grid.rotation.x=Math.PI/2;grid.position.z=-8.5;S.add(grid,boardBase());
 const pads={};
 for(const d of PRACTICE.devices){const g=studio.center(studio.fromCase(d.ref)),o=new THREE.Group();if(d.rot)g.rotation.set(...d.rot);o.add(g);if(d.turn)o.rotation.z=d.turn;o.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(o);o.position.set(d.at[0],d.at[1],-8.5-b.min.z);o.traverse(x=>{if(x.isMesh)x.castShadow=true});S.add(o);
-  const t=label3('',26,5,{draw(x,W,H){x.fillStyle='#2f6b62';x.fillRect(0,0,W,H);x.fillStyle='#fff';x.font='700 40px sans-serif';x.fillText(d.name,W/2,H/2)}});t.position.set(d.at[0]+(d.tag?.[0]||0),d.at[1]+(d.tag?.[1]||b.min.y-5),-8.3);t.castShadow=false;S.add(t);
+  const t=label3('',26,5,{draw(x,W,H){x.fillStyle='#2f6b62';x.fillRect(0,0,W,H);x.fillStyle='#fff';x.font='700 40px sans-serif';x.fillText(d.name,W/2,H/2,W-12)}});t.position.set(d.at[0]+(d.tag?.[0]||0),d.at[1]+(d.tag?.[1]||b.min.y-5),-8.3);t.castShadow=false;S.add(t);
   for(const[k,[x,y]]of Object.entries(d.pads||{})){const p=V3(d.at[0]+x,d.at[1]+y,-5);pads[k]=p;S.add(rod(1.5,3.4,mat('#d9b64a',METAL),p.x,p.y,-6.8));
     const n=label3('',5.4,3,{draw(c,W,H){c.fillStyle='#17160f';c.fillRect(0,0,W,H);c.fillStyle='#fff';c.font='700 24px sans-serif';c.fillText(minus(k.split('.')[1]),W/2,H/2)}});n.position.set(p.x,p.y+(d.up?-3.4:3.4),-8.2);n.castShadow=false;S.add(n)}}
 for(const[k,p]of Object.entries(PRACTICE.extraPads||{}))pads[k]=V3(...p);

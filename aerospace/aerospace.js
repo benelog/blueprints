@@ -48,7 +48,7 @@ pickOne('sK',v=>{kind=v;draw()});bind('sA',draw)}
 bind('gR gW gH',()=>{const e=R('gR'),W=R('gW'),H=R('gH'),cl=.5,a=Math.atan(1/e),V=Math.sqrt(2*W*Math.cos(a)/(rho*cl)),sink=V*Math.sin(a),x=H*e,k=Math.min(500/x,180/H,42),X=30,Y=254,x0=X,y0=Y-H*k,px=X+x*k*.42,py=y0+H*k*.42,F=64,c=Math.cos(a),s=Math.sin(a);
   $('gv').innerHTML=pa(`M12 ${Y}H548`,'var(--ink)',2.5)+pa(P([x0,y0],[X+x*k,Y]),'var(--soft)',2,'stroke-dasharray="8 6"')+pa(`M${x0} ${n1(y0)}V${Y}`,'var(--soft)',1.5)+tx(x0+8,Math.min(Y-8,(y0+Y)/2+5),`${H}m`,'start',15)+tx(X+x*k*.75,Y+24,`${n1(x)}m`,'middle',15)+tx(Math.max(X+x*k-64,x0+70),Y-8,`${n1(a/D2R)}°`,'end',15)
    +`<g transform="translate(${n1(px)} ${n1(py)}) rotate(${n1(a/D2R+3)})"><path d="M-44-3H40l8 3-8 4H-44z" fill="${WOOD}" stroke="var(--ink)" stroke-width="1.8"/><path d="M-10-4l26-6v5zM-44-4v-14h7l7 14z" fill="${WOOD}" stroke="var(--ink)" stroke-width="1.8"/></g>`
-   +arrow(px,py,s*c*F,-c*c*F,BLUE)+arrow(px,py,-c*s*F,-s*s*F,ORG)+arrow(px,py,0,F,RED)+tx(px+s*c*F+10,py-c*c*F+8,'양력','start',15,'--blue',700)+tx(px-c*s*F-8,py-s*s*F-26,'항력','end',15,'--ink',700)+tx(px+10,py+F-2,'무게','start',15,'--red',700);
+   +arrow(px,py,s*c*F,-c*c*F,BLUE)+arrow(px,py,-c*s*F,-s*s*F,ORG)+arrow(px,py,0,F,RED)+tx(px+s*c*F+10,py-c*c*F+8,'양력','start',15,'--blue',700)+tx(px-c*s*F-8,py-s*s*F-26,'항력','end',15,'--ink',700)+(left=>tx(px+(left?-10:10),py+F-2,'무게',left?'end':'start',15,'--red',700))(x*k*.33<30+8.5*'무게'.length&&py+F>Y+8);
   $('gt').textContent=`활공각 ${n1(a/D2R)}°, 거리 ${n1(x)}m`;$('gd').textContent=`양력 계수가 0.5이면 활공 속도는 ${n1(V)}m/s, 가라앉는 속도는 ${n2(sink)}m/s, 비행 시간은 ${n1(H/sink)}초입니다. 익면 하중을 4배로 하면 속도는 2배가 되지만 활공각은 바뀌지 않습니다.`});
 
 // ── 정적 안정성 ── 무게 중심을 축으로 피치만 할 수 있는 모형. 날개의 가로세로비 6, 꼬리날개의 가로세로비 4
