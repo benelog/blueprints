@@ -43,7 +43,7 @@ Claude Code에서는 `/issue`로 열린 이슈를 처리하고 `/file-issues`로
 | 파일 | 역할 |
 |---|---|
 | `assets/mech3d.js` | 기어·축·볼트 모형, 분해와 작동을 보여 주는 3D 뷰어, 단계 그림, STL 내려받기 |
-| `assets/mechdraw.js` | 치수가 있는 부품 도면과 조립도, 1:1 인쇄 |
+| `assets/mechdraw.js` | 치수가 있는 부품 도면과 조립도, 1:1 PDF |
 | `assets/mechgame.js` | 3D 조립 게임 |
 
 논리 회로 제품은 `assets/logic.js`를 함께 씁니다. 연결 정보(`NETS`)로 돌리는 논리 시뮬레이션, 게이트 기호 회로도, 63열 브레드보드용 상자가 들어 있습니다.
