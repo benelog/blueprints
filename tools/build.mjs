@@ -23,6 +23,7 @@ export function build(out){
       let s=fs.readFileSync(path.join(root,p),'utf8');
       if(l==='en'&&HAN.test(s)){const f=lookup(p),tr=k=>{const v=f(k);if(v==null){if(!missing.has(p))missing.set(p,new Set());missing.get(p).add(k)}return v};
         if(p==='index.html')s=homeList(s,tr);s=convert(p,s,tr)}
+      if(l==='en'&&!p.endsWith('.css'))s=s.replace(/(\d[a-zA-Z°%µΩ]{0,3})~(?=[\d.±−-])/g,'$1–'); // 한글이 없어 번역 대상이 아닌 범위 표시
       if(p.endsWith('.html')){
         s=s.replaceAll(BASE,BASE+l+'/').replace(/(<link rel="canonical" href="[^"]*?)\/(ko|en)\/([^"]*">)/,(m,a,_,z)=>m+['ko','en'].map(x=>`\n<link rel="alternate" hreflang="${x}" href="${BASE}${x}/${z.slice(0,-2)}">`).join(''));
         if(l==='en')s=s.replace('<html lang="ko"','<html lang="en"').replace('content="ko_KR"','content="en_US"')}
