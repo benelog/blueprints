@@ -51,6 +51,13 @@ const BASICS = [
     desc: "양력과 항력, 받음각과 실속, 활공비, 무게 중심과 정적 안정성, 추진력과 운동량을 직접 조작하며 익힙니다.",
   },
   // 음향
+  {
+    path: "acoustics/index.html",
+    title: "음향 기초",
+    field: "음향",
+    small: "정재파, 공명, 음높이, 흡음과 차음",
+    desc: "소리의 크기와 음속, 정재파, 줄과 관의 공명, 헬름홀츠 공명기, 음높이와 맥놀이, 흡음과 차음을 직접 조작하고 소리로 들으며 익힙니다.",
+  },
   // 환경·에너지
 ];
 
@@ -351,5 +358,17 @@ const BLUEPRINTS = [
     chips: "발사 판재 날개, 상반각, 기수 추",
   },
   // ── 음향 ──
+  {
+    path: "panpipe/index.html",
+    game: "panpipe/game.html",
+    cover: "panpipe/cover.svg",
+    title: "팬파이프",
+    field: "음향",
+    category: "소리",
+    summary: "한쪽이 막힌 관 여덟 개로 한 옥타브를 연주하는 관악기. 공기 기둥의 길이로 음높이를 정하고 마개 깊이로 조율합니다.",
+    level: "입문. 톱과 드릴 필요, 배선 없음",
+    power: "입김",
+    chips: "PVC관 8개, 마개, 고정대",
+  },
   // ── 환경·에너지 ──
 ];
