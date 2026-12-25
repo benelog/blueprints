@@ -29,7 +29,7 @@
 <p id="say" class="note" style="color:inherit;margin-top:12px" aria-live="polite"></p></div>
 <svg id="hs" viewBox="0 0 700 470" role="img" aria-label="투석기의 옆모습과 공의 궤적"></svg></div>
 </div></div>
-<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#before">시작 전 확인</a><a href="#drawing">부품 도면</a><a href="#assembly">조립도</a><a href="#view">3D 모습</a><a href="#parts">부품</a><a href="#build">조립</a><a href="#fix">문제 해결</a><a href="#why">원리</a><a class="out" href="game.html">3D 조립 게임</a></div></nav>
+<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#before">시작 전 확인</a><a href="#drawing">부품 도면</a><a href="#assembly">조립도</a><a href="#view">3D 모습</a><a href="#parts">부품</a><a href="#order">제작 의뢰</a><a href="#build">조립</a><a href="#fix">문제 해결</a><a href="#why">원리</a><a class="out" href="game.html">3D 조립 게임</a></div></nav>
 <main id="main" tabindex="-1">
 <section class="band" id="before"><div class="in"><h2>던질 물체와 발사 방향을 먼저 정하세요</h2>
 <div class="two"><div><p>이 투석기는 <strong>탁구공과 종이공만</strong> 던집니다. 돌, 구슬, 건전지, 연필처럼 단단하거나 뾰족한 물체는 올리지 마세요. 사람과 동물이 있는 쪽, 유리창 쪽으로 발사하지 않습니다.</p><p>발사 방향으로 5m를 비우고, 장치의 옆에서 1m 떨어져 끈으로 걸쇠를 뺍니다. 발사하는 사람과 보는 사람 모두 보안경을 씁니다.</p></div>
@@ -54,6 +54,10 @@
 <p>준비한 부품에 표시하면 이 브라우저에 저장됩니다. 지름 8mm 봉은 길이 300mm 하나, 20mm 각재는 900mm 하나로 모두 자를 수 있습니다.</p>
 <div class="ctl"><button id="copy">구매 목록 복사</button><span id="cnt"></span></div><div id="plist"></div>
 <h3 style="margin-top:32px">필요한 공구</h3><p>톱, 드릴과 2mm·6mm·8mm·8.5mm 날, 드라이버, 줄과 사포, 송곳, C형 클램프, 목공풀, 글루건, 보안경. 나사는 3.5×20mm 4개, 3.5×40mm 4개, 3×12mm 1개를 준비합니다. 드릴을 쓸 때는 판을 클램프로 고정하고 장갑을 벗습니다.</p></div></section>
+
+<section class="band" id="order"><div class="in"><h2>제작을 맡길 곳</h2>
+<p>장비가 없거나 직접 가공하기 어려운 부품은 업체에 맡길 수 있습니다. 부품마다 보낼 자료와 업체를 정리했습니다.</p>
+<div id="olist"></div></div></section>
 
 <section class="band panel" id="build"><div class="in"><h2>고무줄은 마지막에 겁니다</h2>
 <p>팔이 가볍게 회전하고 멈춤대가 단단히 끼워진 것을 확인한 다음 고무줄을 겁니다. 멈춤대가 없는 상태에서는 고무줄을 걸지 마세요.</p>
@@ -155,4 +159,4 @@ const calc=()=>{const v=(i,a,b)=>Math.min(b,Math.max(a,+$(i).value||0)),q=throwB
  const L=[['공의 운동',q.ke,'#1550a8'],['팔과 컵의 운동',Math.max(0,q.K-q.ke),'#e9a21b'],['들어 올린 일',Math.min(q.lift,q.E*.8),'#1f7a86'],['발열과 마찰',q.E*.2,'#c8201c']],s=L.reduce((a,b)=>a+b[1],0)||1;let x=10;
  $('oE').innerHTML=L.map(([n,e,c])=>{const w=e/s*500,o=`<rect x="${x}" y="12" width="${w}" height="38" fill="${c}"/>`;x+=w;return o}).join('')+L.map(([n,e,c],i)=>`<rect x="${10+i%2*250}" y="${72+(i>>1)*36}" width="16" height="16" fill="${c}"/><text x="${32+i%2*250}" y="${86+(i>>1)*36}" font-size="17" fill="var(--ink)">${n} ${Math.round(e/s*100)}%</text>`).join('')};
 ['cA','cB','cN','cF','cM','cW'].forEach(i=>$(i).oninput=calc);calc();
-}</script><script src="../assets/blueprints.js"></script><script src="../assets/nav.js"></script></body></html>
+}</script><script src="../assets/blueprints.js"></script><script src="../assets/order.js"></script><script src="../assets/nav.js"></script></body></html>

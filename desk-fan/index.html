@@ -30,7 +30,7 @@
 <g fill="none" stroke="#17160f"><circle cx="195" cy="150" r="124" stroke-width="7"/><circle cx="195" cy="150" r="82" stroke-width="2.5"/><circle cx="195" cy="150" r="42" stroke-width="2.5"/><path d="M195 150L195 26" stroke-width="2.5" transform="rotate(0 195 150)"/><path d="M195 150L195 26" stroke-width="2.5" transform="rotate(30 195 150)"/><path d="M195 150L195 26" stroke-width="2.5" transform="rotate(60 195 150)"/><path d="M195 150L195 26" stroke-width="2.5" transform="rotate(90 195 150)"/><path d="M195 150L195 26" stroke-width="2.5" transform="rotate(120 195 150)"/><path d="M195 150L195 26" stroke-width="2.5" transform="rotate(150 195 150)"/><path d="M195 150L195 26" stroke-width="2.5" transform="rotate(180 195 150)"/><path d="M195 150L195 26" stroke-width="2.5" transform="rotate(210 195 150)"/><path d="M195 150L195 26" stroke-width="2.5" transform="rotate(240 195 150)"/><path d="M195 150L195 26" stroke-width="2.5" transform="rotate(270 195 150)"/><path d="M195 150L195 26" stroke-width="2.5" transform="rotate(300 195 150)"/><path d="M195 150L195 26" stroke-width="2.5" transform="rotate(330 195 150)"/></g>
 <rect x="378" y="96" width="292" height="210" rx="12" fill="#17160f"/><g id="pw"></g></svg></div>
 </div></div>
-<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#before">시작 전 확인</a><a href="#schematic">회로도</a><a href="#board">배선도</a><a href="#view">3D 모습</a><a href="#housing">하우징</a><a href="#parts">부품</a><a href="#build">조립</a><a href="#fix">문제 해결</a><a href="#why">원리</a><a class="out" href="game.html">3D 조립 게임</a></div></nav>
+<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#before">시작 전 확인</a><a href="#schematic">회로도</a><a href="#board">배선도</a><a href="#view">3D 모습</a><a href="#housing">하우징</a><a href="#parts">부품</a><a href="#order">제작 의뢰</a><a href="#build">조립</a><a href="#fix">문제 해결</a><a href="#why">원리</a><a class="out" href="game.html">3D 조립 게임</a></div></nav>
 <main id="main" tabindex="-1">
 <section class="band" id="before"><div class="in"><h2>모터와 날개의 규격을 먼저 확인하세요</h2>
 <div class="two"><div><p>모터는 막혀서 돌지 못할 때 가장 큰 전류가 흐릅니다. 브레드보드의 접점과 USB 전원이 견딜 수 있게 <strong>막혔을 때 전류가 1A 이하인 소형 모터</strong>를 고르세요. 상품 설명에 '구속 전류'나 'stall current'로 나옵니다. 정보가 없으면 저항 모드로 모터 두 단자 사이를 측정해 5Ω 이상인 것을 쓰세요. 5V ÷ 5Ω = 1A입니다.</p>
@@ -74,6 +74,10 @@
 <p>장보기 목록으로 쓰세요. 산 부품에 표시하면 이 브라우저에 저장됩니다. 이름이 비슷한 MOSFET이 많으니 IRLZ44N이라는 이름을 그대로 보여 주고 사세요. 모터, 날개, 보호망은 휴대용 선풍기를 분해해 함께 쓰면 서로 크기가 맞아 편합니다.</p>
 <div class="ctl"><button id="copy">구매 목록 복사</button><span id="cnt"></span></div><div id="plist"></div>
 <h3 style="margin-top:32px">필요한 공구</h3><p>멀티미터, 니퍼, 드라이버, 상자와 기둥에 구멍을 뚫을 드릴, 케이블타이. 모터에 선이 없으면 인두와 실납이 필요합니다.</p></div></section>
+
+<section class="band" id="order"><div class="in"><h2>제작을 맡길 곳</h2>
+<p>장비가 없거나 직접 가공하기 어려운 부품은 업체에 맡길 수 있습니다. 부품마다 보낼 자료와 업체를 정리했습니다.</p>
+<div id="olist"></div></div></section>
 
 <section class="band panel" id="build"><div class="in"><h2>모터는 신호를 확인한 뒤에 연결합니다</h2>
 <p>전원, 신호, 모터 순서로 만듭니다. 부품을 꽂을 때는 항상 USB를 뽑으세요. 날개는 가장 마지막에 끼웁니다.</p>
@@ -151,4 +155,4 @@ const show=()=>{const d=+$('duty').value/100;$('du').textContent=Math.round(d*10
  $('say').textContent=d<.25?'평균 힘이 약해 멈춰 있던 모터는 돌지 못할 수 있습니다.':d<.7?'평균 전압에 맞춰 중간 속도로 돕니다.':'거의 계속 켜져 있어 센 바람이 나옵니다.'};
 $('duty').oninput=show;show();
 const spin=n=>{const dt=Math.min(50,n-last);last=n;v+=(Math.max(0,$('duty').value-20)*.011-v)*.03;a=(a+v*dt)%360;$('fb').setAttribute('transform',`rotate(${a} 195 150)`);requestAnimationFrame(spin)};if(!calm)requestAnimationFrame(spin);
-}</script><script src="../assets/blueprints.js"></script><script src="../assets/nav.js"></script></body></html>
+}</script><script src="../assets/blueprints.js"></script><script src="../assets/order.js"></script><script src="../assets/nav.js"></script></body></html>

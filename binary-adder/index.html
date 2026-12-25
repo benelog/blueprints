@@ -32,7 +32,7 @@
 <p id="say" class="note" style="color:inherit;margin-top:12px" aria-live="polite"></p></div>
 <div class="sim"><svg id="live" viewBox="0 0 740 590" role="group" aria-label="전가산기 네 개의 논리 그림" style="min-width:560px"></svg></div></div>
 </div></div>
-<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#before">시작 전 확인</a><a href="#schematic">회로도</a><a href="#board">배선도</a><a href="#view">3D 모습</a><a href="#parts">부품</a><a href="#build">조립</a><a href="#fix">문제 해결</a><a href="#why">원리</a><a class="out" href="game.html">3D 조립 게임</a></div></nav>
+<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#before">시작 전 확인</a><a href="#schematic">회로도</a><a href="#board">배선도</a><a href="#view">3D 모습</a><a href="#parts">부품</a><a href="#order">제작 의뢰</a><a href="#build">조립</a><a href="#fix">문제 해결</a><a href="#why">원리</a><a class="out" href="game.html">3D 조립 게임</a></div></nav>
 <main id="main" tabindex="-1">
 <section class="band" id="before"><div class="in"><h2>한 자리를 완성하고 네 자리로 늘리기</h2>
 <div class="two"><div><p>전가산기 하나는 같은 자리의 두 비트와 아랫자리에서 올라온 자리올림을 더합니다. 게이트는 XOR 2개, AND 2개, OR 1개입니다. 네 자리면 XOR 8개, AND 8개, OR 4개이고, IC로는 74HC86 2개, 74HC08 2개, 74HC32 1개가 됩니다.</p><p>IC마다 게이트가 네 개이므로 첫째 게이트는 1의 자리, 둘째는 2의 자리처럼 자리마다 하나씩 씁니다.</p></div><div><p><strong>30열 브레드보드에는 들어가지 않습니다.</strong> 14핀 IC는 7열을 차지하고 사이를 한 열씩 띄워야 하므로 IC 다섯 개에 39열, 스위치에 9열, LED 다섯 개에 14열이 필요합니다. IC와 LED 사이의 한 열까지 더하면 63열이라 830홀 브레드보드 한 장에 맞습니다.</p><p>점퍼선이 69개로 많습니다. 자리마다 시험하며 진행하면 틀린 곳을 쉽게 찾을 수 있습니다.</p></div></div>
@@ -64,6 +64,10 @@
 <p>장보기 목록으로 쓰세요. 74HC 계열은 한 개씩 더 사 두면 고장을 확인할 때 편합니다. 산 부품에 표시하면 이 브라우저에 저장됩니다.</p>
 <div class="ctl"><button id="copy">구매 목록 복사</button><span id="cnt"></span></div><div id="plist"></div>
 <h3 style="margin-top:32px">필요한 공구</h3><p>멀티미터, 니퍼, 와이어 스트리퍼, 핀셋. 상자의 창을 뚫으려면 드릴과 줄이 더 필요합니다.</p></div></section>
+
+<section class="band" id="order"><div class="in"><h2>제작을 맡길 곳</h2>
+<p>장비가 없거나 직접 가공하기 어려운 부품은 업체에 맡길 수 있습니다. 부품마다 보낼 자료와 업체를 정리했습니다.</p>
+<div id="olist"></div></div></section>
 
 <section class="band panel" id="build"><div class="in"><h2>한 자리마다 덧셈을 시험합니다</h2>
 <p>1의 자리를 먼저 완성하고 진리표를 확인한 다음 나머지 자리를 연결합니다. 부품을 꽂을 때는 항상 USB 선을 뽑으세요.</p>
@@ -117,4 +121,4 @@ const flip=e=>{const g=e.target.closest('[data-in]');if(!g)return;const k=g.data
 $('live').onclick=flip;$('live').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flip(e)}};$('iA').oninput=$('iB').oninput=show;show();
 const calc=()=>{const n=Math.min(64,Math.max(1,Math.round(+$('cN').value||0))),[a,o,x]=$('cT').value.split(',').map(Number),c=n*(a+o),s=(n-1)*(a+o)+x;$('cO').textContent=`마지막 자리올림 ${c}ns, 맨 윗자리의 합 ${n>1?s:2*x}ns`;$('cO2').textContent=`게이트 ${2*n}단을 지납니다. 결과가 정해진 뒤 다음 덧셈을 시작한다면 1초에 약 ${Math.round(1e3/Math.max(c,s)*10)/10}백만 번 더할 수 있습니다.`};$('cN').oninput=$('cT').onchange=calc;calc();
 logicPage({key:'binary-adder-parts',extra:'점퍼선 여분 10개',first:'U1',build:adderBuild,view:adder3d});
-}</script><script src="../assets/blueprints.js"></script><script src="../assets/nav.js"></script></body></html>
+}</script><script src="../assets/blueprints.js"></script><script src="../assets/order.js"></script><script src="../assets/nav.js"></script></body></html>

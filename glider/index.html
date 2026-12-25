@@ -36,7 +36,7 @@
 <p id="say" class="note" style="color:inherit;margin-top:8px" aria-live="polite"></p></div>
 <svg id="hs" viewBox="0 0 700 480" role="img" aria-label="글라이더의 비행 경로와 무게 중심, 중립점의 위치"></svg></div>
 </div></div>
-<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#before">시작 전 확인</a><a href="#drawing">부품 도면</a><a href="#assembly">조립도</a><a href="#view">3D 모습</a><a href="#parts">부품</a><a href="#build">조립</a><a href="#fix">문제 해결</a><a href="#why">원리</a><a class="out" href="game.html">3D 조립 게임</a></div></nav>
+<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#before">시작 전 확인</a><a href="#drawing">부품 도면</a><a href="#assembly">조립도</a><a href="#view">3D 모습</a><a href="#parts">부품</a><a href="#order">제작 의뢰</a><a href="#build">조립</a><a href="#fix">문제 해결</a><a href="#why">원리</a><a class="out" href="game.html">3D 조립 게임</a></div></nav>
 <main id="main" tabindex="-1">
 <section class="band" id="before"><div class="in"><h2>날리는 장소와 눈 보호</h2>
 <div class="warn" role="note"><h3>사람을 향해 던지지 마세요</h3><p>글라이더의 기수는 초속 6m 이상으로 부딪힙니다. 던지는 사람과 지켜보는 사람 모두 보안경을 쓰고, 지켜보는 사람은 던지는 사람의 뒤쪽에 섭니다. 기수의 스펀지가 떨어졌거나 날개가 갈라진 기체는 날리지 않습니다.</p></div>
@@ -63,6 +63,10 @@
 <div class="ctl"><button id="copy">구매 목록 복사</button><span id="cnt"></span></div><div id="plist"></div>
 <h3 style="margin-top:32px">필요한 공구와 재료</h3><p>칼과 새 칼날, 쇠자, 절단 매트, 사포 #220과 #400, 사포를 붙일 나무토막, 목공용 접착제, 순간접착제, 비닐 테이프, 핀이나 무거운 책, 0.1g까지 표시되는 저울, 보안경, 방진 마스크.</p>
 <h3 style="margin-top:24px">재료를 고르는 기준</h3><p>계산에서는 발사나무 0.15g/cm³, 소나무 0.5g/cm³로 가정했습니다. 발사 판재 2×100×900mm 한 장이 27g이면 이 값과 같습니다. 두 배까지 무거운 판재도 있으므로 가게에서 가벼운 것을 고르세요. 발사 판재가 없으면 두께 3mm 우드락으로도 만들 수 있습니다. 두께가 달라지므로 조립한 뒤 균형 위치를 다시 맞추고, 던지는 속도를 줄여 날개가 휘는지 확인합니다.</p></div></section>
+
+<section class="band" id="order"><div class="in"><h2>제작을 맡길 곳</h2>
+<p>장비가 없거나 직접 가공하기 어려운 부품은 업체에 맡길 수 있습니다. 부품마다 보낼 자료와 업체를 정리했습니다.</p>
+<div id="olist"></div></div></section>
 
 <section class="band panel" id="build"><div class="in"><h2>조립 순서와 대칭, 무게 중심 확인</h2>
 <p>날개가 뒤틀리거나 좌우의 무게가 다르면 한쪽으로 돕니다. 접착할 때마다 앞과 위에서 보고 대칭을 확인합니다.</p>
@@ -117,4 +121,4 @@
 <script src="../assets/vendor/three.min.js"></script><script src="../assets/vendor/OrbitControls.js"></script>
 <script src="../assets/diagram.js"></script><script src="../assets/viewer3d.js"></script><script src="../assets/mech3d.js"></script><script src="../assets/mechdraw.js"></script>
 <script src="../aerospace/aero.js"></script><script src="data.js"></script><script src="model.js"></script><script src="flight.js"></script>
-<script src="../assets/blueprints.js"></script><script src="../assets/nav.js"></script></body></html>
+<script src="../assets/blueprints.js"></script><script src="../assets/order.js"></script><script src="../assets/nav.js"></script></body></html>

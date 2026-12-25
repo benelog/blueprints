@@ -26,13 +26,13 @@ push, 병합, 이슈 닫기는 작업을 시작시킨 세션이 결과를 검토
 
 **제품 폴더.** `index.html`, `game.html`, `cover.svg`(640×400, 평면 그림, 글자는 최소)와 데이터·모형 파일을 만듭니다.
 
-- 기구 제품의 절은 before, drawing, assembly, view, parts, build, fix, why 순서이고, 회로가 있으면 schematic, board나 wiring, code를 더합니다. 목차도 맞춥니다.
+- 기구 제품의 절은 before, drawing, assembly, view, parts, order, build, fix, why 순서이고, 회로가 있으면 schematic, board나 wiring, code를 더합니다. 목차도 맞춥니다.
 - 첫 화면에는 조작할 수 있는 2D SVG 시뮬레이션과 계산 결과를, 원리 절에는 숫자를 입력하는 계산기를 하나 이상 넣습니다.
 - 치수는 데이터 파일의 한곳에 두고 도면, 3D, 계산, STL이 같은 값을 씁니다.
 - 3D는 실제 치수(mm)로 만들고 실제 기구학에 맞게 움직입니다. 부품이 겹치거나 떠 있지 않게 좌표를 계산합니다.
 - 조립 단계마다 확인 문제를 넣고, 부품마다 규격, 수량, 역할을 씁니다.
 
-**목록 데이터.** `assets/blueprints.js`의 해당 분야 주석 자리에 `BASICS`와 `BLUEPRINTS` 항목을 추가하고, `index.html`의 noscript 목록에도 링크를 넣습니다. 제품의 총 개수는 어디에도 쓰지 않습니다.
+**목록 데이터.** `assets/blueprints.js`의 대표 분야 주석 자리에 `BASICS`와 `BLUEPRINTS` 항목을 추가합니다. 제품의 `fields`에는 해당하는 분야를 모두 쓰고(첫 항목이 대표 분야), `index.html`의 noscript 목록에는 분야마다 링크를 넣습니다. `make`에는 제작을 맡길 부품과 보낼 자료를 쓰고, 부품 절 다음에 기존 제품과 같은 `id="order"` 절을 둡니다. 업체의 최소 크기나 두께 조건에 맞지 않으면 `note`에 밝힙니다. 제품의 총 개수는 어디에도 쓰지 않습니다.
 
 **메타 태그와 공유 이미지.** `<head>`의 viewport 메타 다음 줄에 `<!--META-->`를 두고 `node tools/meta.mjs 폴더`와 `node tools/og.mjs 폴더`를 실행합니다.
 

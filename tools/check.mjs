@@ -11,13 +11,17 @@ const only=flag('--page')?'page':flag('--game')?'game':'',[part,parts]=(opt('--p
 let bad=0;const fail=(...m)=>{bad++;console.log('FAIL',...m)},ok=(n,v,x='')=>v?console.log('ok  ',n):fail(n,x);
 const read=p=>fs.readFileSync(path.join(root,p),'utf8'),has=p=>fs.existsSync(path.join(root,p)),dir=p=>p.split('/')[0];
 const {FIELDS,BASICS,BLUEPRINTS}=new Function(read('assets/blueprints.js')+';return {FIELDS,BASICS,BLUEPRINTS}')();
+const {MAKERS,SENDS}=new Function('document',read('assets/order.js')+';return {MAKERS,SENDS}')({getElementById:()=>null});
 
 // ── 목록 데이터와 파일 ──
 const pages=['index.html',...BASICS.map(b=>b.path),...BLUEPRINTS.flatMap(b=>[b.path,b.game].filter(Boolean)),...fs.readdirSync(root,{withFileTypes:true}).filter(d=>d.isDirectory()&&!d.name.startsWith('.')&&has(d.name+'/index.html')).map(d=>d.name+'/index.html')].filter((p,i,a)=>a.indexOf(p)===i);
 for(const n of want)if(!pages.some(p=>dir(p)===n))fail('폴더에 index.html이 없음',n);
 const mine=want.length?pages.filter(p=>want.includes(dir(p))&&(!only||(only==='game')===p.endsWith('game.html'))):pages.filter((p,i)=>i%parts===part-1),home=read('index.html'),listed=[...BASICS,...BLUEPRINTS].flatMap(b=>[b.path,b.game]);
 for(const b of [...BASICS,...BLUEPRINTS]){if(want.length&&!want.includes(dir(b.path)))continue;
-  if(!FIELDS.includes(b.field))fail(b.path,'FIELDS에 없는 분야',b.field);
+  const fs_=b.fields||[b.field];if(!fs_.length||fs_.some(f=>!FIELDS.includes(f))||new Set(fs_).size!==fs_.length)fail(b.path,'분야가 비었거나 겹치거나 FIELDS에 없음',fs_.join());
+  if(BLUEPRINTS.includes(b)){if(!b.make?.length)fail(b.path,'제작을 맡길 부품(make)이 없음');for(const m of b.make||[])if(!MAKERS[m.k]||!SENDS[m.send]||!m.what)fail(b.path,'make의 k, send, what 오류',JSON.stringify(m));
+    const s=read(b.path);for(const x of['id="olist"','href="#order"','assets/order.js'])if(!s.includes(x))fail(b.path,'제작 의뢰 절에 필요한 요소 없음',x);
+    for(const f of b.fields)if(!home.split('\n').some(l=>l.startsWith(`<li>${f}: `)&&l.includes(`href="${b.path}"`)))fail(b.path,'noscript 목록의 분야에 없음',f)}
   for(const k of BLUEPRINTS.includes(b)?['title','category','summary','level','power','chips','cover']:['title','small','desc'])if(!b[k])fail(b.path,'빈 항목',k);
   for(const f of [b.path,b.game,b.cover,dir(b.path)+'/og.png'])if(f&&!has(f))fail(b.path,'파일 없음',f);
   if(!home.includes(`href="${b.path}"`))fail(b.path,'index.html의 noscript 목록에 없음')}

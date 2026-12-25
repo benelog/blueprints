@@ -27,7 +27,7 @@
 #list .t{padding:22px 24px 24px;flex:1;display:flex;flex-direction:column}#list .links{margin-top:auto;padding-top:18px}
 #list h3{font-size:25px}#list h3 a{color:inherit;text-decoration:none}#list h3 a:hover{text-decoration:underline}#list dl{font-size:15.5px}
 .line{background:none;color:inherit!important;box-shadow:inset 0 0 0 2px currentColor}.line:hover{background:var(--ink);color:var(--bg)!important}
-.filters span{margin-left:6px;opacity:.75}
+.filters span{margin-left:6px;opacity:.75}.tags{display:flex;flex-wrap:wrap;gap:0 10px}.tags button{border:0;background:none;color:var(--blue);padding:0;min-height:28px;font-size:inherit}.tags button:hover{text-decoration:underline}
 dl{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:4px 12px;margin:0}dt{color:var(--soft)}dd{margin:0}
 .links{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 0}.alt{background:var(--red);color:light-dark(#fff,#17160f)!important}
 #basics{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:24px clamp(24px,4vw,56px);margin-top:24px}#basics p{margin:0}
@@ -46,14 +46,15 @@ dl{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:4px 12px;margin:0}
 <section class="band panel"><div class="in"><h2>처음이라면 공통 기초부터</h2><p>제품을 만드는 데 필요한 이론을 분야마다 한 페이지에 모았습니다.</p><div id="basics"></div><noscript><p><a href="basics/index.html">전자 기초</a>, <a href="mechanics/index.html">기계 기초</a>, <a href="control/index.html">제어 기초</a>, <a href="optics/index.html">광학 기초</a>, <a href="structures/index.html">구조 기초</a>, <a href="aerospace/index.html">항공 기초</a>, <a href="acoustics/index.html">음향 기초</a>, <a href="environment/index.html">환경·에너지 기초</a></p></noscript></div></section>
 <main class="band" id="main" tabindex="-1"><div class="in" id="blueprints"><h2>설계도 목록</h2><div class="filters" id="fields" role="group" aria-label="분야로 고르기"></div><div class="filters sub" id="filters" role="group" aria-label="분류로 고르기"></div><div id="list"></div>
 <noscript><ul>
-<li>전자: <a href="am-radio/index.html">AM 라디오</a>, <a href="walkie-talkie/index.html">무전기</a>, <a href="air-monitor/index.html">CO₂·온습도 측정기</a>, <a href="organ/index.html">전자 오르간</a>, <a href="desk-fan/index.html">탁상 선풍기</a>, <a href="bt-speaker/index.html">블루투스 스피커</a>, <a href="metal-detector/index.html">금속 탐지기</a>, <a href="quiz-buzzer/index.html">퀴즈 버저</a>, <a href="binary-adder/index.html">4비트 덧셈기</a>, <a href="electronic-dice/index.html">전자 주사위</a>, <a href="code-lock/index.html">번호 자물쇠</a></li>
-<li>기계, 전자+기계: <a href="rubber-car/index.html">고무줄 자동차</a>, <a href="catapult/index.html">투석기</a>, <a href="automata/index.html">오토마타</a>, <a href="gear-winch/index.html">기어 감속 윈치</a>, <a href="hydraulic-arm/index.html">주사기 유압 로봇 팔</a>, <a href="pendulum-clock/index.html">진자시계</a>, <a href="stirling-engine/index.html">스털링 엔진</a>, <a href="wind-turbine/index.html">소형 풍력 발전기</a>, <a href="pen-plotter/index.html">펜 플로터</a></li>
-<li>제어·로봇: <a href="line-tracer/index.html">라인 트레이서</a></li>
+<li>전자: <a href="am-radio/index.html">AM 라디오</a>, <a href="walkie-talkie/index.html">무전기</a>, <a href="air-monitor/index.html">CO₂·온습도 측정기</a>, <a href="organ/index.html">전자 오르간</a>, <a href="desk-fan/index.html">탁상 선풍기</a>, <a href="bt-speaker/index.html">블루투스 스피커</a>, <a href="metal-detector/index.html">금속 탐지기</a>, <a href="quiz-buzzer/index.html">퀴즈 버저</a>, <a href="binary-adder/index.html">4비트 덧셈기</a>, <a href="electronic-dice/index.html">전자 주사위</a>, <a href="code-lock/index.html">번호 자물쇠</a>, <a href="wind-turbine/index.html">소형 풍력 발전기</a>, <a href="pen-plotter/index.html">펜 플로터</a>, <a href="line-tracer/index.html">라인 트레이서</a>, <a href="air-purifier/index.html">공기청정기</a></li>
+<li>컴퓨터: <a href="walkie-talkie/index.html">무전기</a>, <a href="quiz-buzzer/index.html">퀴즈 버저</a>, <a href="binary-adder/index.html">4비트 덧셈기</a>, <a href="electronic-dice/index.html">전자 주사위</a>, <a href="code-lock/index.html">번호 자물쇠</a></li>
+<li>기계: <a href="desk-fan/index.html">탁상 선풍기</a>, <a href="rubber-car/index.html">고무줄 자동차</a>, <a href="catapult/index.html">투석기</a>, <a href="automata/index.html">오토마타</a>, <a href="gear-winch/index.html">기어 감속 윈치</a>, <a href="hydraulic-arm/index.html">주사기 유압 로봇 팔</a>, <a href="pendulum-clock/index.html">진자시계</a>, <a href="stirling-engine/index.html">스털링 엔진</a>, <a href="wind-turbine/index.html">소형 풍력 발전기</a>, <a href="pen-plotter/index.html">펜 플로터</a>, <a href="line-tracer/index.html">라인 트레이서</a></li>
+<li>제어·로봇: <a href="hydraulic-arm/index.html">주사기 유압 로봇 팔</a>, <a href="pen-plotter/index.html">펜 플로터</a>, <a href="line-tracer/index.html">라인 트레이서</a></li>
 <li>광학: <a href="telescope/index.html">갈릴레이·케플러 망원경</a></li>
 <li>토목·건축: <a href="truss-bridge/index.html">트러스 다리</a></li>
 <li>항공우주: <a href="glider/index.html">글라이더</a></li>
-<li>음향: <a href="panpipe/index.html">팬파이프</a></li>
-<li>환경·에너지: <a href="air-purifier/index.html">공기청정기</a></li>
+<li>음향: <a href="organ/index.html">전자 오르간</a>, <a href="bt-speaker/index.html">블루투스 스피커</a>, <a href="panpipe/index.html">팬파이프</a></li>
+<li>환경·에너지: <a href="air-monitor/index.html">CO₂·온습도 측정기</a>, <a href="stirling-engine/index.html">스털링 엔진</a>, <a href="wind-turbine/index.html">소형 풍력 발전기</a>, <a href="air-purifier/index.html">공기청정기</a></li>
 </ul></noscript></div></main>
 <section class="band panel"><div class="in book"><div><h2>새 기기 설계 방법</h2><p>요구 사양과 블록도 작성, 부품과 기구 선정, 전원·토크·강도 계산, 설계 도구, 시제품 검증, 안전 검토를 순서대로 설명합니다. 새 기기 하나를 처음부터 설계합니다.</p></div><p><a class="cta" href="design/index.html">설계 방법 보기</a></p></div></section>
 <script src="assets/blueprints.js"></script>
@@ -61,16 +62,19 @@ dl{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:4px 12px;margin:0}
 const $=i=>document.getElementById(i),q=new URLSearchParams(location.search),ALL='전체';
 $('basics').innerHTML=BASICS.map(b=>`<article><h3><a href="${b.path}">${b.title}</a></h3><p>${b.desc}</p></article>`).join('');
 // 고른 분야와 분류는 주소에 남겨 뒤로 가기로 돌아와도 유지한다
-const uniq=k=>[ALL,...(k==='field'?FIELDS.filter(f=>BLUEPRINTS.some(b=>b.field===f)):new Set(BLUEPRINTS.map(b=>b[k])))],pickOf=(k)=>uniq(k).includes(q.get(k))?q.get(k):ALL;
+const uniq=k=>[ALL,...(k==='field'?FIELDS.filter(f=>BLUEPRINTS.some(b=>b.fields.includes(f))):new Set(BLUEPRINTS.map(b=>b[k])))],pickOf=(k)=>uniq(k).includes(q.get(k))?q.get(k):ALL;
 let field=pickOf('field'),cat=pickOf('category');
-const of=(f,c)=>BLUEPRINTS.filter(b=>(f===ALL||b.field===f)&&(c===ALL||b.category===c));
-const chips=(el,names,now,n)=>{const focus=el.contains(document.activeElement)&&document.activeElement.dataset.c;el.innerHTML=names.map(c=>`<button data-c="${c}" aria-pressed="${c===now}">${c}<span>${n(c)}</span></button>`).join('');if(focus)[...el.children].find(b=>b.dataset.c===focus)?.focus()};
+const of=(f,c)=>BLUEPRINTS.filter(b=>(f===ALL||b.fields.includes(f))&&(c===ALL||b.category===c));
+const chips=(el,names,now,n,tag='')=>{const focus=el.contains(document.activeElement)&&document.activeElement.dataset.c;el.innerHTML=names.map(c=>`<button data-c="${c}" aria-pressed="${c===now}">${c===ALL?c:tag+c}<span>${n(c)}</span></button>`).join('');if(focus)[...el.children].find(b=>b.dataset.c===focus)?.focus()};
 const draw=()=>{
   if(!of(field,cat).length)cat=ALL;
-  chips($('fields'),uniq('field'),field,c=>of(c,ALL).length);
+  chips($('fields'),uniq('field'),field,c=>of(c,ALL).length,'#');
   chips($('filters'),uniq('category').filter(c=>of(field,c).length),cat,c=>of(field,c).length);
-  $('list').innerHTML=of(field,cat).map(b=>`<article><a href="${b.path}" tabindex="-1" aria-hidden="true"><img src="${b.cover}" alt="" loading="lazy"></a><div class="t"><h3><a href="${b.path}">${b.title}</a></h3><p>${b.summary}</p><dl><dt>분야</dt><dd>${b.field}, ${b.category}</dd><dt>난이도</dt><dd>${b.level}</dd><dt>동력원</dt><dd>${b.power}</dd><dt>핵심 부품</dt><dd>${b.chips}</dd></dl><p class="links"><a class="cta" href="${b.path}">설계도 보기</a>${b.game?`<a class="cta alt" href="${b.game}">3D 조립 게임</a>`:''}</p></div></article>`).join('');
+  $('list').innerHTML=of(field,cat).map(b=>`<article><a href="${b.path}" tabindex="-1" aria-hidden="true"><img src="${b.cover}" alt="" loading="lazy"></a><div class="t"><h3><a href="${b.path}">${b.title}</a></h3><p>${b.summary}</p><dl><dt>분야</dt><dd class="tags">${b.fields.map(f=>`<button data-f="${f}">#${f}</button>`).join('')}</dd><dt>분류</dt><dd>${b.category}</dd><dt>난이도</dt><dd>${b.level}</dd><dt>동력원</dt><dd>${b.power}</dd><dt>핵심 부품</dt><dd>${b.chips}</dd></dl><p class="links"><a class="cta" href="${b.path}">설계도 보기</a>${b.game?`<a class="cta alt" href="${b.game}">3D 조립 게임</a>`:''}</p></div></article>`).join('');
 };
-const on=(id,set)=>$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;set(b.dataset.c);const u=new URL(location);for(const[k,v]of[['field',field],['category',cat]])v===ALL?u.searchParams.delete(k):u.searchParams.set(k,v);history.replaceState(null,'',u);draw()};
+const save=()=>{const u=new URL(location);for(const[k,v]of[['field',field],['category',cat]])v===ALL?u.searchParams.delete(k):u.searchParams.set(k,v);history.replaceState(null,'',u);draw()};
+const on=(id,set)=>$(id).onclick=e=>{const b=e.target.closest('button');if(b){set(b.dataset.c);save()}};
 on('fields',v=>{field=v;cat=ALL});on('filters',v=>cat=v);draw();
+// 카드의 해시태그를 누르면 그 분야의 제품만 남기고 목록의 처음으로 돌아간다
+$('list').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;field=b.dataset.f;cat=ALL;save();$('blueprints').scrollIntoView();[...$('fields').children].find(c=>c.dataset.c===field).focus({preventScroll:true})};
 }</script><script src="assets/nav.js"></script></body></html>

@@ -32,7 +32,7 @@
 <p id="say" class="note" style="color:inherit;margin-top:12px" aria-live="polite"></p></div>
 <div class="sim"><svg id="live" viewBox="0 0 560 500" role="group" aria-label="NAND 게이트 네 개의 논리 그림"></svg></div></div>
 </div></div>
-<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#before">시작 전 확인</a><a href="#schematic">회로도</a><a href="#board">배선도</a><a href="#view">3D 모습</a><a href="#parts">부품</a><a href="#build">조립</a><a href="#fix">문제 해결</a><a href="#why">원리</a><a class="out" href="game.html">3D 조립 게임</a></div></nav>
+<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#before">시작 전 확인</a><a href="#schematic">회로도</a><a href="#board">배선도</a><a href="#view">3D 모습</a><a href="#parts">부품</a><a href="#order">제작 의뢰</a><a href="#build">조립</a><a href="#fix">문제 해결</a><a href="#why">원리</a><a class="out" href="game.html">3D 조립 게임</a></div></nav>
 <main id="main" tabindex="-1">
 <section class="band" id="before"><div class="in"><h2>NAND 게이트 네 개로 만드는 판정 장치</h2>
 <div class="two"><div><p>참가자마다 NAND 두 개로 SR 래치를 만듭니다. 래치는 1비트를 기억하는 가장 간단한 회로입니다. 한쪽 래치가 켜지면 상대 버튼이 연결된 전압이 HIGH로 바뀌어, 상대가 버튼을 눌러도 래치가 바뀌지 않습니다. 이것이 상호 잠금입니다.</p><p>프로그램이 없고 IC 하나로 끝나므로 디지털 회로를 처음 만들 때 알맞습니다.</p></div><div><p><strong>전원을 켠 직후의 상태는 정해져 있지 않습니다.</strong> LED가 켜져 있으면 초기화를 한 번 누르고 시작하세요.</p><p><strong>초기화하기 전에 두 사람 모두 버튼에서 손을 떼야 합니다.</strong> 누른 채로 초기화하면 초기화 버튼을 떼는 순간 그 사람의 LED가 다시 켜집니다.</p></div></div>
@@ -64,6 +64,10 @@
 <p>장보기 목록으로 쓰세요. 74HC00은 전자상가의 부품 매장 대부분에서 살 수 있습니다. 산 부품에 표시하면 이 브라우저에 저장됩니다.</p>
 <div class="ctl"><button id="copy">구매 목록 복사</button><span id="cnt"></span></div><div id="plist"></div>
 <h3 style="margin-top:32px">필요한 공구</h3><p>멀티미터, 니퍼, 와이어 스트리퍼, 핀셋. 상자의 창을 뚫으려면 드릴과 줄이 더 필요합니다.</p></div></section>
+
+<section class="band" id="order"><div class="in"><h2>제작을 맡길 곳</h2>
+<p>장비가 없거나 직접 가공하기 어려운 부품은 업체에 맡길 수 있습니다. 부품마다 보낼 자료와 업체를 정리했습니다.</p>
+<div id="olist"></div></div></section>
 
 <section class="band panel" id="build"><div class="in"><h2>래치를 먼저 만들고 버튼과 부저를 더합니다</h2>
 <p>LED로 래치의 상태를 볼 수 있게 한 다음 버튼을 연결합니다. 부품을 꽂을 때는 항상 USB 선을 뽑으세요.</p>
@@ -122,4 +126,4 @@ document.querySelectorAll('[data-sw]').forEach(b=>{const k=b.dataset.sw,off=()=>
 $('hold').onchange=()=>{if(!$('hold').checked){for(const k of['SW1','SW2','SW3'])sim.sw(k,0);show()}};
 const calc=()=>{const r=+$('cR').value,f=+$('cF').value,i=(4.8-f)/r*1e3;$('cO').textContent=r>0?`(4.8 − ${f}) ÷ ${r} = ${i.toFixed(1)}mA. `+(i+.75>4?'부저 회로의 0.7mA를 더하면 4mA를 넘습니다. 저항을 키우세요.':i<1?'한도 안이지만 어둡습니다.':'부저 회로를 더해도 4mA 안입니다.'):'저항을 입력하세요.'};$('cF').onchange=$('cR').oninput=calc;calc();
 logicPage({key:'quiz-buzzer-parts',extra:'악어클립 절연 덮개',first:'U1',build:buzzerBuild,view:buzzer3d});
-}</script><script src="../assets/blueprints.js"></script><script src="../assets/nav.js"></script></body></html>
+}</script><script src="../assets/blueprints.js"></script><script src="../assets/order.js"></script><script src="../assets/nav.js"></script></body></html>

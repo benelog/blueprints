@@ -29,7 +29,7 @@
 <p class="big" id="res" aria-live="polite" style="margin:6px 0"></p><p id="say" class="note" style="color:inherit"></p></div>
 <svg id="hs" viewBox="0 0 700 686" role="img" aria-label="위에서 본 코스와 로봇의 경로, 시간에 따른 오차 곡선"></svg></div>
 </div></div>
-<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#before">시작 전 확인</a><a href="#schematic">회로도</a><a href="#wiring">배선도</a><a href="#drawing">부품 도면</a><a href="#assembly">조립도</a><a href="#view">3D 모습</a><a href="#parts">부품</a><a href="#build">조립</a><a href="#code">프로그램</a><a href="#fix">문제 해결</a><a href="#why">원리</a><a class="out" href="game.html">3D 조립 게임</a></div></nav>
+<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#before">시작 전 확인</a><a href="#schematic">회로도</a><a href="#wiring">배선도</a><a href="#drawing">부품 도면</a><a href="#assembly">조립도</a><a href="#view">3D 모습</a><a href="#parts">부품</a><a href="#order">제작 의뢰</a><a href="#build">조립</a><a href="#code">프로그램</a><a href="#fix">문제 해결</a><a href="#why">원리</a><a class="out" href="game.html">3D 조립 게임</a></div></nav>
 <main id="main" tabindex="-1">
 <section class="band" id="before"><div class="in"><h2>충전지와 납땜의 안전 수칙</h2>
 <div class="two"><div><p><strong>NiMH 충전지의 +와 −를 직접 연결하지 마세요.</strong> 합선되면 수십 A의 전류가 흘러 전선과 전지가 뜨거워지고 화상이나 화재로 이어질 수 있습니다. 배선을 바꿀 때는 전원 스위치를 끄고 전지 하나를 뺍니다. 처음 연결하기 전에 VM과 GND 사이가 합선되지 않았는지 멀티미터로 확인합니다. 충전은 NiMH 전용 충전기로 하고, 새 전지와 쓰던 전지를 섞지 않습니다.</p>
@@ -79,6 +79,10 @@
 <div class="ctl"><button id="copy">구매 목록 복사</button><span id="cnt"></span></div><div id="plist"></div>
 <h3 style="margin-top:32px">볼트, 공구, 코스 재료</h3><p>접시머리 M3×12 6개, M3×30 4개, M3×20 3개, M3×8 2개, M3×6 2개, M3 너트 13개, 안지름 3mm 이상인 8mm 스페이서 3개, 벨크로 테이프. 공구는 드릴(3.2, 6.2, 10mm), 접시머리용 카운터싱크, 드라이버, 인두, 니퍼, 멀티미터, 버니어 캘리퍼스입니다.</p>
 <p>코스는 흰 종이나 흰 하드보드에 폭 19mm의 검은 전기 절연 테이프를 붙여 만듭니다. 가장 급한 곡선의 반지름은 200mm 이상으로 합니다. 첫 화면의 코스는 직선 700mm, 반지름 250mm인 90° 원호 네 개, 100mm 직선 두 개, 반지름 200mm인 S자 구간으로 되어 있으며 한 바퀴가 3.3m입니다.</p></div></section>
+
+<section class="band" id="order"><div class="in"><h2>제작을 맡길 곳</h2>
+<p>장비가 없거나 직접 가공하기 어려운 부품은 업체에 맡길 수 있습니다. 부품마다 보낼 자료와 업체를 정리했습니다.</p>
+<div id="olist"></div></div></section>
 
 <section class="band panel" id="build"><div class="in"><h2>단계마다 확인하는 조립 순서</h2>
 <p>기계 부품을 먼저 고정하고 전지는 마지막에 넣습니다. 프로그램은 전지를 넣기 전에 USB로 업로드합니다.</p>
@@ -331,4 +335,4 @@ void loop() {
 <script src="../assets/vendor/three.min.js"></script><script src="../assets/vendor/OrbitControls.js"></script>
 <script src="../assets/diagram.js"></script><script src="../assets/viewer3d.js"></script><script src="../assets/mech3d.js"></script><script src="../assets/mechdraw.js"></script>
 <script src="data.js"></script><script src="sim.js"></script><script src="circuit.js"></script><script src="model.js"></script><script src="page.js"></script>
-<script src="../assets/blueprints.js"></script><script src="../assets/nav.js"></script></body></html>
+<script src="../assets/blueprints.js"></script><script src="../assets/order.js"></script><script src="../assets/nav.js"></script></body></html>

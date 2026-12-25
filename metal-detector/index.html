@@ -28,7 +28,7 @@
 <p id="say" class="note" style="color:inherit;margin-top:12px" aria-live="polite"></p></div>
 <svg viewBox="0 0 700 440" role="img" aria-label="코일과 금속, 발진 파형을 보여 주는 화면 그림"><path d="M60 330L250 60" stroke="#8a5a2b" stroke-width="24" stroke-linecap="round"/><g transform="rotate(35 214 110)"><rect x="166" y="40" width="96" height="150" rx="16" fill="#3f7d3a"/><rect x="178" y="52" width="72" height="50" rx="6" fill="#17160f"/><g id="lp"></g></g><g id="fl"></g><ellipse cx="78" cy="340" rx="72" ry="20" fill="#e9e2cf" stroke="#17160f" stroke-width="4"/><ellipse cx="78" cy="337" rx="56" ry="12" fill="none" stroke="#b8622b" stroke-width="7"/><path d="M0 412h700v28H0z" fill="#8a5a2b"/><g id="ob"></g><rect x="350" y="50" width="320" height="206" rx="14" fill="#17160f"/><g id="os"></g></svg></div>
 </div></div>
-<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#before">시작 전 확인</a><a href="#schematic">회로도</a><a href="#board">배선도</a><a href="#view">3D 모습</a><a href="#housing">하우징</a><a href="#parts">부품</a><a href="#code">프로그램</a><a href="#build">조립</a><a href="#fix">문제 해결</a><a href="#why">원리</a><a class="out" href="game.html">3D 조립 게임</a></div></nav>
+<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#before">시작 전 확인</a><a href="#schematic">회로도</a><a href="#board">배선도</a><a href="#view">3D 모습</a><a href="#housing">하우징</a><a href="#parts">부품</a><a href="#order">제작 의뢰</a><a href="#code">프로그램</a><a href="#build">조립</a><a href="#fix">문제 해결</a><a href="#why">원리</a><a class="out" href="game.html">3D 조립 게임</a></div></nav>
 <main id="main" tabindex="-1">
 <section class="band" id="before"><div class="in"><h2>손바닥만 한 거리에서 찾는 학습용 탐지기입니다</h2>
 <div class="two"><div><p>이 크기의 코일은 동전은 몇 cm, 냄비 뚜껑만 한 금속은 그보다 조금 더 먼 거리에서 반응하는 것이 보통입니다. 벽 속의 못이나 잃어버린 열쇠를 찾는 정도로 생각하세요. 땅속 깊은 곳을 찾는 시판 제품과는 방식이 다릅니다.</p>
@@ -72,6 +72,10 @@
 <p>장보기 목록으로 쓰세요. 산 부품에 표시하면 이 브라우저에 저장됩니다. 에나멜선은 전동기 수리점이나 온라인 부품점에서 무게나 길이 단위로 팝니다. BC547은 한 봉지 단위로 사면 저렴합니다.</p>
 <div class="ctl"><button id="copy">구매 목록 복사</button><span id="cnt"></span></div><div id="plist"></div>
 <h3 style="margin-top:32px">필요한 공구</h3><p>컴퓨터(프로그램 넣기용), 멀티미터, 니퍼, 에나멜 피복을 벗길 사포, 지름 10cm 정도의 통. 코일 끝에 점퍼선을 납땜하면 접촉이 확실합니다.</p></div></section>
+
+<section class="band" id="order"><div class="in"><h2>제작을 맡길 곳</h2>
+<p>장비가 없거나 직접 가공하기 어려운 부품은 업체에 맡길 수 있습니다. 부품마다 보낼 자료와 업체를 정리했습니다.</p>
+<div id="olist"></div></div></section>
 
 <section class="band panel" id="code"><div class="in"><h2>프로그램 넣기</h2>
 <div class="two"><div><h3>준비</h3><ol><li><a href="https://www.arduino.cc/en/software">Arduino IDE</a>를 설치합니다.</li><li>환경설정의 '추가 보드 관리자 URL'에 아래 주소를 넣습니다.<br><code>https://espressif.github.io/arduino-esp32/package_esp32_index.json</code></li><li>보드 관리자에서 esp32(Espressif Systems) 4.0.0을 설치합니다.</li></ol></div>
@@ -297,4 +301,4 @@ const show=()=>{const d=+$('dst').value,c=K[m][1]/(1+(d/5)**2)**3,hit=Math.abs(c
  if(gn){const k=Math.min(1,Math.log10(Math.max(1,Math.abs(c)/100))/2);os.frequency.value=c>0?700+1500*k:400-250*k;gn.gain.value=hit?.05:0}};
 $('mt').onclick=e=>{if(e.target.dataset.m){m=e.target.dataset.m;show()}};$('dst').oninput=show;show();
 $('snd').onclick=()=>{const on=!gn;try{if(on){ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume();os=ac.createOscillator();os.type='square';gn=ac.createGain();gn.gain.value=0;os.connect(gn).connect(ac.destination);os.start()}else{os.stop();gn=null}}catch{}$('snd').setAttribute('aria-pressed',on);$('snd').textContent=on?'소리 끄기':'소리 켜기';show()};
-}</script><script src="../assets/blueprints.js"></script><script src="../assets/nav.js"></script></body></html>
+}</script><script src="../assets/blueprints.js"></script><script src="../assets/order.js"></script><script src="../assets/nav.js"></script></body></html>

@@ -28,7 +28,7 @@
 <p id="say" class="note" style="color:inherit;margin-top:12px"></p></div>
 <svg id="hs" viewBox="0 -114 700 648" role="img" aria-label="위에서 본 펜 플로터와 그려지는 도형"></svg></div>
 </div></div>
-<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#before">시작 전 확인</a><a href="#drawing">부품 도면</a><a href="#assembly">조립도</a><a href="#view">3D 모습</a><a href="#parts">부품</a><a href="#build">조립</a><a href="#wiring">배선</a><a href="#code">프로그램</a><a href="#fix">문제 해결</a><a href="#why">원리</a><a class="out" href="game.html">3D 조립 게임</a></div></nav>
+<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#before">시작 전 확인</a><a href="#drawing">부품 도면</a><a href="#assembly">조립도</a><a href="#view">3D 모습</a><a href="#parts">부품</a><a href="#order">제작 의뢰</a><a href="#build">조립</a><a href="#wiring">배선</a><a href="#code">프로그램</a><a href="#fix">문제 해결</a><a href="#why">원리</a><a class="out" href="game.html">3D 조립 게임</a></div></nav>
 <main id="main" tabindex="-1">
 <section class="band" id="before"><div class="in"><h2>전원과 구동부의 안전 수칙</h2>
 <div class="two"><div><p>12V 전원은 KC 인증을 받은 완제품 어댑터를 씁니다. 220V 배선을 직접 다루지 않습니다. 12V는 감전 위험이 낮지만, 합선되면 전선이 뜨거워져 화재로 이어질 수 있습니다. 배선을 바꿀 때마다 어댑터를 콘센트에서 뽑고, 연결 전에 +와 − 사이가 합선되지 않았는지 멀티미터로 확인하세요.</p><p><strong>전원이 켜진 상태에서 모터의 코넥터나 드라이버를 분리하지 마세요.</strong> 코일에 흐르던 전류가 갑자기 끊기면 높은 전압이 생겨 드라이버가 파손됩니다.</p></div>
@@ -55,6 +55,10 @@
 <p>준비한 부품에 표시하면 이 브라우저에 저장됩니다. STL 단추가 있는 부품은 3D 프린터로 만듭니다. 적층 높이 0.2mm, 벽 4겹, 채움 40%를 기준으로 합니다. STL의 홈은 0.9mm 안팎의 계단으로 근사했으므로 출력한 뒤 베어링을 끼워 보고 줄로 다듬습니다.</p>
 <div class="ctl"><button id="copy">구매 목록 복사</button><span id="cnt"></span></div><div id="plist"></div>
 <h3 style="margin-top:32px">필요한 공구와 볼트</h3><p>육각 렌치 1.5~4mm, 드라이버, 세라믹 드라이버(전류 조절용), 멀티미터, 손저울(5kg용), 버니어 캘리퍼스, 직각자, 니퍼. 볼트는 M3×8 11개, M3×45 4개와 너트, M5×40 4개와 M5×35 1개와 너트, M4 목재용 나사 4개, M3×6 고정 나사 8개, M2×8 나사 2개를 준비합니다.</p></div></section>
+
+<section class="band" id="order"><div class="in"><h2>제작을 맡길 곳</h2>
+<p>장비가 없거나 직접 가공하기 어려운 부품은 업체에 맡길 수 있습니다. 부품마다 보낼 자료와 업체를 정리했습니다.</p>
+<div id="olist"></div></div></section>
 
 <section class="band panel" id="build"><div class="in"><h2>직각과 평행을 측정하며 조립합니다</h2>
 <p>봉의 평행과 직각은 그림의 정확도를 결정합니다. 단계마다 손으로 움직여 마찰이 고른지 확인합니다.</p>
@@ -251,4 +255,4 @@ const spm=()=>{const n=num('cN',1,1e4),m=+$('cM').value,t=num('cT',1,200),v=num(
  const T=12,mu=.0084,L=(D.m-D.idl)/1000;$('bF').textContent=`손저울이 없으면 진동수로 확인합니다. 캐리지를 가운데에 두었을 때 모터와 아이들러 사이의 벨트는 ${(L*1000).toFixed(0)}mm입니다. 1m당 질량을 8.4g으로 가정하면 진동수는 √(T ÷ 질량) ÷ (2L) = ${(Math.sqrt(T/mu)/(2*L)).toFixed(0)}Hz입니다. 벨트를 가볍게 튕기고 스마트폰의 튜너 앱으로 측정합니다. 가지고 있는 벨트 1m의 무게를 재면 더 정확합니다.`;
  const acc=.5,fx=D.mass.all*acc,fr=3,tq=(fx+fr)*D.r/Math.SQRT2;$('aF').textContent=`질량 ${D.mass.all.toFixed(2)}kg을 0.5m/s²로 가속하는 데 필요한 힘은 ${fx.toFixed(2)}N입니다. 선형 베어링과 아이들러의 마찰을 ${fr}N으로 가정하면 합은 ${(fx+fr).toFixed(1)}N입니다. 대각선으로 움직일 때는 모터 한 대가 모두 부담하며 토크는 ${(fx+fr).toFixed(1)} × ${D.r.toFixed(2)} ÷ √2 = ${tq.toFixed(0)}N·mm입니다. 정격 1.7A에서 400N·mm인 모터에 0.8A를 흘리면 유지 토크는 약 ${(400*.8/1.7).toFixed(0)}N·mm이므로 ${Math.floor(400*.8/1.7/tq)}배의 여유가 있습니다. 속도 100mm/s에 이르는 거리는 100² ÷ (2 × 500) = 10mm입니다.`;
  $('lF').textContent=`혼의 반지름은 14mm이고 S100에서 S20으로 바꾸면 펄스 폭이 ${pulse(100).toFixed(2)}ms에서 ${pulse(20).toFixed(2)}ms로 줄어 약 58도 회전합니다. 혼의 끝은 13.5mm 올라가고, 처음 3.5mm는 틈을 메우는 데 쓰여 펜은 ${penLift(1).toFixed(1)}mm 올라갑니다. 처짐의 차이 2.1mm를 빼도 종이와 7mm 이상 떨어집니다. 펄스의 단위가 0.064ms이므로 서보의 각도는 약 5.8도씩 바뀝니다.`}
-}</script><script src="../assets/blueprints.js"></script><script src="../assets/nav.js"></script></body></html>
+}</script><script src="../assets/blueprints.js"></script><script src="../assets/order.js"></script><script src="../assets/nav.js"></script></body></html>

@@ -29,7 +29,7 @@
 <p id="say" class="note" style="color:inherit;margin-top:12px" aria-live="polite"></p></div>
 <svg id="hs" viewBox="0 0 700 470" role="img" aria-label="스털링 엔진의 단면과 압력-부피 선도"></svg></div>
 </div></div>
-<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#before">시작 전 확인</a><a href="#drawing">부품 도면</a><a href="#assembly">조립도</a><a href="#view">3D 모습</a><a href="#parts">부품</a><a href="#build">조립</a><a href="#fix">문제 해결</a><a href="#why">원리</a><a class="out" href="game.html">3D 조립 게임</a></div></nav>
+<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#before">시작 전 확인</a><a href="#drawing">부품 도면</a><a href="#assembly">조립도</a><a href="#view">3D 모습</a><a href="#parts">부품</a><a href="#order">제작 의뢰</a><a href="#build">조립</a><a href="#fix">문제 해결</a><a href="#why">원리</a><a class="out" href="game.html">3D 조립 게임</a></div></nav>
 <main id="main" tabindex="-1">
 <section class="band" id="before"><div class="in"><h2>물의 온도와 화상 위험을 먼저 확인하세요</h2>
 <div class="two"><div><p><strong>70~80°C의 물</strong>을 씁니다. 디스플레이서의 스티로폼(XPS)은 75°C를 넘으면 물러지므로 끓는 물을 바로 붓지 않습니다. 전기 주전자의 물은 컵에 따르고 5분쯤 식힌 뒤 온도계로 확인합니다.</p><p>70°C의 물은 약 1초의 접촉으로도 깊은 화상을 입힐 수 있습니다. 컵은 넘어지지 않는 넓은 것을 쓰고, 물은 컵의 위쪽 끝에서 2cm 아래까지만 채웁니다. 어린이는 어른과 함께 실험하세요. 데었으면 바로 흐르는 찬물에 20분 이상 식힙니다.</p></div>
@@ -54,6 +54,10 @@
 <p>준비한 부품에 표시하면 이 브라우저에 저장됩니다. STL 단추가 있는 부품은 3D 프린터로 만듭니다. PLA, 적층 높이 0.15mm, 벽 3겹, 내부 채움 30%를 기준으로 합니다. 프린터가 없으면 스탠드는 5mm 합판을 겹쳐 만들고, 크랭크는 두꺼운 아크릴 판을 원형 톱으로 잘라 만듭니다.</p>
 <div class="ctl"><button id="copy">구매 목록 복사</button><span id="cnt"></span></div><div id="plist"></div>
 <h3 style="margin-top:32px">필요한 공구와 소모품</h3><p>쇠톱이나 금속용 실톱, 줄, 드릴과 2·3.2·4.3·10mm 날, 접시머리 카운터싱크, 열선 커터나 칼, 직각자, 버니어 캘리퍼스, 온도계. 중성 실리콘 실란트, 2액형 에폭시, M2×10 볼트 4개와 너트, M3×5 고정 나사 2개, 기계유를 준비합니다. 스티로폼은 순간접착제에 녹으므로 에폭시로 붙입니다.</p></div></section>
+
+<section class="band" id="order"><div class="in"><h2>제작을 맡길 곳</h2>
+<p>장비가 없거나 직접 가공하기 어려운 부품은 업체에 맡길 수 있습니다. 부품마다 보낼 자료와 업체를 정리했습니다.</p>
+<div id="olist"></div></div></section>
 
 <section class="band panel" id="build"><div class="in"><h2>기밀과 마찰을 단계마다 확인하며 조립합니다</h2>
 <p>한 바퀴에 얻는 일은 수 mJ입니다. 공기가 새거나 마찰이 조금만 커도 멈추므로 각 단계의 확인을 통과한 뒤에 다음으로 넘어가세요.</p>
@@ -162,4 +166,4 @@ const calc=()=>{const v=(i,a,b)=>Math.min(b,Math.max(a,+$(i).value||0)),h=v('cH'
  const f=seSpeed(h,c,wf,sp),W=seWork(h,c,f||.7,sp);$('cF').textContent=f?`약 ${(f*60).toFixed(0)}rpm, 지시 일률 ${(W*f).toFixed(1)}mW`:'마찰을 이기지 못해 정지합니다';
  $('cS').textContent=`카르노 효율은 ${((1-(c+T0)/(h+T0))*100).toFixed(1)}%입니다. 압축비는 ${cr.toFixed(3)}, 콜린 식의 상한은 ${lim.toFixed(3)}입니다. ${f?'':`42rpm에서 얻는 일은 ${W.toFixed(1)}mJ입니다. `}${cr>lim?'압축비가 상한을 넘습니다. 스트로크를 줄이세요. 이 모형은 누설과 열전달의 지연을 단순하게 다루므로 상한을 넘으면 실제 성능이 계산보다 낮습니다.':'압축비가 상한 안에 있습니다.'}`};
 ['cH','cC','cP','cW'].forEach(i=>$(i).oninput=calc);calc();
-}</script><script src="../assets/blueprints.js"></script><script src="../assets/nav.js"></script></body></html>
+}</script><script src="../assets/blueprints.js"></script><script src="../assets/order.js"></script><script src="../assets/nav.js"></script></body></html>

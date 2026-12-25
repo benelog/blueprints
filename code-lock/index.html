@@ -31,7 +31,7 @@
 <p id="say" class="note" style="color:inherit;margin-top:12px" aria-live="polite"></p></div>
 <div class="sim"><svg id="live" viewBox="0 0 670 380" role="group" aria-label="AND 게이트와 D 플립플롭 네 단의 논리 그림"></svg></div></div>
 </div></div>
-<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#before">시작 전 확인</a><a href="#schematic">회로도</a><a href="#board">배선도</a><a href="#view">3D 모습</a><a href="#parts">부품</a><a href="#build">조립</a><a href="#fix">문제 해결</a><a href="#why">원리</a><a class="out" href="game.html">3D 조립 게임</a></div></nav>
+<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#before">시작 전 확인</a><a href="#schematic">회로도</a><a href="#board">배선도</a><a href="#view">3D 모습</a><a href="#parts">부품</a><a href="#order">제작 의뢰</a><a href="#build">조립</a><a href="#fix">문제 해결</a><a href="#why">원리</a><a class="out" href="game.html">3D 조립 게임</a></div></nav>
 <main id="main" tabindex="-1">
 <section class="band" id="before"><div class="in"><h2>순서를 기억하는 회로</h2>
 <div class="two"><div><p>지금까지 누른 결과를 기억해야 순서를 판정할 수 있습니다. 출력이 현재 입력만으로 정해지는 회로를 조합 논리, 기억한 상태도 함께 쓰는 회로를 순차 논리라고 합니다. 이 자물쇠는 D 플립플롭 네 개에 진행 단계를 저장합니다.</p><p>비밀번호는 점퍼선 네 개의 위치로 정하므로 바꿀 수 있습니다.</p></div><div><p><strong>실제 보안용으로 쓰지 마세요.</strong> 뚜껑을 열면 배선으로 비밀번호를 알 수 있고, 비밀번호 버튼 네 개를 한꺼번에 네 번 누르면 순서를 몰라도 열립니다. 현관, 금고, 약품 보관함처럼 안전이나 재산이 걸린 곳에는 인증된 제품을 쓰세요.</p><p>출력은 LED와 구동 신호까지입니다. 신호를 받아 서보나 솔레노이드를 움직이는 회로에는 별도의 전원이 필요합니다.</p></div></div>
@@ -63,6 +63,10 @@
 <p>장보기 목록으로 쓰세요. 74HC14 대신 74HC04를 사지 않도록 주의하세요. 산 부품에 표시하면 이 브라우저에 저장됩니다.</p>
 <div class="ctl"><button id="copy">구매 목록 복사</button><span id="cnt"></span></div><div id="plist"></div>
 <h3 style="margin-top:32px">필요한 공구</h3><p>멀티미터, 니퍼, 와이어 스트리퍼, 핀셋. 상자의 창을 뚫으려면 드릴과 줄이 더 필요합니다.</p></div></section>
+
+<section class="band" id="order"><div class="in"><h2>제작을 맡길 곳</h2>
+<p>장비가 없거나 직접 가공하기 어려운 부품은 업체에 맡길 수 있습니다. 부품마다 보낼 자료와 업체를 정리했습니다.</p>
+<div id="olist"></div></div></section>
 
 <section class="band panel" id="build"><div class="in"><h2>버튼, 클록, 플립플롭 순서로 만듭니다</h2>
 <p>단계마다 전압을 측정하면 어디까지 정상인지 알 수 있습니다. 부품을 꽂을 때는 항상 USB 선을 뽑으세요.</p>
@@ -125,4 +129,4 @@ const chat=()=>{const R=Math.min(100,Math.max(1,+$('dR').value||10)),C=+$('dC').
   $('dt').textContent=`시정수 ${+(R*C).toPrecision(3)}ms, 클록 ${n}번`;$('dd').textContent=n===0?'지연이 너무 길어 0.05초 누르는 동안 클록이 나가지 않습니다.':n>1?'한 번 눌렀는데 여러 번 판정합니다. 시정수를 늘리세요.':first<B?`클록은 한 번이지만 ${first.toFixed(1)}ms에 나가 접점이 아직 튀고 있습니다. D가 안정되지 않을 수 있습니다.`:`누른 뒤 ${first.toFixed(1)}ms에 클록이 한 번 나갑니다. 접점은 이미 안정됐습니다.`};
 $('dR').oninput=$('dC').onchange=$('dB').oninput=chat;chat();
 logicPage({key:'code-lock-parts',extra:'"보안용 아님" 표시 스티커',first:'U2',build:lockBuild,view:lock3d});
-}</script><script src="../assets/blueprints.js"></script><script src="../assets/nav.js"></script></body></html>
+}</script><script src="../assets/blueprints.js"></script><script src="../assets/order.js"></script><script src="../assets/nav.js"></script></body></html>

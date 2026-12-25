@@ -31,7 +31,7 @@
 <p id="say" class="note" style="color:inherit;margin-top:12px" aria-live="polite"></p></div>
 <svg id="hs" viewBox="0 0 700 412" role="img" aria-label="하중을 받는 트러스 다리의 부재력"></svg></div>
 </div></div>
-<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#before">시작 전 확인</a><a href="#drawing">부품 도면</a><a href="#assembly">조립도</a><a href="#view">3D 모습</a><a href="#parts">부품</a><a href="#build">조립</a><a href="#test">하중 시험</a><a href="#fix">문제 해결</a><a href="#why">원리</a><a class="out" href="game.html">3D 조립 게임</a></div></nav>
+<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#before">시작 전 확인</a><a href="#drawing">부품 도면</a><a href="#assembly">조립도</a><a href="#view">3D 모습</a><a href="#parts">부품</a><a href="#order">제작 의뢰</a><a href="#build">조립</a><a href="#test">하중 시험</a><a href="#fix">문제 해결</a><a href="#why">원리</a><a class="out" href="game.html">3D 조립 게임</a></div></nav>
 <main id="main" tabindex="-1">
 <section class="band" id="before"><div class="in"><h2>파괴 시험의 위험과 대책을 먼저 확인하세요</h2>
 <div class="two"><div><p>이 다리는 <strong>부러질 때까지 하중을 늘려 계산과 비교하는</strong> 실험용입니다. 사람이나 동물이 올라가거나 물건을 받치는 용도로 쓰지 마세요.</p><p>파괴되는 순간 10kg이 넘는 양동이가 떨어지고 나무 조각이 튑니다. 보호 안경을 쓰고, 양동이는 바닥에서 50mm만 띄우고, 발과 손을 다리 아래에 넣지 않습니다. 어린이는 어른과 함께 시험합니다.</p></div>
@@ -64,6 +64,10 @@
 <tr><td>목공 풀 (PVA)</td><td>1통</td><td>접착면에 얇게 바르고 눌러 굳힙니다.</td></tr></tbody></table>
 <p class="note" style="margin-top:10px">1/8인치(3.2mm) 각재도 쓸 수 있습니다. 좌굴 하중은 두께의 네제곱에 비례하므로 3.2mm이면 약 1.29배가 됩니다. 버니어 캘리퍼스로 실제 두께를 측정해 계산기에 넣으세요.</p>
 <h3 style="margin-top:28px">필요한 공구와 보호구</h3><p>칼, 쇠자, 재단 매트, 버니어 캘리퍼스, 직각자, 집게, 누름용 책, 부엌 저울, 보호 안경, 장갑, 투명 비닐이나 촘촘한 그물, 긴 손잡이가 있는 모래 삽.</p></div></section>
+
+<section class="band" id="order"><div class="in"><h2>제작을 맡길 곳</h2>
+<p>장비가 없거나 직접 가공하기 어려운 부품은 업체에 맡길 수 있습니다. 부품마다 보낼 자료와 업체를 정리했습니다.</p>
+<div id="olist"></div></div></section>
 
 <section class="band panel" id="build"><div class="in"><h2>절점의 중심을 맞추며 조립합니다</h2>
 <p>부재의 중심선이 절점에서 만나는지 단계마다 확인합니다. 1mm만 어긋나도 부재에 굽힘이 생겨 파괴 하중이 줄어듭니다.</p>
@@ -131,4 +135,4 @@
 <script src="../assets/vendor/three.min.js"></script><script src="../assets/vendor/OrbitControls.js"></script>
 <script src="../assets/diagram.js"></script><script src="../assets/viewer3d.js"></script><script src="../assets/mech3d.js"></script><script src="../assets/mechdraw.js"></script>
 <script src="../structures/truss.js"></script><script src="data.js"></script><script src="model.js"></script><script src="page.js"></script>
-<script src="../assets/blueprints.js"></script><script src="../assets/nav.js"></script></body></html>
+<script src="../assets/blueprints.js"></script><script src="../assets/order.js"></script><script src="../assets/nav.js"></script></body></html>

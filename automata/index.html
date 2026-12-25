@@ -30,7 +30,7 @@
 <p id="say" class="note" style="color:inherit;margin-top:12px"></p></div>
 <svg id="hs" viewBox="0 0 700 520" role="img" aria-label="캠과 막대로 움직이는 새, 손잡이 각도에 따른 변위선도"></svg></div>
 </div></div>
-<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#before">시작 전 확인</a><a href="#drawing">부품 도면</a><a href="#assembly">조립도</a><a href="#view">3D 모습</a><a href="#parts">부품</a><a href="#build">조립</a><a href="#fix">문제 해결</a><a href="#why">원리</a><a class="out" href="game.html">3D 조립 게임</a></div></nav>
+<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#before">시작 전 확인</a><a href="#drawing">부품 도면</a><a href="#assembly">조립도</a><a href="#view">3D 모습</a><a href="#parts">부품</a><a href="#order">제작 의뢰</a><a href="#build">조립</a><a href="#fix">문제 해결</a><a href="#why">원리</a><a class="out" href="game.html">3D 조립 게임</a></div></nav>
 <main id="main" tabindex="-1">
 <section class="band" id="before"><div class="in"><h2>재료와 자르는 도구를 먼저 정하세요</h2>
 <div class="two"><div><p>모든 판은 <strong>두께 3mm</strong>로 설계했습니다. 3mm 합판은 실톱이나 레이저 커터로, 3mm 골판지(B골)는 칼로 자릅니다. 두께가 다르면 막대가 지나가는 홈의 폭 3.6mm를 재료의 두께보다 0.6mm 크게 바꾸세요.</p><p>골판지로 만들 때는 축 구멍 둘레와 캠의 옆면에 두꺼운 종이를 덧붙입니다. 골이 눌리면 캠의 반지름이 줄어 막대가 헐거워집니다.</p></div>
@@ -55,6 +55,10 @@
 <p>준비한 부품에 표시하면 이 브라우저에 저장됩니다. 판재는 A4 크기의 3mm 합판 다섯 장이면 여유가 있습니다.</p>
 <div class="ctl"><button id="copy">구매 목록 복사</button><span id="cnt"></span></div><div id="plist"></div>
 <h3 style="margin-top:32px">필요한 공구와 소모품</h3><p>실톱이나 칼, 드릴과 1.2mm·1.5mm·3.2mm·8mm·8.5mm 날, 납작 줄, 120번과 240번 사포, 직각자, 펜치, 드라이버, 목공 접착제, 양면테이프, 양초를 준비합니다. 축에 붙이는 캠과 크랭크의 구멍은 8mm, 축이 도는 판의 구멍은 8.5mm로 뚫습니다.</p></div></section>
+
+<section class="band" id="order"><div class="in"><h2>제작을 맡길 곳</h2>
+<p>장비가 없거나 직접 가공하기 어려운 부품은 업체에 맡길 수 있습니다. 부품마다 보낼 자료와 업체를 정리했습니다.</p>
+<div id="olist"></div></div></section>
 
 <section class="band panel" id="build"><div class="in"><h2>막대의 마찰을 확인하며 조립합니다</h2>
 <p>접착하기 전에 매번 부품을 끼워 움직여 봅니다. 접착제가 굳은 뒤에는 정렬을 바꿀 수 없습니다.</p>
@@ -171,4 +175,4 @@ const calc=()=>{const R=v('cR'),e=v('cE'),L=Math.max(1,v('cL')),m=v('cM'),bad=e+
 ['cR','cE','cL','cM'].forEach(i=>$(i).oninput=calc);calc();
 const wing=()=>{const d=v('wD'),r=Math.max(.1,v('wR')),T=v('wT'),u=d/2/r;$('wF').textContent=u>=1?'링크 구멍이 회전 중심에 너무 가깝습니다':`날개의 회전 범위 ${(2*Math.asin(u)*deg).toFixed(0)}°`;$('wS').textContent=u>=1?`구멍의 거리는 상대 변위의 절반인 ${d/2}mm보다 커야 합니다.`:`날개 끝은 막대의 ${(T/r).toFixed(1)}배인 ${(d*T/r).toFixed(0)}mm를 움직입니다. 대신 링크에 필요한 힘도 날개 끝에 걸리는 힘의 ${(T/r).toFixed(1)}배가 됩니다.`};
 ['wD','wR','wT'].forEach(i=>$(i).oninput=wing);wing();
-}</script><script src="../assets/blueprints.js"></script><script src="../assets/nav.js"></script></body></html>
+}</script><script src="../assets/blueprints.js"></script><script src="../assets/order.js"></script><script src="../assets/nav.js"></script></body></html>

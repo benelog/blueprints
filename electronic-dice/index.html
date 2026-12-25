@@ -31,7 +31,7 @@
 <p id="say" class="note" style="color:inherit;margin-top:12px" aria-live="polite"></p></div>
 <div class="sim"><svg id="live" viewBox="0 0 670 430" role="group" aria-label="카운터와 디코딩 게이트의 논리 그림"></svg></div></div>
 </div></div>
-<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#before">시작 전 확인</a><a href="#schematic">회로도</a><a href="#board">배선도</a><a href="#view">3D 모습</a><a href="#parts">부품</a><a href="#build">조립</a><a href="#fix">문제 해결</a><a href="#why">원리</a><a class="out" href="game.html">3D 조립 게임</a></div></nav>
+<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#before">시작 전 확인</a><a href="#schematic">회로도</a><a href="#board">배선도</a><a href="#view">3D 모습</a><a href="#parts">부품</a><a href="#order">제작 의뢰</a><a href="#build">조립</a><a href="#fix">문제 해결</a><a href="#why">원리</a><a class="out" href="game.html">3D 조립 게임</a></div></nav>
 <main id="main" tabindex="-1">
 <section class="band" id="before"><div class="in"><h2>클록, 카운터, 디코딩의 세 부분</h2>
 <div class="two"><div><p><strong>클록</strong>은 NE555가 만드는 반복 신호입니다. <strong>카운터</strong> CD4017은 클록이 한 번 들어올 때마다 HIGH인 출력을 다음 핀으로 옮깁니다. <strong>디코딩</strong>은 여섯 상태 가운데 지금 어느 것인지 읽어 켤 LED를 정하는 회로입니다.</p><p>세 부분을 차례로 만들며 하나씩 확인합니다.</p></div><div><p><strong>LED는 빨강을 쓰세요.</strong> 두 개를 직렬로 연결하므로 순방향 전압이 약 1.9V여야 5V에서 켜집니다. 파랑이나 흰색은 두 개의 합이 6V라 켜지지 않습니다.</p><p>부품 배치에 눈 9열, 카운터 8열, 트랜지스터 네 개와 다이오드가 필요해 30열에는 들어가지 않습니다. 63열인 830홀 브레드보드 한 장을 씁니다.</p></div></div>
@@ -63,6 +63,10 @@
 <p>장보기 목록으로 쓰세요. BC547B는 세 개, BC557B는 한 개입니다. 섞이지 않게 따로 담아 두세요. 산 부품에 표시하면 이 브라우저에 저장됩니다.</p>
 <div class="ctl"><button id="copy">구매 목록 복사</button><span id="cnt"></span></div><div id="plist"></div>
 <h3 style="margin-top:32px">필요한 공구</h3><p>멀티미터, 니퍼, 와이어 스트리퍼, 핀셋. 상자의 창을 뚫으려면 드릴과 줄이 더 필요합니다.</p></div></section>
+
+<section class="band" id="order"><div class="in"><h2>제작을 맡길 곳</h2>
+<p>장비가 없거나 직접 가공하기 어려운 부품은 업체에 맡길 수 있습니다. 부품마다 보낼 자료와 업체를 정리했습니다.</p>
+<div id="olist"></div></div></section>
 
 <section class="band panel" id="build"><div class="in"><h2>클록에서 눈까지 신호 순서대로 만듭니다</h2>
 <p>앞 단계의 출력을 확인한 뒤 다음 단계를 연결합니다. 부품을 꽂을 때는 항상 USB 선을 뽑으세요.</p>
@@ -133,4 +137,4 @@ const prob=()=>{const f=Math.max(1,+$('pf').value||1),s=Math.max(.1,+$('ps').val
   $('pt').textContent=`한 바퀴 ${(6/f*1e3).toPrecision(3)}ms, 가장 큰 치우침 ${w<.01?'0.01% 미만':w.toFixed(w<1?2:0)+'%'}`;$('pd').textContent=w<1?'눈마다의 확률이 사실상 같습니다.':w<10?'많이 굴려야 드러나는 작은 차이입니다.':'누르는 시간을 맞춰 원하는 눈을 낼 수 있을 만큼 치우칩니다.'};
 $('pf').oninput=$('ps').oninput=prob;prob();
 logicPage({key:'electronic-dice-parts',extra:'반투명 플라스틱 판',first:'U2',build:diceBuild,view:dice3d});
-}</script><script src="../assets/blueprints.js"></script><script src="../assets/nav.js"></script></body></html>
+}</script><script src="../assets/blueprints.js"></script><script src="../assets/order.js"></script><script src="../assets/nav.js"></script></body></html>

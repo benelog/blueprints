@@ -29,7 +29,7 @@
 <p class="big" id="res" style="margin:14px 0 4px"></p><p id="say" class="note" style="color:inherit"></p></div>
 <svg id="hs" viewBox="0 0 700 540" role="img" aria-label="진자와 함께 움직이는 탈진기, 시계 전체의 모습"></svg></div>
 </div></div>
-<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#before">시작 전 확인</a><a href="#drawing">부품 도면</a><a href="#assembly">조립도</a><a href="#view">3D 모습</a><a href="#parts">부품</a><a href="#build">조립</a><a href="#fix">문제 해결</a><a href="#why">원리</a><a class="out" href="game.html">3D 조립 게임</a></div></nav>
+<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#before">시작 전 확인</a><a href="#drawing">부품 도면</a><a href="#assembly">조립도</a><a href="#view">3D 모습</a><a href="#parts">부품</a><a href="#order">제작 의뢰</a><a href="#build">조립</a><a href="#fix">문제 해결</a><a href="#why">원리</a><a class="out" href="game.html">3D 조립 게임</a></div></nav>
 <main id="main" tabindex="-1">
 <section class="band" id="before"><div class="in"><h2>출력 크기와 거는 위치를 먼저 확인하세요</h2>
 <div class="two"><div><p>기어와 판은 3D 프린터로 만듭니다. 가장 큰 부품은 <strong>120×209mm</strong>인 앞판과 뒤판이므로 220×220mm 이상의 베드가 필요합니다. 휠은 지름이 121mm입니다. 노즐 0.4mm로 이스케이프 휠의 끝 0.8mm를 출력할 수 있습니다.</p><p>문자판의 중심을 바닥에서 1.6m 이상 높이에 겁니다. 추가 12시간 동안 1.24m를 내려오기 때문입니다. 벽은 흔들리지 않는 곳을 고르고, 나사는 샛기둥이나 콘크리트에 고정하세요. 석고보드에 걸 때는 하중 10kg 이상의 앵커를 씁니다.</p></div>
@@ -54,6 +54,10 @@
 <p>준비한 부품에 표시하면 이 브라우저에 저장됩니다. STL 단추가 있는 부품은 3D 프린터로 만듭니다. 판과 멈춤쇠는 PETG, 휠과 앵커는 PLA를 기준으로 하고 적층 높이 0.2mm, 벽 3겹, 내부 채움 25%로 출력합니다.</p>
 <div class="ctl"><button id="copy">구매 목록 복사</button><span id="cnt"></span></div><div id="plist"></div>
 <h3 style="margin-top:32px">필요한 공구와 소모품</h3><p>쇠톱, 줄, 1.5mm·2.5mm·3mm·3.2mm·4.5mm 드릴 날, 400번과 1000번 사포, 육각 렌치, 버니어 캘리퍼스, 저울, 수평계가 필요합니다. M3×5 고정 나사 3개, M2.5×6 나사 2개, 에폭시 접착제, 이소프로필 알코올, 건식 PTFE 윤활제도 준비합니다. 휠의 구멍은 3mm 날로 다듬어 축에 맞추고, 판의 A축과 E축 구멍은 3.2mm 날로 다듬습니다.</p></div></section>
+
+<section class="band" id="order"><div class="in"><h2>제작을 맡길 곳</h2>
+<p>장비가 없거나 직접 가공하기 어려운 부품은 업체에 맡길 수 있습니다. 부품마다 보낼 자료와 업체를 정리했습니다.</p>
+<div id="olist"></div></div></section>
 
 <section class="band panel" id="build"><div class="in"><h2>축마다 마찰을 확인하며 조립합니다</h2>
 <p>탈진기에 전달되는 토크는 1.4N·mm입니다. 작은 마찰도 시계를 멈추게 하므로, 단계마다 휠을 입으로 불어 돌아가는지 확인합니다.</p>
@@ -169,4 +173,4 @@ const v=(i,m=1e-6)=>Math.max(m,+$(i).value||0);
 const cal=()=>{const al=+$('cM').value*1e-6,dT=(+$('cT').value||0)-20,L0=v('cL'),L=L0*(1+al*dT),T=2*Math.PI*Math.sqrt(L/1000/D.g),e=86400*(v('cP')/T-1);$('cF').textContent=`주기 ${T.toFixed(4)}초`;$('cS').textContent=(Math.abs(e)<.05?'하루 오차는 0.1초보다 작습니다.':`하루에 ${fmt(e)} ${e>0?'빠릅니다':'늦습니다'}.`)+` 온도로 바뀐 길이는 ${((L-L0)*1000).toFixed(0)}μm입니다. 목표 주기에 필요한 길이는 ${(D.g*(v('cP')/2/Math.PI)**2*1000).toFixed(1)}mm입니다.`};['cL','cT','cM','cP'].forEach(i=>$(i).oninput=cal);cal();
 const gc=()=>{const a=v('gT')*v('gE'),b=a*v('gA')*v('gB'),x=b-3600;$('gF').textContent=`분침 한 바퀴 ${+b.toFixed(1)}초`;$('gS').textContent=`이스케이프 휠은 ${+a.toFixed(1)}초에 한 바퀴 돕니다. `+(Math.abs(x)<.05?'분침이 정확히 1시간에 한 바퀴 돕니다.':`1시간에 ${fmt(x)} ${x>0?'늦습니다':'빠릅니다'}.`)};['gT','gE','gA','gB'].forEach(i=>$(i).oninput=gc);gc();
 const wc=()=>{const m=v('wM'),r=v('wR'),h=v('wH'),n=v('wE')/100,M=m*D.g*r,E=M*n/100,hr=h*1000/(TAU*r);$('wF').textContent=`작동 시간 ${hr.toFixed(1)}시간`;$('wS').textContent=`분침 축의 토크는 ${M.toFixed(0)}N·mm, 이스케이프 휠의 토크는 ${E.toFixed(2)}N·mm입니다. 톱니 끝의 힘은 ${(E/40*1000).toFixed(0)}mN입니다. 추는 1시간에 ${(TAU*r).toFixed(0)}mm 내려오고 평균 ${(m*D.g*TAU*r/3600).toFixed(2)}mW를 공급합니다.`};['wM','wR','wH','wE'].forEach(i=>$(i).oninput=wc);wc();
-}</script><script src="../assets/blueprints.js"></script><script src="../assets/nav.js"></script></body></html>
+}</script><script src="../assets/blueprints.js"></script><script src="../assets/order.js"></script><script src="../assets/nav.js"></script></body></html>

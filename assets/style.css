@@ -116,8 +116,8 @@ nav.toc .more-l.more-r{mask-image:linear-gradient(90deg,#0000,#000 44px,#000 cal
 .menupanel li a:hover{background:var(--panel);text-decoration:none!important}.menupanel :focus-visible{outline-color:var(--red)!important;outline-offset:-3px!important}
 .menupanel small{display:block;color:var(--soft);font-size:13.5px;line-height:1.4;font-weight:400}.menupanel b{line-height:1.4}
 .bpmenu{right:max(5vw - 12px,8px,(100vw - 1264px)/2);width:min(1080px,100vw - 16px)}.basmenu{right:max(5vw - 12px,8px,(100vw - 1264px)/2);width:min(320px,100vw - 16px)}.basmenu a{display:block;padding:10px 12px}.basmenu [aria-current]{background:var(--panel);box-shadow:inset 4px 0 var(--red)}
-.cols3{columns:3;column-gap:16px}.cols3 li{break-inside:avoid}.cols3 h2{break-after:avoid}.cols3 section{padding-bottom:8px}.bpmenu h2{font:700 15px/1.4 "IBM Plex Sans KR","Noto Sans KR","Noto Sans CJK KR",sans-serif;margin:6px 10px 4px;color:var(--soft)}@media(max-width:900px){.cols3{columns:1}}.gh0 .bpmenu{left:8px;right:auto}
-.bpmenu li{display:flex;gap:4px;border-radius:6px}.bpmenu li.cur{background:var(--panel);box-shadow:inset 4px 0 var(--red)}
+.cols3{columns:3;column-gap:16px}.cols3 li{break-inside:avoid}.menutags{display:flex;flex-wrap:wrap;gap:6px;padding:4px 4px 10px}.menutags button{border-width:1px;font-size:14.5px;padding:3px 11px;min-height:36px}@media(max-width:900px){.cols3{columns:1}}.gh0 .bpmenu{left:8px;right:auto}
+.bpmenu li:not([hidden]){display:flex;gap:4px;border-radius:6px}.bpmenu li.cur{background:var(--panel);box-shadow:inset 4px 0 var(--red)}
 .bpmenu .go1{flex:1;display:flex;gap:12px;align-items:center;padding:7px 10px}.bpmenu img{border-radius:4px;flex:none}
 .bpmenu .go2{display:flex;align-items:center;padding:0 14px;color:var(--blue);text-decoration:underline}
 .bpmenu [aria-current]{font-weight:700}.bpmenu .go2[aria-current]{color:inherit;text-decoration:none}
@@ -149,3 +149,4 @@ details{border-top:1px solid var(--line);padding:12px 0;max-width:68ch}summary{c
 canvas.shot{width:100%;height:auto;display:block;background:linear-gradient(#e9eef5,#c3cddb);background:linear-gradient(light-dark(#e9eef5,#23262b),light-dark(#c3cddb,#101215));border-radius:8px}
 .stl{margin-top:4px}
 .v3bar output{min-width:9.5em;overflow:hidden;text-overflow:ellipsis}
+#olist ul{list-style:none;margin:0;padding:0}#olist li+li{margin-top:10px}#olist small{display:block;color:var(--soft);font-size:14px;line-height:1.5}#olist td p{margin:8px 0 0}#olist .note{margin-top:14px}@media(min-width:641px){#olist td{width:42%}#olist td:first-child{width:22%}#olist td:nth-child(2){width:36%}}

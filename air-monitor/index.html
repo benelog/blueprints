@@ -30,7 +30,7 @@
 <rect x="76" y="86" width="420" height="230" rx="16" fill="#0a0f14"/><g id="scr"></g><g fill="#0d4433"><circle cx="548" cy="110" r="8"/><circle cx="548" cy="136" r="8"/><circle cx="548" cy="162" r="8"/><circle cx="548" cy="188" r="8"/><circle cx="574" cy="110" r="8"/><circle cx="574" cy="136" r="8"/><circle cx="574" cy="162" r="8"/><circle cx="574" cy="188" r="8"/><circle cx="600" cy="110" r="8"/><circle cx="600" cy="136" r="8"/><circle cx="600" cy="162" r="8"/><circle cx="600" cy="188" r="8"/><circle cx="626" cy="110" r="8"/><circle cx="626" cy="136" r="8"/><circle cx="626" cy="162" r="8"/><circle cx="626" cy="188" r="8"/></g>
 <g id="lamps"></g><circle cx="586" cy="286" r="24" fill="#0d4433"/><circle cx="586" cy="286" r="16" fill="#ffd21f"/></svg></div>
 </div></div>
-<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#before">시작 전 확인</a><a href="#schematic">회로도</a><a href="#board">배선도</a><a href="#view">3D 모습</a><a href="#housing">하우징</a><a href="#parts">부품</a><a href="#code">프로그램</a><a href="#build">조립</a><a href="#fix">문제 해결</a><a href="#why">원리</a><a class="out" href="game.html">3D 조립 게임</a></div></nav>
+<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#before">시작 전 확인</a><a href="#schematic">회로도</a><a href="#board">배선도</a><a href="#view">3D 모습</a><a href="#housing">하우징</a><a href="#parts">부품</a><a href="#order">제작 의뢰</a><a href="#code">프로그램</a><a href="#build">조립</a><a href="#fix">문제 해결</a><a href="#why">원리</a><a class="out" href="game.html">3D 조립 게임</a></div></nav>
 <main id="main" tabindex="-1">
 <section class="band" id="before"><div class="in"><h2>CO₂를 직접 측정하는 센서인지 먼저 확인하세요</h2>
 <div class="two"><div><p>싼 공기질 센서 중에는 CO₂를 측정하지 않으면서 'eCO₂'라는 숫자를 내는 것이 많습니다. CCS811이나 SGP30은 알코올이나 화장품에도 반응하는 센서로, CO₂는 추정값일 뿐입니다. 이 설계는 CO₂가 흡수하는 빛을 이용해 직접 측정하는 SCD41을 씁니다.</p>
@@ -74,6 +74,10 @@
 <p>장보기 목록으로 쓰세요. 산 부품에 표시하면 이 브라우저에 저장됩니다. ESP32, SCD41, OLED 모듈은 아두이노 부품을 파는 매장이나 온라인 부품점에서 찾으면 됩니다.</p>
 <div class="ctl"><button id="copy">구매 목록 복사</button><span id="cnt"></span></div><div id="plist"></div>
 <h3 style="margin-top:32px">필요한 공구</h3><p>컴퓨터(프로그램 넣기용), 멀티미터, 니퍼, 상자에 구멍을 뚫을 드릴. 핀이 따로 든 모듈을 샀거나 만능기판에 옮길 때는 인두와 실납이 필요합니다.</p></div></section>
+
+<section class="band" id="order"><div class="in"><h2>제작을 맡길 곳</h2>
+<p>장비가 없거나 직접 가공하기 어려운 부품은 업체에 맡길 수 있습니다. 부품마다 보낼 자료와 업체를 정리했습니다.</p>
+<div id="olist"></div></div></section>
 
 <section class="band panel" id="code"><div class="in"><h2>프로그램 넣기</h2>
 <div class="two"><div><h3>준비</h3><ol><li><a href="https://www.arduino.cc/en/software">Arduino IDE</a>를 설치합니다.</li><li>환경설정의 '추가 보드 관리자 URL'에 아래 주소를 넣습니다.<br><code>https://espressif.github.io/arduino-esp32/package_esp32_index.json</code></li><li>보드 관리자에서 esp32(Espressif Systems) 4.0.0을 설치합니다.</li><li>라이브러리 매니저에서 <strong>U8g2</strong>(oliver)를 설치합니다.</li></ol></div>
@@ -352,4 +356,4 @@ let air=.3;const calc=()=>{const n=+$('ppl').value,eq=430+n*600/air,f=h=>eq+(600
  $('lamps').innerHTML=['#2fae4e','#ffd21f','#ff4a3a'].map((c,i)=>(i===k?`<circle cx="${130+i*80}" cy="352" r="26" fill="${c}" opacity=".35"/>`:'')+`<circle cx="${130+i*80}" cy="352" r="15" fill="${c}" opacity="${i===k?1:.35}"/>`).join('');
  const hit=eq>1000?Math.log((eq-600)/(eq-1000))/air*60:Infinity;$('say').textContent=hit<=120?`600ppm에서 시작하면 약 ${Math.round(hit)}분 뒤 1,000ppm을 넘습니다.`:'두 시간 동안 1,000ppm을 넘지 않습니다.'};
 $('ppl').oninput=calc;$('win').onclick=e=>{if(e.target.dataset.a){air=+e.target.dataset.a;calc()}};calc();
-}</script><script src="../assets/blueprints.js"></script><script src="../assets/nav.js"></script></body></html>
+}</script><script src="../assets/blueprints.js"></script><script src="../assets/order.js"></script><script src="../assets/nav.js"></script></body></html>

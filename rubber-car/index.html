@@ -29,7 +29,7 @@
 <p id="say" class="note" style="color:inherit;margin-top:12px" aria-live="polite"></p></div>
 <svg id="hs" viewBox="0 0 700 460" role="img" aria-label="고무줄 자동차의 옆모습과 달린 거리에 따른 속도 그래프"></svg></div>
 </div></div>
-<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#before">시작 전 확인</a><a href="#drawing">부품 도면</a><a href="#assembly">조립도</a><a href="#view">3D 모습</a><a href="#parts">부품</a><a href="#build">조립</a><a href="#fix">문제 해결</a><a href="#why">원리</a><a class="out" href="game.html">3D 조립 게임</a></div></nav>
+<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#before">시작 전 확인</a><a href="#drawing">부품 도면</a><a href="#assembly">조립도</a><a href="#view">3D 모습</a><a href="#parts">부품</a><a href="#order">제작 의뢰</a><a href="#build">조립</a><a href="#fix">문제 해결</a><a href="#why">원리</a><a class="out" href="game.html">3D 조립 게임</a></div></nav>
 <main id="main" tabindex="-1">
 <section class="band" id="before"><div class="in"><h2>감는 횟수의 한계와 재료를 먼저 확인하세요</h2>
 <div class="two"><div><p>고무줄은 <strong>여섯 바퀴까지만</strong> 감습니다. 여섯 바퀴를 감으면 축과 걸이 봉 사이의 고무줄이 처음 길이의 약 3.4배로 늘어납니다. 더 감으면 고무줄이 끊어져 눈으로 튈 수 있습니다.</p><p>감을 때는 보안경을 쓰고 얼굴을 차 위에 가까이 대지 마세요. 감은 채로 보관하지 않습니다.</p></div>
@@ -54,6 +54,10 @@
 <p>준비한 부품에 표시하면 이 브라우저에 저장됩니다. 골판지는 A3 크기 한 장 반이면 충분합니다.</p>
 <div class="ctl"><button id="copy">구매 목록 복사</button><span id="cnt"></span></div><div id="plist"></div>
 <h3 style="margin-top:32px">필요한 공구</h3><p>커터칼, 쇠자, 원형 커터나 컴퍼스, 재단 매트, 작은 톱, 송곳, 1.2mm 드릴 날과 핀바이스(손으로 돌리는 작은 드릴), 니퍼, 줄, 목공풀, 글루건, 순간접착제, 양초, 보안경.</p></div></section>
+
+<section class="band" id="order"><div class="in"><h2>제작을 맡길 곳</h2>
+<p>장비가 없거나 직접 가공하기 어려운 부품은 업체에 맡길 수 있습니다. 부품마다 보낼 자료와 업체를 정리했습니다.</p>
+<div id="olist"></div></div></section>
 
 <section class="band panel" id="build"><div class="in"><h2>두 축을 평행하게 맞추며 조립합니다</h2>
 <p>주행 거리의 차이는 대부분 축의 마찰과 정렬에서 생깁니다. 단계마다 축을 손가락으로 튕겨 잘 도는지 확인하세요.</p>
@@ -149,4 +153,4 @@ const calc=()=>{const v=(i,a,b)=>Math.min(b,Math.max(a,+$(i).value||0)),q=runCar
  const L=[['축의 마찰',q.use.bear,'#c8201c'],['구름 저항',q.use.roll,'#1f7a86'],['공기 저항',q.use.air,'#8db8ff'],['고무의 열',q.heat,'#e9a21b'],['미끄러짐',q.use.slip,'#7a5cc0']],s=L.reduce((a,b)=>a+b[1],0)||1;let x=10;
  $('oE').innerHTML=L.map(([n,e,c])=>{const w=e/s*500,o=`<rect x="${x}" y="12" width="${w}" height="38" fill="${c}"/>`;x+=w;return o}).join('')+L.map(([n,e,c],i)=>`<rect x="${10+i%3*170}" y="${72+(i/3|0)*36}" width="16" height="16" fill="${c}"/><text x="${32+i%3*170}" y="${86+(i/3|0)*36}" font-size="17" fill="var(--ink)">${n} ${Math.round(e/s*100)}%</text>`).join('')};
 ['cN','cD','cF','cM','cB','cT'].forEach(i=>$(i).oninput=calc);calc();
-}</script><script src="../assets/blueprints.js"></script><script src="../assets/nav.js"></script></body></html>
+}</script><script src="../assets/blueprints.js"></script><script src="../assets/order.js"></script><script src="../assets/nav.js"></script></body></html>

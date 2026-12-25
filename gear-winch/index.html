@@ -28,7 +28,7 @@
 <p id="say" class="note" style="color:inherit;margin-top:12px" aria-live="polite"></p></div>
 <svg id="hs" viewBox="0 0 700 440" role="img" aria-label="맞물린 기어 세 축과 줄에 매달린 짐"></svg></div>
 </div></div>
-<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#before">시작 전 확인</a><a href="#drawing">부품 도면</a><a href="#assembly">조립도</a><a href="#view">3D 모습</a><a href="#parts">부품</a><a href="#build">조립</a><a href="#fix">문제 해결</a><a href="#why">원리</a><a class="out" href="game.html">3D 조립 게임</a></div></nav>
+<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#before">시작 전 확인</a><a href="#drawing">부품 도면</a><a href="#assembly">조립도</a><a href="#view">3D 모습</a><a href="#parts">부품</a><a href="#order">제작 의뢰</a><a href="#build">조립</a><a href="#fix">문제 해결</a><a href="#why">원리</a><a class="out" href="game.html">3D 조립 게임</a></div></nav>
 <main id="main" tabindex="-1">
 <section class="band" id="before"><div class="in"><h2>사용 하중과 고정 방법을 먼저 확인하세요</h2>
 <div class="two"><div><p>이 윈치는 <strong>5kg 이하의 물건을 책상 높이까지</strong> 올리는 학습용입니다. 사람이나 동물을 들어 올리거나, 사람의 머리 위로 물건을 옮기는 데 쓰지 마세요.</p><p>짐을 들면 윈치 전체가 책상 바깥으로 기웁니다. 받침목의 왼쪽을 C형 클램프로 책상에 고정한 뒤 사용하세요.</p></div>
@@ -53,6 +53,10 @@
 <p>준비한 부품에 표시하면 이 브라우저에 저장됩니다. STL 단추가 있는 부품은 3D 프린터로 만듭니다. PLA, 적층 높이 0.2mm, 벽 4겹, 내부 채움 40%를 기준으로 합니다.</p>
 <div class="ctl"><button id="copy">구매 목록 복사</button><span id="cnt"></span></div><div id="plist"></div>
 <h3 style="margin-top:32px">필요한 공구</h3><p>톱, 드릴과 4.5mm·6.3mm 날, 줄, 육각 렌치, 드라이버, C형 클램프, 버니어 캘리퍼스. 허브와 고정 링에 쓸 M3×6 고정 나사 8개도 준비합니다. 구멍을 뚫을 때는 보안경을 쓰고 판을 클램프로 고정하세요.</p></div></section>
+
+<section class="band" id="order"><div class="in"><h2>제작을 맡길 곳</h2>
+<p>장비가 없거나 직접 가공하기 어려운 부품은 업체에 맡길 수 있습니다. 부품마다 보낼 자료와 업체를 정리했습니다.</p>
+<div id="olist"></div></div></section>
 
 <section class="band panel" id="build"><div class="in"><h2>축의 정렬을 확인하며 조립합니다</h2>
 <p>단계마다 축을 손으로 돌려 마찰이 늘었는지 확인합니다. 마찰은 뒤로 갈수록 원인을 찾기 어렵습니다.</p>
@@ -133,4 +137,4 @@ const hero=()=>{const t=+$('turn').value,kg=+$('kg').value,a=t*TAU,b=meshAngle(1
 $('turn').oninput=$('kg').oninput=hero;hero();
 const calc=()=>{const v=i=>Math.max(1e-6,+$(i).value||0),F=v('cL')*g9*D.re/(v('cR')*v('cI')*v('cE')/100),h=TAU*D.re/v('cI');$('cF').textContent=`손의 힘 ${F.toFixed(2)}N`;$('cS').textContent=`크랭크 한 바퀴에 ${h.toFixed(1)}mm 올라가고, 1m를 올리려면 ${Math.ceil(1000/h)}바퀴를 돌려야 합니다. 힘이 줄어든 만큼 손이 움직이는 거리가 늘어납니다.`};
 ['cL','cR','cI','cE'].forEach(i=>$(i).oninput=calc);calc();
-}</script><script src="../assets/blueprints.js"></script><script src="../assets/nav.js"></script></body></html>
+}</script><script src="../assets/blueprints.js"></script><script src="../assets/order.js"></script><script src="../assets/nav.js"></script></body></html>

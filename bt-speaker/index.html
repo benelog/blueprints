@@ -28,7 +28,7 @@
 <svg viewBox="0 0 700 440" role="img" aria-label="휴대전화와 스테레오 스피커 그림"><path d="M20 396h660l16 22H4z" fill="#00000030"/><rect x="20" y="150" width="660" height="246" rx="30" fill="#8a5a2b"/><rect x="36" y="166" width="628" height="214" rx="18" fill="#2b2a26"/><g id="sp"></g><circle cx="350" cy="304" r="34" fill="#17160f" stroke="#57543f" stroke-width="4"/><path d="M350 304l-14-20" stroke="#fff6d6" stroke-width="6" stroke-linecap="round"/><circle cx="350" cy="206" r="8" fill="#5aa2ff"/>
 <rect x="306" y="14" width="88" height="112" rx="12" fill="#17160f"/><rect x="313" y="24" width="74" height="92" rx="4" fill="#5aa2ff"/><path d="M340 90V52l26-7v38" stroke="#17160f" stroke-width="6" fill="none"/><circle cx="333" cy="91" r="8" fill="#17160f"/><circle cx="359" cy="84" r="8" fill="#17160f"/><path d="M296 56q-16 14 0 28M280 44q-30 26 0 52M404 56q16 14 0 28M420 44q30 26 0 52" stroke="#17160f" stroke-width="5" fill="none" stroke-linecap="round"/></svg></div>
 </div></div>
-<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#before">시작 전 확인</a><a href="#schematic">회로도</a><a href="#board">배선도</a><a href="#view">3D 모습</a><a href="#housing">하우징</a><a href="#parts">부품</a><a href="#code">프로그램</a><a href="#build">조립</a><a href="#fix">문제 해결</a><a href="#why">원리</a><a class="out" href="game.html">3D 조립 게임</a></div></nav>
+<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#before">시작 전 확인</a><a href="#schematic">회로도</a><a href="#board">배선도</a><a href="#view">3D 모습</a><a href="#housing">하우징</a><a href="#parts">부품</a><a href="#order">제작 의뢰</a><a href="#code">프로그램</a><a href="#build">조립</a><a href="#fix">문제 해결</a><a href="#why">원리</a><a class="out" href="game.html">3D 조립 게임</a></div></nav>
 <main id="main" tabindex="-1">
 <section class="band" id="before"><div class="in"><h2>ESP32 모듈의 종류를 꼭 확인하세요</h2>
 <div class="two"><div><p>휴대전화가 음악을 보낼 때는 '블루투스 클래식'을 씁니다. ESP32 가운데 <strong>ESP32-WROOM-32E처럼 이름에 S3, C3 등이 붙지 않은 처음 종류에만</strong> 이 기능이 있습니다. 나중에 나온 모델에는 없는 기능이니 이름을 꼭 확인하세요.</p>
@@ -72,6 +72,10 @@
 <p>장보기 목록으로 쓰세요. 산 부품에 표시하면 이 브라우저에 저장됩니다. 스피커와 앰프 모듈은 두 개씩 필요합니다. 좌우 소리가 같으려면 스피커는 같은 제품으로 사세요.</p>
 <div class="ctl"><button id="copy">구매 목록 복사</button><span id="cnt"></span></div><div id="plist"></div>
 <h3 style="margin-top:32px">필요한 공구</h3><p>컴퓨터(프로그램 넣기용), 멀티미터, 니퍼, 드라이버, 상자에 구멍을 뚫을 드릴과 원형 톱. 핀이 따로 든 모듈을 샀거나 만능기판에 옮길 때는 인두와 실납이 필요합니다.</p></div></section>
+
+<section class="band" id="order"><div class="in"><h2>제작을 맡길 곳</h2>
+<p>장비가 없거나 직접 가공하기 어려운 부품은 업체에 맡길 수 있습니다. 부품마다 보낼 자료와 업체를 정리했습니다.</p>
+<div id="olist"></div></div></section>
 
 <section class="band panel" id="code"><div class="in"><h2>프로그램 넣기</h2>
 <div class="two"><div><h3>준비</h3><ol><li><a href="https://www.arduino.cc/en/software">Arduino IDE</a>를 설치합니다.</li><li>환경설정의 '추가 보드 관리자 URL'에 아래 주소를 넣습니다.<br><code>https://espressif.github.io/arduino-esp32/package_esp32_index.json</code></li><li>보드 관리자에서 esp32(Espressif Systems) 4.0.0을 설치합니다.</li><li><a href="https://github.com/pschatzmann/ESP32-A2DP">ESP32-A2DP</a> 페이지에서 Code, Download ZIP을 눌러 받고, Arduino IDE의 스케치 &gt; 라이브러리 포함하기 &gt; .ZIP 라이브러리 추가로 설치합니다.</li></ol></div>
@@ -219,4 +223,4 @@ let ac,pn,tm;const show=()=>{const p=+$('pan').value/100,L=Math.cos((p+1)*Math.P
 $('pan').oninput=show;show();
 const N=[523,659,784,1047,784,659],bar=()=>N.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.2;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.15,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+.35);o.connect(g).connect(pn);o.start(t);o.stop(t+.4)});
 $('ply').onclick=()=>{if(tm){clearInterval(tm);tm=0}else{try{ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume();if(!pn){pn=ac.createStereoPanner();pn.connect(ac.destination)}show();bar();tm=setInterval(bar,1200)}catch{}}$('ply').setAttribute('aria-pressed',!!tm);$('ply').textContent=tm?'소리 끄기':'소리 켜기'};
-}</script><script src="../assets/blueprints.js"></script><script src="../assets/nav.js"></script></body></html>
+}</script><script src="../assets/blueprints.js"></script><script src="../assets/order.js"></script><script src="../assets/nav.js"></script></body></html>
