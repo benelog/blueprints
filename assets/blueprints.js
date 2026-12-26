@@ -295,6 +295,23 @@ const BLUEPRINTS = [
       { k: "pcb", what: "회로 기판 (선택)", send: "sch", note: "한 대만 만들면 만능기판이 저렴합니다." },
     ],
   },
+  {
+    path: "digit-reader/index.html",
+    practice: "digit-reader/practice.html",
+    cover: "digit-reader/cover.svg",
+    title: "손글씨 숫자 인식기",
+    fields: ["컴퓨터", "전자"],
+    category: "신경망",
+    summary: "터치 화면에 쓴 숫자를 ESP32 안의 작은 신경망으로 판정하는 장치. 층마다 바뀌는 값과 틀리는 이유를 직접 써 보며 확인합니다.",
+    level: "중급. 프로그램 업로드 필요, 핀 달린 모듈이면 납땜 없이 시작",
+    power: "USB (5V)",
+    chips: "ESP32-WROOM-32E, ILI9341, XPT2046",
+    make: [
+      { k: "print", what: "하우징 몸체와 화면 고정틀", send: "hstl" },
+      { k: "laser", what: "앞판, 아크릴이나 합판 3mm", send: "dxf", note: "창의 크기가 화면 모듈에 맞는지 먼저 확인합니다. 하우징 절의 표에 가진 모듈의 치수를 입력하면 파일이 함께 바뀝니다." },
+      { k: "pcb", what: "회로 기판 (선택)", send: "sch", note: "한 대만 만들면 만능기판이 저렴합니다." },
+    ],
+  },
   // ── 기계 ──
   {
     path: "rubber-car/index.html",

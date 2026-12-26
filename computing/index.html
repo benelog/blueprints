@@ -251,7 +251,8 @@ input[type=text]{font:inherit;font-size:16px;min-height:44px;width:100%;border:2
 <div class="lab"><div class="calc" style="grid-template-columns:repeat(3,minmax(0,1fr))"><label for="lA">입력<input type="number" id="lA" min="1" max="100000" value="784"></label><label for="lB">은닉층<input type="number" id="lB" min="1" max="100000" value="128"></label><label for="lC">출력<input type="number" id="lC" min="1" max="100000" value="10"></label></div><div><p class="big" id="lt" aria-live="polite"></p><p id="ld"></p></div></div>
 <p>784-128-10은 28×28 화소의 손글씨 숫자를 0~9로 구분하는 신경망의 예입니다. 마이크로컨트롤러에서는 가중치를 8비트 정수로 바꿔 메모리를 4분의 1로 줄입니다. 이것을 양자화라고 하며, 원리는 <a href="#info">고정소수점</a>과 같습니다. 값마다 반올림 오차가 생기므로 바꾸기 전후의 정확도를 시험 자료로 비교합니다.</p>
 <details><summary>입력 2개, 은닉 뉴런 4개, 출력 1개인 신경망의 가중치와 편향은 모두 몇 개일까?</summary><p>4 × (2 + 1) + 1 × (4 + 1) = 17개입니다. 위의 실험에서 은닉 뉴런이 4개일 때의 수와 같습니다.</p></details>
-<p class="used">함께 볼 곳: <a href="#memory">메모리의 종류와 용량</a>, <a href="../control/index.html#tuning">제어 기초의 이득 조정</a>, <a href="../basics/index.html#logic">전자 기초의 XOR 게이트</a></p>
+<p>이 계산으로 숫자를 읽는 장치는 <a href="../digit-reader/index.html">손글씨 숫자 인식기</a>에 있습니다. 은닉층을 64개로 줄인 784-64-10 신경망을 직접 쓴 글씨로 시험하고, 8비트로 바꾸기 전후의 정확도를 비교합니다.</p>
+<p class="used">쓰인 곳: <a href="../digit-reader/index.html#why">손글씨 숫자 인식기의 가중합과 양자화</a>, <a href="../digit-reader/index.html#miss">틀리는 경우</a>. 함께 볼 곳: <a href="#memory">메모리의 종류와 용량</a>, <a href="../control/index.html#tuning">제어 기초의 이득 조정</a>, <a href="../basics/index.html#logic">전자 기초의 XOR 게이트</a></p>
 <h3 style="margin-top:36px">참고 자료</h3><ul>
 <li><a href="https://diveintosystems.org/book/">Dive into Systems</a>: 자료의 표현, CPU의 구조, 메모리 계층과 캐시(공개된 책)</li>
 <li><a href="https://www.rfc-editor.org/rfc/rfc3629">RFC 3629</a>: UTF-8의 비트 배치</li>

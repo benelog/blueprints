@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>손글씨 숫자 인식기 만들기</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="터치 화면에 쓴 숫자를 ESP32 안의 작은 신경망으로 판정하는 장치. 층마다 바뀌는 값과 틀리는 이유를 직접 써 보며 확인합니다.">
+<link rel="canonical" href="https://blueprints.benelog.net/digit-reader/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="공작 설계도">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="손글씨 숫자 인식기 만들기">
+<meta property="og:description" content="터치 화면에 쓴 숫자를 ESP32 안의 작은 신경망으로 판정하는 장치. 층마다 바뀌는 값과 틀리는 이유를 직접 써 보며 확인합니다.">
+<meta property="og:url" content="https://blueprints.benelog.net/digit-reader/">
+<meta property="og:image" content="https://blueprints.benelog.net/digit-reader/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="손글씨 숫자 인식기 그림">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+h3.sub{font-size:24px;margin-top:48px}.lab label b{float:right}.lab .calc{margin-bottom:10px}
+.draw2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px;align-items:start}
+.draw2 svg{border-radius:8px}#pad{background:#fff;border:3px solid var(--onsign);touch-action:none;cursor:crosshair}
+.nums10{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:6px 0 14px;max-width:340px}
+.minis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin:26px 0}.minis svg{width:100%;height:auto;background:var(--board);border:1px solid var(--line);border-radius:8px;display:block}.minis figure{margin:0}.minis figcaption{font-size:15.5px;margin-top:8px}
+.chk{display:flex!important;gap:10px;align-items:center}.nums{width:auto}.nums td,.nums th{padding:8px 18px 8px 0}
+@media(max-width:560px){.draw2,.minis{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="sitebar"><a class="home" href="../index.html">공작<span> 설계도</span></a><nav aria-label="사이트"><a data-menu href="../index.html#blueprints">설계도</a><a data-menu="basics" href="../basics/index.html">공통 기초</a><a href="../design/index.html">설계 방법</a></nav></header>
+<div class="band sign top"><div class="in">
+<div class="hero"><div><h1>손글씨 숫자 인식기 만들기</h1>
+<p>터치 화면에 숫자를 쓰면 ESP32 안의 신경망이 0~9를 판정합니다. 흰 판에 숫자를 하나 써 보세요. 장치에 넣는 것과 같은 가중치와 정수 계산이 이 브라우저에서 실행됩니다.</p>
+<p style="margin:16px 0 0">직접 쓰는 대신 견본을 고를 수도 있습니다.</p>
+<div class="nums10" id="hN" role="group" aria-label="견본 숫자"></div></div>
+<div class="draw2"><div><svg id="pad" viewBox="0 0 224 224" role="img" aria-label="숫자를 쓰는 판"></svg><div class="ctl" style="margin:10px 0"><button id="hC">지우기</button><button id="hU">한 획 취소</button></div><p class="big" id="hS" aria-live="polite" style="margin:0 0 6px"></p><p id="hD" class="note" style="color:inherit;margin:0"></p></div><svg id="net" viewBox="0 0 400 452" role="img" aria-label="28×28 입력, 은닉층 64개, 0~9의 점수"></svg></div></div>
+</div></div>
+<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#before">시작 전 확인</a><a href="#schematic">회로도</a><a href="#board">배선도</a><a href="#view">3D 모습</a><a href="#housing">하우징</a><a href="#parts">부품</a><a href="#order">제작 의뢰</a><a href="#code">프로그램</a><a href="#build">조립</a><a href="#fix">문제 해결</a><a href="#miss">틀리는 경우</a><a href="#why">원리</a><a class="out" href="practice.html">3D 조립 실습</a></div></nav>
+<main id="main" tabindex="-1">
+<section class="band" id="before"><div class="in"><h2>학습은 컴퓨터에서 끝냈고, 장치는 판정만 합니다</h2>
+<div class="two"><div><p>신경망은 숫자 그림 약 6만 개로 미리 학습했습니다. 학습한 가중치 50,816개를 8비트 정수로 바꿔 프로그램에 넣었으므로, 장치는 인터넷이나 컴퓨터 없이 판정합니다. 학습을 다시 하지 않아도 만들 수 있고, 직접 해 보려면 <a href="#code">학습 스크립트</a>를 실행합니다.</p>
+<p>입력은 터치 화면 하나로 정했습니다. 입력과 표시를 모듈 하나가 맡아 배선이 가장 적습니다. 버튼으로 찍는 화소판은 14×14로 줄여도 버튼이 196개 필요하고, 카메라는 렌즈, 조명, 그림자를 맞추는 작업이 더 필요합니다.</p></div>
+<div><p><strong>판정은 틀릴 수 있습니다.</strong> 시험용 펜 글씨 100개 가운데 약 3개를 잘못 읽었습니다. 문을 여는 비밀번호, 본인 확인, 금액이나 약의 용량 입력처럼 틀리면 피해가 생기는 일에는 쓰지 마세요.</p>
+<p>전원은 USB 5V만 씁니다. 화면의 유리를 세게 누르거나 뾰족한 도구로 긁으면 터치 막이 손상됩니다. 유리가 깨졌으면 조각과 새어 나온 액체를 만지지 말고 버리세요. 전원을 켠 채 배선을 바꾸면 5V가 신호선에 닿아 ESP32가 손상될 수 있습니다.</p></div></div>
+<div class="facts"><div><b>97.3%</b>학습에 쓰지 않은 펜 글씨 3,498개의 정확도. 쓴 사람 14명도 학습 자료에 없음</div><div><b>97.7%</b>종이에 쓴 글씨(MNIST) 시험 자료 10,000개의 정확도</div><div><b>51KB</b>8비트 가중치와 32비트 편향의 크기</div><div><b>5V</b>USB 전원</div></div>
+<p class="note" style="margin-top:20px">계산으로 검토했고 실물을 제작해 시험하지는 않았습니다. 정확도는 장치에 넣는 C 코드를 컴퓨터에서 실행해 공개된 시험 자료로 측정한 값입니다. 이 터치 화면에 직접 쓴 글씨의 정확도는 측정하지 않았습니다. 프로그램은 Arduino ESP32 코어 4.0.0과 Adafruit ILI9341 1.7.1에서 컴파일을 확인했고, 화면과 터치 칩을 흉내 낸 프로그램에 연결해 터치 보정부터 판정까지의 동작을 확인했습니다. 배선은 회로도와 자동으로 대조했습니다.</p></div></section>
+
+<section class="band panel" id="schematic"><div class="in"><h2>회로도</h2>
+<p>화면 모듈 안에는 화소를 켜는 ILI9341과 터치를 측정하는 XPT2046이 따로 있습니다. 두 칩은 SPI의 클록(SCK)과 자료(MOSI) 선을 함께 쓰고, 각자의 선택 선(CS)으로 구분합니다. 같은 이름의 전원 기호(5V, GND)끼리는 서로 이어져 있고, 점이 찍힌 교차점만 연결된 곳입니다. 부품을 누르면 역할이 나옵니다.</p>
+<div class="draw scroll" tabindex="0"><svg id="sch" viewBox="60 20 1220 610" role="group" aria-label="손글씨 숫자 인식기 회로도"></svg></div>
+<div class="pickbox" aria-live="polite"></div>
+<p class="note">화면의 SDO와 T_IRQ는 연결하지 않습니다. 이 프로그램은 화면에서 값을 읽지 않습니다. 선택되지 않은 때에도 SDO에 신호를 내보내는 화면이 있어, 터치 칩의 T_DO와 묶으면 좌표가 잘못 읽힐 수 있습니다. 터치 여부는 압력을 측정해 알아냅니다.</p></div></section>
+
+<section class="band" id="board"><div class="in"><h2>브레드보드 배선도</h2>
+<p>ESP32와 화면은 기판 밖에 두고 암-수 점퍼선으로 연결합니다. a~e와 f~j의 세로 5개가 한 묶음이고, 위아래의 긴 줄이 전원 레일입니다. 신호마다 ESP32의 선과 화면의 선이 같은 묶음에서 만납니다.</p>
+<p><strong>위쪽 + 레일은 5V입니다.</strong> 이 레일에는 ESP32의 5V, 화면의 VCC, 커패시터만 연결합니다. ESP32의 신호 핀은 3.3V까지만 견디므로 5V 레일의 선이 신호 묶음에 닿지 않게 합니다. 아래쪽은 − 레일만 씁니다.</p>
+<div class="draw scroll" style="color-scheme:light" tabindex="0"><svg id="bb" viewBox="0 0 1010 560" role="group" aria-label="브레드보드 배선도"></svg></div>
+<div class="two" style="margin-top:28px"><div><h3>부품별 꽂을 위치</h3><table><thead><tr><th>부품</th><th>구멍</th></tr></thead><tbody id="pos1"></tbody></table><h3 style="margin-top:26px">점퍼선</h3><table><tbody id="pos2"></tbody></table></div>
+<div><h3>기판 밖으로 나가는 선</h3><table><tbody id="pos3"></tbody></table><p class="note" style="margin-top:14px">화면의 핀 이름은 제품마다 조금 다릅니다. SDI는 MOSI, DC는 RS나 D/C, LED는 BL로 표기한 제품도 있습니다. 위치 대신 인쇄된 이름을 보고 연결합니다.</p></div></div><h3 style="margin-top:40px;font-size:24px">만능기판에 납땜할 때</h3>
+<div class="two"><div><p><strong>브레드보드형 만능기판이면 같은 칸 번호로 옮깁니다.</strong> a~e, f~j가 5칸씩 이어진 기판입니다. 뒷면에서 다리만 납땜합니다.</p></div>
+<div><p><strong>구멍이 모두 떨어진 일반 만능기판이면 아래 납땜도가 더 필요합니다.</strong> 브레드보드 속에서 이어져 있던 칸을 뒷면에서 직접 잇습니다. 가로 30칸, 세로 18칸 이상인 기판을 고르세요.</p></div></div>
+<div class="draw scroll" style="color-scheme:light" tabindex="0"><svg id="sb" viewBox="-26 0 1064 530" role="img" aria-label="만능기판 뒷면 납땜도"></svg></div>
+<p class="note">뒷면(납땜하는 면)에서 본 그림이라 <strong>좌우가 뒤집혀 있습니다.</strong> 동그라미 안은 그 구멍으로 나온 부품 다리, '선'은 점퍼선입니다. 굵은 선으로 묶인 <span id="sn"></span>곳을 자른 다리나 주석도금선으로 이으세요. 빨강은 5V, 파랑은 GND, 흰색은 신호입니다. 전원을 넣기 전에 멀티미터로 굵은 선마다 이어졌는지, 옆 선과는 떨어졌는지 확인합니다.</p>
+</div></section>
+
+<section class="band panel" id="view"><div class="in"><h2>3D로 보는 조립 모습</h2>
+<p>끌어서 돌려 보고, 앞판을 열어 화면의 고정틀과 전선이 가는 길을 확인하세요. 부품을 누르면 역할이 나옵니다.</p>
+<div class="v3" id="v3" role="img" aria-label="손글씨 숫자 인식기 조립 모습 3D 그림"></div>
+<div class="pickbox" aria-live="polite"></div>
+<p class="note">하우징 절과 같은 치수로 그렸습니다. 브레드보드의 버튼은 상자에 넣을 때 앞판으로 옮깁니다. 화면의 유리는 앞판의 뒷면에 닿고, 갈색 고정틀이 기판의 뒤쪽 가장자리를 누릅니다.</p></div></section>
+
+<section class="band" id="housing"><div class="in"><h2>하우징 도면과 제작 파일</h2>
+<p>몸체, 앞판, 화면 고정틀 세 부품입니다. 화면에 글씨를 쓸 때 흔들리지 않게 바닥에 눕혀 쓰는 낮은 상자로 설계했습니다. 3D 미리보기, 도면, STL, DXF는 같은 치수 데이터에서 만들어집니다. 제작 방법, 업체, 견적 항목은 <a href="../housing/index.html">하우징 제작 안내</a>에 정리했습니다.</p>
+<div class="ok" style="margin:20px 0"><p><strong>실물로 검증하지 않은 설계입니다.</strong> STL의 오류와 부품 사이의 간섭은 프로그램으로 검사했고, 출력해 조립하지는 않았습니다. 화면 모듈은 제품마다 크기가 다르므로 가진 제품을 먼저 측정해 아래 표에 입력하고, 앞판만 먼저 제작해 창의 위치를 확인하세요.</p></div>
+<div id="housing-app"></div>
+<div class="two" style="margin-top:36px"><div><h3>설계 조건과 주의</h3><ul><li>앞판의 창은 표시 영역보다 조금 크고 터치 막보다 작습니다. 앞판이 터치 막의 테두리에만 닿아야 저절로 눌리지 않습니다.</li><li>고정틀의 볼트를 세게 조이면 앞판이 터치 막을 눌러 글씨가 저절로 찍힙니다. 화면이 흔들리지 않을 만큼만 조입니다.</li><li>오른손잡이가 손을 올릴 자리를 만들려고 화면을 왼쪽에 두었습니다. 왼손잡이는 상자를 180° 돌리고 프로그램의 <code>ROTATION</code>을 바꿔 쓸 수 있습니다.</li><li>앞판 3mm의 창 가장자리에서는 펜이 벽에 닿습니다. 글씨를 쓰는 네모는 화면 가장자리에서 1.4mm 안쪽에 있습니다.</li></ul></div><div><h3>하우징 조립 순서</h3><ol><li>ESP32를 받침대에 양면테이프로 붙이고, 브레드보드를 가이드 사이에 붙입니다.</li><li>화면의 보호 필름을 떼고, 핀 줄이 아래로 가게 고정틀에 넣습니다.</li><li>고정틀을 앞판 뒤에 대고 M3 볼트 두 개와 너트로 고정합니다.</li><li>버튼 두 개를 앞판에 너트로 조이고, 선을 브레드보드의 SW1과 SW2 자리에 연결합니다.</li><li>USB를 꽂아 글씨가 저절로 찍히지 않는지 확인하고, 지우기 버튼을 누른 채 다시 켜서 터치 보정을 합니다.</li><li>앞판을 나사로 닫고 바닥에 고무 발을 붙입니다.</li></ol></div></div></div></section>
+
+<section class="band" id="parts"><div class="in"><h2>부품 목록과 역할</h2>
+<p>장보기 목록으로 쓰세요. 산 부품에 표시하면 이 브라우저에 저장됩니다. 화면은 온라인 부품점에서 'ILI9341 2.8 터치 SPI'로 찾습니다.</p>
+<div class="ctl"><button id="copy">구매 목록 복사</button><span id="cnt"></span></div><div id="plist"></div>
+<h3 style="margin-top:32px">필요한 공구</h3><p>컴퓨터(프로그램 넣기용), 멀티미터, 니퍼, 드라이버. 핀이 따로 든 모듈을 샀거나 만능기판에 옮길 때는 인두와 실납이 필요합니다.</p></div></section>
+
+<section class="band" id="order"><div class="in"><h2>제작을 맡길 곳</h2>
+<p>장비가 없거나 직접 가공하기 어려운 부품은 업체에 맡길 수 있습니다. 부품마다 보낼 자료와 업체를 정리했습니다.</p>
+<div id="olist"></div></div></section>
+
+<section class="band panel" id="code"><div class="in"><h2>파일 네 개를 한 폴더에 넣습니다</h2>
+<div class="two"><div><h3>준비</h3><ol><li><a href="https://www.arduino.cc/en/software">Arduino IDE</a>를 설치합니다.</li><li>환경설정의 '추가 보드 관리자 URL'에 아래 주소를 넣습니다.<br><code>https://espressif.github.io/arduino-esp32/package_esp32_index.json</code></li><li>보드 관리자에서 esp32(Espressif Systems) 4.0.0을 설치합니다.</li><li>라이브러리 매니저에서 <strong>Adafruit ILI9341</strong>을 설치합니다. 함께 필요한 Adafruit GFX와 BusIO도 설치할지 물으면 모두 설치합니다.</li></ol></div>
+<div><h3>넣기</h3><ol><li><code>digit_reader</code>라는 이름의 폴더를 만들고 아래 네 파일을 내려받아 넣습니다.<ul><li><a href="digit_reader/digit_reader.ino" download>digit_reader.ino</a>: 터치, 화면, 버튼</li><li><a href="digit_reader/net.h" download>net.h</a>: 크기와 위치 맞추기, 신경망의 정수 계산</li><li><a href="digit_reader/model.h" download>model.h</a>: 학습한 가중치</li><li><a href="digit_reader/samples.h" download>samples.h</a>: 자체 시험에 쓰는 숫자 열 개</li></ul></li><li>digit_reader.ino를 열고 보드는 'ESP32 Dev Module', 포트는 새로 생긴 것을 고르고 업로드합니다.</li><li>직렬 모니터의 속도를 115200 baud로 맞춥니다.</li></ol></div></div>
+<h3>모니터에 나오는 내용</h3>
+<pre class="code" tabindex="0"><code id="log"></code></pre>
+<p class="note">'us'는 100만분의 1초입니다. 시간은 예시이고 실제 값은 보드에서 측정해 표시합니다. 프로그램의 크기는 약 395KB로, ESP32에 넣을 수 있는 1,310KB의 30%입니다.</p>
+<div class="two"><div><h3>자체 시험</h3><p>전원을 켤 때마다 저장된 숫자 열 개를 계산하고, 출력 열 개를 컴퓨터에서 구한 값과 비교합니다. 비트 하나까지 같아야 합격입니다. 10/10이 나오면 보드의 계산이 이 페이지의 계산과 같습니다.</p></div>
+<div><h3>학습을 직접 해 보기</h3><p><a href="train/train.py" download>train.py</a>는 학습 자료를 내려받아 학습하고 model.h를 새로 씁니다. <a href="train/host.c" download>host.c</a>는 net.h를 컴퓨터에서 실행하는 파일입니다. 두 파일을 <code>train</code> 폴더에, digit_reader 폴더를 그 옆에 두고 <code>python3 train.py data</code>를 실행합니다. Python, NumPy, gcc가 필요하고 노트북 CPU에서 약 4분 걸립니다. 난수의 씨앗을 고정해 같은 환경에서는 같은 가중치가 나옵니다.</p></div></div>
+<button id="cc">프로그램 복사</button><pre class="code" tabindex="0"><code id="src">// 손글씨 숫자 인식기: 터치 화면에 쓴 숫자를 ESP32 안의 신경망으로 판정한다.
+// 보드: &quot;ESP32 Dev Module&quot;, Arduino ESP32 코어 4.0.0. 라이브러리: Adafruit ILI9341 1.7.1
+// 같은 폴더에 net.h(계산), model.h(가중치), samples.h(자체 시험)가 있어야 한다.
+#include &lt;SPI.h&gt;
+#include &lt;Adafruit_ILI9341.h&gt;
+#include &lt;Preferences.h&gt;
+#include &quot;net.h&quot;
+#include &quot;samples.h&quot;
+
+// ── 바꿔도 되는 값 ──
+const float ACCEPT = 0.80;          // 가장 높은 점수가 이보다 낮으면 &#x27;?&#x27;를 표시한다
+const int ROTATION = 0;             // 화면이 거꾸로 보이면 2로 바꾸고 터치 보정을 다시 한다
+const uint32_t WAIT_MS = 400;       // 펜을 뗀 뒤 판정할 때까지 기다리는 시간
+const uint32_t SLEEP_MS = 60000;    // 이 시간 동안 쓰지 않으면 화면의 빛을 끈다
+const int PRESS = 400;              // 터치로 인정하는 압력. 선이 끊기면 줄이고, 저절로 찍히면 늘린다
+
+// ── 핀 ── SCK 18, MISO 19, MOSI 23은 화면과 터치가 함께 쓴다
+const int LCD_CS = 5, LCD_DC = 21, LCD_RST = 22, LCD_LED = 4, TOUCH_CS = 17;
+const int CLEAR = 32, VIEW = 33;
+
+const int BOX = 8;                  // 그림판의 왼쪽 위 모서리
+const uint32_t LCD_HZ = 10000000, TOUCH_HZ = 2000000;
+Adafruit_ILI9341 lcd(LCD_CS, LCD_DC, LCD_RST);
+Preferences store;
+float cal[6];                       // 터치 값을 화면 좌표로 바꾸는 계수
+uint8_t input[N_IN], hidden[N_HID];
+int32_t scores[N_OUT];
+uint32_t lastUse = 0;
+
+// ── 터치 ──
+int middle(int a, int b, int c) { return max(min(a, b), min(max(a, b), c)); }
+
+// 누르고 있으면 ADC 값 두 개(0~4095)를 채우고 true를 돌려준다. 좌표를 읽는 동안 떼었으면 버린다
+bool readTouch(int &amp;u, int &amp;v) {
+  int a[3], b[3];
+  SPI.beginTransaction(SPISettings(TOUCH_HZ, MSBFIRST, SPI_MODE0));
+  digitalWrite(TOUCH_CS, LOW);
+  SPI.transfer(0xB1);                             // Z1. 답은 다음 명령을 보내는 동안 들어온다
+  int z1 = SPI.transfer16(0xC1) &gt;&gt; 3;             // Z2
+  int before = z1 + 4095 - (SPI.transfer16(0xD1) &gt;&gt; 3);
+  SPI.transfer16(0xD1);                           // 전극을 바꾼 직후의 값은 버린다
+  for (int i = 0; i &lt; 3; i++) {
+    a[i] = SPI.transfer16(0x91) &gt;&gt; 3;
+    b[i] = SPI.transfer16(i &lt; 2 ? 0xD1 : 0xB1) &gt;&gt; 3;
+  }
+  z1 = SPI.transfer16(0xC1) &gt;&gt; 3;
+  int after = z1 + 4095 - (SPI.transfer16(0xD0) &gt;&gt; 3);
+  SPI.transfer16(0);
+  digitalWrite(TOUCH_CS, HIGH);
+  SPI.endTransaction();
+  u = middle(a[0], a[1], a[2]);
+  v = middle(b[0], b[1], b[2]);
+  return before &gt; PRESS &amp;&amp; after &gt; PRESS &amp;&amp; z1 &gt; 20 &amp;&amp; z1 &lt; 4096;  // 터치 칩이 연결되지 않으면 z1이 0이나 8191로 읽힌다
+}
+
+bool readPoint(float &amp;x, float &amp;y) {
+  int u, v;
+  if (!readTouch(u, v)) return false;
+  x = cal[0] * u + cal[1] * v + cal[2];
+  y = cal[3] * u + cal[4] * v + cal[5];
+  return true;
+}
+
+// 십자 하나를 누를 때까지 기다려 값의 평균을 구한다
+void askPoint(int x, int y, float &amp;u, float &amp;v) {
+  lcd.fillScreen(ILI9341_WHITE);
+  lcd.drawFastHLine(x - 12, y, 25, ILI9341_BLACK);
+  lcd.drawFastVLine(x, y - 12, 25, ILI9341_BLACK);
+  int n = 0, a, b, a0 = 0, b0 = 0;
+  while (n &lt; 24) {                  // 같은 자리를 0.1초 넘게 누를 때만 받아들인다
+    delay(5);
+    if (!readTouch(a, b) || (n &amp;&amp; (abs(a - a0) &gt; 150 || abs(b - b0) &gt; 150))) { n = 0; continue; }
+    if (n++ == 0) { u = v = 0; a0 = a; b0 = b; }
+    u += a;
+    v += b;
+  }
+  u /= n;
+  v /= n;
+  while (readTouch(a, b)) delay(5);
+  delay(200);
+}
+
+// 점 세 개로 계수 여섯 개를 구하고, 네 번째 점에서 오차를 확인한다
+void calibrate() {
+  const int P[4][2] = {{24, 40}, {216, 100}, {110, 290}, {60, 200}};
+  Serial.println(&quot;터치 보정: 화면의 십자를 차례로 누르세요&quot;);
+  for (;;) {
+    float u[4], v[4];
+    for (int i = 0; i &lt; 4; i++) askPoint(P[i][0], P[i][1], u[i], v[i]);
+    float d = (u[0] - u[2]) * (v[1] - v[2]) - (u[1] - u[2]) * (v[0] - v[2]);
+    for (int k = 0; k &lt; 2 &amp;&amp; d != 0; k++) {
+      float p = P[0][k] - P[2][k], q = P[1][k] - P[2][k], *c = cal + 3 * k;
+      c[0] = (p * (v[1] - v[2]) - q * (v[0] - v[2])) / d;
+      c[1] = (q * (u[0] - u[2]) - p * (u[1] - u[2])) / d;
+      c[2] = P[2][k] - c[0] * u[2] - c[1] * v[2];
+    }
+    float ex = cal[0] * u[3] + cal[1] * v[3] + cal[2] - P[3][0], ey = cal[3] * u[3] + cal[4] * v[3] + cal[5] - P[3][1];
+    float e = sqrtf(ex * ex + ey * ey);
+    Serial.printf(&quot;보정 오차 %.1f화소\n&quot;, e);
+    if (d != 0 &amp;&amp; e &lt; 8) break;
+    Serial.println(&quot;오차가 커서 다시 합니다&quot;);
+  }
+  store.putBytes(&quot;cal&quot;, cal, sizeof(cal));
+}
+
+// ── 화면 ──
+void clearAll() {
+  canvasClear();
+  lcd.fillScreen(ILI9341_WHITE);
+  lcd.drawRect(BOX - 1, BOX - 1, GRID + 2, GRID + 2, ILI9341_BLACK);
+}
+
+// 신경망에 들어간 28×28 그림을 그림판 자리에 표시한다
+void showInput() {
+  for (int j = 0; j &lt; 28; j++)
+    for (int i = 0; i &lt; 28; i++) {
+      uint8_t g = 255 - input[j * 28 + i];
+      lcd.fillRect(BOX + i * 8, BOX + j * 8, 8, 8, lcd.color565(g, g, g));
+    }
+}
+
+void showCanvas() {
+  for (int y = 0; y &lt; GRID; y++) lcd.drawBitmap(BOX, BOX + y, canvas[y], GRID, 1, ILI9341_BLACK, ILI9341_WHITE);
+}
+
+// 점수의 막대 열 개와 판정. best가 음수이면 비운다
+void showResult(int best, const float *p) {
+  lcd.fillRect(0, 236, 240, 84, ILI9341_WHITE);
+  if (best &lt; 0) return;
+  bool sure = p[best] &gt;= ACCEPT;
+  lcd.setTextColor(sure ? ILI9341_BLACK : ILI9341_RED);
+  lcd.setTextSize(9);
+  lcd.setCursor(10, 244);
+  lcd.print(sure ? (char)(&#x27;0&#x27; + best) : &#x27;?&#x27;);
+  lcd.setTextSize(1);
+  lcd.setTextColor(ILI9341_BLACK);
+  for (int k = 0; k &lt; 10; k++) {
+    int h = lroundf(p[k] * 60), x = 74 + k * 16;
+    lcd.fillRect(x, 304 - h, 12, h, k == best ? ILI9341_RED : ILI9341_DARKGREY);
+    lcd.drawFastHLine(x, 304, 12, ILI9341_BLACK);
+    lcd.setCursor(x + 4, 309);
+    lcd.print(k);
+  }
+}
+
+// ── 판정 ──
+void judge() {
+  uint32_t t0 = micros();
+  int side = fitDigit(input);
+  uint32_t t1 = micros();
+  if (!side) {
+    Serial.println(&quot;글씨가 없거나 너무 작습니다&quot;);
+    showResult(-1, nullptr);
+    return;
+  }
+  int best = infer(input, hidden, scores);
+  uint32_t t2 = micros();
+  float p[N_OUT], sum = 0;
+  for (int k = 0; k &lt; N_OUT; k++) sum += p[k] = expf((scores[k] - scores[best]) * LOGIT);
+  for (int k = 0; k &lt; N_OUT; k++) p[k] /= sum;
+  showResult(best, p);
+  Serial.printf(&quot;%s %d (%.0f%%), 글씨 %d화소, 맞추기 %luus, 신경망 %luus\n&quot;, p[best] &gt;= ACCEPT ? &quot;판정&quot; : &quot;보류&quot;, best, p[best] * 100, side,
+                (unsigned long)(t1 - t0), (unsigned long)(t2 - t1));
+}
+
+// 저장해 둔 숫자 열 개를 계산해 컴퓨터에서 구한 값과 비교한다
+int selfTest() {
+  int good = 0;
+  const uint8_t *s = SAMPLE;
+  for (int d = 0; d &lt; 10; d++) {
+    canvasClear();
+    for (int strokes = *s++; strokes &gt; 0; strokes--) {
+      int n = *s++;
+      for (int i = 0; i &lt; n; i++, s += 2) canvasLine(s[i ? -2 : 0], s[i ? -1 : 1], s[0], s[1], PEN_R);
+    }
+    fitDigit(input);
+    int best = infer(input, hidden, scores);
+    uint32_t sum = 2166136261u;
+    for (int k = 0; k &lt; N_OUT; k++) sum = (sum ^ (uint32_t)scores[k]) * 16777619u;
+    good += best == d &amp;&amp; sum == SAMPLE_SUM[d];
+  }
+  return good;
+}
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(CLEAR, INPUT_PULLUP);
+  pinMode(VIEW, INPUT_PULLUP);
+  pinMode(TOUCH_CS, OUTPUT);
+  digitalWrite(TOUCH_CS, HIGH);     // 화면에 명령을 보낼 때 터치 칩이 응답하지 않게 한다
+  pinMode(LCD_LED, OUTPUT);
+  digitalWrite(LCD_LED, HIGH);
+  uint32_t t0 = micros();
+  int good = selfTest();
+  Serial.printf(&quot;자체 시험 %d/10, 숫자 하나에 %luus\n&quot;, good, (unsigned long)(micros() - t0) / 10);
+  lcd.begin(LCD_HZ);
+  lcd.setRotation(ROTATION);
+  store.begin(&quot;digit&quot;, false);
+  if (digitalRead(CLEAR) == LOW || store.getBytes(&quot;cal&quot;, cal, sizeof(cal)) != sizeof(cal)) calibrate();
+  clearAll();
+  lastUse = millis();
+  Serial.println(&quot;준비 완료&quot;);
+}
+
+// 누른 순간에만 true
+bool pressed(int pin, bool &amp;was) {
+  bool now = digitalRead(pin) == LOW, hit = now &amp;&amp; !was;
+  was = now;
+  return hit;
+}
+
+void loop() {
+  static bool clearWas = false, viewWas = false, down = false, waiting = false, inputView = false;
+  static int px, py;
+  static uint32_t upAt;
+  float fx, fy;
+  bool c = pressed(CLEAR, clearWas), v = pressed(VIEW, viewWas), t = readPoint(fx, fy);
+  if (c || v || t) {
+    lastUse = millis();
+    if (digitalRead(LCD_LED) == LOW) {  // 꺼진 화면을 켜기만 한다
+      digitalWrite(LCD_LED, HIGH);
+      while (readPoint(fx, fy)) delay(5);
+      return;
+    }
+  }
+  if (millis() - lastUse &gt; SLEEP_MS) digitalWrite(LCD_LED, LOW);
+  if (c) {
+    clearAll();
+    down = waiting = inputView = false;
+  }
+  if (v) {
+    inputView = !inputView;
+    if (inputView) { fitDigit(input); showInput(); } else showCanvas();
+  }
+  int x = lroundf(fx) - BOX, y = lroundf(fy) - BOX;
+  if (t &amp;&amp; x &gt;= 0 &amp;&amp; y &gt;= 0 &amp;&amp; x &lt; GRID &amp;&amp; y &lt; GRID) {
+    if (inputView) { inputView = false; showCanvas(); }
+    if (!down) { px = x; py = y; }
+    canvasLine(px, py, x, y, PEN_R);
+    int n = max(1, max(abs(x - px), abs(y - py)) / 3);
+    for (int i = 0; i &lt;= n; i++) lcd.fillCircle(BOX + px + (x - px) * i / n, BOX + py + (y - py) * i / n, PEN_R, ILI9341_BLACK);
+    px = x;
+    py = y;
+    down = waiting = true;
+  } else if (!t) {
+    if (down) upAt = millis();
+    down = false;
+    if (waiting &amp;&amp; millis() - upAt &gt; WAIT_MS) { judge(); waiting = false; }
+  }
+  delay(5);
+}
+</code></pre>
+<h3>신경망의 계산: net.h</h3><p>그림판에서 판정까지의 계산이 모두 이 파일에 있습니다. 부동소수점을 쓰지 않습니다.</p>
+<pre class="code" tabindex="0"><code id="srcnet">// 숫자 인식의 계산: 그림판, 크기와 위치 맞추기, 정수 신경망. 모두 정수로 계산하므로 컴퓨터, 브라우저(net.js), ESP32의 결과가 같다.
+// Arduino 함수를 쓰지 않는다. train/host.c가 같은 파일을 컴퓨터에서 컴파일해 시험 자료의 정확도를 측정한다.
+#pragma once
+#include &lt;stdint.h&gt;
+#include &lt;string.h&gt;
+#include &quot;model.h&quot;
+
+// ── 그림판: 224×224 화소, 화소마다 1비트 ──
+#define GRID 224          // 28칸 × 8화소
+#define PEN_R 8           // 펜의 반지름(화소). 지름 17화소는 화면에서 약 3mm
+#define MIN_SIDE 40       // 긴 변이 이보다 짧은 글씨는 판정하지 않는다
+static uint8_t canvas[GRID][GRID / 8];
+
+static void canvasClear() { memset(canvas, 0, sizeof(canvas)); }
+
+// 점 하나: 반지름 r인 원을 칠한다
+static void canvasDot(int cx, int cy, int r) {
+  for (int y = cy - r; y &lt;= cy + r; y++)
+    for (int x = cx - r; x &lt;= cx + r; x++)
+      if (x &gt;= 0 &amp;&amp; y &gt;= 0 &amp;&amp; x &lt; GRID &amp;&amp; y &lt; GRID &amp;&amp; (x - cx) * (x - cx) + (y - cy) * (y - cy) &lt;= r * r)
+        canvas[y][x &gt;&gt; 3] |= 128 &gt;&gt; (x &amp; 7);
+}
+
+// 두 점 사이를 1화소 간격의 원으로 잇는다
+static void canvasLine(int x0, int y0, int x1, int y1, int r) {
+  int dx = x1 - x0, dy = y1 - y0, ax = dx &lt; 0 ? -dx : dx, ay = dy &lt; 0 ? -dy : dy, n = ax &gt; ay ? ax : ay;
+  if (n == 0) { canvasDot(x0, y0, r); return; }
+  for (int i = 0; i &lt;= n; i++) canvasDot(x0 + dx * i / n, y0 + dy * i / n, r);
+}
+
+// ── 크기와 위치 맞추기: 글씨를 20×20에 넣고, 무게 중심을 28×28의 가운데로 옮긴다 ──
+// 결과는 화소마다 0~255. 글씨의 긴 변(화소)을 돌려주고, 비었거나 너무 작으면 0을 돌려준다
+static int fitDigit(uint8_t out[N_IN]) {
+  int x0 = GRID, y0 = GRID, x1 = -1, y1 = -1;
+  memset(out, 0, N_IN);
+  for (int y = 0; y &lt; GRID; y++)
+    for (int x = 0; x &lt; GRID; x++)
+      if (canvas[y][x &gt;&gt; 3] &amp; 128 &gt;&gt; (x &amp; 7)) {
+        if (x &lt; x0) x0 = x;
+        if (x &gt; x1) x1 = x;
+        if (y &lt; y0) y0 = y;
+        if (y &gt; y1) y1 = y;
+      }
+  int w = x1 - x0 + 1, h = y1 - y0 + 1, side = w &gt; h ? w : h;
+  if (side &lt; MIN_SIDE) return 0;
+  // 화소의 넓이를 겹치는 칸에 나눠 더한다. 좌표를 20배 하면 칸의 경계가 정수가 된다
+  static int32_t area[20][20];
+  memset(area, 0, sizeof(area));
+  for (int y = y0; y &lt;= y1; y++) {
+    int v = 20 * (y - y0), j = v / side, a = side * (j + 1) - v;
+    if (a &gt; 20) a = 20;
+    for (int x = x0; x &lt;= x1; x++) {
+      if (!(canvas[y][x &gt;&gt; 3] &amp; 128 &gt;&gt; (x &amp; 7))) continue;
+      int u = 20 * (x - x0), i = u / side, b = side * (i + 1) - u;
+      if (b &gt; 20) b = 20;
+      area[j][i] += a * b;
+      if (b &lt; 20) area[j][i + 1] += a * (20 - b);
+      if (a &lt; 20) area[j + 1][i] += (20 - a) * b;
+      if (a &lt; 20 &amp;&amp; b &lt; 20) area[j + 1][i + 1] += (20 - a) * (20 - b);
+    }
+  }
+  int32_t full = side * side, sum = 0, mx = 0, my = 0;
+  for (int j = 0; j &lt; 20; j++)
+    for (int i = 0; i &lt; 20; i++) {
+      int32_t v = (area[j][i] * 255 + full / 2) / full;
+      area[j][i] = v;
+      sum += v;
+      mx += v * i;
+      my += v * j;
+    }
+  if (sum == 0) return 0;
+  int ox = (34 * sum - mx) / sum - 20, oy = (34 * sum - my) / sum - 20;
+  ox = ox &lt; 0 ? 0 : ox &gt; 8 ? 8 : ox;
+  oy = oy &lt; 0 ? 0 : oy &gt; 8 ? 8 : oy;
+  for (int j = 0; j &lt; 20; j++)
+    for (int i = 0; i &lt; 20; i++) out[(j + oy) * 28 + i + ox] = area[j][i];
+  return side;
+}
+
+// ── 신경망: 784 입력, 은닉층 ReLU, 출력 10 ──
+// x와 hidden은 0~255, 가중치는 -127~127. 큰 값이 이긴 숫자를 돌려준다
+static int infer(const uint8_t *x, uint8_t *hidden, int32_t *out) {
+  const int8_t *w = W1;
+  for (int h = 0; h &lt; N_HID; h++) {
+    int32_t sum = BIAS1[h];
+    for (int i = 0; i &lt; N_IN; i++) sum += *w++ * x[i];
+    if (sum &lt; 0) sum = 0;                                                  // ReLU
+    int32_t v = ((int64_t)sum * MUL + (1 &lt;&lt; (SHIFT - 1))) &gt;&gt; SHIFT;         // 0~255로 눈금을 바꾼다
+    hidden[h] = v &gt; 255 ? 255 : v;
+  }
+  int best = 0;
+  w = W2;
+  for (int k = 0; k &lt; N_OUT; k++) {
+    int32_t sum = BIAS2[k];
+    for (int h = 0; h &lt; N_HID; h++) sum += *w++ * hidden[h];
+    out[k] = sum;
+    if (sum &gt; out[best]) best = k;
+  }
+  return best;
+}
+</code></pre></div></section>
+
+<section class="band" id="build"><div class="in"><h2>화면을 먼저 켜고 터치를 더합니다</h2>
+<p>배선을 바꿀 때는 USB를 먼저 뽑으세요. 화면이 켜진 뒤에 터치를 연결하면 문제가 생겼을 때 어느 선을 볼지 알 수 있습니다.</p>
+<p><a class="cta" href="practice.html">3D로 먼저 조립해 보기</a></p>
+<ol class="steps">
+<li><div><h3>ESP32에 프로그램 넣기</h3><ul><li>아무것도 연결하지 않은 ESP32에 프로그램을 넣습니다.</li><li>직렬 모니터를 115200 baud로 열고 보드의 EN(리셋) 버튼을 누릅니다.</li></ul><p>신경망의 계산은 다른 부품 없이도 확인할 수 있습니다. 배선하기 전에 시험하면 보드와 프로그램의 문제를 배선의 문제와 구분할 수 있습니다.</p></div><div class="ok"><p><strong>확인</strong> '자체 시험 10/10'이 나옵니다. 그 뒤에 터치 보정 안내가 나오고 멈추면 정상입니다. 아직 화면이 없기 때문입니다.</p></div></li>
+<li><div><h3>5V 전원</h3><ul><li>T−1과 B−1을 이어 GND 레일을 하나로 만듭니다.</li><li>C1은 +를 T+ 쪽으로 꽂고, C2를 꽂습니다.</li><li>ESP32의 5V를 T+1에, GND를 T−2에 연결합니다.</li></ul><p>화면 모듈은 5V를 받아 안에서 3.3V로 바꿔 씁니다. ESP32의 3V3 핀을 쓰지 않으므로 백라이트의 전류가 ESP32 보드의 전압 조정기를 지나지 않습니다.</p></div><div class="ok"><p><strong>확인</strong> USB를 꽂고 T+와 T− 사이가 4.7~5.2V인지 측정합니다. 확인한 뒤 USB를 뽑습니다.</p></div><figure class="stepfig" data-step="0"></figure><div class="figs"><figure data-fig="polar"></figure><figure data-fig="volt"></figure><figure data-fig="dupont"></figure></div></li>
+<li><div><h3>화면</h3><ul><li>ESP32의 18, 23, 5, 22, 21, 4번을 각 묶음에 연결합니다.</li><li>화면의 VCC와 GND를 먼저 연결하고, SCK, SDI, CS, RESET, DC, LED를 인쇄된 이름대로 연결합니다.</li><li>SDO에는 아무것도 연결하지 않습니다.</li></ul><p>SCK와 SDI가 자료를 보내고, CS가 받을 칩을 고릅니다. DC는 보낸 바이트가 명령인지 화소의 색인지 구분합니다. 4번 핀은 백라이트를 켜고 끕니다.</p></div><div class="ok"><p><strong>확인</strong> USB를 꽂으면 흰 화면에 십자가 하나 나옵니다. 아직 터치를 연결하지 않아 눌러도 바뀌지 않습니다. 화면이 하얗기만 하면 CS, DC, RESET을 봅니다.</p></div><figure class="stepfig" data-step="1"></figure></li>
+<li><div><h3>터치</h3><ul><li>ESP32의 19번을 a18에, 17번을 a21에 연결합니다.</li><li>화면의 T_CLK는 SCK와 같은 11열에, T_DIN은 SDI와 같은 15열에 꽂습니다.</li><li>T_DO는 c18에, T_CS는 c21에 꽂습니다. T_IRQ는 비워 둡니다.</li><li>USB를 꽂고 십자의 가운데를 펜으로 차례로 누릅니다. 네 번째 점은 오차를 확인하는 점입니다.</li></ul><p>터치 막의 전압과 화면의 화소는 방향과 비율이 다릅니다. 점 세 개를 누른 값으로 바꾸는 식을 구해 ESP32에 저장하므로, 껐다 켜도 보정이 남습니다.</p></div><div class="ok"><p><strong>확인</strong> 모니터에 '보정 오차'가 8화소보다 작게 나오고 네모 칸이 그려집니다. 펜으로 쓰면 펜 끝을 따라 선이 그려집니다.</p></div><figure class="stepfig" data-step="2"></figure></li>
+<li><div><h3>버튼</h3><ul><li>SW1을 23~25열에, SW2를 27~29열에 가운데 홈을 걸쳐 꽂습니다.</li><li>j25와 j29를 아래쪽 − 레일에 잇고, ESP32의 32번을 a23에, 33번을 a27에 연결합니다.</li></ul><p>SW1은 글씨를 지우고, SW2는 신경망에 들어간 28×28 그림을 보여 줍니다. 판정이 틀렸을 때 이 그림을 보면 글씨가 어떻게 들어갔는지 알 수 있습니다.</p></div><div class="ok"><p><strong>확인</strong> 글씨를 쓰고 SW2를 누르면 같은 글씨가 굵은 모자이크로 바뀌고, 다시 누르면 돌아옵니다. SW1을 누르면 화면이 비워집니다.</p></div><figure class="stepfig" data-step="3"></figure><div class="figs"><figure data-fig="tact"></figure></div></li>
+<li><div><h3>숫자 쓰고 판정 확인하기</h3><ul><li>네모 칸을 채울 만큼 크게 0부터 9까지 하나씩 씁니다. 펜을 떼고 0.4초가 지나면 판정합니다.</li><li>숫자마다 10번씩 쓰고 맞은 개수를 기록합니다.</li><li>빨간 물음표가 나오면 가장 높은 점수가 80%보다 낮은 것입니다. 지우고 다시 씁니다.</li></ul><p>이 표가 내 글씨에 대한 정확도입니다. 이 페이지의 97.3%는 다른 사람의 글씨로 측정한 값이므로 다를 수 있습니다.</p></div><div class="ok"><p><strong>확인</strong> 100개 가운데 90개 이상 맞으면 정상입니다. 특정한 숫자만 틀리면 <a href="#miss">틀리는 경우</a>에서 원인을 찾습니다. 90개는 사람마다 글씨가 다른 것을 고려해 정한 기준입니다.</p></div><div class="figs"><figure id="figSize"></figure></div></li>
+<li><div><h3>틀린 판정의 원인 찾기</h3><ul><li>일부러 작게, 기울여, 획을 떼어 써 보고 SW2로 입력 그림을 확인합니다.</li><li>입력 그림이 글씨와 다르면 터치나 보정의 문제이고, 그림은 맞는데 판정이 틀리면 신경망의 한계입니다.</li></ul><p>두 원인은 고치는 방법이 다릅니다. 앞의 경우는 배선과 보정을, 뒤의 경우는 쓰는 방법이나 학습 자료를 바꿉니다.</p></div><div class="ok"><p><strong>확인</strong> 같은 숫자를 바르게 쓸 때와 45° 기울여 쓸 때의 점수를 비교합니다. 시험 자료에서는 오른쪽으로 45° 기울이면 정확도가 약 48%로 내려갔습니다.</p></div></li>
+<li><div><h3>상자에 넣기, 원하면 납땜하기</h3><ul><li>만능기판에 같은 칸 번호로 옮깁니다. 일반 만능기판이면 <a href="#board">뒷면 납땜도</a>를 함께 봅니다. ESP32는 핀 소켓을 써서 뺄 수 있게 합니다.</li><li>버튼과 화면을 앞판에 고정하고 <a href="#housing">하우징 조립 순서</a>대로 넣습니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 켜기 전에 5V와 GND, 5V와 신호 묶음이 단락되지 않았는지 멀티미터로 확인합니다. 앞판을 닫은 뒤 글씨가 저절로 찍히면 고정틀의 볼트를 반 바퀴 풉니다.</p></div><div class="figs"><figure data-fig="perf"></figure><figure data-fig="solder"></figure><figure data-fig="cont"></figure></div></li>
+</ol></div></section>
+
+<section class="band panel" id="fix"><div class="in"><h2>화면과 터치가 이상할 때</h2>
+<table class="stack"><thead><tr><th>증상</th><th>원인</th><th>해결</th></tr></thead><tbody>
+<tr><td>화면이 어둡고 아무것도 나오지 않음</td><td>LED 선, 5V 전원</td><td>화면의 LED가 20열에서 ESP32의 4번과 만나는지, VCC와 GND 사이가 5V인지 봅니다.</td></tr>
+<tr><td>화면이 하얗기만 하고 십자가 없음</td><td>CS, DC, RESET, SCK, SDI 가운데 하나가 빠지거나 바뀜</td><td>다섯 선을 이름대로 다시 확인합니다. 전원을 껐다 켭니다.</td></tr>
+<tr><td>십자를 눌러도 넘어가지 않음</td><td>T_CS나 T_DO가 빠짐, 터치가 없는 제품</td><td>17번과 19번의 선을 확인합니다. 화면 뒷면에 XPT2046 칩이 있는지 봅니다.</td></tr>
+<tr><td>'오차가 커서 다시 합니다'가 반복됨</td><td>십자의 가운데를 누르지 않음, T_CLK나 T_DIN의 접촉 불량</td><td>끝이 가는 펜으로 가운데를 누르고 뗍니다. 11열과 15열의 선을 다시 꽂습니다.</td></tr>
+<tr><td>펜과 다른 자리에 선이 그려짐</td><td>보정값이 맞지 않음</td><td>지우기 버튼을 누른 채 전원을 넣어 다시 보정합니다.</td></tr>
+<tr><td>획이 끊김</td><td>누르는 힘이 약함</td><td>손톱이나 단단한 펜을 씁니다. 프로그램의 <code>PRESS</code>를 300으로 줄여 봅니다.</td></tr>
+<tr><td>누르지 않아도 점이 찍힘</td><td>앞판이 터치 막을 누름</td><td>고정틀의 볼트를 풉니다. 상자 밖에서도 찍히면 <code>PRESS</code>를 600으로 늘립니다.</td></tr>
+<tr><td>화면의 위아래가 바뀜</td><td>제품마다 다른 화면의 방향</td><td><code>ROTATION</code>을 2로 바꾸고 다시 보정합니다.</td></tr>
+<tr><td>1분 뒤 화면이 꺼짐</td><td>쓰지 않을 때 백라이트를 끄는 기능</td><td>정상입니다. 화면이나 버튼을 한 번 누르면 켜집니다.</td></tr>
+<tr><td>자체 시험이 10/10보다 작음</td><td>파일의 일부가 바뀌거나 빠짐</td><td>네 파일을 같은 페이지에서 다시 내려받습니다.</td></tr>
+</tbody></table></div></section>
+
+<section class="band" id="miss"><div class="in"><h2>크기, 위치, 굵기, 기울기가 학습 자료와 다를 때</h2>
+<p>신경망은 화소 784개의 값만 받습니다. 같은 숫자라도 위치가 몇 칸 옮겨지면 전혀 다른 값이 들어갑니다. 글씨를 바꿔 가며 신경망에 들어가는 그림과 점수를 비교하세요. '크기와 위치 맞추기'를 끄면 쓴 그대로 28×28로 줄여 넣습니다.</p>
+<div class="lab"><svg id="ev" viewBox="0 0 560 400" role="img" aria-label="바꾼 글씨, 28×28 입력, 점수"></svg><div><label for="eN">글씨<select id="eN"></select></label><label for="eS">글씨의 긴 변 <b></b><input type="range" id="eS" min="30" max="220" step="5" value="150" data-u="화소"></label><label for="eX">오른쪽으로 옮긴 거리 <b></b><input type="range" id="eX" min="-60" max="60" step="4" value="0" data-u="화소"></label><label for="eP">선의 굵기 <b></b><input type="range" id="eP" min="1" max="22" step="1" value="8"></label><label for="eT">기울기 <b></b><input type="range" id="eT" min="-60" max="60" step="5" value="0" data-u="°"></label><label class="chk"><input type="checkbox" id="eF" checked>크기와 위치 맞추기</label><p class="big" id="et" aria-live="polite"></p><p id="ed"></p></div></div>
+<h3 class="sub">시험 자료로 측정한 정확도</h3>
+<p>학습에 쓰지 않은 펜 글씨 3,498개를 그림판에 다시 그리면서 한 가지씩 바꾸고, 장치와 같은 정수 계산으로 판정한 결과입니다. 바꾸지 않은 항목은 긴 변 150화소, 굵기 17화소, 가운데, 기울기 0°입니다.</p>
+<div class="minis" id="mini"></div>
+<div class="cols"><div><h3>크기와 위치</h3><p>크기와 위치를 맞추면 긴 변이 80화소 이상일 때 정확도가 95.9~97.3%로 유지됩니다. 맞추지 않으면 100화소에서 50.5%, 가운데에서 32화소만 옮겨도 54.1%로 내려갑니다. 학습 자료의 글씨가 모두 20×20 안에 들어가고 가운데에 있기 때문입니다.</p></div>
+<div><h3>굵기</h3><p>글씨를 20×20으로 줄이면 선의 굵기는 글씨의 크기에 대한 비율로 바뀝니다. 긴 변이 60화소이면 17화소인 선이 28×28 그림에서 약 5.7칸이 되어 획 사이의 빈 곳이 메워집니다. 작게 쓴 글씨의 정확도가 89.9%로 낮은 이유입니다. 가는 선도 3화소에서는 92.2%로 떨어집니다.</p></div>
+<div><h3>기울기</h3><p>학습할 때 글씨를 ±15° 안에서 무작위로 돌렸습니다. 그 범위에서는 95% 가까이 유지되고, 30°를 넘으면 빠르게 떨어집니다. 이 프로그램은 기울기를 맞추지 않습니다. 6과 9처럼 돌리면 서로 같아지는 숫자가 있어 방향을 그림만으로 정할 수 없습니다.</p></div>
+<div><h3>쓰는 방식</h3><p>종이에 쓴 MNIST만으로 학습한 신경망은 MNIST 시험 자료에서 <span id="mOnly"></span>였지만 펜 글씨에서는 <span id="mPen"></span>였습니다. 나라와 학교에 따라 1의 윗획, 7의 가로획, 4의 모양이 다르고, 태블릿의 선은 종이의 선과 굵기가 다릅니다. 두 자료를 절반씩 섞어 학습하자 두 시험 자료 모두 97%를 넘었습니다.</p></div></div>
+<h3 class="sub">자주 혼동하는 숫자</h3>
+<p>펜 글씨 3,498개의 정답과 판정을 센 표입니다. 대각선이 맞은 개수이고, 나머지 칸이 틀린 개수입니다. 칸을 누르면 설명이 나옵니다.</p>
+<div class="lab"><svg id="cv" viewBox="0 0 560 420" role="group" aria-label="정답과 판정의 개수를 센 혼동 행렬"></svg><div><p class="big" id="ct" aria-live="polite"></p><p id="cd"></p><p>9를 3으로 읽은 경우가 13개로 가장 많고, 4를 9로 읽은 경우가 10개, 7을 2로 읽은 경우가 8개입니다. 9의 고리가 닫히지 않거나 4의 윗부분이 붙으면 화소의 배치가 비슷해집니다.</p></div></div>
+<h3 class="sub">판정 보류의 기준</h3>
+<p>가장 높은 점수가 기준보다 낮으면 숫자 대신 물음표를 표시합니다. 기준을 높이면 틀린 답이 줄지만 다시 써야 하는 횟수가 늘어납니다. 기준 80%는 학습할 때 따로 떼어 둔 검증 자료로 정했고, 아래는 시험 자료의 결과입니다.</p>
+<div class="lab"><svg id="rv" viewBox="0 0 560 300" role="img" aria-label="보류 기준에 따른 정확도와 보류 비율"></svg><div><label for="rC">보류 기준 <b></b><input type="range" id="rC" min="0" max="6" step="1" value="4"></label><p class="big" id="rt" aria-live="polite"></p><p id="rd"></p></div></div>
+<p>점수가 높아도 답이 옳다는 보장은 없습니다. 숫자가 아닌 그림을 그려도 신경망은 0~9 가운데 하나를 고르고, 99%를 표시할 수도 있습니다. 학습 자료에 '숫자가 아님'이라는 답이 없기 때문입니다.</p>
+<details><summary>첫 화면에 동그라미 두 개를 떨어뜨려 그리면 어떻게 될까?</summary><p>크기를 맞추는 계산은 칠해진 화소 전체를 한 글자로 봅니다. 두 그림이 함께 20×20에 들어가므로 0이 아닌 다른 숫자로 판정할 수 있습니다. 숫자를 여러 개 읽으려면 먼저 획의 위치로 글자를 나누는 단계가 필요합니다.</p></details></div></section>
+
+<section class="band panel" id="why"><div class="in"><h2>화소에서 판정까지의 계산</h2>
+<p>판정은 세 단계입니다. 그림판의 224×224 화소를 28×28로 줄이고, 은닉층 64개의 값을 구하고, 0~9의 점수 열 개를 구해 가장 큰 것을 고릅니다. 뉴런과 학습의 기본은 <a href="../computing/index.html#neural">컴퓨터 기초의 신경망</a>에 있고, 여기서는 이 장치의 숫자로 계산합니다.</p>
+
+<h3 class="sub">그림을 784개의 숫자로 바꾸기</h3>
+<p>글씨를 둘러싼 네모를 찾아 긴 변이 20칸이 되게 줄입니다. 칸마다 칠해진 넓이의 비율을 0~255로 나타내고, 무게 중심이 28×28의 가운데에 오도록 옮깁니다. MNIST의 숫자도 같은 방법으로 만든 그림이므로, 쓴 자리와 크기가 달라도 학습할 때와 비슷한 값이 들어갑니다. 비트로 저장한 그림판은 <code>224 × 224 ÷ 8</code> = 6,272바이트입니다. 화소를 비트로 저장하는 방법은 <a href="../computing/index.html#info">정보의 표현</a>에서 다룹니다.</p>
+
+<h3 class="sub">가중합과 활성화 함수</h3>
+<p>은닉 뉴런 하나는 화소 784개에 가중치 784개를 곱해 더하고 편향을 더합니다. 합이 음수이면 0으로 바꾸는 ReLU를 거칩니다. 은닉층의 칸을 누르면 그 뉴런의 가중치를 볼 수 있습니다. 빨간 자리에 획이 있으면 값이 커지고, 파란 자리에 획이 있으면 작아집니다. 첫 화면에서 쓴 글씨로 계산합니다.</p>
+<div class="lab"><svg id="wv" viewBox="0 0 560 420" role="group" aria-label="은닉 뉴런의 가중치, 입력, 두 값의 곱"></svg><div><label for="wH">은닉 뉴런 <b></b><input type="range" id="wH" min="0" max="63" value="0"></label><p class="big" id="wt" aria-live="polite"></p><p id="wd"></p><div class="ctl"><button id="wT">값이 가장 큰 뉴런</button></div></div></div>
+<div class="cols"><div><h3>출력층의 점수</h3><p>출력 열 개도 같은 가중합입니다. 은닉층 64개의 값에 숫자마다 다른 가중치 64개를 곱해 더합니다. 이 합을 e의 거듭제곱으로 바꾼 뒤 전체의 합으로 나누면 모두 더해 1이 되는 점수가 됩니다. 이 계산을 소프트맥스라고 합니다.</p></div>
+<div><h3>은닉층이 필요한 이유</h3><p>은닉층 없이 화소에서 바로 점수를 구하면 펜 글씨의 정확도는 <span id="lin"></span>입니다. 화소마다 가중치가 하나뿐이라 획의 조합을 구분하지 못합니다. 은닉 뉴런은 획의 조각이나 빈 곳의 배치에 반응하고, 출력층이 그 결과를 모아 숫자를 고릅니다.</p></div></div>
+
+<h3 class="sub">학습과 손실</h3>
+<p>학습은 틀린 정도를 나타내는 손실을 구하고, 손실이 줄어드는 방향으로 모든 가중치를 조금씩 옮기는 일의 반복입니다. 정답의 점수가 p이면 손실은 <code>−ln p</code>입니다. 아무것도 모르는 처음에는 열 개의 점수가 비슷해 p가 약 0.1이고 손실은 약 2.3입니다. 이 신경망은 그림 128개를 한 묶음으로 14,000번 고쳤습니다.</p>
+<div class="lab"><svg id="tv" viewBox="0 0 560 320" role="img" aria-label="학습 횟수에 따른 손실과 검증 자료의 정확도"></svg><div><label for="tS">고친 횟수 <b></b><input type="range" id="tS" min="0" max="18" step="1" value="0"></label><p class="big" id="tt" aria-live="polite"></p><p id="td"></p></div></div>
+<p>아래에서는 첫 화면에 쓴 글씨로 경사 하강법을 한 번씩 적용합니다. 정답을 일부러 틀리게 고르면 가중치가 잘못된 답 쪽으로 옮겨집니다. 견본 열 개의 판정이 함께 어떻게 바뀌는지 보세요.</p>
+<div class="lab"><svg id="lv" viewBox="0 0 560 330" role="img" aria-label="학습 전과 후의 점수"></svg><div><label for="lY">정답으로 가르칠 숫자<select id="lY"></select></label><label for="lR">학습률 <b></b><input type="range" id="lR" min="-3.5" max="-1" step="0.1" value="-2.5"></label><div class="ctl" style="margin-top:10px"><button id="l1">한 번 학습</button><button id="lZ">처음 가중치로</button></div><p class="big" id="lt" aria-live="polite"></p><p id="ld"></p></div></div>
+<div class="cols"><div><h3>학습과 추론의 차이</h3><p>학습은 정답이 있는 그림 약 6만 개로 가중치를 구하는 계산이고, 추론은 정해진 가중치로 그림 한 장의 답을 구하는 계산입니다. 학습에서는 그림 180만 장 분량의 가중합과 기울기를 계산했고 CPU로 약 2분 30초가 걸렸습니다. 추론은 곱셈 50,816번이라 ESP32에서도 몇 천분의 1초에 끝납니다.</p></div>
+<div><h3>학습, 검증, 시험 자료</h3><p>학습용 60,995개로 가중치를 고치고, 검증용 6,499개로 은닉층의 크기와 보류 기준을 정했습니다. 시험용 13,498개는 학습에 넣지 않고 정확도를 측정하는 데만 씁니다. 시험 자료에 맞춰 설정을 고르면 측정한 정확도가 실제보다 높게 나옵니다.</p></div>
+<div><h3>글씨를 바꿔 자료 늘리기</h3><p>학습할 때마다 그림을 ±15° 돌리고, 크기를 ±12%, 위치를 ±1.2칸 안에서 무작위로 바꿨습니다. 펜 글씨는 긴 변을 60~215화소로 바꿔 그려 굵기의 비율도 다르게 했습니다. 같은 사람의 글씨에서도 조금씩 다른 그림을 배우게 하는 방법입니다.</p></div>
+<div><h3>한 글자만 가르칠 때의 부작용</h3><p>위의 실험에서 같은 글씨를 큰 학습률로 여러 번 가르치면 그 글씨의 점수는 오르지만 다른 숫자의 판정이 틀리기 시작합니다. 모든 숫자가 같은 가중치를 함께 쓰기 때문입니다. 실제 학습에서는 여러 숫자를 섞은 묶음으로 평균 기울기를 구합니다.</p></div></div>
+
+<h3 class="sub">정수 양자화</h3>
+<p>학습한 가중치는 32비트 부동소수점 수입니다. 층마다 눈금 하나를 정해 −127~127의 정수로 반올림하면 한 개가 1바이트가 됩니다. 눈금은 가장 큰 가중치를 127로 나눈 값입니다. 정수 가중치와 정수 화소의 곱을 32비트로 더하고, 마지막에 다음 층의 눈금으로 바꿉니다. 비트 수를 바꿔 시험 자료의 정확도를 비교하세요.</p>
+<div class="lab"><svg id="qv" viewBox="0 0 560 320" role="img" aria-label="가중치의 비트 수에 따른 정확도"></svg><div><label for="qB">가중치의 비트 수 <b></b><input type="range" id="qB" min="2" max="8" step="1" value="8" data-u="비트"></label><label for="qW">실수 가중치<input type="number" id="qW" step="0.01" min="-2" max="2" value="0.2"></label><p class="big" id="qt" aria-live="polite"></p><p id="qd"></p></div></div>
+<div class="scroll" tabindex="0"><table id="qT" style="min-width:620px"><thead><tr><th>계산 방법</th><th>가중치와 편향의 크기</th><th>펜 글씨 3,498개</th><th>MNIST 10,000개</th></tr></thead><tbody></tbody></table></div>
+<div class="cols" style="margin-top:22px"><div><h3>눈금 바꾸기를 정수로 하는 방법</h3><p>은닉층의 합을 0~255로 바꾸려면 <span id="qr"></span>을 곱해야 합니다. 이 소수를 <span id="qm"></span> ÷ 2²⁴로 나타내면 정수 곱셈과 24비트 오른쪽 시프트로 계산할 수 있습니다. 나눗셈과 부동소수점이 필요 없습니다. 원리는 <a href="../computing/index.html#info">고정소수점</a>과 같습니다.</p></div>
+<div><h3>32비트로 충분한 이유</h3><p>합의 크기는 <code>784 × 127 × 255</code> = 약 2,539만을 넘지 않습니다. 32비트 정수의 한계인 21억보다 작아 넘칠 일이 없습니다. 눈금을 바꾸는 곱셈만 64비트로 계산합니다.</p></div>
+<div><h3>브라우저와 장치의 대조</h3><p>이 페이지의 계산(net.js)과 장치의 C 코드(net.h)에 견본, 견본을 바꾼 글씨, 무작위 선 3,000개를 넣어 입력 784개, 은닉층 64개, 출력 10개가 모두 같은 것을 확인했습니다. 대조하는 프로그램은 <a href="train/compare.mjs" download>compare.mjs</a>입니다.</p></div>
+<div><h3>정확도가 줄지 않은 이유</h3><p>반올림 오차는 가중치마다 눈금의 절반 이하이고 부호가 섞여 있어, 784개를 더하면 대부분 서로 지워집니다. 5비트까지는 약 1%p 이내로 줄고, 4비트에서 펜 글씨가 92.6%, 3비트에서 59.3%로 떨어집니다.</p></div></div>
+
+<h3 class="sub">층의 크기에서 구하는 메모리와 시간</h3>
+<p>가중치의 수는 앞 층 × 다음 층을 더한 값이고, 곱셈의 횟수와 같습니다. 편향은 뉴런마다 하나이고 32비트로 저장합니다. 층의 크기를 바꿔 ESP32의 <a href="../computing/index.html#memory">플래시 메모리</a> 4MB에 들어가는지, 판정에 걸리는 시간이 얼마인지 계산해 보세요.</p>
+<div class="lab"><div class="calc"><label for="mA">입력<input type="number" id="mA" min="1" max="100000" value="784"></label><label for="mB">은닉층<input type="number" id="mB" min="0" max="10000" value="64"></label><label for="mC">출력<input type="number" id="mC" min="1" max="1000" value="10"></label><label for="mQ">가중치의 비트<select id="mQ"><option value="8">8 (정수)</option><option value="32">32 (실수)</option><option value="16">16</option><option value="4">4</option></select></label><label for="mF">CPU 클록 (MHz)<input type="number" id="mF" min="1" max="1000" value="240"></label><label for="mY">곱셈과 덧셈 한 번의 클록<input type="number" id="mY" min="1" max="200" value="10"></label></div><div><p class="big" id="mt" aria-live="polite"></p><p id="md"></p></div></div>
+<p>곱셈과 덧셈 한 번의 10클록은 컴파일된 반복문의 명령 9개에 기다리는 시간을 더해 어림한 가정값입니다. 가중치 51KB는 ESP32의 캐시 32KB보다 커서 판정할 때마다 플래시에서 다시 읽습니다. 플래시를 읽는 시간까지 더하면 3~5ms로 예상하며, 실제 시간은 직렬 모니터에 나옵니다. <a href="../computing/index.html#cpu">CPU의 명령 실행</a>과 <a href="../computing/index.html#algorithm">계산량</a>을 함께 보세요.</p>
+<div class="scroll" tabindex="0"><table id="sT" style="min-width:620px"><thead><tr><th>은닉층</th><th>가중치와 편향</th><th>8비트 크기</th><th>검증 자료: MNIST, 펜</th><th>시험 자료: MNIST, 펜</th></tr></thead><tbody></tbody></table></div>
+<p class="note" style="margin-top:12px">학습 방법과 횟수를 같게 하고 은닉층의 크기만 바꾼 결과입니다. 정확도는 부동소수점으로 계산했습니다. 64개에서 128개로 늘리면 펜 글씨의 정확도가 약 0.6%p 오르고 크기는 두 배가 됩니다. 페이지가 읽는 파일의 크기를 고려해 64개로 정했습니다.</p>
+
+<h3 class="sub">터치의 위치를 전압으로 측정하는 방법</h3>
+<div class="cols"><div><h3>저항막 터치</h3><p>투명한 저항막 두 장이 작은 간격으로 떨어져 있습니다. 한 장의 양 끝에 전압을 걸면 위치에 비례해 전압이 바뀝니다. 펜으로 누르면 두 막이 닿고, 다른 막에서 그 자리의 전압을 측정합니다. <a href="../basics/index.html#resistor">전압 분배</a>와 같은 원리입니다. 두 막의 역할을 바꾸면 다른 방향의 위치가 나옵니다.</p></div>
+<div><h3>압력으로 거르기</h3><p>살짝 닿으면 두 막 사이의 접촉 저항이 커서 위치가 부정확합니다. 터치 칩은 두 막을 지나는 전압 Z1과 Z2도 측정합니다. <code>Z1 + 4095 − Z2</code>가 400보다 크고, 좌표를 읽은 뒤에도 그대로일 때만 점을 그립니다. 펜을 떼는 순간 선이 엉뚱한 곳으로 이어지는 것을 막습니다.</p></div>
+<div><h3>점 세 개로 하는 보정</h3><p>화면 좌표는 <code>x = a·u + b·v + c</code>로 구합니다. u와 v는 측정한 값입니다. 점 하나에서 식이 두 개 나오므로 점 세 개로 x와 y의 계수 여섯 개를 구할 수 있습니다. 이 식은 확대, 이동, 뒤집기, 축의 교환을 모두 나타내므로 화면과 터치 막의 방향이 달라도 됩니다.</p></div>
+<div><h3>한 선을 두 칩이 쓰는 SPI</h3><p>화면은 10MHz, 터치는 2MHz로 통신합니다. CS가 0V인 칩만 자료를 받으므로 SCK와 MOSI를 함께 쓸 수 있습니다. 화면 한 장은 <code>240 × 320 × 16</code> = 1,228,800비트이고 10MHz로 보내면 약 0.12초가 걸립니다. 글씨를 쓸 때는 바뀐 부분만 보냅니다.</p></div></div>
+
+<h3 style="margin-top:40px">참고 자료</h3><ul>
+<li><a href="https://doi.org/10.24432/C5MG6K">Pen-Based Recognition of Handwritten Digits</a>: E. Alpaydin, F. Alimoglu, UCI Machine Learning Repository, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. 태블릿에 쓴 획의 좌표 10,992개. 획을 다시 그려 학습과 시험에 썼습니다.</li>
+<li><a href="https://keras.io/api/datasets/mnist/">MNIST</a>: Y. LeCun, C. Cortes, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>. 종이에 쓴 숫자 70,000개. 이 페이지와 저장소에는 두 자료의 원본을 넣지 않았습니다.</li>
+<li><a href="https://arxiv.org/abs/1712.05877">Jacob 외, Quantization and Training of Neural Networks for Efficient Integer-Arithmetic-Only Inference</a>: 정수 곱셈과 시프트로 눈금을 바꾸는 방법</li>
+<li><a href="https://www.lcdwiki.com/2.8inch_SPI_Module_ILI9341_SKU:MSP2807">LCDWIKI MSP2807</a>: 화면의 핀, 전원, <a href="https://www.lcdwiki.com/res/MSP2807/MSP2807_Size.pdf">치수</a>, <a href="https://www.lcdwiki.com/res/MSP2807/MSP2807-2.8-SPI.pdf">회로도</a></li>
+<li><a href="https://www.lcdwiki.com/res/MSP2807/ILI9341%20Datasheet.pdf">ILI9341 데이터시트</a>: SPI 클록의 최소 주기 100ns</li>
+<li><a href="https://www.buydisplay.com/download/ic/XPT2046.pdf">XPT2046 데이터시트</a>: 터치 위치와 압력의 측정 명령</li>
+<li><a href="https://documentation.espressif.com/esp32_datasheet_en.pdf">ESP32 데이터시트</a>: 클록, 메모리, 핀의 정격</li>
+<li><a href="https://github.com/adafruit/Adafruit_ILI9341">Adafruit ILI9341</a>: 화면 라이브러리</li>
+<li><a href="https://github.com/Bodmer/TFT_eSPI/blob/master/User_Setup.h">TFT_eSPI의 설정 파일</a>: SDO가 끊기지 않는 화면을 다른 칩과 묶지 말라는 안내</li>
+<li><a href="https://hackaday.io/project/205883-mnist-on-esp32-c3-no-tensorflow-pure-c">MNIST on ESP32-C3</a>: 784-128-10 구조를 ESP32-C3에서 실행한 공개 사례</li></ul></div></section>
+</main>
+<footer class="band sign"><div class="in"><p style="margin:0"><a href="../index.html">다른 설계도 보기</a></p></div></footer>
+<script src="../assets/diagram.js"></script>
+<script src="parts.js"></script><script src="net.js"></script><script src="model.js"></script><script src="../assets/figures.js"></script>
+<script src="../assets/vendor/three.min.js"></script><script src="../assets/vendor/OrbitControls.js"></script>
+<script src="../assets/viewer3d.js"></script><script src="../assets/parts3d.js"></script>
+<script src="../assets/mechdraw.js"></script><script src="../assets/housing.js"></script><script src="housing.js"></script><script src="digit3d.js"></script>
+<script src="page.js"></script><script src="../assets/blueprints.js"></script><script src="../assets/order.js"></script><script src="../assets/nav.js"></script></body></html>

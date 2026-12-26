@@ -19,7 +19,7 @@ const seg=(raw,tr,vals)=>{
   const out=tr(key,ids.map(m=>vals?.[+m.slice(2,-1)]));
   return out==null?raw:a+out.replace(PH,m=>ids[+m.slice(2,-1)]??m)+z;
 };
-// ── JavaScript와 C++: 문자열과 템플릿을 찾아 번역한다. ino이면 주석도 번역한다 ──
+// ── JavaScript와 C++: 문자열과 템플릿을 찾아 번역한다. ino이면(.ino, .h) 주석도 번역한다 ──
 export function code(s,tr,{ino=false}={}){
   let out='',i=0,prev='';const n=s.length,esc=(t,q)=>t.replace(new RegExp(q,'g'),'\\'+q),un=t=>t.replace(/\\(['"`])/g,'$1');
   while(i<n){const c=s[i],d=s[i+1];
@@ -79,7 +79,7 @@ export function html(s,tr,vals){
 // 페이지에 넣은 프로그램. .ino 파일과 같은 문구로 번역한다
 const listing=(t,tr)=>{const d=t.replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#(39|x27);/g,"'").replace(/&amp;/g,'&');
   return code(d,tr,{ino:true}).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')};
-export const convert=(file,s,tr)=>/\.(html|svg)$/.test(file)?html(s,tr):/\.ino$/.test(file)?code(s,tr,{ino:true}):/\.js$/.test(file)?code(s,tr):s;
+export const convert=(file,s,tr)=>/\.(html|svg)$/.test(file)?html(s,tr):/\.(ino|h)$/.test(file)?code(s,tr,{ino:true}):/\.js$/.test(file)?code(s,tr):s;
 
 // ── 번역 파일 ──
 export const load=n=>{const f=path.join(root,'i18n',n+'.json');return fs.existsSync(f)?JSON.parse(fs.readFileSync(f,'utf8')):{}};
@@ -105,7 +105,7 @@ export function keys(name,all=false){
   const data=()=>new Function(fs.readFileSync(path.join(root,'assets/blueprints.js'),'utf8')+';return {FIELDS,BASICS,BLUEPRINTS}')();
   const strings=(o,f)=>{if(typeof o==='string'){if(HAN.test(o))text(o,f)}else if(o&&typeof o==='object')Object.values(o).forEach(v=>strings(v,f))};
   const D=data(),fields=new Set(D.FIELDS);
-  for(const p of files())if(group(p)===name){let s=fs.readFileSync(path.join(root,p),'utf8');if(!/\.(html|svg|ino|js)$/.test(p))continue;
+  for(const p of files())if(group(p)===name){let s=fs.readFileSync(path.join(root,p),'utf8');if(!/\.(html|svg|ino|h|js)$/.test(p))continue;
     if(p==='assets/blueprints.js'){for(const f of D.FIELDS)rec(p)(f);continue}
     if(p==='index.html')s=s.replace(homeLine,'');
     convert(p,s,rec(p,common))}

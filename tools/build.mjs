@@ -18,7 +18,7 @@ export function build(out){
   const put=(p,s)=>{const f=path.join(out,p);fs.mkdirSync(path.dirname(f),{recursive:true});fs.writeFileSync(f,s)};
   for(const p of [...files(),...fs.readdirSync(path.join(root,'assets/vendor'),{recursive:true,withFileTypes:true}).filter(f=>f.isFile()).map(f=>path.relative(root,path.join(f.parentPath,f.name)))]){
     if(/og(-practice)?\.en\.(png|jpg)$/.test(p))continue;
-    for(const l of LANGS){const text=/\.(html|js|svg|ino|css)$/.test(p)&&!p.includes('/vendor/');
+    for(const l of LANGS){const text=/\.(html|js|svg|ino|h|css)$/.test(p)&&!p.includes('/vendor/');
       if(!text){const e=p.replace(/(og(-practice)?)\.(png|jpg)$/,'$1.en.$3'),src=l==='en'&&fs.existsSync(path.join(root,e))?e:p;put(l+'/'+p,fs.readFileSync(path.join(root,src)));continue}
       let s=fs.readFileSync(path.join(root,p),'utf8');
       if(l==='en'&&HAN.test(s)){const f=lookup(p),tr=k=>{const v=f(k);if(v==null){if(!missing.has(p))missing.set(p,new Set());missing.get(p).add(k)}return v};
