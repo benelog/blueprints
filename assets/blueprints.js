@@ -607,6 +607,23 @@ const BLUEPRINTS = [
     ],
   },
   {
+    path: "water-rocket/index.html",
+    practice: "water-rocket/practice.html",
+    cover: "water-rocket/cover.svg",
+    title: "물 로켓",
+    fields: ["항공우주"],
+    category: "비행",
+    summary: "1.5L 탄산음료병 로켓과 10m 떨어진 곳에서 줄로 발사하는 발사대. 물의 양과 압력에 따라 추력과 고도가 달라지는 것을 확인합니다.",
+    level: "초급. 배관 조립과 목공, 발사 전 수압 시험 필요",
+    power: "발 펌프로 넣은 압축 공기 (3.5bar 이하)",
+    chips: "탄산음료용 페트병, 안전밸브 4bar, 낙하산",
+    make: [
+      { k: "laser", what: "옆판 2개, 볼판 2개, 윗판 1개, 자작나무 합판 9mm", send: "cut", note: "9mm 합판을 절단할 수 있는지 먼저 문의하세요. 어려우면 4.5mm 합판으로 두 배의 수량을 맡겨 겹쳐 붙입니다." },
+      { k: "laser", what: "안정 날개 4개, 발사 판재 3mm", send: "cut", note: "발사 판재를 가지고 있는지, 판재를 보내도 되는지 문의하세요. 날개의 앞전이 나뭇결과 나란하게 배치해 달라고 요청합니다." },
+      { k: "print", what: "고정대, 잠금 고리, 윗링", send: "stl", note: "재료는 PETG, 벽 5겹, 내부 채움 50%로 요청합니다." },
+    ],
+  },
+  {
     path: "wind-tunnel/index.html",
     practice: "wind-tunnel/practice.html",
     cover: "wind-tunnel/cover.svg",
