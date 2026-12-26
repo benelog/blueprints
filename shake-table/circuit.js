@@ -1,4 +1,4 @@
-// 회전수 조절 회로: 기판 부품(COMP), 연결 정보(NETS), 기판 배치(LAYOUT), 회로도(SCH). 세 데이터의 연결은 netsOf()로 비교한다.
+// 회전수 조절 회로: 기판 부품(COMP), 연결 정보(NETS), 기판 배치(LAYOUT), 회로도(SCH). 연결이 서로 맞는지는 node tools/circuit-check.mjs로 확인한다.
 // 기판 밖의 부품: PW 어댑터, ES 정지 스위치, ST 시작 버튼, RV 조절기(1=반시계 끝, 2=가운데, 3=시계 끝), TM 회전계, LD LED, GM 모터
 const COMP=[
 {g:'제어 기판의 부품',ref:'F1',col:'#e9c400',n:'재설정 퓨즈 (PTC)',s:'RXEF110, 유지 전류 1.1A, 72V',d:'모터가 막히거나 단락되면 저항이 커져 전류를 줄입니다. 식으면 원래대로 돌아옵니다.'},
@@ -58,13 +58,6 @@ const SCH=(()=>{const pin={
  net=[['GND',[126,184]],['GND',[410,236]],['GND',[710,360]],['GND',[790,360]],['GND',[880,190]],['GND',[990,190]],['GND',[1090,260]],['GND',[610,660]],['GND',[490,670]],['GND',[670,730]],['GND',[890,620]],['GND',[970,580]],
   ['VM',[1090,100]],['VM',[610,430]],['VM',[670,430]],['VM',[970,370]],['VM',[1080,370]],['PWM',[230,550]],['PWM',[750,470]]];
  return{pin,w,net}})();
-function netsOf(which){
-  const P={},f=a=>P[a]===undefined?(P[a]=a):P[a]===a?a:(P[a]=f(P[a])),u=(a,b)=>{P[f(a)]=f(b)},pins=new Set();
-  if(which==='sch'){for(const n in SCH.pin){pins.add(n);u('pin:'+n,SCH.pin[n].join())}SCH.w.forEach(l=>l.slice(1).forEach((q,i)=>u(l[i].join(),q.join())));SCH.net.forEach(([n,q])=>u(q.join(),'net:'+n))}
-  else if(which==='board'){const strip=h=>/^[TB]/.test(h)?h.slice(0,2):('abcde'.includes(h[0])?'U':'L')+h.slice(1);for(const c of LAYOUT){if(c.k==='wire'){u(strip(c.p[0]),strip(c.p[1]));continue}for(const k in c.p){pins.add(c.ref+'.'+k);u('pin:'+c.ref+'.'+k,strip(c.p[k]))}}}
-  else for(const n in NETS)NETS[n].forEach(p=>{pins.add(p);u('pin:'+p,'net:'+n)});
-  const G={};for(const n of pins)(G[f('pin:'+n)]??=[]).push(n);return Object.values(G).map(g=>g.sort().join(' ')).sort();
-}
 // PWM의 켜진 시간과 꺼진 시간(s). 조절기 위치 k는 0~1, 전원 V, 출력 전압은 NE555의 데이터시트 값으로 어림한다
 const pwm=(k,V=VM,R=470,RV=10000,C=3.9e-9)=>{const hi=V-1.4-.6,lo=.15+.6,on=(R+k*RV)*C*Math.log((hi-V/3)/(hi-2*V/3)),off=(R+(1-k)*RV)*C*Math.log((2*V/3-lo)/(V/3-lo));return{on,off,f:1/(on+off),duty:on/(on+off)}};
 function drawSchematic(all){

@@ -1,4 +1,4 @@
-// 온도 조절기의 회로: 브레드보드의 부품(COMP), 연결 정보(NETS), 브레드보드 배치(LAYOUT), 회로도(SCH). 세 데이터의 연결은 netsOf()로 비교한다.
+// 온도 조절기의 회로: 브레드보드의 부품(COMP), 연결 정보(NETS), 브레드보드 배치(LAYOUT), 회로도(SCH). 연결이 서로 맞는지는 node tools/circuit-check.mjs로 확인한다.
 // 보드 밖의 부품은 data.js의 PARTS에 있다. RV는 1=반시계 끝, 2=가운데, 3=시계 끝
 const COMP=[
 {g:'회로 부품',ref:'F1',col:'#e9c400',n:'재설정 퓨즈 (PTC)',s:'RXEF135, 유지 전류 1.35A, 72V',d:'합선으로 큰 전류가 흐르면 저항이 커져 전류를 줄입니다. 식으면 원래대로 돌아옵니다.',t:'유지 전류는 주위 온도 40℃에서 1.09A로 줄어듭니다. 이 회로의 전류는 약 0.8A입니다.'},
@@ -46,15 +46,6 @@ const SCH=(()=>{const pin={
  net=[['GND',[126,176]],['GND',[590,200]],['GND',[410,352]],['GND',[300,520]],['GND',[210,520]],['GND',[128,640]],['GND',[840,470]],['GND',[920,450]],['GND',[760,632]],['GND',[1060,570]],
   ['5V',[410,286]],['5V',[300,360]],['5V',[128,540]],['5V',[760,518]],['V12',[560,110]],['V12',[1060,470]]];
  return{pin,w,net}})();
-// 연결 관계: 핀 이름의 묶음을 정렬한 문자열로 돌려준다. which는 sch(회로도), board(배선도), 나머지는 NETS
-function netsOf(which){
-  const P={},f=a=>P[a]===undefined?(P[a]=a):P[a]===a?a:(P[a]=f(P[a])),u=(a,b)=>{P[f(a)]=f(b)},pins=new Set(),add=p=>(pins.add(p),'pin:'+p);
-  if(which==='sch'){for(const n in SCH.pin)u(add(n),SCH.pin[n].join());SCH.w.forEach(l=>l.slice(1).forEach((q,i)=>u(l[i].join(),q.join())));SCH.net.forEach(([n,q])=>u(q.join(),'net:'+n))}
-  else if(which==='board'){const strip=h=>/^[TB]/.test(h)?h.slice(0,2):('abcde'.includes(h[0])?'U':'L')+h.slice(1);
-    for(const c of LAYOUT){if(c.k==='wire')u(strip(c.p[0]),strip(c.p[1]));else if(c.k==='direct')u(add(c.p[0]),add(c.p[1]));else for(const k in c.p)u(add(c.ref+'.'+k),strip(c.p[k]))}}
-  else for(const n in NETS)NETS[n].forEach(p=>u(add(p),'net:'+n));
-  const G={};for(const n of pins)(G[f('pin:'+n)]??=[]).push(n);return Object.values(G).map(g=>g.sort().join(' ')).sort();
-}
 function drawSchematic(all){
   const {I,w,dot,gnd,t,lab,g,box,rv,cv,rh,dh,ledv,up}=schematicKit(all),N={};let s='';
   s+=g('JK',box(34,90,76,90)+t(72,132,'어댑터','middle')+t(72,152,'12V 3A','middle','--soft',13.5)+t(102,106,'+','end','--red',17)+t(102,174,'−','end','--blue',17),34,90,76,90);

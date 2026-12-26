@@ -1,5 +1,5 @@
 // 풍량 조절 회로의 회로도(SCH)와 제어 기판(BRD)의 데이터와 그림.
-// 두 그림의 핀 이름이 같으므로 netsOf()로 연결 관계를 비교할 수 있다. 선은 꼭짓점의 목록이고 같은 꼭짓점을 지나는 선끼리만 연결된 것으로 본다.
+// 두 그림의 핀 이름은 같고, 연결이 서로 맞는지는 node tools/circuit-check.mjs로 확인한다. 선은 꼭짓점의 목록이고 같은 꼭짓점을 지나는 선끼리만 연결된 것으로 본다.
 // 핀 이름: JK 잭, SW 스위치, F1 퓨즈, U1.1~8 타이머, RV 조절기(1=반시계 끝, 2=가운데, 3=시계 끝), J2.1~4 팬 커넥터, LD LED
 const SCH={
   pin:{'JK.+':[60,250],'JK.-':[60,330],'SW.1':[95,80],'SW.2':[165,80],'F1.1':[195,80],'F1.2':[265,80],'D1.A':[290,80],'D1.K':[350,80],
@@ -31,15 +31,6 @@ const LEADS=(()=>{const p=n=>BX(...BRD.pin[n]),o=BRD.out,red='#c8201c',blk='ligh
   {c:red,p:[o['JK.+'],[230,560],[230,420],[60,420],[60,300],o['SW.1']]},{c:red,p:[o['SW.2'],[262,230],[262,195],[342,195],p('IN+')]},{c:blk,p:[o['JK.-'],[p('IN-')[0],600],p('IN-')]},
   {c:'#1d9a55',p:[o['LD.A'],[p('LED+')[0]+15,96],[p('LED+')[0]+15,162],p('LED+')]},{c:blk,p:[o['LD.K'],[284,126],[284,625],[p('LED-')[0],625],p('LED-')]},
   {c:'#8a4fb5',p:[p('P1'),[966,p('P1')[1]],[966,430],o['RV.1']]},{c:'#e08a1a',p:[p('P2'),[p('P2')[0],374],[944,374],[944,470],o['RV.2']]},{c:'#1550a8',p:[p('P3'),[p('P3')[0]+66,p('P3')[1]],[966,510],o['RV.3']]}]})();
-
-// 연결 관계: 핀 이름의 묶음을 정렬한 문자열로 돌려준다. 회로도에 없는 패드와 점퍼선 이름은 뺀다
-function netsOf(which){
-  const P={},f=a=>P[a]===undefined?(P[a]=a):P[a]===a?a:(P[a]=f(P[a])),u=(a,b)=>{P[f(a)]=f(b)},k=q=>q.join(),pins=new Set();
-  if(which==='sch'){for(const n in SCH.pin){pins.add(n);u('pin:'+n,k(SCH.pin[n]))}SCH.w.forEach(l=>l.slice(1).forEach((q,i)=>u(k(l[i]),k(q))));SCH.gnd.forEach(q=>u(k(q),'GND'))}
-  else{const X=BRD,h=q=>'h'+k(q);for(const n in X.pin){u('pin:'+n,h(X.pin[n]));if(/^(U1|[RCDFJ]\d)\./.test(n))pins.add(n)}X.tr.forEach(({p})=>p.slice(1).forEach((q,i)=>u(h(p[i]),h(q))));X.jump.forEach(([a,b])=>u('pin:'+a,'pin:'+b));
-    const at={};for(const n in X.pin)at[k(BX(...X.pin[n]))]='pin:'+n;for(const n in X.out){pins.add(n);at[k(X.out[n])]='pin:'+n}LEADS.forEach(({p})=>u(at[k(p[0])],at[k(p[p.length-1])]))}
-  const G={};for(const n of pins)(G[f('pin:'+n)]??=[]).push(n);return Object.values(G).map(g=>g.sort().join(' ')).sort();
-}
 
 const circuitArt=(()=>{
   const I='stroke="var(--ink)" stroke-width="2.4" fill="none" stroke-linejoin="round"',t=(x,y,s,a='start',z=15,w=400,c='--ink')=>`<text x="${x}" y="${y}" text-anchor="${a}" font-size="${z}" font-weight="${w}" fill="var(${c})">${s}</text>`,p=d=>`<path ${I} d="${d}"/>`;

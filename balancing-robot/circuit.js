@@ -1,5 +1,5 @@
 // 회로도(SCH)와 배선도(WIR)의 데이터와 그림. 선은 꼭짓점의 목록이고, 같은 꼭짓점을 지나는 선끼리만 연결된 것으로 본다.
-// 핀의 이름이 두 그림에서 같으므로 netsOf()로 연결 관계를 비교할 수 있다.
+// 두 그림의 핀 이름은 같고, 연결이 서로 맞는지는 node tools/circuit-check.mjs로 확인한다.
 const UL=['PWMA','AIN2','AIN1','STBY','BIN1','BIN2','PWMB','GND'],UR=['VM','VCC','GND2','AO1','AO2','BO2','BO1','GND3'],MP=['1','2','G','V','A','B'];
 const PWMOF={PWMA:'D9',AIN2:'D8',AIN1:'D7',STBY:'D6',BIN1:'D11',BIN2:'D12',PWMB:'D10'}; // 드라이버의 입력과 Uno의 핀
 const MNET={'M1.A':'D2','M2.A':'D3','M1.B':'D4','M2.B':'D5'};
@@ -59,18 +59,6 @@ const WIR=(()=>{const pin={},tr=[],w=[],hole={},top=[];
   {const v=PCB(3,1),g=PCB(3,8);add(red,v,[232,v[1]],[232,300],[196,300]);add(blk,g,[250,g[1]],[250,335],[196,335]);add('#1f7a86',[196,370],[262,370],[262,966],[UH.A5[0],966],UH.A5);add('#8a4fb5',[196,405],[250,405],[250,978],[UH.A4[0],978],UH.A4)}
   add('#7a5230',[110,810],[238,810],[238,954],[UH.A1[0],954],UH.A1);add(blk,[110,750],[274,750],[274,664],[UH.GND4[0],664],UH.GND4);
   return{pin,tr,w,hole,top}})();
-
-// 연결 관계: 핀 이름의 묶음을 정렬한 문자열로 돌려준다
-function netsOf(which){
-  const P={},f=a=>P[a]===undefined?(P[a]=a):P[a]===a?a:(P[a]=f(P[a])),u=(a,b)=>{P[f(a)]=f(b)},k=p=>p.map(v=>Math.round(v*10)/10).join(),X=which==='sch'?SCH:WIR;
-  for(const n in X.pin)u('pin:'+n,k(X.pin[n]));
-  if(which==='sch'){SCH.w.forEach(l=>l.slice(1).forEach((p,i)=>u(k(l[i]),k(p))));SCH.net.forEach(([x,y,n])=>u(k([x,y]),'net:'+n))}
-  else{WIR.w.forEach(({p})=>u(k(p[0]),k(p[p.length-1])));WIR.top.forEach(({p})=>u(k(PCB(...p[0])),k(PCB(...p[1]))));for(const n in WIR.hole)if(!/^M/.test(n))u('pin:'+n,k(PCB(...WIR.hole[n])));
-    // 땜납 선은 지나가는 모든 구멍을 잇는다
-    const pass={};WIR.tr.forEach(({p},id)=>p.slice(1).forEach((q,i)=>{const[a,b]=p[i],n=Math.max(Math.abs(q[0]-a),Math.abs(q[1]-b));for(let j=0;j<=n;j++){const h=k(PCB(a+(q[0]-a)*j/n,b+(q[1]-b)*j/n));u('tr:'+id,h)}}));u(k(UH.GND1),k(UH.GND));u(k(UH.GND4),k(UH.GND))}
-  for(const a of['GND2','GND3'])u('pin:U1.'+a,'pin:U1.GND');           // 모듈 안에서 이어진 GND
-  const G={};for(const n in X.pin)(G[f('pin:'+n)]??=[]).push(n);return Object.values(G).map(g=>g.sort().join(' ')).sort();
-}
 
 const circuitArt=(()=>{
   const I='stroke="var(--ink)" stroke-width="2.4" fill="none" stroke-linejoin="round"',t=(x,y,s,a='start',z=15,w=400,c='--ink')=>`<text x="${x}" y="${y}" text-anchor="${a}" font-size="${z}" font-weight="${w}" fill="var(${c})">${s}</text>`,ft=(x,y,s,z,c,a='middle',r=0)=>`<text ${r?`transform="translate(${x} ${y}) rotate(${r})"`:`x="${x}" y="${y}"`} text-anchor="${a}" font-size="${z}" font-weight="700" fill="${c}">${s}</text>`,p=d=>`<path ${I} d="${d}"/>`;

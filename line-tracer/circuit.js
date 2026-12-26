@@ -1,5 +1,5 @@
 // 회로도(SCH)와 배선도(WIR)의 데이터와 그림. 선은 꼭짓점의 목록이고, 같은 꼭짓점을 지나는 선끼리만 연결된 것으로 본다.
-// 핀의 이름이 두 그림에서 같으므로 netsOf()로 연결 관계를 비교할 수 있다.
+// 두 그림의 핀 이름은 같고, 연결이 서로 맞는지는 node tools/circuit-check.mjs로 확인한다.
 const SENS=['A4','A3','A2','A1','A0'];                    // 로봇의 왼쪽부터
 const SCH=(()=>{const pin={},w=[],net=[],bus5=[[40,70]],busG=[[40,300]];
   SENS.forEach((a,i)=>{const x=60+i*190,q='Q'+(i+1),r='R'+(i+1),k='R'+(i+6),l=x+30,t=x+120;bus5.push([l,70],[t,70]);busG.push([l,300],[t,300]);
@@ -48,17 +48,6 @@ const WIR=(()=>{const pin={},tr=[],w=[],hole={},C=[6,10,14,18,22];
   add('#1550a8',[190,650],[262,650],[262,1085],[BB('j4')[0],1085],BB('j4'));add('#1d9a55',[190,700],[244,700],[244,1100],[BB('j5')[0],1100],BB('j5'));
   add('#1550a8',[1050,650],[990,650],[990,1085],[BB('j7')[0],1085],BB('j7'));add('#1d9a55',[1050,700],[1010,700],[1010,1100],[BB('j6')[0],1100],BB('j6'));
   return{pin,tr,w,hole,C}})();
-
-// 연결 관계: 핀 이름의 묶음을 정렬한 문자열로 돌려준다
-function netsOf(which){
-  const P={},f=a=>P[a]===undefined?(P[a]=a):P[a]===a?a:(P[a]=f(P[a])),u=(a,b)=>{P[f(a)]=f(b)},k=p=>p.map(v=>Math.round(v*10)/10).join(),X=which==='sch'?SCH:WIR;
-  for(const n in X.pin)u('pin:'+n,k(X.pin[n]));
-  if(which==='sch'){SCH.w.forEach(l=>l.slice(1).forEach((p,i)=>u(k(l[i]),k(p))));SCH.net.forEach(([x,y,n])=>u(k([x,y]),'net:'+n))}
-  else{WIR.w.forEach(({p})=>u(k(p[0]),k(p[p.length-1])));WIR.tr.forEach(({p})=>p.slice(1).forEach((q,i)=>u(k(PCB(...p[i])),k(PCB(...q)))));
-    for(let c=1;c<=17;c++)for(const s of['abcde','fghij'])for(const r of s)u(k(BB(r+c)),k(BB(s[0]+c)));for(const g of['GND1','GND4'])u(k(UH[g]),k(UH.GND))}
-  for(const a of['GND2','GND3'])u('pin:U1.'+a,'pin:U1.GND');           // 모듈 안에서 이어진 GND
-  const G={};for(const n in X.pin)(G[f('pin:'+n)]??=[]).push(n);return Object.values(G).map(g=>g.sort().join(' ')).sort();
-}
 
 const circuitArt=(()=>{
   const I='stroke="var(--ink)" stroke-width="2.4" fill="none" stroke-linejoin="round"',t=(x,y,s,a='start',z=15,w=400,c='--ink')=>`<text x="${x}" y="${y}" text-anchor="${a}" font-size="${z}" font-weight="${w}" fill="var(${c})">${s}</text>`,p=d=>`<path ${I} d="${d}"/>`;
