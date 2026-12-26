@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>태양열 조리기 만들기</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="평면 반사판과 이중 유리로 햇빛을 모아 음식을 익히는 상자형 조리기. 계절과 시각, 단열재에 따른 온도와 조리 시간을 계산합니다.">
+<link rel="canonical" href="https://blueprints.benelog.net/solar-cooker/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="공작 설계도">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="태양열 조리기 만들기">
+<meta property="og:description" content="평면 반사판과 이중 유리로 햇빛을 모아 음식을 익히는 상자형 조리기. 계절과 시각, 단열재에 따른 온도와 조리 시간을 계산합니다.">
+<meta property="og:url" content="https://blueprints.benelog.net/solar-cooker/">
+<meta property="og:image" content="https://blueprints.benelog.net/solar-cooker/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="태양열 조리기 그림">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>.knobs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px}.knobs b,.lab label b{float:right}.knobs select{width:100%}.knobs label:has([type=checkbox]){display:flex;gap:10px;align-items:center;min-height:44px}.steps ul+p{margin-top:8px}.no{color:var(--red);font-weight:700}#sTable td,#sTable th,#mTable td,#mTable th{padding-right:8px}</style>
+</head><body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="sitebar"><a class="home" href="../index.html">공작<span> 설계도</span></a><nav aria-label="사이트"><a data-menu href="../index.html#blueprints">설계도</a><a data-menu="basics" href="../basics/index.html">공통 기초</a><a href="../design/index.html">설계 방법</a></nav></header>
+<div class="band sign top"><div class="in">
+<div class="hero"><div><h1>태양열 조리기 만들기</h1>
+<p>평면 반사판과 이중 유리로 햇빛을 모아 음식을 익히는 상자형 조리기입니다. 계절과 시각, 반사판의 각도, 단열재의 두께를 바꿔 음식 1kg의 온도를 비교해 보세요.</p>
+<div class="knobs"><label for="hK">계절<select id="hK"><option value="0">봄 (3월)</option><option value="1">여름 (6월)</option><option value="2" selected>가을 (9월)</option><option value="3">겨울 (12월)</option></select></label><label for="hS">음식을 넣은 시각 <b></b><input type="range" id="hS" min="8" max="15" step=".5" value="10"></label><label for="hT">지금 시각 <b></b><input type="range" id="hT" min="8" max="17" step=".25" value="12"></label><label for="hP">반사판의 각도 <b></b><input type="range" id="hP" min="90" max="130" step="10" value="110" data-u="°"></label><label for="hI">단열재의 두께 <b></b><input type="range" id="hI" min="0" max="100" step="5" value="50" data-u="mm"></label><label for="hA"><input type="checkbox" id="hA" checked>시각마다 알맞은 각도로 조절</label></div>
+<p class="big" id="hO" aria-live="polite" style="margin:6px 0"></p><p id="hV" style="font-weight:700"></p><p id="hN" class="note" style="color:inherit"></p></div>
+<svg id="hs" viewBox="0 0 700 752" role="img" aria-label="햇빛이 반사판과 유리를 지나 상자로 들어가는 모습과 음식의 온도 곡선"></svg></div>
+</div></div>
+<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#before">시작 전 확인</a><a href="#drawing">부품 도면</a><a href="#assembly">조립도</a><a href="#view">3D 모습</a><a href="#parts">부품</a><a href="#order">제작 의뢰</a><a href="#build">조립</a><a href="#use">사용 순서</a><a href="#season">조리할 수 있는 시간</a><a href="#fix">문제 해결</a><a href="#why">원리</a><a class="out" href="practice.html">3D 조립 실습</a></div></nav>
+<main id="main" tabindex="-1">
+<section class="band" id="before"><div class="in"><h2>눈, 화상, 화재, 음식의 안전 수칙</h2>
+<div class="two"><div><h3>반사광과 눈</h3><p><strong>반사판을 들여다보지 않습니다.</strong> 반사판에 비친 태양은 하늘의 태양과 크기가 같고 밝기도 비슷해 망막을 손상시킬 수 있습니다. 선글라스는 눈부심만 줄이며, 선글라스를 써도 태양이나 비친 태양을 보면 안 됩니다. 야외에서 작업하는 동안 자외선 차단 선글라스와 챙이 있는 모자를 쓰고, 조리기의 옆이나 뒤에서 접근합니다. 앞쪽은 반사광이 지나가는 자리입니다.</p></div>
+<div><h3>뜨거운 용기와 증기</h3><p><strong>냄비는 100℃, 흡열판과 유리는 100℃를 넘을 수 있습니다.</strong> 팔목까지 덮는 오븐 장갑을 낍니다. 반사판을 먼저 덮어 잠근 뒤 옆에 서서 덮개를 5cm만 열고, 10초쯤 기다려 증기를 빼낸 다음 끝까지 엽니다. 얼굴을 상자 위로 가져가지 않습니다.</p></div>
+<div><h3>가연물과 방치</h3><p><strong>평평한 불연성 바닥에 놓고 사방 1m 안의 마른 풀, 종이, 가스통을 치웁니다.</strong> 빈 상자는 150℃를 넘을 수 있으므로 비운 채 햇빛에 두지 않습니다. 쓰는 동안 어른이 30분마다 확인합니다. 쓰지 않을 때는 반사판으로 유리를 덮어 잠그고 천이나 상자를 한 번 더 씌워 그늘에 둡니다. 어린이와 반려동물이 가까이 오지 못하게 합니다.</p></div>
+<div><h3>음식의 중심 온도</h3><p><strong>육류와 달걀은 75℃에서 1분 이상, 어패류는 85℃에서 1분 이상</strong> 음식의 가운데를 탐침 온도계로 확인합니다. 넣은 지 2시간 안에 60℃를 넘지 못하면 다른 조리 기구로 바로 익히거나 버립니다. 구름이 끼거나 오후 늦게 시작하면 이 온도에 도달하지 않을 수 있습니다.</p></div></div>
+<div class="facts"><div><b>0.20m²</b>유리 창의 넓이 (480×416mm)</div><div><b id="fT"></b>빈 상자의 최고 온도 (9월 정오, 계산)</div><div><b id="fM"></b>1kg이 75℃가 되는 시간 (9월 10시 시작)</div><div><b>598×513×462mm</b>반사판을 덮은 크기 (손잡이 제외)</div></div>
+<p class="note" style="margin-top:20px">치수의 간섭과 온도는 계산으로 검토했습니다. 실물을 제작해 시험하지는 않았습니다. 상자 안의 흡수율, 틈으로 새는 공기, 냄비로 전달되는 열은 가정한 값이므로 실제 온도는 계산과 다를 수 있습니다. 처음에는 물 1kg으로 시험하고, 음식은 온도계로 판단하세요. 합판과 단열재, 알루미늄을 자를 때는 보안경, 방진 마스크, 장갑을 쓰고 드릴을 쓰는 동안에는 장갑을 벗습니다.</p></div></section>
+
+<section class="band panel" id="drawing"><div class="in"><h2>부품 도면</h2>
+<p>단위는 mm입니다. 파란 선은 치수, 빨간 일점쇄선은 중심선, 검은 파선은 접는 선이나 가려진 모서리입니다. 뒤판과 앞판의 윗변은 직각으로 잘라도 됩니다. 경사진 입구 테와의 틈은 안쪽에서 알루미늄 테이프로 막습니다.</p>
+<div id="sheets"></div></div></section>
+
+<section class="band" id="assembly"><div class="in"><h2>조립도</h2>
+<p>왼쪽은 가운데를 자른 단면으로, 오른쪽이 태양을 향하는 앞쪽입니다. 오른쪽 그림은 반사판을 뺀 덮개를 유리면에 수직인 방향에서 본 모습입니다. 기호를 누르면 부품의 역할이 나옵니다.</p>
+<div class="asm scroll" id="asm" tabindex="0"></div><div class="pickbox" aria-live="polite"></div></div></section>
+
+<section class="band panel" id="view"><div class="in"><h2>3D로 보는 조립과 작동</h2>
+<p>끌어서 돌려 보고, 분해 정도와 조립 단계를 바꿔 부품이 놓이는 자리를 확인하세요. 작동 시작을 누르면 3월의 10시부터 15시까지 태양의 고도에 맞춰 반사판의 각도가 바뀝니다. 노란 선은 직접 들어오는 빛과 반사된 빛입니다. 그 뒤 반사판을 덮고 덮개를 여는 순서를 보여 줍니다.</p>
+<div class="v3" id="v3" role="img" aria-label="태양열 조리기의 3D 그림"></div>
+<div class="pickbox" aria-live="polite"></div></div></section>
+
+<section class="band" id="parts"><div class="in"><h2>부품 목록과 역할</h2>
+<p>준비한 부품에 표시하면 이 브라우저에 저장됩니다. 냄비와 유리를 먼저 구하고, 실제 치수를 도면과 비교한 뒤 나머지를 자르세요. 음식과 냄비를 뺀 전체 질량은 계산으로 약 19kg입니다.</p>
+<div class="ctl"><button id="copy">구매 목록 복사</button><span id="cnt"></span></div><div id="plist"></div>
+<h3 style="margin-top:32px">필요한 공구와 재료</h3><p>톱이나 재단 서비스, 드릴과 2.5mm·6.5mm·8mm 날, 드라이버, 금속판용 가위, 줄, 접을 때 쓸 각목 두 개와 클램프, 커터, 자, 각도기. 재료는 목공 접착제, 나사 3.5×25mm 60개, 유리틀용 나사 3.5×35mm 16개, 날개용 나사 3×12mm 20개, 폭 50mm 알루미늄 테이프, 무광 검정 내열 도료, 실외용 바니시입니다. 유리는 유리점에 완성 치수로 주문합니다.</p></div></section>
+
+<section class="band" id="order"><div class="in"><h2>제작을 맡길 곳</h2>
+<p>장비가 없거나 직접 가공하기 어려운 부품은 업체에 맡길 수 있습니다. 부품마다 보낼 자료와 업체를 정리했습니다. 강화유리 520×455mm 두 장은 아래 업체에서 다루지 않으므로 가까운 유리점에 두께 4mm, 모서리 연마로 주문합니다.</p>
+<div id="olist"></div></div></section>
+
+<section class="band panel" id="build"><div class="in"><h2>틈을 막으며 조립하는 순서</h2>
+<p>열은 단열재의 빈틈과 패킹의 틈으로 먼저 나갑니다. 단계마다 틈을 막고 다음으로 넘어갑니다. 유리를 다루는 단계에서는 장갑과 보안경을 씁니다.</p>
+<p><a class="cta" href="practice.html">3D로 먼저 조립해 보기</a></p>
+<ol class="steps">
+<li><div><h3>바깥 상자 만들기</h3><ul><li>옆판 두 장을 겹쳐 모양이 같은지 확인하고, 안쪽 면에 각재의 자리를 표시합니다.</li><li>각재에 접착제를 바르고 옆판의 바깥쪽에서 나사로 고정합니다. 경사 각재의 윗면은 옆판의 윗변과 맞춥니다.</li><li>바닥판, 뒤판, 앞판을 옆판 사이에 끼우고 각재에 나사로 고정합니다.</li><li>바닥에 고무 발, 옆판에 손잡이를 답니다. 바깥면과 절단면에 바니시를 칠하고 완전히 말립니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 바닥의 두 대각선 길이가 2mm 안에서 같아야 합니다. 곧은 자를 두 옆판의 윗변에 걸쳐 앞뒤로 옮겼을 때 자가 흔들리지 않으면 윗변이 한 평면에 있습니다.</p></div><figure data-mstep="0"></figure></li>
+<li><div><h3>단열재와 내부 상자 넣기</h3><ul><li>미네랄울을 자리보다 1~2mm 크게 잘라 눌러 끼웁니다. 각재가 있는 모서리는 20×20mm만큼 잘라 냅니다.</li><li>입구 테를 옆판과 각재 위에 고정합니다.</li><li>알루미늄 세 조각을 도면의 파선에서 접습니다. 이음매는 바깥쪽에서 알루미늄 테이프로 막습니다.</li><li>내부 상자를 넣고 날개를 입구 테에 나사로 고정합니다.</li><li>흡열판에 내열 도료를 칠해 말린 뒤 바닥에 놓습니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 내부 상자의 안쪽에서 단열재의 섬유가 보이지 않아야 합니다. 바닥 가운데에 3kg을 올렸을 때 눌리는 깊이가 2mm보다 작아야 합니다.</p></div><figure data-mstep="1"></figure></li>
+<li><div><h3>이중 유리 덮개 만들기</h3><ul><li>아래 유리틀의 아랫면과 구멍의 절단면을 알루미늄 테이프로 감쌉니다.</li><li>틀 막대 네 개를 접착하고 나사로 고정합니다.</li><li>패킹을 붙이고 아래 유리, 간격재, 위 유리, 패킹 순서로 놓습니다. 유리의 안쪽 면은 알코올로 닦습니다.</li><li>위 유리틀을 덮고 막대에 나사를 대각선 순서로 조입니다. 앞쪽 막대에 손잡이를 답니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 덮개를 기울여도 유리가 움직이거나 소리가 나지 않아야 합니다. 유리와 막대 사이의 틈은 네 변 모두 2mm 이상이어야 합니다. 나사가 유리에 닿으면 유리가 깨집니다.</p></div><figure data-mstep="2"></figure></li>
+<li><div><h3>덮개 달기</h3><ul><li>내부 상자의 날개 위에 패킹을 한 바퀴 붙이고 이음매를 맞댑니다.</li><li>덮개를 닫은 상태로 놓고 경첩을 뒤판과 덮개의 뒷면에 고정합니다.</li><li>왼쪽 옆면에 고리 나사를 박고 사슬 260mm를 겁니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 폭 3cm인 종이를 패킹에 끼우고 덮개를 닫습니다. 네 변의 어디에서 당겨도 저항이 있어야 합니다. 덮개를 끝까지 열었을 때 사슬이 팽팽하고, 손을 놓아도 덮개가 저절로 닫히지 않아야 합니다.</p></div><figure data-mstep="3"></figure></li>
+<li><div><h3>반사판과 각도 조절 팔 달기</h3><ul><li>그늘에서 작업합니다. 합판에 반사 필름을 붙이고 바깥면에 옆막대를 고정합니다.</li><li>반사면이 유리를 향하게 놓고 경첩을 고정합니다.</li><li>옆막대에 인서트 너트를 박아 팔을 볼트로 달고, 덮개의 옆면에는 손잡이 볼트가 들어갈 인서트 너트를 박습니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 각도기로 유리면과 반사면 사이의 각도를 측정해 다섯 구멍이 90°, 100°, 110°, 120°, 130°인지 확인합니다. 덮은 상태에서 팔의 옆 구멍에 볼트를 끼우면 덮개를 열어도 반사판이 벌어지지 않아야 합니다.</p></div><figure data-mstep="4"></figure></li>
+<li><div><h3>빈 상자의 냄새 빼기와 물 시험</h3><ul><li>음식을 넣기 전에 햇빛에 2~3시간 두어 도료와 접착제의 냄새를 뺍니다. 이때는 옆에서 계속 지켜봅니다.</li><li>식힌 뒤 안쪽을 젖은 천으로 닦습니다.</li><li>물 1kg을 넣은 냄비에 탐침을 꽂고 10분마다 온도를 기록해 <a href="#season">계산한 시간</a>과 비교합니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 맑은 날 물이 85℃ 이상까지 올라가고 바깥 합판이 손으로 만질 수 있는 온도이면 음식을 조리합니다. 바깥 판의 한 곳만 뜨거우면 그 자리의 단열재에 빈틈이 있습니다.</p></div><figure data-mstep="5"></figure></li>
+</ol></div></section>
+
+<section class="band" id="use"><div class="in"><h2>사용 순서: 방향 맞추기, 조리, 덮개 열기</h2>
+<div class="two"><div><h3>방향과 각도 맞추기</h3><ol><li>반사판을 덮은 채 상자의 앞쪽을 태양의 방위로 놓습니다.</li><li>냄비를 넣고 덮개를 닫은 뒤 옆에 서서 반사판을 100°로 세웁니다.</li><li>조준자를 위 유리틀의 앞쪽에 놓습니다. 태양이나 반사판을 보지 말고 핀의 그림자만 봅니다.</li><li>그림자가 핀의 위아래로 곧게 놓일 때까지 상자를 돌립니다.</li><li>그림자의 끝이 닿은 칸의 숫자로 반사판의 각도를 바꿉니다.</li><li>20~30분마다 다시 맞춥니다.</li></ol></div>
+<div><h3>덮개 열기</h3><ol><li>장갑과 선글라스를 끼고 상자의 옆에 섭니다.</li><li>손잡이 볼트를 풀고 반사판을 천천히 덮어 팔의 옆 구멍에 잠급니다.</li><li>덮개를 5cm만 열고 10초쯤 기다려 증기를 뺍니다.</li><li>덮개를 끝까지 열어 뒤로 넘깁니다.</li><li>온도계로 음식의 가운데 온도를 확인하고 냄비를 꺼냅니다.</li><li>덮개를 닫습니다. 다시 쓰지 않으면 그늘로 옮깁니다.</li></ol></div>
+<div><h3>처음에 알맞은 음식</h3><p>쌀과 물, 감자와 채소를 2~3cm로 자른 수프, 껍질을 깨끗이 씻은 달걀이 알맞습니다. 음식은 물을 포함해 1kg 이하로 넣습니다. 큰 고깃덩어리, 통닭, 속을 채운 음식은 가운데가 60℃를 넘는 데 오래 걸리므로 조리하지 않습니다. 강낭콩은 끓는 상태를 유지해야 독소가 없어지므로 이 조리기로 익히지 않습니다.</p></div>
+<div><h3>온도와 시간의 기준</h3><p>음식의 온도가 5~60℃인 시간은 2시간을 넘지 않게 합니다. 기온이 32℃를 넘는 날에는 넣기 전의 상온 보관 시간도 1시간을 넘기지 않습니다. 목표 온도에 도달한 뒤에도 60℃ 아래로 내려가기 전에 먹거나 냉장합니다. 남은 음식은 이 조리기로 데우지 말고 불 위에서 75℃ 이상으로 다시 가열합니다.</p></div></div></div></section>
+
+<section class="band panel" id="season"><div class="in"><h2>서울에서 조리할 수 있는 계절과 시각</h2>
+<p>물 1kg에 해당하는 음식을 15℃에서 넣고 75℃까지 걸리는 시간을 계산했습니다. 구름이 없는 날, 풍속 2m/s이고, 시각마다 알맞은 각도와 방향을 맞춘 조건입니다. 빨간 글자는 2시간 안에 60℃를 넘지 못하거나 75℃에 도달하지 않아 <strong>안전한 조리가 되지 않는 조건</strong>입니다.</p>
+<div class="scroll" tabindex="0"><table id="sTable" style="min-width:560px"><thead><tr><th>넣는 시각</th><th>봄 (3월)</th><th>여름 (6월)</th><th>가을 (9월)</th><th>겨울 (12월)</th></tr></thead><tbody id="sBody"></tbody></table></div>
+<div class="ctl" style="margin-top:14px"><label for="sM">음식의 질량 <input type="range" id="sM" min=".25" max="2" step=".25" value="1"></label><output id="sO" for="sM"></output></div>
+<p class="note">시각은 태양이 남쪽 하늘에서 가장 높을 때를 12시로 정한 태양시입니다. 서울의 태양시 12시는 한국 표준시로 평균 12시 32분이고, 날짜에 따라 약 15분 앞뒤로 달라집니다.</p>
+<h3 style="margin-top:28px">구름을 포함한 달마다의 비율</h3>
+<p>2015~2024년의 실제 시간별 일사량으로 하루씩 계산해, 10시에 넣은 음식이 같은 기준을 만족한 날의 비율을 구했습니다. 봄과 가을에도 열흘에 서너 날은 구름 때문에 익지 않습니다. 조리하기 전에 일기 예보를 확인하고, 다른 조리 기구를 준비하세요.</p>
+<div class="scroll" tabindex="0"><table id="mTable" style="min-width:640px"><thead id="mHead"></thead><tbody id="mBody"></tbody></table></div>
+<p class="note">일사량은 NASA POWER의 위성 자료(북위 37.57°, 동경 126.98°)입니다. 격자 하나의 평균값이므로 건물의 그늘과 지형은 포함되지 않습니다. 겨울에는 태양의 고도가 낮아 건물과 산의 그늘이 더 길어집니다.</p></div></section>
+
+<section class="band" id="fix"><div class="in"><h2>온도가 오르지 않거나 이상이 있을 때</h2>
+<table class="stack"><thead><tr><th>증상</th><th>원인</th><th>해결</th></tr></thead><tbody>
+<tr><td>빈 상자도 80℃를 넘지 못함</td><td>반사판의 각도, 상자의 방향, 덮개의 틈</td><td>조준자로 방향과 각도를 다시 맞춥니다. 종이를 패킹에 끼워 틈을 찾고 패킹을 덧댑니다.</td></tr>
+<tr><td>상자는 뜨거운데 음식이 늦게 데워짐</td><td>많은 양, 두꺼운 냄비, 밝은색 냄비</td><td>양을 절반으로 줄이고 얇은 검은 냄비를 씁니다. 냄비 바닥이 흡열판에 닿는지 확인합니다.</td></tr>
+<tr><td>유리 안쪽에 물방울이 맺힘</td><td>냄비 뚜껑의 틈, 젖은 단열재</td><td>뚜껑을 바꿉니다. 음식 없이 덮개를 조금 열어 맑은 날 말립니다. 물방울은 햇빛을 산란시켜 온도를 낮춥니다.</td></tr>
+<tr><td>유리 두 장 사이가 뿌옇게 흐려짐</td><td>패킹의 틈으로 들어온 수증기, 나무에서 나온 성분</td><td>위 유리틀을 풀어 유리의 안쪽 면을 닦고 패킹을 바꿉니다.</td></tr>
+<tr><td>바깥 판의 한 곳이 뜨거움</td><td>단열재의 빈틈</td><td>입구 테를 풀고 그 자리에 미네랄울 조각을 채웁니다.</td></tr>
+<tr><td>덮개를 열면 반사판이 벌어짐</td><td>팔의 옆 구멍에 볼트를 끼우지 않음</td><td>덮개를 닫고 반사판을 다시 잠급니다. 벌어진 채로 덮개를 움직이지 않습니다.</td></tr>
+<tr><td>바람에 반사판이 흔들림</td><td>풀린 볼트, 강한 바람</td><td>손잡이 볼트를 조입니다. 풍속 8m/s(작은 나무 전체가 흔들리는 정도)를 넘으면 반사판을 덮고 사용을 멈춥니다.</td></tr>
+<tr><td>패킹 옆의 합판이 갈색으로 변함</td><td>빈 상자의 과열, 벗겨진 알루미늄 테이프</td><td>검게 변했거나 부스러지면 유리틀을 새로 만듭니다. 비운 채 햇빛에 두지 않습니다.</td></tr>
+<tr><td>유리에 금이 감</td><td>찬물이 튐, 나사가 유리를 누름</td><td>식힌 뒤 장갑을 끼고 유리를 바꿉니다. 조각이 떨어졌을 수 있으므로 상자 안의 음식은 버립니다.</td></tr>
+</tbody></table></div></section>
+
+<section class="band panel" id="why"><div class="in"><h2>흡수한 열과 열 손실이 정하는 온도</h2>
+<p>상자가 흡수하는 열이 나가는 열보다 크면 온도가 오르고, 두 값이 같아지면 멈춥니다. 이 온도가 최고 온도입니다. 나가는 열은 전도, 대류, 복사로 나뉘며 각각의 원리는 <a href="../environment/index.html#heat">환경·에너지 기초의 열 손실</a>에서 조작해 볼 수 있습니다.</p>
+<h3 style="margin-top:28px">최고 온도와 도달 시간 계산하기</h3>
+<div class="lab"><div><div class="calc"><label for="cD">직달 일사량 (W/m²)<input type="number" id="cD" min="0" max="1100" step="10" value="700"></label><label for="cH">산란 일사량 (W/m²)<input type="number" id="cH" min="0" max="500" step="10" value="150"></label><label for="cE">태양의 고도 (°)<input type="number" id="cE" min="5" max="85" value="50"></label><label for="cP">반사판<select id="cP"><option value="auto" selected>알맞은 각도</option><option value="none">없음</option><option value="90">90°</option><option value="100">100°</option><option value="110">110°</option><option value="120">120°</option><option value="130">130°</option></select></label><label for="cA">기온 (℃)<input type="number" id="cA" min="-15" max="40" value="20"></label><label for="cV">풍속 (m/s)<input type="number" id="cV" min="0" max="10" step=".5" value="2"></label><label for="cI">단열재 (mm)<input type="number" id="cI" min="0" max="150" step="5" value="50"></label><label for="cM">음식의 질량 (kg)<input type="number" id="cM" min="0" max="4" step=".25" value="1"></label></div></div>
+<div><svg id="cs" viewBox="0 0 560 330" role="img" aria-label="흡수한 열과 손실의 균형"></svg><p class="big" id="cT" aria-live="polite"></p><p id="cR"></p></div></div>
+<p class="note">일사량과 태양의 고도가 일정하다고 본 계산입니다. 음식은 15℃에서 시작하고, 열용량은 물과 같다고 가정합니다. 물이 끓기 시작하면 남는 열은 증발에 쓰이므로 음식의 온도는 100℃에서 멈춥니다.</p>
+
+<h3 style="margin-top:32px">상자형을 고른 이유</h3>
+<table class="stack"><thead><tr><th>형태</th><th>구조와 온도</th><th>눈과 화상의 위험</th></tr></thead><tbody>
+<tr><td>상자형 (이 설계)</td><td>단열 상자, 유리 덮개, 평면 반사판. 90~150℃. 느리지만 열을 저장해 구름이 잠깐 지나가도 온도가 천천히 내려갑니다.</td><td>빛이 모이는 초점이 없습니다. 뜨거운 냄비가 상자 안에 있고, 반사판을 덮으면 빛과 반사광이 함께 차단됩니다.</td></tr>
+<tr><td>판형</td><td>접는 반사판 여러 장과 내열 봉지에 넣은 냄비. 약 100~150℃. 가볍고 값이 저렴합니다.</td><td>여러 방향의 반사광이 사용자에게 향할 수 있습니다. 냄비가 밖에 놓여 있어 손이 닿기 쉽고, 반사광을 끄려면 전체를 접어야 합니다.</td></tr>
+<tr><td>포물면형</td><td>접시 모양의 반사면이 빛을 냄비 바닥에 모읍니다. 200℃ 이상. 볶음과 튀김도 할 수 있습니다.</td><td>초점에서 종이가 타고 순식간에 화상을 입습니다. 초점 가까이에서 눈을 다칠 위험이 가장 크고, 방향도 더 자주 맞춰야 합니다.</td></tr></tbody></table>
+<p>초급 제품에서는 조리 속도보다 초점이 없고 빛을 한 번에 차단할 수 있는 구조를 우선했습니다.</p>
+
+<div class="two" style="margin-top:32px"><div><h3>집열 면적과 흡수한 열</h3><p>창의 넓이는 0.48 × 0.416 = 0.200m²입니다. 흡수한 열은 <code>넓이 × 흡수율 × (직달 × 입사 비율 × 투과율 + 산란 × 투과율)</code>입니다. 9월 정오에는 직접 받는 빛 89W, 반사된 빛 37W, 산란광 21W를 합쳐 147W입니다. 반사율은 0.85, 상자 안의 흡수율은 0.85로 두었습니다.</p></div>
+<div><h3>열 손실의 세 경로</h3><p>흡열판이 100℃, 기온이 20℃이면 유리 창으로 56W, 단열재로 36W, 테두리와 틈으로 24W가 나가 합계는 116W입니다. 온도 차이 1℃마다 약 1.45W입니다. 유리 창의 손실에는 공기층의 대류, 유리 사이의 복사, 바람에 의한 대류, 하늘로 나가는 복사를 차례로 계산해 넣었습니다.</p></div>
+<div><h3>최고 온도의 검산</h3><p>열평형식으로 구한 온도와, 빈 상자를 1분 간격으로 8시간 동안 적분한 온도를 비교했습니다. 정오의 일사량이 계속된다고 가정한 값입니다. 따로 작성한 광선 추적과 4차 룽게-쿠타 적분의 결과와도 1℃ 안에서 같았습니다.</p><table><thead><tr><th>계절</th><th>열평형식</th><th>시간 적분</th></tr></thead><tbody id="vB"></tbody></table></div>
+<div><h3>발표된 조리기와의 비교</h3><p>상자형 조리기는 반사판 없이 측정한 최고 온도와 기온의 차이를 수평면 일사량으로 나눈 값 F₁로 비교합니다. 리뷰 논문에 실린 조리기의 F₁은 대체로 0.11~0.13m²·K/W입니다. 이 설계의 계산값은 약 0.10으로 조금 낮습니다. 창이 작아 테두리와 벽의 손실 비율이 크기 때문이며, 계산이 지나치게 높지 않다는 근거로 삼았습니다.</p></div>
+<div><h3>재료의 내열 온도</h3><p>직달 일사량 950W/m², 기온 35℃, 바람이 없는 가장 뜨거운 조건에서 빈 상자는 약 159℃, 아래 유리는 약 118℃가 됩니다. 미네랄울의 열간 수축 온도는 600℃ 이상, 실리콘 스펀지의 사용 온도는 230℃ 이하, 강화유리는 연속 250℃와 온도 차이 200℃까지입니다. 나무는 107℃에서도 오래 두면 색이 변하고 120℃를 넘으면 약해집니다. 유리틀이 가장 약한 재료이므로 비운 채 가열하지 않습니다.</p></div>
+<div><h3>반사판이 유리보다 긴 이유</h3><p>반사판의 폭은 창보다 118mm 넓고 길이는 126mm 깁니다. 태양은 30분에 7.5° 움직이고, 이때 반사광은 옆으로 약 55mm 벗어납니다. 여분의 폭 59mm가 이 오차를 보상합니다. 덮었을 때 유리틀 전체를 가려 빛을 완전히 막는 역할도 합니다.</p></div></div>
+<h3 style="margin-top:40px">참고 자료</h3><ul>
+<li><a href="https://power.larc.nasa.gov/docs/services/api/temporal/hourly/">NASA POWER Hourly API</a>: 서울의 시간별 일사량과 기온 (2015~2024년)</li>
+<li><a href="https://www.mfds.go.kr/brd/m_827/view.do?seq=3609">식품의약품안전처, 식중독 예방 요령</a>: 육류 75℃, 어패류 85℃에서 1분 이상</li>
+<li><a href="https://www.mfds.go.kr/brd/m_827/view.do?seq=3607">식품의약품안전처, 대량 조리 음식 식중독 주의 요령</a>: 60℃ 이상 보관, 75℃ 이상 재가열</li>
+<li><a href="https://extension.illinois.edu/blogs/live-well-eat-well/2016-09-16-how-important-2-hour-rule">일리노이대학교 Extension, The 2-hour rule</a>: 세균이 빠르게 늘어나는 온도와 시간</li>
+<li><a href="https://healthcare.utah.edu/healthfeed/2024/03/how-protect-your-eyes-while-viewing-solar-eclipse">유타대학교 병원, 일식을 볼 때 눈 보호</a>: 선글라스로 태양을 볼 수 없는 이유</li>
+<li><a href="https://energyresearch.ucf.edu/?p=9248">플로리다 태양에너지센터, Solar Cookers</a>: 상자형, 판형, 포물면형의 구조와 초점의 온도</li>
+<li><a href="https://jser.ut.ac.ir/article_103917_10b08c6a4e3f9d7322477ae4e7c29abf.pdf">Box-Type Solar Cooker 리뷰, Journal of Solar Energy Research (2025)</a>: 측정된 최고 온도와 F₁ (PDF)</li>
+<li><a href="https://ir.iitd.ac.in/bitstreams/7a22e99b-669e-4ffb-a4cd-30220ff7e868/download">IIT Delhi, Thermal Performance Evaluation of Box Type Solar Cookers</a>: 시험 방법과 창의 열 손실 (PDF)</li>
+<li><a href="https://energyresearch.ucf.edu/reflectivematerialsreport">플로리다 태양에너지센터, Reflective Materials</a>: 알루미늄 반사재의 반사율 85~87% (PDF)</li>
+<li><a href="https://cdn.shopify.com/s/files/1/0622/2749/files/GGF_Standard_Data_Sheet_4.4.pdf">GGF Data Sheet 4.4</a>: 강화유리의 온도 차이와 사용 온도 (PDF)</li>
+<li><a href="https://www.komachine.com/en/companies/byucksan/products/137215-mineral-wool-insulation">벽산 미네랄울</a>: 밀도 100~150kg/m³의 열전도율과 열간 수축 온도 (KS L 9102)</li>
+<li><a href="https://www.polymax.co.uk/media/documents/Datasheet/SILOCELL_FDA_Silicone_Sponge_Sheeting.pdf">Polymax Silocell FDA</a>: 식품 접촉용 실리콘 스펀지의 사용 온도 (PDF)</li>
+<li><a href="https://www.nakedwhiz.com/eggbase/fplr1464.pdf">미국 산림제품연구소 보고서 1464</a>: 107~150℃에서 오래 가열한 나무의 변화 (PDF)</li>
+<li><a href="https://www.engineeringtoolbox.com/emissivity-coefficients-d_447.html">Engineering ToolBox, Emissivity Coefficients</a>: 유리와 도장 면의 방사율</li>
+<li><a href="../environment/index.html">환경·에너지 기초</a>: 일사량, 전도, 대류, 복사</li></ul></div></section>
+</main>
+<footer class="band sign"><div class="in"><p style="margin:0"><a href="../index.html">다른 설계도 보기</a></p></div></footer>
+<script src="../assets/vendor/three.min.js"></script><script src="../assets/vendor/OrbitControls.js"></script>
+<script src="../assets/diagram.js"></script><script src="../assets/viewer3d.js"></script><script src="../assets/mech3d.js"></script><script src="../assets/mechdraw.js"></script>
+<script src="data.js"></script><script src="sim.js"></script><script src="model.js"></script><script src="page.js"></script>
+<script src="../assets/blueprints.js"></script><script src="../assets/order.js"></script><script src="../assets/nav.js"></script></body></html>

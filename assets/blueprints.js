@@ -743,4 +743,22 @@ const BLUEPRINTS = [
       { k: "pcb", what: "제어 기판 (선택)", send: "sch", note: "한 대만 만들면 만능기판이 저렴합니다." },
     ],
   },
+  {
+    path: "solar-cooker/index.html",
+    practice: "solar-cooker/practice.html",
+    cover: "solar-cooker/cover.svg",
+    title: "태양열 조리기",
+    fields: ["환경·에너지"],
+    category: "열·에너지",
+    summary: "평면 반사판과 이중 유리로 햇빛을 모아 음식을 익히는 상자형 조리기. 계절과 시각, 단열재에 따른 온도와 조리 시간을 계산합니다.",
+    level: "초급. 목재 재단과 금속판 접기 필요, 배선 없음",
+    power: "햇빛",
+    chips: "평면 반사판, 강화유리 2장, 미네랄울 50mm",
+    make: [
+      { k: "laser", what: "옆판, 바닥판, 앞뒤 판, 입구 테, 합판 9mm", send: "cut", note: "가장 큰 판이 598×553mm입니다. 두께 9mm와 이 크기를 절단할 수 있는지 먼저 문의하세요." },
+      { k: "laser", what: "유리틀 2개, 반사판, 각도 조절 팔, 조준자, 합판 6mm", send: "cut", note: "가장 큰 판이 598×542mm입니다. 반사 필름은 직접 붙입니다." },
+      { k: "wood", what: "바닥판, 앞뒤 판, 반사판의 재단만 맡길 때", send: "size", note: "구멍이 없는 직사각형입니다. 기울어진 옆판과 구멍이 큰 입구 테, 유리틀은 가공할 수 있는지 따로 문의합니다." },
+      { k: "metal", what: "내부 상자 0.5mm와 흡열판 1mm, 알루미늄", send: "cut", note: "내부 상자는 펼친 모양으로 절단한 뒤 직접 접습니다. 가장 긴 판이 480×818mm이므로 크기와 두께 0.5mm를 취급하는지 먼저 문의합니다. 금속판용 가위로 직접 잘라도 됩니다." },
+    ],
+  },
 ];
