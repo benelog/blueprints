@@ -52,7 +52,8 @@
 <div class="lab"><svg id="rv" viewBox="0 0 560 200" role="img" aria-label="색띠가 있는 저항 그림"></svg><div><label for="r1">첫째 띠<select id="r1"></select></label><label for="r2">둘째 띠<select id="r2"></select></label><label for="r3">셋째 띠(0의 개수)<select id="r3"></select></label><p class="big" id="rt" aria-live="polite"></p></div></div>
 <div class="cols"><div><h3>읽는 법</h3><p>금색 띠를 오른쪽에 두고 왼쪽부터 읽습니다. 앞 두 띠는 숫자, 셋째 띠는 뒤에 붙는 0의 개수입니다. 금색은 오차 5%라는 뜻입니다. 띠가 다섯 개면 앞 세 띠가 숫자입니다. 헷갈리면 멀티미터로 측정하는 것이 가장 확실합니다.</p></div>
 <div><h3>전압 분배</h3><p>저항 두 개를 직렬로 이으면 전압이 저항 크기에 비례해 나뉩니다. 볼륨은 이 비율을 손으로 바꾸는 부품입니다. 가운데 다리(2번)가 나뉜 전압을 꺼내는 곳입니다.</p></div></div>
-<details><summary>빨강·빨강·빨강·금은 몇 Ω일까?</summary><p>2, 2, 그리고 0이 두 개이므로 2200Ω, 즉 2.2kΩ입니다.</p></details></div></section>
+<details><summary>빨강·빨강·빨강·금은 몇 Ω일까?</summary><p>2, 2, 그리고 0이 두 개이므로 2200Ω, 즉 2.2kΩ입니다.</p></details>
+<p class="used" style="margin-top:22px">쓰인 곳: <a href="../thermostat/index.html#schematic">온도 조절기의 온도 센서</a>, <a href="../light-link/index.html#why">빛 통신기의 기준 전압</a>, <a href="../digit-reader/index.html#why">손글씨 숫자 인식기의 터치 위치 측정</a></p></div></section>
 
 <section class="band" id="capacitor"><div class="in"><h2>커패시터: 직류 차단과 교류 통과</h2>
 <p>커패시터는 전하를 저장하는 부품입니다. 충전이 끝나면 전류가 멈추므로 일정한 전압(직류)은 차단합니다. 계속 바뀌는 신호(교류)는 충전과 방전을 반복하며 통과하고, 주파수가 높을수록 더 잘 통과합니다.</p>
@@ -72,7 +73,7 @@
 <p>다이오드는 전류를 한 방향으로만 흘립니다. LED는 전류가 흐를 때 빛을 내는 다이오드입니다. 켜지면 양 끝 전압(순방향 전압)이 거의 일정해지고, 전압을 조금만 더 높여도 전류가 급격히 늘어 타 버립니다. 그래서 전류를 제한하는 저항과 반드시 함께 씁니다.</p>
 <div class="lab"><svg id="dv" viewBox="0 0 560 220" role="img" aria-label="LED와 저항 회로"></svg><div><label for="dV">전원 전압 (V)<input type="number" id="dV" value="6" min="2" max="24" step=".1"></label><label for="dC">LED 색<select id="dC"><option value="1.8">빨강 (약 1.8V)</option><option value="2">노랑 (약 2.0V)</option><option value="3">파랑·흰색 (약 3.0V)</option></select></label><label for="dI">원하는 전류 (mA)<input type="number" id="dI" value="5" min="1" max="20"></label><p class="big" id="dt" aria-live="polite"></p><p id="dd"></p></div></div>
 <p>긴 다리가 +입니다. 다리를 잘랐다면 몸통 테두리가 평평하게 깎인 쪽이 −입니다. 한 방향으로만 전류를 흘리는 성질은 AM 전파에서 소리 신호를 추출하는 검파에도 쓰입니다.</p>
-<p class="used">쓰인 곳: <a href="../desk-fan/index.html#why">선풍기의 D1, D2, D3</a></p></div></section>
+<p class="used">쓰인 곳: <a href="../desk-fan/index.html#why">선풍기의 D1, D2, D3</a>, <a href="../wind-turbine/index.html#wiring">소형 풍력 발전기의 정류 회로</a>, <a href="../game-console/index.html#why">휴대용 게임기의 전원 전환</a></p></div></section>
 
 <section class="band panel" id="ic"><div class="in"><h2>트랜지스터와 IC</h2>
 <div class="cols"><div><h3>트랜지스터: 작은 신호로 큰 전류 제어</h3><p>트랜지스터는 입력 단자의 작은 신호로 큰 전류를 제어합니다. 증폭에 필요한 에너지는 전원이 공급하므로 증폭기에는 항상 전원이 필요합니다.</p></div>
@@ -115,7 +116,7 @@
 <p>이진수는 자리마다 값이 두 배가 됩니다. 음수는 2의 보수로 나타냅니다. 모든 비트를 뒤집고 1을 더하면 부호가 바뀝니다. 이렇게 하면 뺄셈을 덧셈기로 계산할 수 있습니다. 비트를 누르거나 아래 단추로 5를 −5로 바꿔 보세요.</p>
 <div class="lab"><svg id="tcG" viewBox="0 0 560 172" role="group" aria-label="8비트 이진수"></svg><div><div class="modes"><button id="tcI">모두 뒤집기</button><button id="tcP">1 더하기</button><button id="tcN">부호 바꾸기</button></div><p class="big" id="tcF" aria-live="polite"></p><p id="tcD"></p></div></div>
 <details><summary>8비트 2의 보수에서 −128의 부호를 바꾸면?</summary><p>10000000을 뒤집으면 01111111, 1을 더하면 다시 10000000입니다. +128은 8비트로 나타낼 수 없으므로 −128 그대로입니다. 범위는 −128~127입니다.</p></details>
-<p class="used" style="margin-top:22px">쓰인 곳: <a href="../quiz-buzzer/index.html#why">퀴즈 버저의 SR 래치</a>, <a href="../binary-adder/index.html#why">4비트 덧셈기의 전가산기</a>, <a href="../electronic-dice/index.html#why">전자 주사위의 디코딩</a>, <a href="../code-lock/index.html#why">번호 자물쇠의 D 플립플롭</a></p>
+<p class="used" style="margin-top:22px">쓰인 곳: <a href="../quiz-buzzer/index.html#why">퀴즈 버저의 SR 래치</a>, <a href="../binary-adder/index.html#why">4비트 덧셈기의 전가산기</a>, <a href="../electronic-dice/index.html#why">전자 주사위의 디코딩</a>, <a href="../code-lock/index.html#why">번호 자물쇠의 D 플립플롭</a>, <a href="../cpu4/index.html#why">4비트 CPU의 명령 해독</a></p>
 <p class="note">판정 전압은 <a href="https://www.ti.com/lit/ds/symlink/sn74hc00.pdf">TI SN74HC00</a>과 <a href="https://www.ti.com/lit/ds/symlink/cd4017b.pdf">TI CD4017B</a> 데이터시트의 값이고, 표에 없는 전원 전압은 직선으로 이어 구했습니다. CD4000 계열의 3V와 18V 값은 같은 비율로 가정했습니다.</p></div></section>
 
 <section class="band panel" id="oscillator"><div class="in"><h2>발진: 주기적인 신호 만들기</h2>
@@ -123,7 +124,7 @@
 <div class="lab"><svg id="ob" viewBox="0 0 560 260" role="img" aria-label="커패시터 전압과 555 출력"></svg><div><label for="oRb">저항 RB<input type="range" id="oRb" min="4" max="100" value="17"></label><label for="oCc">커패시터<select id="oCc"><option value="10">10nF</option><option value="47" selected>47nF</option><option value="100">100nF</option></select></label><p class="big" id="obt" aria-live="polite"></p><p>주파수 = 1.44 ÷ ((R1 + 2 × RB) × C). R1은 1kΩ으로 고정했습니다. 저항이나 용량이 커지면 충전과 방전에 오래 걸려 주파수가 낮아집니다.</p></div></div>
 <div class="cols"><div><h3>발진 신호의 세 가지 쓰임</h3><p>스피커에 보내면 주파수가 <strong>음의 높이</strong>가 되고, 켜진 시간의 비율(듀티비)을 바꾸면 <strong>세기 조절</strong>이 되고, 주파수의 변화를 측정하면 <strong>센서</strong>가 됩니다.</p></div>
 <div><h3>원하지 않는 발진</h3><p>앰프의 출력이 입력으로 새어 들어가도 발진합니다. 마이크를 스피커에 가까이 댈 때 나는 '삐' 소리가 그 예입니다. 입력과 출력의 선을 멀리 떼고 전원에 커패시터를 다는 이유입니다.</p></div></div>
-<p class="used" style="margin-top:22px">쓰인 곳: <a href="../organ/index.html#why">전자 오르간의 음</a>, <a href="../desk-fan/index.html#why">선풍기의 속도 신호</a>, <a href="../electronic-dice/index.html#why">전자 주사위의 클록</a>, <a href="../metal-detector/index.html#why">금속 탐지기의 코일</a></p></div></section>
+<p class="used" style="margin-top:22px">쓰인 곳: <a href="../organ/index.html#why">전자 오르간의 음</a>, <a href="../desk-fan/index.html#why">선풍기의 속도 신호</a>, <a href="../electronic-dice/index.html#why">전자 주사위의 클록</a>, <a href="../metal-detector/index.html#why">금속 탐지기의 코일</a>, <a href="../air-purifier/index.html#schematic">공기청정기의 타이머 IC</a></p></div></section>
 
 <section class="band" id="motor"><div class="in"><h2>모터 구동과 PWM 제어</h2>
 <p>IC의 핀은 대개 수십 mA까지만 다룰 수 있는데 모터는 수백 mA를 씁니다. 그래서 IC는 제어 신호만 보내고, 모터 전류는 MOSFET이 스위칭합니다. 빠르게 켜고 끄면서 켜진 시간의 비율(듀티비)을 바꾸면 평균 전압이 달라져 모터의 속도가 조절됩니다. 이 방법이 PWM(펄스 폭 변조)입니다.</p>
@@ -131,7 +132,7 @@
 <div class="cols"><div><h3>MOSFET의 세 다리</h3><p>게이트(G)에 전압을 걸면 드레인(D)에서 소스(S)로 전류가 흐릅니다. 게이트에는 전류가 거의 흐르지 않습니다. 3.3V나 5V 회로에서는 낮은 전압으로도 완전히 켜지는 '로직 레벨' 제품을 골라야 뜨거워지지 않습니다.</p></div>
 <div><h3>코일의 유도 전압과 보호 다이오드</h3><p>모터와 릴레이 속의 코일은 전류를 갑자기 끊으면 높은 전압을 만들어 스위치를 망가뜨립니다. 코일과 나란히 다이오드를 거꾸로 달면, 끊긴 전류가 그 길로 돌다가 사라집니다. 띠가 전원의 + 쪽입니다.</p></div></div>
 <details><summary>5V를 20%만 켜면 평균은 몇 V일까?</summary><p>5 × 0.2 = 1V입니다. 멈춰 있는 모터를 움직이기에는 모자랄 수 있습니다. 세게 돌린 뒤 줄이면 계속 도는 경우가 많습니다.</p></details>
-<p class="used" style="margin-top:22px">쓰인 곳: <a href="../desk-fan/index.html#schematic">탁상 선풍기의 Q1과 D3</a></p></div></section>
+<p class="used" style="margin-top:22px">쓰인 곳: <a href="../desk-fan/index.html#schematic">탁상 선풍기의 Q1과 D3</a>, <a href="../line-tracer/index.html#why">라인 트레이서의 PWM 주파수</a>, <a href="../shake-table/index.html#schematic">지진 흔들림 시험대의 속도 조절</a>, <a href="../plant-waterer/index.html#schematic">자동 화분 급수기의 펌프 스위치</a></p></div></section>
 
 <section class="band panel" id="sensor"><div class="in"><h2>센서와 I2C 통신</h2>
 <p>센서는 온도, 빛, 기체의 농도 같은 물리량을 전압이나 디지털 값으로 변환하는 부품입니다. 디지털 출력 센서와 데이터를 주고받으려면 통신 규격이 필요합니다. I2C는 신호선 두 가닥에 여러 부품을 연결하고 주소로 구분하는 규격입니다. 호출할 부품을 골라 보세요.</p>
@@ -140,7 +141,7 @@
 <div><h3>정확도와 분해능의 차이</h3><p>화면에 23.47°C가 나와도 실제 온도와 1°C 다를 수 있습니다. 소수점 자리수는 얼마나 잘게 나눠 보여 주는가이고, 참값과 얼마나 가까운가는 데이터시트의 '정확도'에 있습니다.</p></div>
 <div><h3>보정</h3><p>센서는 시간이 지나면 값이 조금씩 어긋납니다. 기준값을 아는 환경(예: 바깥 공기의 CO₂)에 두고 그 값에 맞추는 일을 보정이라고 합니다.</p></div>
 <div><h3>전압을 맞추기</h3><p>3.3V로 동작하는 ESP32의 핀에 5V 신호를 넣으면 망가질 수 있습니다. 센서 모듈을 살 때 3.3V에서 동작하는지 확인하세요.</p></div></div>
-<p class="used" style="margin-top:22px">쓰인 곳: <a href="../air-monitor/index.html#schematic">CO₂·온습도 측정기의 센서와 화면</a></p></div></section>
+<p class="used" style="margin-top:22px">쓰인 곳: <a href="../air-monitor/index.html#schematic">CO₂·온습도 측정기의 센서와 화면</a>, <a href="../wind-tunnel/index.html#schematic">소형 풍동의 차압 센서</a></p></div></section>
 
 <section class="band" id="wave"><div class="in"><h2>전파: 주파수와 파장</h2>
 <p>전선에 고주파 전류를 흘리면 전기장과 자기장의 변화가 공간으로 퍼져 나갑니다. 이것이 전파입니다. 1초에 진동하는 횟수가 주파수(Hz), 한 번 진동하는 동안 나아간 거리가 파장입니다. 둘을 곱하면 언제나 빛의 속도, 초속 약 30만 km입니다.</p>

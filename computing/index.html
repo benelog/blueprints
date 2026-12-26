@@ -67,7 +67,7 @@ input[type=text]{font:inherit;font-size:16px;min-height:44px;width:100%;border:2
 <div class="cols"><div><h3>색의 표현</h3><p>화면은 빨강, 초록, 파랑의 밝기를 섞어 색을 만듭니다. RGB888은 색마다 8비트, 합계 24비트로 약 1,677만 색을 나타냅니다. RGB565는 빨강 5비트, 초록 6비트, 파랑 5비트로 화소 하나를 2바이트에 담습니다. 밝기 차이가 가장 잘 보이는 초록에 한 비트를 더 배정합니다.</p></div>
 <div><h3>압축</h3><p>PNG는 반복되는 부분을 짧게 표현하고 원래 값을 그대로 복원합니다. JPEG는 눈에 잘 띄지 않는 성분을 줄여 용량을 더 줄이고, 원래 값과 조금 달라집니다. 화면에 표시하려면 압축을 풀어 화면 메모리의 크기만큼 메모리에 펼칩니다.</p></div></div>
 <details><summary>320×240 화면을 RGB565로 저장하면 몇 바이트일까? Arduino Uno의 SRAM 2KB에 들어갈까?</summary><p>320 × 240 × 2 = 153,600바이트입니다. 2,048바이트의 75배이므로 들어가지 않습니다. 이런 화면은 화면 모듈 안의 메모리에 부분마다 나눠 보냅니다.</p></details>
-<p class="used">쓰인 곳: <a href="../walkie-talkie/index.html#why">무전기의 8비트 음성 부호화</a>, <a href="../air-monitor/index.html#schematic">CO₂·온습도 측정기의 128×64 화면</a></p></div></section>
+<p class="used">쓰인 곳: <a href="../walkie-talkie/index.html#why">무전기의 8비트 음성 부호화</a>, <a href="../air-monitor/index.html#schematic">CO₂·온습도 측정기의 128×64 화면</a>, <a href="../game-console/index.html#why">휴대용 게임기의 화면 메모리와 고정소수점</a>, <a href="../light-link/index.html#why">빛 통신기의 UTF-8 바이트</a></p></div></section>
 
 <section class="band panel" id="cpu"><div class="in"><h2>CPU: 레지스터와 명령의 인출, 해독, 실행</h2>
 <p>CPU는 메모리에 저장된 명령을 하나씩 꺼내 실행하는 회로입니다. 레지스터는 CPU 안에서 값 하나를 저장하는 회로로, <a href="../basics/index.html#logic">D 플립플롭</a>을 비트 수만큼 나란히 놓고 같은 클록을 연결한 것입니다. 프로그램 카운터(PC)는 다음에 실행할 명령의 주소를 저장하는 레지스터입니다.</p>
@@ -213,7 +213,7 @@ input[type=text]{font:inherit;font-size:16px;min-height:44px;width:100%;border:2
 <div><h3>오류 정정 부호</h3><p>검사 비트를 더 넣으면 틀린 위치까지 알아내 바로 고칠 수 있습니다. 해밍(7,4) 부호는 자료 4비트에 검사 3비트를 붙여 1비트 오류를 고칩니다. 다시 요청하기 어려운 저장 장치와 우주 통신, QR 코드가 오류 정정 부호를 씁니다.</p></div>
 <div><h3>고의로 바꾼 자료</h3><p>CRC는 잡음으로 생긴 오류를 찾는 방법입니다. 누군가 자료를 바꾸고 CRC도 다시 계산하면 찾을 수 없습니다. 문을 열거나 결제하는 신호에는 비밀 키로 계산하는 메시지 인증 코드(MAC)를 씁니다.</p></div></div>
 <details><summary>비트 오류율이 0.001이고 프레임이 1,000비트이면 몇 %가 오류 없이 도착할까?</summary><p>0.999¹⁰⁰⁰ = 0.368이므로 약 37%입니다. 평균 2.7번 보내야 합니다. 프레임을 250비트로 줄이면 0.999²⁵⁰ = 약 78%입니다.</p></details>
-<p class="used">쓰인 곳: <a href="../air-monitor/index.html#why">CO₂·온습도 측정기의 CRC 검사</a>, <a href="../walkie-talkie/index.html#why">무전기의 패킷과 번호</a>, <a href="../basics/index.html#sensor">전자 기초의 I2C 통신</a></p></div></section>
+<p class="used">쓰인 곳: <a href="../air-monitor/index.html#why">CO₂·온습도 측정기의 CRC 검사</a>, <a href="../walkie-talkie/index.html#why">무전기의 패킷과 번호</a>, <a href="../light-link/index.html#why">빛 통신기의 맨체스터 부호와 CRC</a>, <a href="../basics/index.html#sensor">전자 기초의 I2C 통신</a></p></div></section>
 
 <section class="band panel" id="neural"><div class="in"><h2>신경망: 가중합, 활성화 함수, 학습</h2>
 <p>신경망은 입력에 가중치를 곱해 더하는 계산을 여러 번 이은 함수입니다. 정답이 있는 자료를 입력하고, 출력이 정답에 가까워지도록 가중치를 조금씩 고칩니다. 가중치를 고치는 과정이 학습, 정해진 가중치로 답을 구하는 과정이 추론입니다.</p>
