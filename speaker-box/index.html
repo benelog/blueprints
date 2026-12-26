@@ -24,8 +24,7 @@
 .wire{max-width:760px;margin:20px 0}
 </style>
 </head><body>
-<a class="skip" href="#main">본문으로 건너뛰기</a>
-<header class="sitebar"><a class="home" href="../index.html">공작<span> 설계도</span></a><nav aria-label="사이트"><a data-menu href="../index.html#blueprints">설계도</a><a data-menu="basics" href="../basics/index.html">공통 기초</a><a href="../design/index.html">설계 방법</a></nav></header>
+<!--HEADER-->
 <div class="band sign top"><div class="in">
 <div class="hero"><div><h1>스피커 상자 만들기</h1>
 <p>3.5인치 스피커 유닛 하나를 넣는 약 3L 상자입니다. 포트에 마개를 끼우면 밀폐형, 빼면 저음 반사형이 됩니다. 상자의 용적과 포트의 치수를 바꿔 저음의 응답이 어떻게 변하는지 확인해 보세요.</p>
@@ -151,7 +150,7 @@
 <p class="note" style="margin-top:14px">명세서의 Vas 1.4L는 Sd를 32.2cm²로 본 값이고 표의 Sd 30.4cm²로 계산하면 1.26L입니다. 어느 값을 써도 −3dB 주파수의 차이는 1Hz 안팎입니다. 유닛의 제품별 편차는 공개된 자료가 없어 넣지 않았습니다.</p>
 <h3 style="margin-top:40px">참고 자료</h3><ul><li><a href="https://www.daytonaudio.com/images/resources/290-224--dayton-audio-nd91-4-specification-sheet.pdf">Dayton Audio ND91-4 명세서</a>: 틸-스몰 파라미터, 치수, 정격</li><li><a href="https://daytonaudio.com/product/1046/nd91-4-3-1-2-aluminum-cone-full-range-driver-4-ohm">Dayton Audio ND91-4 제품 페이지</a>: 임피던스와 응답의 측정 데이터, <a href="https://www.daytonaudio.com/images/resources/290-224-dayton-audio-nd91-4-klippel-test-results-revised.pdf">대신호 측정 결과</a>, CAD 모형</li><li><a href="https://www.parts-express.com/Dayton-Audio-ND91-4-3-1-2-Aluminum-Cone-Full-Range-Driver-4-290-224">Parts Express ND91-4</a>: 가격, 재고, 권장 용적(저음 반사형 0.1ft³, 60Hz)</li><li><a href="https://www.visaton.de/en/products/drivers/fullrange-systems/frs-8-8-ohm">VISATON FRS 8</a>: 비교한 유닛의 Qts</li><li><a href="https://en.wikipedia.org/wiki/Thiele/Small_parameters">Thiele/Small parameters</a>: 파라미터의 정의와 관계식</li><li><a href="https://en.wikipedia.org/wiki/Bass_reflex">Bass reflex</a>: 저음 반사형의 원리와 한계</li><li><a href="https://github.com/be1/qspeakers">QSpeakers</a>: 비교에 쓴 공개 상자 설계 프로그램과 어림식</li><li><a href="https://packages.debian.org/sid/ngspice">ngspice</a>: 등가 회로 계산에 쓴 회로 시뮬레이터</li><li><a href="https://community.nxp.com/pwmxy87654/attachments/pwmxy87654/kinetis/62892/1/MAX98357A-MAX98357B.pdf">MAX98357A 데이터시트</a>: 4Ω에서의 출력과 단락 보호</li><li><a href="https://www.eng-book.com/pdfs/617754e106d67ff7928c18f9dfda4268.pdf">JIS K 6741 치수표</a>: 호칭 25 관의 바깥지름 32.0mm, 두께 3.1mm(+0.8), 안지름 약 25mm. 국내 규격의 치수표는 확인하지 못했으므로 산 관을 측정하세요.</li><li><a href="https://sound-au.com/bafflestep.htm">Baffle Step Compensation</a>: 상자의 폭과 중음, 115 ÷ 폭의 어림식</li><li><a href="https://www.sound-au.com/articles/boxstuff.htm">Volume filling a reflex box</a>: 폴리에스터 흡음재의 흡음 측정</li><li><a href="https://www.cmuse.org/?p=71683">Subwoofer Port Velocity Calculator</a>: 음속에 대한 포트 공기 속도의 어림 기준</li><li><a href="https://www.hse.gov.uk/woodworking/wooddust.htm">HSE Wood dust</a>: 목재와 MDF 분진의 위험과 집진</li><li><a href="https://www.who.int/news-room/questions-and-answers/item/deafness-and-hearing-loss-safe-listening">세계보건기구</a>: 안전한 청취 시간</li><li><a href="../acoustics/index.html">음향 기초</a>: 헬름홀츠 공명기, 소리 크기, 흡음</li></ul></div></section>
 </main>
-<footer class="band sign"><div class="in"><p style="margin:0"><a href="../index.html">다른 설계도 보기</a></p></div></footer>
+<!--FOOTER-->
 <script src="../assets/vendor/three.min.js"></script><script src="../assets/vendor/OrbitControls.js"></script>
 <script src="../assets/diagram.js"></script><script src="../assets/viewer3d.js"></script><script src="../assets/mech3d.js"></script><script src="../assets/mechdraw.js"></script>
 <script src="../acoustics/sound.js"></script><script src="sim.js"></script><script src="data.js"></script><script src="model.js"></script><script src="page.js"></script>

@@ -18,8 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;700&display=swap">
 <link rel="stylesheet" href="../assets/style.css">
 </head><body>
-<a class="skip" href="#main">본문으로 건너뛰기</a>
-<header class="sitebar"><a class="home" href="../index.html">공작<span> 설계도</span></a><nav aria-label="사이트"><a data-menu href="../index.html#blueprints">설계도</a><a data-menu="basics" href="../basics/index.html">공통 기초</a><a href="../design/index.html">설계 방법</a></nav></header>
+<!--HEADER-->
 <div class="band sign top"><div class="in">
 <div class="hero"><div><h1>스털링 엔진 만들기</h1>
 <p>따뜻한 물이 담긴 컵 위에서 도는 저온도차 엔진입니다. 밀폐된 공기가 데워지면 팽창하고 식으면 수축하며, 이 압력 변화가 막을 밀어 축을 돌립니다. 크랭크 각도와 온도차를 바꿔 공기의 위치와 압력을 확인해 보세요.</p>
@@ -97,7 +96,7 @@
 <h3 style="margin-top:32px">계산에 쓴 가정</h3><p>공간마다 온도가 일정하고 압력은 어디서나 같다고 보는 등온 모형입니다(슈미트 해석과 같은 가정). 판과 공기 사이의 열전달 계수는 평행판 사이의 층류(Nu ≈ 5)와 평균 틈 5mm에서 구한 15W/m²K입니다. 이 값으로 구한 공기의 온도차는 판 온도차의 44%(60rpm), 23%(120rpm)입니다. 열전달 계수와 마찰은 제작 상태에 따라 2배쯤 달라질 수 있어 회전수의 오차도 그만큼 큽니다.</p>
 <h3 style="margin-top:40px">참고 자료</h3><ul><li><a href="https://sites.ualberta.ca/~dnobes/PDFs/THESIS/2019_Calynn%20Stumpf_MSc.pdf">Stumpf, 저온도차 감마형 스털링 엔진 연구 (앨버타 대학교, 2019)</a>: 콜린의 압축비 식과 실험값 비교</li><li><a href="https://arxiv.org/abs/2003.07157">Stirling engine operating at low temperature difference (arXiv 2003.07157)</a>: 교육용 저온도차 엔진의 측정과 모형</li><li><a href="https://people.ohio.edu/urieli/stirling/engines/gamma.html">오하이오 대학교, 감마형 스털링 엔진</a>: 감마형의 구조와 사례</li><li><a href="https://animatedengines.com/ltdstirling.html">Animated Engines, LTD Stirling</a>: 작동 과정 애니메이션</li><li>J. R. Senft, An Introduction to Low Temperature Differential Stirling Engines (Moriya Press, 1996)</li><li><a href="../mechanics/index.html">기계 기초</a>: 열과 기체, 마찰, 축과 베어링</li></ul></div></section>
 </main>
-<footer class="band sign"><div class="in"><p style="margin:0"><a href="../index.html">다른 설계도 보기</a></p></div></footer>
+<!--FOOTER-->
 <script src="../assets/vendor/three.min.js"></script><script src="../assets/vendor/OrbitControls.js"></script>
 <script src="../assets/diagram.js"></script><script src="../assets/viewer3d.js"></script><script src="../assets/mech3d.js"></script><script src="../assets/mechdraw.js"></script>
 <script src="data.js"></script><script src="model.js"></script>

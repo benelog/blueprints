@@ -25,7 +25,18 @@ node tools/build.mjs --serve 8000    # 만들고 보여 준다. 원본을 고치
 3. `<head>`에 `<!--META-->`를 두고 `node tools/meta.mjs <폴더 이름>`으로 설명과 OG 태그를, `node tools/og.mjs <폴더 이름>`으로 공유 미리보기 이미지를 만듭니다. 제품 페이지는 `cover.svg`로 만든 `og.png`를, 조립 실습은 실습 화면을 찍은 `og-practice.jpg`를 씁니다. 제품은 계속 늘어나므로 제품 개수는 넣지 않습니다.
 4. `lessons.js`에 조립 실습의 단계 해설을 씁니다. 기준은 아래의 "단계 해설"에 있습니다.
 5. 영어 번역을 `i18n/<폴더 이름>.json`에 넣고 `node tools/og.mjs <폴더 이름> --lang en`으로 영어 공유 이미지를 만듭니다. 방법과 용어는 `i18n/README.md`에 있습니다.
-6. 페이지 끝에서 `assets/blueprints.js`, `assets/order.js`, `assets/nav.js`를 차례로 불러옵니다.
+6. `<body>`의 처음에 `<!--HEADER-->`, 본문 뒤에 `<!--FOOTER-->`를 둡니다. 조립 실습에는 `<!--FOOTER-->`만 둡니다. 내용은 아래의 "헤더와 푸터"에 있습니다.
+7. 페이지 끝에서 `assets/blueprints.js`, `assets/order.js`, `assets/nav.js`를 차례로 불러옵니다.
+
+## 헤더와 푸터
+
+모든 페이지의 헤더와 푸터는 `assets/layout/header.html`과 `footer.html`에 한 벌만 있고, 빌드가 페이지의 `<!--HEADER-->`와 `<!--FOOTER-->` 자리에 넣습니다. 기획자, Claude 사용 표시, 문의 링크는 `footer.html`에서 고칩니다.
+
+- `{root}`는 첫 페이지까지의 경로, `{repo}`는 저장소 주소, `{topic}`은 새 이슈의 제목에 들어갈 페이지 이름입니다. 저장소 주소는 `tools/build.mjs`의 `REPO`에 있습니다.
+- 지금 보는 페이지로 가는 링크에는 빌드가 `aria-current`를 붙입니다.
+- 번역은 `i18n/assets.json`에 넣습니다.
+- 조립 실습의 헤더는 `assets/diagram.js`의 `practiceHead`가 만듭니다.
+- 이전/다음 링크와 언어 선택은 `assets/nav.js`가 추가합니다.
 
 ## 단계 해설
 

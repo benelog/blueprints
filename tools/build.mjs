@@ -13,14 +13,19 @@ location.replace('/'+l+location.pathname.replace(/index\\.html$/,'')+(r?'?'+r:''
 const door=p=>{const u=l=>`${BASE}${l}/${p.replace(/index\.html$/,'')}`;return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>공작 설계도 · Maker Blueprints</title><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="canonical" href="${u('en')}"><link rel="alternate" hreflang="ko" href="${u('ko')}"><link rel="alternate" hreflang="en" href="${u('en')}">
 <script>${pick}</script></head><body><p><a lang="ko" href="/ko/${p.replace(/index\.html$/,'')}">한국어</a> · <a href="/en/${p.replace(/index\.html$/,'')}">English</a></p></body></html>\n`};
+// 모든 페이지가 함께 쓰는 헤더와 푸터. 원본은 assets/layout/에 한 벌만 있고, 페이지의 <!--HEADER-->와 <!--FOOTER--> 자리에 넣는다
+//   {root} 첫 페이지까지의 경로, {repo} 저장소 주소, {topic} 이슈 제목에 넣을 페이지 이름. 지금 보는 페이지로 가는 링크에는 aria-current가 붙는다
+export const REPO='https://github.com/benelog/blueprints',LAYOUT='assets/layout/';
+const layout=(p,s,l)=>s.replace(/<!--(HEADER|FOOTER)-->/g,(m,n)=>{const at=p.replace(/\/?index\.html$/,''),v={root:'../'.repeat(p.split('/').length-1),repo:REPO,topic:at?encodeURIComponent(`[${at.replace(/\.html$/,'')}] `):''};
+  const f=LAYOUT+n.toLowerCase()+'.html',t=fs.readFileSync(path.join(root,f),'utf8').trim();return (l==='en'?convert(f,t,lookup(f)):t).replace(/\{(root|repo|topic)\}/g,(_,k)=>v[k]).replaceAll(`href="${v.root+p}"`,x=>x+' aria-current="page"')});
 export function build(out){
   fs.rmSync(out,{recursive:true,force:true});const missing=new Map();
   const put=(p,s)=>{const f=path.join(out,p);fs.mkdirSync(path.dirname(f),{recursive:true});fs.writeFileSync(f,s)};
   for(const p of [...files(),...fs.readdirSync(path.join(root,'assets/vendor'),{recursive:true,withFileTypes:true}).filter(f=>f.isFile()).map(f=>path.relative(root,path.join(f.parentPath,f.name)))]){
-    if(/og(-practice)?\.en\.(png|jpg)$/.test(p))continue;
+    if(/og(-practice)?\.en\.(png|jpg)$/.test(p)||p.startsWith(LAYOUT))continue;
     for(const l of LANGS){const text=/\.(html|js|svg|ino|h|css)$/.test(p)&&!p.includes('/vendor/');
       if(!text){const e=p.replace(/(og(-practice)?)\.(png|jpg)$/,'$1.en.$3'),src=l==='en'&&fs.existsSync(path.join(root,e))?e:p;put(l+'/'+p,fs.readFileSync(path.join(root,src)));continue}
-      let s=fs.readFileSync(path.join(root,p),'utf8');
+      let s=fs.readFileSync(path.join(root,p),'utf8');if(p.endsWith('.html'))s=layout(p,s,l);
       if(l==='en'&&HAN.test(s)){const f=lookup(p),tr=k=>{const v=f(k);if(v==null){if(!missing.has(p))missing.set(p,new Set());missing.get(p).add(k)}return v};
         if(p==='index.html')s=homeList(s,tr);s=convert(p,s,tr)}
       if(l==='en'&&!p.endsWith('.css'))s=s.replace(/(\d[a-zA-Z°%µΩ]{0,3})~(?=[\d.±−-])/g,'$1–'); // 한글이 없어 번역 대상이 아닌 범위 표시

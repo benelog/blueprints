@@ -26,8 +26,7 @@ h3.sub{font-size:24px;margin-top:48px}.lab label b{float:right}.lab .calc{margin
 .chk{display:flex!important;gap:10px;align-items:center}.nums{width:auto}.nums td,.nums th{padding:8px 18px 8px 0}
 @media(max-width:560px){.draw2,.minis{grid-template-columns:minmax(0,1fr)}}
 </style></head><body>
-<a class="skip" href="#main">본문으로 건너뛰기</a>
-<header class="sitebar"><a class="home" href="../index.html">공작<span> 설계도</span></a><nav aria-label="사이트"><a data-menu href="../index.html#blueprints">설계도</a><a data-menu="basics" href="../basics/index.html">공통 기초</a><a href="../design/index.html">설계 방법</a></nav></header>
+<!--HEADER-->
 <div class="band sign top"><div class="in">
 <div class="hero"><div><h1>손글씨 숫자 인식기 만들기</h1>
 <p>터치 화면에 숫자를 쓰면 ESP32 안의 신경망이 0~9를 판정합니다. 흰 판에 숫자를 하나 써 보세요. 장치에 넣는 것과 같은 가중치와 정수 계산이 이 브라우저에서 실행됩니다.</p>
@@ -550,7 +549,7 @@ static int infer(const uint8_t *x, uint8_t *hidden, int32_t *out) {
 <li><a href="https://github.com/Bodmer/TFT_eSPI/blob/master/User_Setup.h">TFT_eSPI의 설정 파일</a>: SDO가 끊기지 않는 화면을 다른 칩과 묶지 말라는 안내</li>
 <li><a href="https://hackaday.io/project/205883-mnist-on-esp32-c3-no-tensorflow-pure-c">MNIST on ESP32-C3</a>: 784-128-10 구조를 ESP32-C3에서 실행한 공개 사례</li></ul></div></section>
 </main>
-<footer class="band sign"><div class="in"><p style="margin:0"><a href="../index.html">다른 설계도 보기</a></p></div></footer>
+<!--FOOTER-->
 <script src="../assets/diagram.js"></script>
 <script src="parts.js"></script><script src="net.js"></script><script src="model.js"></script><script src="../assets/figures.js"></script>
 <script src="../assets/vendor/three.min.js"></script><script src="../assets/vendor/OrbitControls.js"></script>

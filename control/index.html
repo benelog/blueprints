@@ -21,8 +21,7 @@
 .used{color:var(--soft);margin-top:22px}.lab label b{float:right}.lab .modes{margin-bottom:12px}.hero label b{float:right}
 .nums td,.nums th{padding:8px 14px 8px 0}.key i{display:inline-block;width:22px;height:0;border-top:4px solid;vertical-align:4px;margin-right:6px}.key span{margin-right:16px;white-space:nowrap}
 </style></head><body>
-<a class="skip" href="#main">본문으로 건너뛰기</a>
-<header class="sitebar"><a class="home" href="../index.html">공작<span> 설계도</span></a><nav aria-label="사이트"><a data-menu href="../index.html#blueprints">설계도</a><a data-menu="basics" href="../basics/index.html">공통 기초</a><a href="../design/index.html">설계 방법</a></nav></header>
+<!--HEADER-->
 <div class="band sign top"><div class="in">
 <div class="hero"><div><h1>제어 기초</h1><p>제어는 측정한 값을 이용해 기계의 위치, 속도, 온도를 목표값에 맞추는 방법입니다. 그림의 모터는 각도 센서의 값을 읽어 팔을 목표 각도로 돌립니다. 이득을 바꿔 응답을 비교해 보세요.</p>
 <button id="hb" aria-pressed="false">반복 시작</button>
@@ -111,6 +110,6 @@ angle = a * (angle + gyroRate * dt) + (1 - a) * accelAngle;   // a = 시정수 /
 <li><a href="https://applied-ee.github.io/embedded/docs/sensor-integration/sensor-fusion-and-filtering/complementary-filters/">Applied EE의 상보 필터 자료</a>: 시정수와 주기의 관계, 가속할 때의 한계</li>
 <li><a href="https://www.adafruit.com/product/3777">Adafruit TT 모터</a>: 전압에 따른 회전수와 정지 토크</li></ul></div></section>
 </main>
-<footer class="band sign"><div class="in"><p style="margin:0"><a href="../index.html">설계도 목록 보기</a></p></div></footer>
+<!--FOOTER-->
 <script src="../assets/diagram.js"></script><script src="control.js"></script>
 <script src="../assets/blueprints.js"></script><script src="../assets/nav.js"></script></body></html>

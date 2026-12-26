@@ -556,7 +556,6 @@
 "<a href=\"https://reveng.sourceforge.io/crc-catalogue/all.htm\">CRC RevEng의 CRC 목록</a>: 규격마다의 다항식, 초깃값, 시험값":"<a href=\"https://reveng.sourceforge.io/crc-catalogue/all.htm\">CRC catalogue by CRC RevEng</a>: polynomial, initial value and check value of each standard",
 "<a href=\"http://neuralnetworksanddeeplearning.com/\">Nielsen, Neural Networks and Deep Learning</a>: 교차 엔트로피, 역전파, 과적합(공개된 책)":"<a href=\"http://neuralnetworksanddeeplearning.com/\">Nielsen, Neural Networks and Deep Learning</a>: cross-entropy, backpropagation, overfitting (free book)",
 "<a href=\"https://playground.tensorflow.org/\">TensorFlow Playground</a>: 층과 뉴런을 더 늘려 보는 실험":"<a href=\"https://playground.tensorflow.org/\">TensorFlow Playground</a>: experiments with more layers and neurons",
-"설계도 목록 보기":"See the blueprint list",
 "명령 실행, 메모리, 통신, 신경망":"Instructions, memory, communication, neural networks",
 "computing.js::주소":"Addr.",
 "computing.js::비트":"Bits",

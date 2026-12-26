@@ -1,7 +1,7 @@
 // 기계 제품의 3D 조립 실습. 다음에 끼울 부품을 고르고, 표시된 자리를 눌러 끼운다.
 //   mechPractice({id,title,parts,steps,build,dir,after,rate})
 function mechPractice({id,title,parts,steps,build,dir=[-.55,.35,1],after,rate=1.5}){
-const wrap=document.createElement('div');wrap.innerHTML=`<header class="gh0 sign"><nav aria-label="사이트"><a href="../index.html">홈</a><a href="index.html">설계도 보기</a><a data-menu href="../index.html#blueprints">다른 제품</a></nav><h1>${title} 조립 실습</h1><div class="modes"><button data-mode="guide">따라 하기</button><button data-mode="hard">도전</button></div></header>
+const wrap=document.createElement('div');wrap.innerHTML=`${practiceHead(title)}
 <main id="play"><section id="stage" aria-label="3D 조립대"></section>
 <aside><div class="top"><strong id="stname"></strong><div class="prog"><i id="bar"></i></div><p class="note"><span id="count"></span> · <span id="miss"></span></p></div>
 <div id="card" hidden><h2 id="ctitle"></h2><p id="ctext"></p><div id="cans" class="btns"></div><p id="cdone" class="good" aria-live="polite"></p><button id="cnext" class="go" hidden>다음 단계</button></div>

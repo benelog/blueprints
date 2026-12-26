@@ -21,8 +21,7 @@
 .modes5{margin:18px 0 8px;max-width:760px}.modes5 div{display:grid;grid-template-columns:11em minmax(0,1fr) 5.5em;gap:12px;align-items:center;padding:5px 0}.modes5 i{display:block;height:16px;background:var(--soft);border-radius:3px}.modes5 .min{font-weight:700}.modes5 .min i{background:var(--red)}
 .steps ol,.proc{padding-left:22px}#logbox{max-height:440px;overflow-y:auto}#logbox th{position:sticky;top:0;background:var(--bg)}.proc li{margin-bottom:8px;max-width:68ch}@media(max-width:560px){.modes5 div{grid-template-columns:8.6em minmax(0,1fr) 4.4em;gap:8px;font-size:15px}}</style>
 </head><body>
-<a class="skip" href="#main">본문으로 건너뛰기</a>
-<header class="sitebar"><a class="home" href="../index.html">공작<span> 설계도</span></a><nav aria-label="사이트"><a data-menu href="../index.html#blueprints">설계도</a><a data-menu="basics" href="../basics/index.html">공통 기초</a><a href="../design/index.html">설계 방법</a></nav></header>
+<!--HEADER-->
 <div class="band sign top"><div class="in">
 <div class="hero"><div><h1>트러스 다리 만들기</h1>
 <p>3mm 각재를 삼각형으로 이어 만든 길이 52cm의 다리입니다. 자체 질량은 약 130g이고, 계산한 파괴 하중은 11kg입니다. 하중의 위치와 크기를 바꾸면 부재마다 인장력과 압축력이 어떻게 달라지는지 확인할 수 있습니다.</p>
@@ -131,7 +130,7 @@
 <div><h3>더 강하게 만드는 방법</h3><p>좌굴 하중은 길이의 제곱에 반비례하고 두께의 네제곱에 비례합니다. 위현재만 4mm 각재로 바꾸면 위현재의 좌굴 하중은 (4 ÷ 3)⁴ = 3.16배가 됩니다. 그러면 압축 사재가 16.5kg에서 먼저 좌굴하므로 다음에는 사재를 보강합니다. 약한 부재를 차례로 보강하는 것이 무게를 줄이는 방법입니다.</p></div></div>
 <h3 style="margin-top:40px">참고 자료</h3><ul><li><a href="https://ww2.arb.ca.gov/sites/default/files/barcu/regact/2014/capandtradeprf14/usfswoodhandbook2010.pdf">미국 산림청 Wood Handbook (2010)</a>: 5장 표 5-3a의 바스우드 강도와 탄성 계수, 인장 강도를 대신하는 값 (PDF, 16MB)</li><li><a href="https://bioresources.cnr.ncsu.edu/wp-content/uploads/2019/05/2009.2.877.pdf">Nygårds 외, Development of the Notched Shear Test (2009)</a>: 판지의 두께 방향 전단 강도 측정값 (PDF)</li><li><a href="https://www.engineeringtoolbox.com/euler-column-formula-d_1813.html">Engineering ToolBox, Euler's Column Formula</a>: 오일러 식과 끝의 지지 조건</li><li><a href="../structures/index.html">구조 기초</a>: 하중 경로, 트러스, 좌굴, 안전율</li></ul></div></section>
 </main>
-<footer class="band sign"><div class="in"><p style="margin:0"><a href="../index.html">다른 설계도 보기</a></p></div></footer>
+<!--FOOTER-->
 <script src="../assets/vendor/three.min.js"></script><script src="../assets/vendor/OrbitControls.js"></script>
 <script src="../assets/diagram.js"></script><script src="../assets/viewer3d.js"></script><script src="../assets/mech3d.js"></script><script src="../assets/mechdraw.js"></script>
 <script src="../structures/truss.js"></script><script src="data.js"></script><script src="model.js"></script><script src="page.js"></script>

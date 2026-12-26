@@ -209,6 +209,5 @@
 "<a href=\"http://brettbeauregard.com/blog/2011/04/improving-the-beginners-pid-introduction/\">Brett Beauregard의 PID 연재</a>: 제어 주기, 측정값의 미분, 적분의 제한":"<a href=\"http://brettbeauregard.com/blog/2011/04/improving-the-beginners-pid-introduction/\">Brett Beauregard's PID series</a>: control period, derivative on measurement, integral limiting",
 "<a href=\"https://applied-ee.github.io/embedded/docs/sensor-integration/sensor-fusion-and-filtering/complementary-filters/\">Applied EE의 상보 필터 자료</a>: 시정수와 주기의 관계, 가속할 때의 한계":"<a href=\"https://applied-ee.github.io/embedded/docs/sensor-integration/sensor-fusion-and-filtering/complementary-filters/\">Applied EE on complementary filters</a>: time constant and period, limits during acceleration",
 "<a href=\"https://www.adafruit.com/product/3777\">Adafruit TT 모터</a>: 전압에 따른 회전수와 정지 토크":"<a href=\"https://www.adafruit.com/product/3777\">Adafruit TT motor</a>: speed at each voltage and stall torque",
-"설계도 목록 보기":"See the blueprint list",
 "피드백, PID, 안정성, 센서 융합":"Feedback, PID, stability, sensor fusion"
 }

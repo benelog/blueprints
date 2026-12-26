@@ -18,8 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;700&display=swap">
 <link rel="stylesheet" href="../assets/style.css">
 </head><body>
-<a class="skip" href="#main">본문으로 건너뛰기</a>
-<header class="sitebar"><a class="home" href="../index.html">공작<span> 설계도</span></a><nav aria-label="사이트"><a data-menu href="../index.html#blueprints">설계도</a><a data-menu="basics" href="../basics/index.html">공통 기초</a><a href="../design/index.html">설계 방법</a></nav></header>
+<!--HEADER-->
 <div class="band sign top"><div class="in">
 <div class="hero"><div><h1>지진 흔들림 시험대 만들기</h1>
 <p>모터와 크랭크로 판을 왕복시켜 건물 모형을 흔드는 시험대입니다. 진동수, 층수, 흔들림을 줄이는 장치를 바꿔 층마다 변위가 어떻게 달라지는지 확인해 보세요.</p>
@@ -139,7 +138,7 @@
 <h3 style="margin-top:32px">계산에 쓴 가정</h3><p>강철 자의 탄성 계수는 자료의 범위 190~215GPa에서 200GPa를 썼습니다. 고유 진동수는 탄성 계수의 제곱근에 비례하므로 이 범위에서 −2.5~+3.7% 변합니다. 볼트로 조인 끝이 완전히 고정되었다고 보았으며, 조금이라도 회전하면 고유 진동수가 낮아집니다. 감쇠비 2%, 받침 10%, 추 1%, 줄의 강성 4kN, 시험대의 마찰력 4N은 가정한 값입니다. 3층 강철 골조의 진동대 시험에서 보고된 감쇠비는 1.15~2.3%입니다.</p>
 <h3 style="margin-top:40px">참고 자료</h3><ul id="refs"><li><a href="https://www.shinwasokutei.co.jp/products/13005/">Shinwa 직자 13005</a>: 크기 175×15×0.5mm, 10g, 재질 SUS420J2 (일본어)</li><li><a href="https://www.totalmateria.com/en-us/material/1330111">Total Materia, KS STS 420J2</a>: 탄성 계수 190~215GPa, 밀도</li><li><a href="https://www.pololu.com/file/0J1706/pololu-37d-metal-gearmotors.pdf">Pololu 37D 기어드 모터 데이터시트</a>: 치수, 회전수, 토크, 전류 (PDF)</li><li><a href="https://my.c.misumi-ec.com/book/VONA1_MYT_V/pdf/0065.pdf">MISUMI 카탈로그, SC8UU</a>: 베어링 블록의 치수와 정격 하중 (PDF, 중국어·영어)</li><li><a href="https://cdn.shopify.com/s/files/1/0509/9690/4105/files/SK_supports_technical_specification.pdf">SK8 축 받침의 치수</a> (PDF)</li><li><a href="https://www.ece.nus.edu.sg/ee3032/html/Common/Omron_G5V-2_Relay.pdf">Omron G5V-2 데이터시트</a>: 핀 배치, 코일 288Ω, 접점 2A 30VDC, 복귀 전압 5% (PDF)</li><li><a href="https://www.ti.com/lit/ds/symlink/ne555.pdf">TI NE555 데이터시트</a> (PDF)</li><li><a href="https://www.farnell.com/datasheets/2363989.pdf">RXEF 재설정 퓨즈 데이터시트</a> (PDF)</li><li><a href="https://pdf.direnc.net/upload/njk-5002c-npn-proximity-hall-effect-sensor-datasheet.pdf">NJK-5002C 홀 센서</a>: 전선 색, 6~36V, 감지 거리 10mm (PDF)</li><li><a href="https://engineering.purdue.edu/~ce573/Documents/Intro%20to%20Structural%20Motion%20Control_Chapter4.pdf">Connor, Introduction to Structural Motion Control, 4장</a>: 동조 질량 감쇠기의 최적 조정 (PDF)</li><li><a href="https://arxiv.org/abs/2509.03452">3층 강철 골조의 진동대 시험 (arXiv 2509.03452)</a>: 감쇠비 1.15~2.3%</li><li><a href="https://cdn.standards.iteh.ai/samples/22598/44d1054ccf4f41e1adefb8020dbaaa13/ISO-13854-1996.pdf">ISO 13854 미리 보기</a>: 끼임을 막는 최소 간격, 손가락 25mm (PDF)</li><li><a href="../structures/index.html">구조 기초</a>, <a href="../mechanics/index.html">기계 기초</a>, <a href="../basics/index.html">전자 기초</a></li></ul></div></section>
 </main>
-<footer class="band sign"><div class="in"><p style="margin:0"><a href="../index.html">다른 설계도 보기</a></p></div></footer>
+<!--FOOTER-->
 <script src="../assets/vendor/three.min.js"></script><script src="../assets/vendor/OrbitControls.js"></script>
 <script src="../assets/diagram.js"></script><script src="../assets/viewer3d.js"></script><script src="../assets/mech3d.js"></script><script src="../assets/mechdraw.js"></script>
 <script src="data.js"></script><script src="sim.js"></script><script src="circuit.js"></script><script src="model.js"></script><script src="page.js"></script>

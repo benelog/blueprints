@@ -1,6 +1,6 @@
 // 순서대로 부품을 꽂는 3D 조립 실습. 제품별 설정(PRACTICE)과 배선 데이터(LAYOUT)로 움직인다.
 function assemblyPractice(PRACTICE,PARTS,LAYOUT,build,finale){
-document.body.insertAdjacentHTML('afterbegin',`<header class="gh0 sign"><nav aria-label="사이트"><a href="../index.html">홈</a><a href="index.html">설계도 보기</a><a data-menu href="../index.html#blueprints">다른 제품</a></nav><h1>${PRACTICE.title} 조립 실습</h1><div class="modes"><button data-mode="guide">따라 하기</button><button data-mode="hard">도전</button></div></header>
+document.body.insertAdjacentHTML('afterbegin',`${practiceHead(PRACTICE.title)}
 <main id="play"><section id="stage" aria-label="3D 조립판"></section>
 <aside><div class="top"><strong id="stname"></strong><div class="prog"><i id="bar"></i></div><p class="note"><span id="count"></span> · <span id="miss"></span></p></div>
 <div id="card" hidden><h2 id="ctitle"></h2><p id="ctext"></p><div id="cfx"></div><p id="cdone" class="good" aria-live="polite"></p><button id="cnext" class="go">다음 단계</button></div>

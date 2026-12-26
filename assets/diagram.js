@@ -155,6 +155,8 @@ const dirName=(P,x)=>{const[r,k]=x.split('.');return`${P[r]?.nick||({U1:'ESP32',
 //   const LESSONS=[{why:'이 단계에서 완성하는 기능과 빠뜨렸을 때의 결과', theory:[['개념의 이름','원리, 식, 이 제품의 숫자로 한 계산'],…], more:[['../basics/index.html#amp','앰프'],…]},…]
 const LESSON_HTML='<details id="lesson"><summary>이 단계의 의미와 이론</summary><div id="lbody"></div></details>';
 let lessonAt=-1;
+// 조립 실습의 헤더
+const practiceHead=title=>`<header class="gh0 sign"><nav aria-label="사이트"><a href="../index.html">홈</a><a href="index.html">설계도 보기</a><a data-menu href="../index.html#blueprints">다른 제품</a></nav><h1>${title} 조립 실습</h1><div class="modes"><button data-mode="guide">따라 하기</button><button data-mode="hard">도전</button></div></header>`;
 const showLesson=(i,open)=>{const L=typeof LESSONS==='undefined'?null:LESSONS[i],box=$('lesson');box.hidden=!L;if(!L)return;
   if(i!==lessonAt){lessonAt=i;$('lbody').innerHTML=`<h3>이 단계의 의미</h3><p>${L.why}</p>${L.theory.map(([h,t])=>`<h3>${h}</h3><p>${t}</p>`).join('')}${L.more?.length?`<h3>더 알아보기</h3><ul>${L.more.map(([u,n])=>`<li><a href="${u}">${n}</a></li>`).join('')}</ul>`:''}`;
     box.open=innerWidth>760}

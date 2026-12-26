@@ -19,8 +19,7 @@
 <link rel="stylesheet" href="../assets/style.css">
 <style>.cols ul,.cols ol{margin:6px 0;padding-left:22px}#hsvg{color:#17160f}.vend td:first-child{white-space:nowrap}.plist{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:12px}.plist a{display:block;border:2px solid var(--ink);border-radius:8px;padding:12px 16px;text-decoration:none;color:inherit}.plist a:hover b{text-decoration:underline}.plist small{display:block;color:var(--soft);font-size:14.5px;line-height:1.5}@media(max-width:640px){.vend td:first-child{white-space:normal}}</style>
 </head><body>
-<a class="skip" href="#main">본문으로 건너뛰기</a>
-<header class="sitebar"><a class="home" href="../index.html">공작<span> 설계도</span></a><nav aria-label="사이트"><a data-menu href="../index.html#blueprints">설계도</a><a data-menu="basics" href="../basics/index.html">공통 기초</a><a href="../design/index.html">설계 방법</a></nav></header>
+<!--HEADER-->
 <div class="band sign top"><div class="in"><div class="hero"><div><h1>하우징 제작 안내</h1>
 <p>전자 제품 설계도의 하우징 파일로 상자를 만드는 과정을 설명합니다. 제작 방법을 고르고, 파일의 단위와 끼움 여유를 확인하고, 견적을 요청하고, 받은 부품을 검사하는 순서입니다.</p>
 <p>제품별 도면과 STL, DXF는 <a href="#products">제품별 하우징</a>에서 내려받습니다. 실물로 검증하지 않은 설계이므로 앞판부터 시험 제작하세요.</p></div>
@@ -116,7 +115,7 @@
 <li><a href="https://github.com/elalish/manifold">Manifold</a>: STL을 만드는 데 쓴 입체 연산 라이브러리(Apache-2.0)</li>
 <li><a href="../design/index.html#tolerance">설계 방법의 공차</a>, <a href="../design/index.html#tools">설계 도구</a>: 치수를 정하는 방법과 CAD, 슬라이서</li></ul></div></section>
 </main>
-<footer class="band sign"><div class="in"><p style="margin:0"><a href="../index.html">설계도 목록으로</a></p></div></footer>
+<!--FOOTER-->
 <script>{
 const $=i=>document.getElementById(i),n=v=>String(+v.toFixed(2));
 const calc=()=>{const m=+$('fm').value,c=+$('fc').value,d=+$('fd').value,[a,p]=$('ft').value.split(',').map(Number);if(!(m>0)||!(c>=0)||!(d>=0))return;
