@@ -20,6 +20,7 @@
 "직접 만드는 방법이나 만들기에 필요한 원리를 다루는 책을 골랐습니다. 추천 순서는 없습니다.":"The list contains books on building things yourself or on the principles you need to do so. The order is not a ranking.",
 "제목, 저자, 출판사, 연도와 판매 상태는 출판사, 저자, 서점의 페이지에서 2026-12-26에 확인했습니다. 판매 상태는 알라딘을 기준으로 하며 바뀔 수 있습니다.":"Titles, authors, publishers and years were checked on the pages of publishers, authors and bookstores on 2026-12-26. Where no publisher page could be checked, the link goes to Aladin, a Korean bookstore.",
 "내용 설명과 난이도는 출판사 소개와 목차를 바탕으로 정리했습니다. 사기 전에 미리보기나 도서관에서 내용을 확인하세요.":"The descriptions and levels are based on publisher information and tables of contents. Check a preview or a library copy before you buy.",
+"표지는 알라딘, <a href=\"https://openlibrary.org/\">Open Library</a>, 저자의 페이지에서 불러옵니다. 저작권은 각 출판사와 저자에게 있습니다.":"Covers are loaded from Aladin, <a href=\"https://openlibrary.org/\">Open Library</a> and the authors' pages. Copyright belongs to the publishers and authors.",
 "제휴 링크를 쓰지 않으며, 판매로 얻는 수익이 없습니다.":"There are no affiliate links, and this site earns nothing from sales.",
 "추가할 책이나 잘못된 정보는 <a href=\"https://github.com/benelog/blueprints/issues/new?title=%5Bbooks%5D%20\">GitHub 이슈</a>로 알려 주세요.":"To suggest a book or report wrong information, open a <a href=\"https://github.com/benelog/blueprints/issues/new?title=%5Bbooks%5D%20\">GitHub issue</a>."
 }
