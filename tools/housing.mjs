@@ -19,7 +19,7 @@ if(isMainThread){
 }
 const{d,out}=workerData,log=[];let bad=0;const fail=(...m)=>{bad++;log.push('  FAIL '+m.join(' '))},ok=(v,...m)=>{if(!v)fail(...m)};
 const K=await(await import('../assets/vendor/manifold/manifold.js')).default();K.setup();
-const H=new Function(read('assets/housing.js')+';return Housing')(),S=new Function('Housing',read(d+'/housing.js')+';return HOUSING')(H);
+const H=new Function(read('assets/mechdraw.js')+read('assets/housing.js')+';return Housing')(),S=new Function('Housing',read(d+'/housing.js')+';return HOUSING')(H);
 
 // STL을 바이트에서 다시 읽는다
 const parse=b=>{const v=new DataView(b),n=v.getUint32(80,true);if(b.byteLength!==84+n*50)throw Error('STL 길이가 삼각형 수와 다름');return Array.from({length:n},(_,i)=>[0,1,2,3].map(k=>[0,4,8].map(j=>v.getFloat32(84+i*50+k*12+j,true))))};

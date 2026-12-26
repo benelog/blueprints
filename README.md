@@ -45,6 +45,7 @@ node tools/check.mjs --part 1/6     # 전체 페이지를 나눠서: 링크, 넘
 node tools/i18n.mjs check           # 빠졌거나 자리표시가 다른 번역
 node tools/logic-check.mjs          # 논리 회로 제품: 회로도와 배선도 대조, 진리표와 누르는 순서 전체 시뮬레이션
 node tools/housing.mjs              # 하우징의 STL, DXF, 부품 간섭
+node tools/dxf.mjs                  # 기계 제품의 DXF: 닫힌 윤곽, 겹친 선, 도면의 치수와 대조
 ```
 
 ## 이슈로 작업하기
@@ -58,8 +59,21 @@ Claude Code에서는 `/issue`로 열린 이슈를 처리하고 `/file-issues`로
 | 파일 | 역할 |
 |---|---|
 | `assets/mech3d.js` | 기어·축·볼트 모형, 분해와 작동을 보여 주는 3D 뷰어, 단계 그림, STL 내려받기 |
-| `assets/mechdraw.js` | 치수가 있는 부품 도면과 조립도, 1:1 PDF |
+| `assets/mechdraw.js` | 치수가 있는 부품 도면과 조립도, 1:1 PDF, 레이저 절단용 DXF |
 | `assets/mechpractice.js` | 3D 조립 실습 |
+
+판재 부품은 도면에서 절단할 외형선만 `cut`으로 그립니다. 도면에 같은 선이 그려지고, `drawSheets`가 만드는 카드에 DXF 단추와 수량이 나타납니다.
+
+```js
+const s=sheet({w:120,h:80,x:-10,y:-10,k:3});
+s.cut('PF',1,c=>c.rect(0,0,100,50,6).circle(20,25,3)).cut('PB',1,c=>c.rect(0,0,100,50,6),false).cross(20,25,6).dimH(0,100,60,50);
+drawSheets($('sheets'),[{ref:'PF',name:'앞판과 뒤판',mat:'합판 6mm',q:1,s,print:1}]);
+```
+
+- `cut(부품 기호, 수량, 그리기, false)`: 그리기에는 `rect`, `circle`, `poly`만 씁니다. 마지막의 `false`는 도면에 그리지 않고 DXF에만 넣을 때 씁니다. 한 도면에 `cut`을 여러 번 쓰면 겹치지 않게 배치합니다. 이미 배치한 전개도는 `cut` 한 번에 모두 그리고 수량을 0으로 써서 위치를 유지합니다.
+- 부품 기호와 수량은 DXF의 `NOTES` 레이어에 들어가므로 영문으로 씁니다. 다른 윤곽 안에 있는 윤곽은 `HOLES`, 나머지는 `OUTLINE` 레이어에 들어갑니다.
+- 접시머리 자리, 막힌 구멍, 표시선처럼 절단하지 않는 것은 `cut` 밖에 그리고 카드의 `note`에 설명합니다.
+- `assets/blueprints.js`의 `make`에는 `send: "cut"`을 쓰고 `node tools/dxf.mjs <폴더 이름>`으로 검사합니다.
 
 논리 회로 제품은 `assets/logic.js`를 함께 씁니다. 연결 정보(`NETS`)로 돌리는 논리 시뮬레이션, 게이트 기호 회로도, 63열 브레드보드용 상자가 들어 있습니다.
 

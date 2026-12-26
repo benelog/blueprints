@@ -104,10 +104,11 @@ drawParts(PARTS,'catapult-parts','나사 3.5×20mm 4개, 3.5×40mm 4개, 3×12mm
 const H=D.H,A=D.arm,all=[...D.stop,...D.latch],rad=q=>q*Math.PI/180,F='var(--panel)',LN='var(--line)';
 // ── 부품 도면 ──
 const sp=sheet({w:192,h:262,x:-112,y:-112,k:2.4});
-sp.poly(D.outline.map(([x,y])=>[x,-y])).circle(0,0,4).cross(0,0,9).circle(D.bar[0],-D.bar[1],4).cross(D.bar[0],-D.bar[1],7);
-all.forEach(a=>{const[x,y]=D.at(D.arc,a),[u,v]=D.at(D.arc+9,a);sp.center(0,0,u,-v).circle(x,-y,4).cross(x,-y,6);const[p,q]=D.at(D.arc-14,a);sp.text(p,-q+1.5,a+'°',{w:700})});
-sp.circle(-60,115,2).circle(30,115,2).cross(-60,115,5).cross(30,115,5);
-sp.dimH(-90,60,139,125,'150').dimH(-60,0,103,115).dimH(0,30,103,115).dimV(-92,125,74,60,'217').dimV(0,125,66,52,'125').dimH(0,45,-101,-78).dimV(-77.9,0,37,8,'77.9').dimV(115,125,-98,-60,'10').leader(...(p=>[p[0]*.42,-p[1]*.42])(D.at(D.arc,52)),-6,24,'R78.3').dia(45,-77.9,4,29,-87,'8-Ø8').leader(-60,115,-48,90,'4-Ø4').circle(D.win[0],-D.win[1],D.win[2]).cross(D.win[0],-D.win[1],23).leader(4,-22,14,8,'창 Ø40');
+sp.cut('SP',2,c=>{c.poly(D.outline.map(([x,y])=>[x,-y])).circle(0,0,4).circle(D.bar[0],-D.bar[1],4);all.forEach(a=>{const[x,y]=D.at(D.arc,a);c.circle(x,-y,4)});c.circle(-60,115,2).circle(30,115,2).circle(D.win[0],-D.win[1],D.win[2])});
+sp.cross(0,0,9).cross(D.bar[0],-D.bar[1],7);
+all.forEach(a=>{const[x,y]=D.at(D.arc,a),[u,v]=D.at(D.arc+9,a);sp.center(0,0,u,-v).cross(x,-y,6);const[p,q]=D.at(D.arc-14,a);sp.text(p,-q+1.5,a+'°',{w:700})});
+sp.cross(-60,115,5).cross(30,115,5);
+sp.dimH(-90,60,139,125,'150').dimH(-60,0,103,115).dimH(0,30,103,115).dimV(-92,125,74,60,'217').dimV(0,125,66,52,'125').dimH(0,45,-101,-78).dimV(-77.9,0,37,8,'77.9').dimV(115,125,-98,-60,'10').leader(...(p=>[p[0]*.42,-p[1]*.42])(D.at(D.arc,52)),-6,24,'R78.3').dia(45,-77.9,4,29,-87,'8-Ø8').leader(-60,115,-48,90,'2-Ø4').cross(D.win[0],-D.win[1],23).leader(4,-22,14,8,'창 Ø40');
 const xy=all.map(a=>a+'° ('+D.at(D.arc,a).map((v,i)=>(i?v:-v).toFixed(1)).join(', ')+')').join(', ');
 const am=sheet({w:268,h:82,x:-38,y:-28,k:3.6});am.rect(-20,-7.5,235,15).circle(0,0,4.25).circle(40,0,3).cross(0,0,11).cross(40,0,10).center(200,-14,200,14).hidden(185,-7.5,185,-7.5).hidden(67,-7.5,67,-10.5).hidden(67,-10.5,87,-10.5).hidden(87,-10.5,87,-7.5).dimH(-20,215,44,7.5).dimH(0,200,33,7.5).dimH(0,40,22,7.5).dimV(-7.5,7.5,-28,-20,'15').dia(0,0,4.25,12,-14,'Ø8.5').dia(40,0,3,50,-14,'Ø6').leader(80,-10.5,92,-15,'패드 자리').dimH(0,77,-20,-10.5).text(214,24,'폭 10',{an:'end'});
 const fr=sheet({w:404,h:122,x:-240,y:-14,k:2.7});fr.rect(-220,0,360,20).rect(-220,70,360,20).rect(-220,20,20,50).rect(120,20,20,50).rect(-90,20,150,5).rect(-90,65,150,5).center(0,-6,0,96).dimH(-220,140,100,90).dimV(20,70,-228,-220,'50').dimV(0,90,152,140,'90').dimH(-90,0,38,25).dimH(0,60,38,25).dimV(25,65,86,60,'40').dimH(120,140,-6,0).text(-150,14,'받침대',{w:700}).text(-190,48,'가로대',{an:'start',w:700}).text(-15,62,'옆판의 자리',{w:700});

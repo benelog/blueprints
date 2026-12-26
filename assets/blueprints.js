@@ -273,7 +273,7 @@ const BLUEPRINTS = [
     power: "고무줄",
     chips: "바퀴, 축, 고무줄",
     make: [
-      { k: "laser", what: "옆판과 바퀴, 골판지 5mm", send: "pdf", note: "골판지 5mm를 절단할 수 있는지 먼저 문의하세요." },
+      { k: "laser", what: "옆판과 바퀴, 골판지 5mm", send: "cut", note: "골판지 5mm를 절단할 수 있는지 먼저 문의하세요." },
     ],
   },
   {
@@ -288,7 +288,7 @@ const BLUEPRINTS = [
     power: "고무줄",
     chips: "지렛대, 고무줄, 멈춤대",
     make: [
-      { k: "laser", what: "옆판 2개, 합판 5mm", send: "pdf" },
+      { k: "laser", what: "옆판 2개, 합판 5mm", send: "cut" },
     ],
   },
   {
@@ -303,7 +303,7 @@ const BLUEPRINTS = [
     power: "손",
     chips: "편심 캠, 종동절, 링크",
     make: [
-      { k: "laser", what: "판재 부품 전체, 합판 3mm", send: "pdf", note: "캠은 같은 모양을 두 장씩 잘라 겹칩니다." },
+      { k: "laser", what: "판재 부품 전체, 합판 3mm", send: "cut", note: "캠은 같은 모양을 두 장씩 잘라 겹칩니다." },
     ],
   },
   {
@@ -319,7 +319,7 @@ const BLUEPRINTS = [
     chips: "평기어, 래칫, 드럼",
     make: [
       { k: "print", what: "기어, 드럼, 래칫, 크랭크", send: "stl" },
-      { k: "laser", what: "앞판과 뒤판, 합판 6mm", send: "pdf", note: "축 구멍 사이의 거리 48mm를 정확히 맞춰 달라고 요청합니다." },
+      { k: "laser", what: "앞판과 뒤판, 합판 6mm", send: "cut", note: "축 구멍 사이의 거리 48mm를 정확히 맞춰 달라고 요청합니다." },
       { k: "wood", what: "받침목 150×64mm, 두께 18mm", send: "size" },
     ],
   },
@@ -335,7 +335,7 @@ const BLUEPRINTS = [
     power: "손, 물",
     chips: "주사기, 튜브, 링크",
     make: [
-      { k: "laser", what: "팔과 지지대, 합판 5mm", send: "pdf", note: "실제 두께가 4.8mm 안팎이어도 와셔로 틈을 맞출 수 있습니다." },
+      { k: "laser", what: "팔과 지지대, 합판 5mm", send: "cut", note: "실제 두께가 4.8mm 안팎이어도 와셔로 틈을 맞출 수 있습니다." },
       { k: "wood", what: "받침판 260×220mm와 조작판 바닥 160×230mm, 합판 9mm", send: "size", note: "조작판 바닥은 도면이 없으므로 재단한 뒤 세움판을 대고 구멍을 표시합니다. 판이 작아 위드로우에서는 재단만 맡기고 구멍은 직접 뚫습니다." },
     ],
   },
@@ -368,7 +368,7 @@ const BLUEPRINTS = [
     chips: "디스플레이서, 막(다이어프램), 플라이휠",
     make: [
       { k: "print", what: "스탠드, 실린더, 크랭크, 허브", send: "stl" },
-      { k: "metal", what: "위판과 아래판, 알루미늄 2mm", send: "dim", note: "절단면의 거스러미를 없애고 판이 휘지 않게 해 달라고 요청합니다." },
+      { k: "metal", what: "위판과 아래판, 알루미늄 2mm", send: "cut", note: "절단면의 거스러미를 없애고 판이 휘지 않게 해 달라고 요청합니다." },
     ],
   },
   {
@@ -384,7 +384,7 @@ const BLUEPRINTS = [
     chips: "날개, 베어링, 스테핑 모터, 브리지 다이오드",
     make: [
       { k: "print", what: "날개, 허브, 타워 머리, 브래킷", send: "stl", note: "날개는 채움 100%로 요청합니다." },
-      { k: "laser", what: "꼬리날개, 합판 3mm", send: "pdf" },
+      { k: "laser", what: "꼬리날개, 합판 3mm", send: "cut" },
       { k: "wood", what: "받침판 300×300mm, MDF 18mm", send: "size" },
     ],
   },
@@ -418,7 +418,7 @@ const BLUEPRINTS = [
     chips: "Arduino Uno, TCRT5000 5개, TB6612FNG",
     make: [
       { k: "print", what: "모터 고정대와 캐스터 고정대", send: "stl" },
-      { k: "laser", what: "섀시 판, 합판 5mm", send: "pdf" },
+      { k: "laser", what: "섀시 판, 합판 5mm", send: "cut" },
       { k: "pcb", what: "센서 기판 (선택)", send: "sch", note: "한 대만 만들면 만능기판이 저렴합니다." },
     ],
   },
@@ -451,7 +451,7 @@ const BLUEPRINTS = [
     power: "없음",
     chips: "바스우드 각재, 거싯, 가로보",
     make: [
-      { k: "laser", what: "거싯 36장, 판지 1mm", send: "pdf", note: "거싯 전개도 한 장에 모두 들어 있습니다. 판지 1mm를 절단할 수 있는지 먼저 문의하세요." },
+      { k: "laser", what: "거싯 36장, 판지 1mm", send: "cut", note: "거싯 전개도 한 장에 모두 들어 있습니다. 판지 1mm를 절단할 수 있는지 먼저 문의하세요." },
     ],
   },
   {
@@ -466,7 +466,7 @@ const BLUEPRINTS = [
     power: "없음",
     chips: "쐐기 블록, 받침 블록, 가설 틀",
     make: [
-      { k: "laser", what: "틀 판 4장, 쐐기, 멈춤 띠, 합판 5mm", send: "pdf", note: "틀 재단도 한 장에 모두 들어 있습니다. 틀 판의 윗변이 아치의 모양을 정하므로 실제 크기를 확인해 달라고 요청합니다." },
+      { k: "laser", what: "틀 판 4장, 쐐기, 멈춤 띠, 합판 5mm", send: "cut", note: "틀 재단도 한 장에 모두 들어 있습니다. 틀 판의 윗변이 아치의 모양을 정하므로 실제 크기를 확인해 달라고 요청합니다." },
       { k: "wood", what: "바닥판 760×120mm, 두께 18mm", send: "size", note: "폭이 120mm여서 위드로우에서는 재단만 맡기고 나사 구멍은 직접 뚫습니다. 쐐기 블록의 3.35° 절단은 업체의 온라인 재단 항목에 없으므로 직접 자릅니다." },
     ],
   },
@@ -483,7 +483,7 @@ const BLUEPRINTS = [
     power: "손으로 던지는 힘, 중력",
     chips: "발사 판재 날개, 상반각, 기수 추",
     make: [
-      { k: "laser", what: "날개와 꼬리날개, 발사 판재 2mm", send: "pdf", note: "발사 판재를 가지고 있는지, 판재를 보내도 되는지 문의하세요. 나뭇결의 방향은 도면의 빨간 화살표와 맞춥니다." },
+      { k: "laser", what: "날개와 꼬리날개, 발사 판재 2mm", send: "cut", note: "발사 판재를 가지고 있는지, 판재를 보내도 되는지 문의하세요. 나뭇결을 DXF의 가로 방향에 맞춰 달라고 요청합니다." },
       { k: "print", what: "날개 받침", send: "stl" },
     ],
   },
@@ -500,7 +500,7 @@ const BLUEPRINTS = [
     power: "입김",
     chips: "PVC관 8개, 마개, 고정대",
     make: [
-      { k: "laser", what: "고정대 4개, 합판 5mm", send: "pdf", note: "15×172mm 띠에 볼트 구멍까지 함께 절단합니다." },
+      { k: "laser", what: "고정대 4개, 합판 5mm", send: "cut", note: "15×172mm 띠에 볼트 구멍까지 함께 절단합니다." },
     ],
   },
   {
@@ -534,7 +534,7 @@ const BLUEPRINTS = [
     chips: "H13 필터, 140mm 팬, TLC555",
     make: [
       { k: "print", what: "제어 상자", send: "stl" },
-      { k: "laser", what: "받침판과 윗판 240×240mm, 자작나무 합판 9mm", send: "dim", note: "두께 9mm를 절단할 수 있는지 먼저 문의하세요. 윗판의 접시머리 자리는 직접 냅니다." },
+      { k: "laser", what: "받침판과 윗판 240×240mm, 자작나무 합판 9mm", send: "cut", note: "두께 9mm를 절단할 수 있는지 먼저 문의하세요. 윗판의 접시머리 자리와 나사 자리는 직접 냅니다." },
       { k: "wood", what: "받침판과 윗판의 재단만 맡길 때", send: "size", note: "판이 작아 위드로우에서는 구멍을 가공하지 않습니다. 지름 134mm 구멍은 직접 뚫습니다." },
       { k: "pcb", what: "제어 기판 (선택)", send: "sch", note: "한 대만 만들면 만능기판이 저렴합니다." },
     ],

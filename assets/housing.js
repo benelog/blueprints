@@ -158,12 +158,8 @@ function stl(m,up){const f=TURN[up]||((...a)=>a),n=m.v.length/3,P=[];let lo=1e9;
   return b.buffer}
 const sizeOf=(o,up)=>{const d=[0,1,2].map(i=>o.max[i]-o.min[i]);return up==='x'?[d[1],d[2],d[0]]:up==='y'?[d[2],d[0],d[1]]:d};
 
-// ── DXF ── R12 형식. 원은 CIRCLE, 모서리가 둥근 사각형은 원호를 포함한 닫힌 POLYLINE이다. 왼쪽 아래 모서리가 원점이다
-function dxf({outline:o,items}){const L=[],g=(...a)=>{for(let i=0;i<a.length;i+=2)L.push(a[i],typeof a[i+1]==='number'&&a[i]>=10&&a[i]<60?a[i+1].toFixed(4):a[i+1])},X=o.w/2-o.x,Y=o.h/2-o.y,B=Math.tan(Math.PI/8);
-  g(0,'SECTION',2,'HEADER',9,'$ACADVER',1,'AC1009',9,'$INSUNITS',70,4,9,'$MEASUREMENT',70,1,9,'$EXTMIN',10,0,20,0,30,0,9,'$EXTMAX',10,o.w,20,o.h,30,0,0,'ENDSEC',0,'SECTION',2,'TABLES',0,'TABLE',2,'LAYER',70,2,0,'LAYER',2,'OUTLINE',70,0,62,5,6,'CONTINUOUS',0,'LAYER',2,'HOLES',70,0,62,1,6,'CONTINUOUS',0,'ENDTAB',0,'ENDSEC',0,'SECTION',2,'ENTITIES');
-  const put=(h,l)=>{const x=h.x+X,y=h.y+Y;if(h.k==='c')return g(0,'CIRCLE',8,l,10,x,20,y,30,0,40,h.d/2);const a=h.w/2,b=h.h/2,r=Math.min(h.r||0,a,b);g(0,'POLYLINE',8,l,66,1,70,1,10,0,20,0,30,0);
-    const v=(p,q,k)=>g(0,'VERTEX',8,l,10,x+p,20,y+q,30,0,42,k);if(r)[[-a+r,-b,0],[a-r,-b,B],[a,-b+r,0],[a,b-r,B],[a-r,b,0],[-a+r,b,B],[-a,b-r,0],[-a,-b+r,B]].forEach(q=>v(...q));else[[-a,-b],[a,-b],[a,b],[-a,b]].forEach(q=>v(...q,0));g(0,'SEQEND',8,l)};
-  put(o,'OUTLINE');items.forEach(h=>put(h,'HOLES'));g(0,'ENDSEC',0,'EOF');return L.join('\r\n')+'\r\n'}
+// ── DXF ── 형식과 레이어는 mechdraw.js의 dxfText에 있다. 왼쪽 아래 모서리가 원점이다
+const dxf=({outline:o,items})=>dxfText({hi:[o.w,o.h],shapes:[o,...items].map((h,i)=>({...h,x:h.x+o.w/2-o.x,y:h.y+o.h/2-o.y,l:i?'HOLES':'OUTLINE'}))});
 
 const WALLS={l:'왼쪽 벽',r:'오른쪽 벽',t:'위쪽 벽',b:'아래쪽 벽',f:'바닥판'};
 const txt=h=>{const a=h.items[0],n=h.items.length;return(a.k==='c'?'Ø'+fmt(a.d):`${fmt(a.w)}×${fmt(a.h)}${a.r?` R${fmt(a.r)}`:''}`)+(n>1?` ${n}개`:'')};

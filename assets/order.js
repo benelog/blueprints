@@ -1,5 +1,5 @@
 // 제품 페이지의 '제작을 맡길 곳'. 제품마다 맡길 일은 blueprints.js의 make에, 업체 정보는 여기에 둔다.
-//   make: [{k:'laser', what:'옆판 2개, 합판 5mm', send:'pdf', note:'선택 설명'}]   k는 MAKERS의 키, send는 SENDS의 키
+//   make: [{k:'laser', what:'옆판 2개, 합판 5mm', send:'cut', note:'선택 설명'}]   k는 MAKERS의 키, send는 SENDS의 키
 // 업체의 조건은 공개 페이지에서 확인한 내용만 쓴다. 고치면 확인한 날짜(CHECKED)도 바꾼다.
 const CHECKED='2026-12-26';
 const MAKERS={
@@ -28,6 +28,7 @@ const SENDS={
   stl:'<a href="#parts">부품 목록</a>에서 내려받은 STL. 단위는 mm이고, 출력 조건은 부품 목록의 설명을 함께 보냅니다.',
   hstl:'<a href="#housing">하우징</a>의 STL과 주문 사양서',
   dxf:'<a href="#housing">하우징</a>의 DXF와 주문 사양서',
+  cut:'<a href="#drawing">부품 도면</a>의 DXF. 단위는 mm이고 절단할 윤곽선만 들어 있습니다. 재료, 두께, 수량을 함께 보내고, 절단 폭(kerf)은 보정하지 않은 파일이므로 도면 치수에 맞게 보정해 달라고 요청합니다. DWG만 받는 업체에는 변환해서 보냅니다.',
   pdf:'<a href="#drawing">부품 도면</a>의 1:1 PDF. 윤곽선이 아니라 그림으로 저장된 파일이므로, 업체가 선을 다시 그리는 비용이 추가될 수 있습니다.',
   dim:'<a href="#drawing">부품 도면</a>의 치수와 구멍 위치. DXF 파일은 제공하지 않으므로 도면을 보고 그리거나 업체에 도면 작성을 문의합니다.',
   size:'업체 화면에 입력할 재료, 두께, 가로, 세로. 구멍 위치는 <a href="#drawing">부품 도면</a>에 있습니다.',

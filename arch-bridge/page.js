@@ -21,9 +21,9 @@ RIB.slice(3,-1).forEach(([x,y])=>{const a=x-D.rib.x0,b=y-D.rib.y;rb.center(a,2,a
 const W=D.wedge,wd=sheet({w:176,h:62,x:-24,y:-22,k:4.4});
 wd.poly([[0,0],[W.l,-6],[W.l,4],[0,4]]).dimH(0,W.l,-14,-6).dimV(0,4,-6,0).dimV(-6,4,132,121).rect(0,22,W.l,W.w).line(0,27,W.l,27).dimV(22,32,132,121).text(60,18.5,'위에서 본 모습: 두 겹');
 const nw=D.rib.x1-D.rib.x0,nh=RIB.at(-1)[1]-D.rib.y,ns=sheet({w:412,h:222,x:-4,y:-6,k:2.8});
-[[0,nh,1],[nw+4,nh,-1],[0,nh*2+5,1],[nw+4,nh*2+5,-1]].forEach(([x,y,f],i)=>{ribAt(ns,x,y,f);ns.text(x+(f>0?70:nw-70),y-22,'틀 판')});
-for(let i=0;i<16;i++){const x=(i%6<2?0:i%6<4?1:2)*128,y=nh*2+13+Math.floor(i/6)*20,u=i%2;ns.poly((u?[[0,12],[W.l,6],[W.l,16],[0,16]]:[[0,0],[W.l,0],[W.l,4],[0,10]]).map(([a,b])=>[x+a,y+b]))}
-ns.rect(264,nh*2+57,D.b,D.strip.s).text(264+D.b/2,nh*2+68,'멈춤 띠');
+const ribs=[[0,nh,1],[nw+4,nh,-1],[0,nh*2+5,1],[nw+4,nh*2+5,-1]];
+ns.cut('FR x4, WD x16, TS x1',0,c=>{ribs.forEach(r=>ribAt(c,...r));for(let i=0;i<16;i++){const x=(i%6<2?0:i%6<4?1:2)*128,y=nh*2+13+Math.floor(i/6)*20,u=i%2;c.poly((u?[[0,12],[W.l,6],[W.l,16],[0,16]]:[[0,0],[W.l,0],[W.l,4],[0,10]]).map(([a,b])=>[x+a,y+b]))}c.rect(264,nh*2+57,D.b,D.strip.s)});
+ribs.forEach(([x,y,f])=>ns.text(x+(f>0?70:nw-70),y-22,'틀 판'));ns.text(264+D.b/2,nh*2+68,'멈춤 띠');
 const S=D.bar.s,L=D.bar.l,Zb=D.bar.z,lb=sheet({w:226,h:70,x:-100,y:-26,k:3.5}),nt=(x,y,s)=>[[x-2.5*s,y],[x-2.5*s,y+(y?-2:2)],[x+2.5*s,y+(y?-2:2)],[x+2.5*s,y]];
 lb.poly([[-L/2,0],...nt(-Zb,0,1),...nt(Zb,0,1),[L/2,0],[L/2,S],...nt(0,S,-1),[-L/2,S]]).dimH(-L/2,L/2,34,S+1).dimH(-Zb,Zb,-8,0).dimV(0,S,-88,-81).dimH(-2.5,2.5,27,S,'5').rect(98,0,S,S).dimH(98,118,34,S+1).leader(Zb,2,56,12,'깊이 2').text(108,-3,'옆면');
 drawSheets($('sheets'),[
@@ -31,10 +31,10 @@ drawSheets($('sheets'),[
  {ref:'AB',name:'받침 블록',mat:'구조목 2×4 (38×89)',q:2,s:ab,note:'빨간 선은 아래에서 뚫는 지름 3mm, 깊이 27mm 구멍입니다. 왼쪽에 쓰는 블록의 비탈면에만 사포를 붙입니다.'},
  {ref:'VL',name:'블록 재단 본',mat:'종이에 1:1로 인쇄',q:3,s:nb,print:1,wide:1,note:'구조목의 38mm 면에 붙이고 선의 바깥쪽을 자릅니다. 윗변과 아랫변을 번갈아 놓아 버리는 나무를 줄입니다.'},
  {ref:'BP',name:'바닥판',mat:'합판이나 집성목 18mm',q:1,s:bp,wide:1,note:'위에서 본 그림입니다. 구멍은 아랫면에 접시머리 자리를 냅니다.'},
- {ref:'FR',name:'틀 판',mat:'합판 5mm',q:4,s:rb,print:1,wide:1,note:'파란 숫자는 왼쪽 끝에서의 거리와 꺾이는 점의 높이입니다. 두 장은 뒤집어 반대쪽 틀에 씁니다.'},
- {ref:'WD',name:'쐐기',mat:'합판 5mm 두 겹',q:8,s:wd,note:'기울기는 20분의 1입니다. 위와 아래에 같은 부품을 뒤집어 씁니다.'},
+ {ref:'FR',name:'틀 판',mat:'합판 5mm',q:4,s:rb,print:1,wide:1,note:'파란 숫자는 왼쪽 끝에서의 거리와 꺾이는 점의 높이입니다. 두 장은 뒤집어 반대쪽 틀에 씁니다. DXF는 아래의 틀 재단도에 있습니다.'},
+ {ref:'WD',name:'쐐기',mat:'합판 5mm 두 겹',q:8,s:wd,note:'기울기는 20분의 1입니다. 위와 아래에 같은 부품을 뒤집어 씁니다. DXF는 아래의 틀 재단도에 있습니다.'},
  {ref:'LB',name:'하중봉',mat:'목재 20×20',q:2,s:lb,note:'위쪽 봉은 끈 홈 두 개가 위로, 아래쪽 봉은 아래로 가게 씁니다.'},
- {ref:'FR',name:'틀 재단도',mat:'합판 5mm, A3 1장',q:1,s:ns,print:1,wide:1,note:'틀 판 4장, 쐐기 16장, 멈춤 띠 1개입니다. A3 용지에 인쇄합니다.'}]);
+ {ref:'FR',name:'틀 재단도',mat:'합판 5mm, A3 1장',q:1,s:ns,print:1,wide:1,note:'틀 판 4장, 쐐기 16장, 멈춤 띠 1개입니다. A3 용지에 인쇄합니다. DXF에는 이 배치의 부품이 모두 들어 있으므로 한 번만 절단합니다.'}]);
 
 // ── 조립도 ──
 const A=sheet({w:1060,h:372,x:-430,y:-178,k:1.18}),F='var(--panel)',P2=(P,s=1)=>down(P.map(([x,y])=>[s*x,y])),lowY=B.t+D.low;

@@ -14,8 +14,8 @@ const TR=trussOn(sheet({w:274,h:142,x:234,y:-20,k:3.7}));
 TR.dimH(240,360,-11,-2).dimH(360,480,-11,-2).dimH(480,500,-11,-2).dimH(300,420,116,H+2).dimH(420,446,116,H+2).text(300,42,'오른쪽 절반',{w:700,z:17}).text(300,52,'세로 표시에서 왼쪽과 맞춤').line(240,-20,240,-8).line(240,112,240,122);
 const down=P=>P.map(([a,b])=>[a,-b]);
 const ga=sheet({w:92,h:52,x:-46,y:-14,k:5});ga.poly(down(GUSA)).cross(0,0,9);[-1,1].forEach(s=>ga.center(0,0,s*13,22.5));ga.dimH(-26,26,-7,-2).dimH(-15,15,31,23).dimV(-1.5,23,36,26,'24.5').dimV(-1.5,2,-34,-26,'3.5').text(0,9,'절점',{});
-const gb=sheet({w:92,h:52,x:-42,y:-14,k:5});gb.poly(down(GUSB)).cross(0,0,9).center(0,0,13,22.5).dimH(-20,0,-7,-2).dimH(0,26,-7,-2).dimH(9,15,31,23).dimV(-1.5,23,38,26,'24.5').dimH(-20,-2,12,2).dimV(-1.5,1.5,-30,-20,'3');
-const nest=sheet({w:190,h:242,x:-29,y:-4,k:3});for(let r=0;r<9;r++)for(let c=0;c<4;c++){const P=r<7?GUSA:GUSB,x=c*43.5,y=r*26.5,up=c%2===0;nest.poly(P.map(([a,b])=>up?[x+a,y+1.5-b]:[x-a,y+23+b])).text(x,y+14,r<7?'A':'B',{})}
+const gb=sheet({w:92,h:58,x:-42,y:-20,k:5});gb.poly(down(GUSB)).cross(0,0,9).center(0,0,13,22.5).dimH(-20,26,-14,-2).dimH(-20,0,-7,-2).dimH(0,26,-7,-2).dimH(9,15,31,23).dimV(-1.5,23,38,26,'24.5').dimH(-20,-2,12,2).dimV(-1.5,1.5,-30,-20,'3');
+const nest=sheet({w:190,h:242,x:-27.5,y:-4,k:3}).cut('GI, GO: A x28, B x8',0,s=>{for(let r=0;r<9;r++)for(let c=0;c<4;c++){const P=r<7?GUSA:GUSB,x=c*45,y=r*26.5,up=c%2===0;s.poly(P.map(([a,b])=>up?[x+a,y+1.5-b]:[x-a,y+23+b]))}});for(let r=0;r<9;r++)for(let c=0;c<4;c++)nest.text(c*45,r*26.5+14,r<7?'A':'B',{});
 const ct=sheet({w:560,h:112,x:-20,y:-12,k:2});
 [[D.top,'위현재 (다리 전체 2개)',[20,140,260,380,500]],[D.bot,'아래현재 (2개)',[26,146,266,386]],[D.dl,'사재 (16개)',[]],[D.brace.l,'가새 (6개)',[]]].forEach(([l,t,m],i)=>{const y=i*32,x=i===3?240:0,Y=i===3?64:y;ct.rect(x,Y,l,3).dimH(x,x+l,Y+16,Y+4);ct.text(x,Y-4,t,{an:'start',w:700});m.forEach(v=>ct.center(v,Y-2,v,Y+5))});
 const bm=sheet({w:140,h:46,x:-14,y:-10,k:4});bm.rect(0,0,100,10).rect(0,20,100,5).dimH(0,100,-3,0).dimV(0,10,108,100).dimV(20,25,108,100);[10,90].forEach(x=>bm.center(x,-1,x,27));bm.dimH(10,90,32,26);
@@ -27,7 +27,7 @@ drawSheets($('sheets'),[
  {ref:'TC',name:'3×3 각재 재단도',mat:'바스우드 3×3',q:1,s:ct,wide:1,note:'빨간 표시는 절점의 위치입니다. 사재와 가새는 끝을 직각으로 자릅니다.'},
  {ref:'GI',name:'거싯 A형',mat:'판지 1mm',q:28,s:ga,note:'양 끝의 위쪽 절점을 뺀 모든 절점에 씁니다. 아래쪽 절점에서는 위아래를 뒤집습니다.'},
  {ref:'GI',name:'거싯 B형',mat:'판지 1mm',q:8,s:gb,note:'양 끝의 위쪽 절점에 씁니다. 왼쪽 아래를 비워 현재가 받침대에 직접 닿게 합니다.'},
- {ref:'GI',name:'거싯 전개도',mat:'판지 1mm, A4 1장',q:1,s:nest,print:1,note:'A형 28장과 B형 8장입니다. 판지에 붙이고 칼로 자릅니다.'},
+ {ref:'GI',name:'거싯 전개도',mat:'판지 1mm, A4 1장',q:1,s:nest,print:1,note:'A형 28장과 B형 8장입니다. 판지에 붙이고 칼로 자릅니다. DXF에는 36장이 모두 들어 있으므로 한 번만 절단합니다.'},
  {ref:'XB',name:'가로보와 아래 가로대',mat:'바스우드 5×10',q:9,s:bm,note:'빨간 선은 두 트러스의 중심선입니다.'},
  {ref:'DK',name:'상판',mat:'판지 2mm',q:4,s:dk,note:'홈으로 하중 시험의 끈이 지나갑니다.'},
  {ref:'LB',name:'하중봉',mat:'목재 20×20',q:1,s:lb,note:'가운데 홈이 끈의 위치를 고정합니다.'}]);
