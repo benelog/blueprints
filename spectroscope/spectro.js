@@ -2,63 +2,73 @@
 {
 drawParts(PARTS,'spectroscope-parts','접착제(포맥스는 순간접착제, MDF는 목공 풀), 검은색 절연 테이프, 종이테이프, 복사 용지');
 const T=D.t,Hc=D.axis,f1=(v,n=1)=>v.toFixed(n),pts=P=>P.map(([u,v])=>[u,-v]);
-// ── 부품 도면 ── y는 아래로 늘어난다. 앞에서 본 판은 위쪽 끝을 0으로 둔다
-const S=D.slit,top=y=>D.box.y1-y,ax=top(Hc),W=D.box.w;
-const win=(s,w,h,y=ax)=>s.rect(-w/2,y-h/2,w,h).cross(0,y,Math.max(w,h)/2+4);
-const fp=sheet({w:104,h:122,x:-50,y:-12,k:4.6});win(fp.rect(-30,0,60,97),...S.win);[-1,1].forEach(k=>fp.circle(0,ax+k*S.boltY,S.hole/2).cross(0,ax+k*S.boltY,5));
-fp.dimH(-30,30,104,97).dimV(0,97,-41,-30).dimV(ax,97,-34,-4,'65').dimV(ax-26,ax+26,38,2,'52').dimH(-2.5,2.5,ax+13,ax+8).dimV(ax-8,ax+8,19,2.5).dia(0,ax-26,1.7,12,-6,'2-Ø3.4');
-const cp=sheet({w:96,h:88,x:-46,y:-12,k:5});win(cp.rect(-25,0,50,64),...S.win,32);[6,58].forEach(y=>cp.circle(0,y,1.7).cross(0,y,5));
-cp.dimH(-25,25,71,64).dimV(0,64,-35,-25).dimV(6,58,33,2,'52').dimV(24,40,18.5,2.5).dimH(-2.5,2.5,46,40).dia(0,6,1.7,12,-6,'2-Ø3.4').dimV(0,32,-30,-4);
-const ba=sheet({w:92,h:84,x:-42,y:-6,k:5});win(ba.rect(-27,0,54,64),...D.baffle.win,32);ba.dimH(-27,27,71,64).dimV(0,64,-33,-27).dimV(21,43,-19,-7).dimH(-7,7,50,43).dimV(0,32,36,4);
-// 안쪽 면을 본 그림. 긴 옆판은 앞판에 닿는 끝이 오른쪽, 짧은 옆판은 왼쪽에 온다
-const side=(L,r,m)=>{const s=sheet({w:L+34,h:122,x:m?-12:-22,y:-8,k:3.6}),X=v=>m?L-v:v;s.rect(0,0,L,97).hidden(0,64,L,64).hidden(0,67,L,67).hidden(X(97),0,X(97),64).hidden(X(100),0,X(100),64);return s.dimH(0,L,105,97,f1(L)).dimV(0,97,X(-12),X(0)).dimV(67,97,X(14),X(0),'30').dimH(X(0),X(97),20,0,'97').text(X(L*.72),60,'바닥판이 붙는 자리').text(X(L*.72),30,r).text(X(40),88,m?'앞판 쪽 →':'← 앞판 쪽')};
-const sl=side(D.sideL,'긴 옆판 (안쪽 면)',1),sr=side(D.sideR,'짧은 옆판 (안쪽 면)');
-const ang=f1(90-D.phi),slant=(P,x0)=>{const Z=pts(P),L=Z[1][0],l=Z[2][0],w=Z[0][1],s=sheet({w:L+44,h:w*2+38,x:x0-26,y:-w-16,k:3.6});s.poly(Z).center(x0-4,0,L+6,0);return s.dimH(x0,L,w+13,w,f1(L-x0)).dimH(x0,l,-w-7,-w,f1(l-x0)).dimV(-w,w,x0-13,x0).text(L-28,w-5,ang+'°')};
-const bt=slant(D.basePts,T);bt.text(70,-6,'위에서 본 모양');const ld=slant(D.lidPts,0);ld.text(80,-6,'위에서 본 모양');
-const R=D.rear,ry=y=>R.h-y,rp=sheet({w:196,h:128,x:-134,y:-10,k:4});
-rp.poly([[R.s0,0],[R.s1,0],[R.s1,100],[R.notch[1],100],[R.notch[1],94],[R.notch[0],94],[R.notch[0],100],[R.s0,100]]).circle(0,ry(Hc),R.ap/2).cross(0,ry(Hc),13);
-R.slotS.forEach(s=>{const r=R.slotW/2,a=ry(R.slotY[1]),b=ry(R.slotY[0]);rp.rect(s-r,a-r,r*2,b-a+r*2,r).center(s,a-6,s,b+6)});
-rp.dimH(R.s0,R.notch[0],107,100).dimH(R.s0,R.s1,114,100).dimV(0,100,-127,R.s0).dimV(ry(Hc),100,49,3,'65').dimH(0,R.s1,20,35).dimH(R.slotS[0],0,49,38).dimH(R.slotS[1],R.slotS[0],49,56).dimV(ry(41),ry(13),-58,-47,'28').dimV(ry(13),100,-36,-44,'13').dimH(R.notch[0],R.notch[1],88,94).dia(0,ry(Hc),R.ap/2,14,56,'Ø16').leader(R.slotS[1]+1.7,68,-96,30,'2-폭 3.4');
-const F=pts(D.footPts),gp=sheet({w:108,h:50,x:145,y:17,k:5});gp.poly(F).dimH(F[0][0],F[1][0],26,30,f1(F[1][0]-F[0][0])).dimH(F[3][0],F[2][0],58,F[2][1],f1(F[2][0]-F[3][0])).dimV(F[0][1],F[2][1],241,F[2][0],f1(F[2][1]-F[0][1])).dimH(F[0][0],F[3][0],58,F[0][1],'40');
-const h=D.shelf,Ls=h.s1-h.s0,sh=sheet({w:128,h:86,x:-20,y:-6,k:4.4});sh.rect(0,0,Ls,h.strip).rect(0,30,Ls,h.depth).rect(0,56,Ls,h.lip);R.slotS.forEach(s=>{const x=s-h.s0;sh.circle(x,h.hole,1.7).cross(x,h.hole,5)});
-sh.dimH(0,Ls,71,64).dimV(0,22,-8,0).dimV(30,48,-8,0).dimV(56,64,-8,0).dimV(0,9,90,70).dimH(0,10,-1,5).dimH(10,68,16,9,'58').text(40,25,'').text(39,6,'뒤띠').text(42,40.5,'선반').text(42,61.5,'턱').leader(68,10.7,76,18,'2-Ø3.4');
-const fm=D.foam,fo=sheet({w:100,h:62,x:-32,y:-28,k:5});fo.rect(-20,-20,40,40).circle(0,0,10).cross(0,0,14).rect(38,-17.5,12,35).dimH(-20,20,28,20).dimV(-20,20,-25,-20).dimH(38,50,28,17.5).dimV(-17.5,17.5,58,50).dia(0,0,10,5,-24,'Ø20');
+// ── 부품 도면 ── y는 아래로 늘어난다. 앞에서 본 판은 위쪽 끝을 0으로 둔다. 크기와 위치는 data.js에서 계산하고, 직접 쓴 숫자는 치수선과 글자를 놓는 간격이다
+// 레이저로 절단할 외형선만 cut으로 그려 DXF에 넣는다
+const S=D.slit,H=D.box.y1,top=y=>H-y,ax=top(Hc),W=D.box.w,O=D.out,holes=`2-Ø${S.hole}`,sr0=S.hole/2;
+// 창이 있는 판: 폭 w, 높이 h, 창의 폭과 높이 q, 볼트 구멍의 높이 bolts
+const winPlate=(s,ref,w,h,q,bolts=[])=>{s.cut(ref,1,c=>{c.rect(-w/2,0,w,h).rect(-q[0]/2,ax-q[1]/2,...q);bolts.forEach(y=>c.circle(0,y,sr0))}).cross(0,ax,Math.max(...q)/2+4);bolts.forEach(y=>s.cross(0,y,5));return s};
+const [sw,sh2]=S.win,bolts=[ax-S.boltY,ax+S.boltY],c0=D.cover,fp=winPlate(sheet({w:2*O+44,h:H+25,x:-O-20,y:-12,k:4.6}),'FP',2*O,H,S.win,bolts);
+fp.dimH(-O,O,H+7,H).dimV(0,H,-O-11,-O).dimV(ax,H,-O-4,-4).dimV(...bolts,O+8,2).dimH(-sw/2,sw/2,ax+sh2/2+5,ax+sh2/2).dimV(ax-sh2/2,ax+sh2/2,sw/2+16.5,sw/2).dia(0,bolts[0],sr0,12,-6,holes);
+const cp=winPlate(sheet({w:c0.w+46,h:c0.h+24,x:-c0.w/2-21,y:-12,k:5}),'CP',c0.w,c0.h,S.win,bolts);
+cp.dimH(-c0.w/2,c0.w/2,c0.h+7,c0.h).dimV(0,c0.h,-c0.w/2-10,-c0.w/2).dimV(...bolts,c0.w/2+8,2).dimV(ax-sh2/2,ax+sh2/2,sw/2+16,sw/2).dimH(-sw/2,sw/2,ax+sh2/2+6,ax+sh2/2).dia(0,bolts[0],sr0,12,-6,holes).dimV(0,ax,-c0.w/2-5,-4);
+const [bw,bh]=D.baffle.win,ba=winPlate(sheet({w:W+38,h:BOXH+20,x:-W/2-15,y:-6,k:5}),'BA',W,BOXH,D.baffle.win);
+ba.dimH(-W/2,W/2,BOXH+7,BOXH).dimV(0,BOXH,-W/2-6,-W/2).dimV(ax-bh/2,ax+bh/2,-bw/2-12,-bw/2).dimH(-bw/2,bw/2,ax+bh/2+7,ax+bh/2).dimV(0,ax,W/2+9,4);
+// 안쪽 면을 본 그림. 긴 옆판은 앞판에 닿는 끝이 오른쪽, 짧은 옆판은 왼쪽에 온다. 옆판은 앞판의 두께만큼 뒤(u=T)에서 시작한다
+const fy=top(D.box.y0),bu=D.baffle.u-T,side=(ref,L,r,m)=>{const s=sheet({w:L+34,h:H+25,x:m?-12:-22,y:-8,k:3.6}),X=v=>m?L-v:v;s.cut(ref,1,c=>c.rect(0,0,L,H)).hidden(0,fy,L,fy).hidden(0,fy+T,L,fy+T).hidden(X(bu),0,X(bu),fy).hidden(X(bu+T),0,X(bu+T),fy);return s.dimH(0,L,H+8,H,f1(L)).dimV(0,H,X(-12),X(0)).dimV(fy+T,H,X(14),X(0)).dimH(X(0),X(bu),20,0).text(X(L*.72),fy-4,'바닥판이 붙는 자리').text(X(L*.72),ax-2,r).text(X(40),H-9,m?'앞판 쪽 →':'← 앞판 쪽')};
+const sl=side('SL',D.sideL,'긴 옆판 (안쪽 면)',1),sr=side('SR',D.sideR,'짧은 옆판 (안쪽 면)');
+const ang=f1(90-D.phi),slant=(ref,P,x0)=>{const Z=pts(P),L=Z[1][0],l=Z[2][0],w=Z[0][1],s=sheet({w:L+44,h:w*2+38,x:x0-26,y:-w-16,k:3.6});s.cut(ref,1,c=>c.poly(Z)).center(x0-4,0,L+6,0);return s.dimH(x0,L,w+13,w,f1(L-x0)).dimH(x0,l,-w-7,-w,f1(l-x0)).dimV(-w,w,x0-13,x0).text(L-28,w-5,ang+'°')};
+const bt=slant('BT',D.basePts,T);bt.text(70,-6,'위에서 본 모양');const ld=slant('LD',D.lidPts,0);ld.text(80,-6,'위에서 본 모양');
+const R=D.rear,ry=y=>R.h-y,rx=ry(Hc),ar=R.ap/2,[n0,n1]=R.notch,ny=ry(R.notchH),sq=R.slotW/2,[s1,s2]=R.slotS,[yb,yt]=R.slotY.map(ry),rp=sheet({w:REARW+40,h:R.h+28,x:R.s0-16,y:-10,k:4});
+rp.cut('RP',1,c=>{c.poly([[R.s0,0],[R.s1,0],[R.s1,R.h],[n1,R.h],[n1,ny],[n0,ny],[n0,R.h],[R.s0,R.h]]).circle(0,rx,ar);R.slotS.forEach(s=>c.rect(s-sq,yt-sq,R.slotW,yb-yt+R.slotW,sq))}).cross(0,rx,ar+5);R.slotS.forEach(s=>rp.center(s,yt-6,s,yb+6));
+rp.dimH(R.s0,n0,R.h+7,R.h).dimH(R.s0,R.s1,R.h+14,R.h).dimV(0,R.h,R.s0-9,R.s0).dimV(rx,R.h,R.s1+11,3).dimH(0,R.s1,rx-15,rx).dimH(s1,0,yt-10,rx+3).dimH(s2,s1,yt-10,yt-3).dimV(yt,yb,s1-12,s1-1).dimV(yb,R.h,s1+10,s1+2).dimH(n0,n1,ny-6,ny).dia(0,rx,ar,14,rx+21,'Ø'+R.ap).leader(s2+sq,yt+9,s2+8,30,`2-폭 ${R.slotW}`);
+const F=pts(D.footPts),[ex,ey]=F[2].map(Math.ceil),gp=sheet({w:ex-F[0][0]+38,h:ey-F[0][1]+28,x:F[0][0]-20,y:F[0][1]-13,k:5});gp.cut('GP',1,c=>c.poly(F)).dimH(F[0][0],F[1][0],F[0][1]-4,F[0][1],f1(F[1][0]-F[0][0])).dimH(F[3][0],F[2][0],ey+6,F[2][1],f1(F[2][0]-F[3][0])).dimV(F[0][1],F[2][1],ex+6,F[2][0],f1(F[2][1]-F[0][1])).dimH(F[0][0],F[3][0],ey+6,F[0][1]);
+// 선반의 세 조각은 자리를 유지한 채 DXF에 하나로 넣는다. y1은 선반, y2는 턱의 위쪽 끝
+const h=D.shelf,y1=h.strip+8,y2=y1+h.depth+8,ye=y2+h.lip,hx=R.slotS.map(s=>s-h.s0).sort((a,b)=>a-b),sh=sheet({w:SHELFW+44,h:ye+22,x:-20,y:-6,k:4.4});sh.cut('SH',1,c=>{c.rect(0,0,SHELFW,h.strip).rect(0,y1,SHELFW,h.depth).rect(0,y2,SHELFW,h.lip);hx.forEach(x=>c.circle(x,h.hole,sr0))});hx.forEach(x=>sh.cross(x,h.hole,5));
+sh.dimH(0,SHELFW,ye+7,ye).dimV(0,h.strip,-8,0).dimV(y1,y1+h.depth,-8,0).dimV(y2,ye,-8,0).dimV(0,h.hole,SHELFW+6,hx[1]+2).dimH(0,hx[0],-1,5).dimH(...hx,h.hole+7,h.hole).text(SHELFW/2-3,6,'뒤띠').text(SHELFW/2,y1+10.5,'선반').text(SHELFW/2,y2+5.5,'턱').leader(hx[1],h.hole+sr0,SHELFW+2,18,holes);
+const fm=D.foam,fr=fm.ring/2,[fw,fh]=[fm.strip,fm.stripY].map(([a,b])=>b-a),fx=fr+18,fo=sheet({w:fx+fw+50,h:fm.ring+22,x:-fr-12,y:-fr-8,k:5});fo.rect(-fr,-fr,fm.ring,fm.ring).circle(0,0,fm.hole/2).cross(0,0,fm.hole/2+4).rect(fx,-fh/2,fw,fh).dimH(-fr,fr,fr+8,fr).dimV(-fr,fr,-fr-5,-fr).dimH(fx,fx+fw,fr+8,fh/2).dimV(-fh/2,fh/2,fx+fw+8,fx+fw).dia(0,0,fm.hole/2,5,-fr-4,'Ø'+fm.hole);
+const plate=(ref,name,s,o)=>({ref,name,mat:`${T}mm 판`,q:1,s,print:1,...o});
 drawSheets($('sheets'),[
-{ref:'RP',name:'휴대전화 판',mat:'3mm 판',q:1,s:rp,print:1,wide:1,note:'휴대전화 쪽에서 본 그림입니다. 긴 구멍 두 개로 선반의 높이를 바꿉니다. 아래쪽 홈으로 벨크로 띠가 지나갑니다.'},
-{ref:'SL',name:'긴 옆판',mat:'3mm 판',q:1,s:sl,print:1,wide:1,note:'파선은 바닥판과 차광판이 붙는 자리입니다. 안쪽 면에 선을 옮겨 그으면 붙일 자리를 맞추기 쉽습니다.'},
-{ref:'SR',name:'짧은 옆판',mat:'3mm 판',q:1,s:sr,print:1,wide:1},
-{ref:'BT',name:'바닥판',mat:'3mm 판',q:1,s:bt,print:1,wide:1,note:'비스듬한 변이 휴대전화 판의 각도를 정합니다. 긴 변과의 각도 56.6°를 가장 정확하게 자릅니다.'},
-{ref:'LD',name:'뚜껑',mat:'3mm 판',q:1,s:ld,print:1,wide:1},
-{ref:'FP',name:'앞판',mat:'3mm 판',q:1,s:fp,print:1},{ref:'CP',name:'덮개판',mat:'3mm 판',q:1,s:cp,print:1},{ref:'BA',name:'차광판',mat:'3mm 판',q:1,s:ba,print:1},
-{ref:'SH',name:'선반',mat:'3mm 판',q:1,s:sh,print:1,note:'세 조각을 직각으로 붙입니다. 뒤띠의 위쪽 끝에 선반을 올리고, 선반의 앞쪽 끝에 턱을 붙입니다.'},
-{ref:'GP',name:'버팀판',mat:'3mm 판',q:1,s:gp,print:1,note:'위에서 본 모양입니다. 위쪽 변이 긴 옆판에, 오른쪽 변이 휴대전화 판에 붙습니다.'},{ref:'FM',name:'차광 스펀지',mat:'EVA 스펀지 5mm',q:1,s:fo,print:1}]);
+plate('RP','휴대전화 판',rp,{wide:1,note:'휴대전화 쪽에서 본 그림입니다. 긴 구멍 두 개로 선반의 높이를 바꿉니다. 아래쪽 홈으로 벨크로 띠가 지나갑니다.'}),
+plate('SL','긴 옆판',sl,{wide:1,note:'파선은 바닥판과 차광판이 붙는 자리입니다. 안쪽 면에 선을 옮겨 그으면 붙일 자리를 맞추기 쉽습니다. 파선은 절단하지 않으므로 DXF에 없습니다.'}),
+plate('SR','짧은 옆판',sr,{wide:1}),
+plate('BT','바닥판',bt,{wide:1,note:`비스듬한 변이 휴대전화 판의 각도를 정합니다. 긴 변과의 각도 ${ang}°를 가장 정확하게 자릅니다.`}),
+plate('LD','뚜껑',ld,{wide:1}),
+plate('FP','앞판',fp),plate('CP','덮개판',cp),plate('BA','차광판',ba),
+plate('SH','선반',sh,{note:'세 조각을 직각으로 붙입니다. 뒤띠의 위쪽 끝에 선반을 올리고, 선반의 앞쪽 끝에 턱을 붙입니다. DXF에는 세 조각이 SH 하나로 들어 있습니다.'}),
+plate('GP','버팀판',gp,{note:'위에서 본 모양입니다. 위쪽 변이 긴 옆판에, 오른쪽 변이 휴대전화 판에 붙습니다.'}),
+{ref:'FM',name:'차광 스펀지',mat:`EVA 스펀지 ${fm.t}mm`,q:1,s:fo,print:1,note:'스펀지는 도면을 붙이고 칼로 자릅니다. DXF는 없습니다.'}]);
 
 // ── 조립도 ── 왼쪽은 뚜껑을 뺀 평면, 오른쪽은 휴대전화 쪽에서 본 모습
+// 얇은 면도날, 종이틀, 띠와 좁은 슬릿은 보이도록 두껍게 그린다: 면도날 1mm, 슬릿의 반폭 gap, 종이틀 2배
 const C={m:'light-dark(#e5c88f,#6d5730)',o:'light-dark(#edb44a,#8a641c)',r:'light-dark(#dd7a75,#8c2f2b)',t:'light-dark(#86bcc4,#28626b)',d:'light-dark(#77756a,#8b897c)',s:'light-dark(#c9ccd2,#5a5d66)',g:'light-dark(#c9ecf7,#3e7f94)'};
 const A=sheet({w:550,h:174,x:-44,y:-62,k:2.7}),q=(a,b,n0,n1)=>pts([toUV(a,n0),toUV(b,n0),toUV(b,n1),toUV(a,n1)]),pl=(ref,P,f)=>A.part(ref,s=>s.poly(P,true,f)),rc=(ref,x,y,w,h,f)=>A.part(ref,s=>s.rect(x,y,w,h,0,f));
-pl('GP',F,C.o);pl('BT',pts(D.basePts),'var(--board)');rc('SL',T,27,D.sideL,3,C.m);rc('SR',T,-30,D.sideR,3,C.m);A.part('BA',s=>s.rect(100,-27,3,20,0,C.d).rect(100,7,3,20,0,C.d));
-A.part('FP',s=>s.rect(0,-30,3,27.5,0,C.m).rect(0,2.5,3,27.5,0,C.m));A.part('CP',s=>s.rect(-4,-25,3,22.5,0,C.r).rect(-4,2.5,3,22.5,0,C.r));A.part('RB',s=>s.rect(-1,-22,1,21.5,0,C.s).rect(-1,.5,1,21.5,0,C.s));
-A.part('RP',s=>{s.poly(q(R.s0,-8,0,T),true,C.o).poly(q(8,R.s1,0,T),true,C.o)});pl('GR',q(-25,25,-1.6,-.2),C.g);
-A.part('FM',s=>s.poly(q(-20,-10,3,8),true,C.d).poly(q(10,20,3,8),true,C.d).poly(q(-112,-100,3,8),true,C.d));pl('SH',q(h.s0,h.s1,T,T+h.depth+T),C.t);pl('PH',q(D.phone.cx-D.phone.l,D.phone.cx,8,16),C.s);
-A.part('ST',s=>s.poly(q(-87,-69,-1.3,0),true,C.d).poly(q(-87,-69,16,17.3),true,C.d));
-A.center(-30,0,206,0).poly([[0,0],pts([toUV(0)])[0],...pts([toUV(0,46)])],false);
-A.dimH(0,200,-42,-30,'200').dimH(0,100,47,30,'100').dimV(-30,30,-26,0,'60').text(212,-26,'33.4°');
-A.balloon(-2.5,20,-22,48,'CP').balloon(-.5,12,-34,36,'RB').balloon(1.5,-29,-14,-46,'FP').balloon(60,18,60,56,'BT').balloon(130,28.5,130,56,'SL').balloon(130,-28.5,130,-52,'SR').balloon(101.5,-18,86,-14,'BA').balloon(...pts([toUV(34,1.5)])[0],168,-52,'RP').balloon(...pts([toUV(-22,-1)])[0],186,12,'GR').balloon(196,42,176,66,'GP').balloon(...pts([toUV(-14,5.5)])[0],252,-14,'FM').balloon(...pts([toUV(-108,20)])[0],300,88,'SH').balloon(...pts([toUV(-60,12)])[0],286,30,'PH').balloon(...pts([toUV(-78,17)])[0],296,58,'ST').text(100,92,'위에서 본 모습 (뚜껑 생략)',{w:700});
-{const ox=452,oy=v=>62-v,x=s=>ox+s;rc('RP',x(R.s0),oy(100),156,100,C.o);A.part('FM',s=>s.rect(x(-20),oy(85),40,40,0,C.d).circle(x(0),oy(Hc),10,'var(--board)').rect(x(-112),oy(95),12,35,0,C.d));A.part('PH',s=>s.rect(x(D.phone.cx-D.phone.l),oy(D.shelfY+D.phone.w),D.phone.l,D.phone.w,8,'none').circle(x(0),oy(Hc),4,C.s));
-A.part('SH',s=>s.rect(x(h.s0),oy(48),84,8,0,C.t).rect(x(h.s0),oy(40),84,22,0,C.t));R.slotS.forEach(s=>A.part('BR',k=>k.rect(x(s)-1.7,oy(42.7),3.4,31.4,1.7).circle(x(s),oy(31),2.8,C.s)));A.part('ST',s=>s.rect(x(-87),oy(116),18,110,0,C.d));
-A.cross(x(0),oy(Hc),9).dimV(oy(Hc),oy(0),x(48),x(6),'65').dimV(oy(43),oy(0),x(-128),x(-114),'43').balloon(x(28),oy(108),x(46),oy(116),'PH').balloon(x(30),oy(10),x(46),oy(-12),'RP').balloon(x(-34),oy(44),x(-10),oy(30),'SH').balloon(x(-46),oy(31),x(-34),oy(-12),'BR').balloon(x(14),oy(80),x(20),oy(98),'FM').balloon(x(-78),oy(112),x(-104),oy(116),'ST').text(x(-60),92,'휴대전화 쪽에서 본 모습',{w:700})}
+const P=D.phone,gap=.5,fn=T+fm.t,pn=fn+P.t,[a0,a1]=D.strap.s,belt=D.strap.t+.1,at=(s,n)=>pts([toUV(s,n)])[0];
+// 평면에서 광축의 양쪽에 있는 두 조각: 앞면 x, 두께 t, 안쪽 끝 a, 바깥쪽 끝 b
+const pair=(ref,x,t,a,b,f)=>A.part(ref,s=>s.rect(x,-b,t,b-a,0,f).rect(x,a,t,b-a,0,f));
+pl('GP',F,C.o);pl('BT',pts(D.basePts),'var(--board)');rc('SL',T,W/2,D.sideL,T,C.m);rc('SR',T,-O,D.sideR,T,C.m);pair('BA',D.baffle.u,T,bw/2,W/2,C.d);
+pair('FP',0,T,sw/2,O,C.m);pair('CP',-1-T,T,sw/2,c0.w/2,C.r);pair('RB',-1,1,gap,D.blade.w,C.s);
+A.part('RP',s=>{s.poly(q(R.s0,-ar,0,T),true,C.o).poly(q(ar,R.s1,0,T),true,C.o)});pl('GR',q(-D.card.w/2,D.card.w/2,-2*D.card.t,-.2),C.g);
+A.part('FM',s=>s.poly(q(-fr,-fm.hole/2,T,fn),true,C.d).poly(q(fm.hole/2,fr,T,fn),true,C.d).poly(q(...fm.strip,T,fn),true,C.d));pl('SH',q(h.s0,h.s1,T,T+h.depth+T),C.t);pl('PH',q(P.cx-P.l,P.cx,fn,pn),C.s);
+A.part('ST',s=>s.poly(q(a0,a1,-belt,0),true,C.d).poly(q(a0,a1,pn,pn+belt),true,C.d));
+A.center(-30,0,D.L+6,0).poly([[0,0],at(0,0),at(0,46)],false);
+A.dimH(0,D.L,-O-12,-O).dimH(0,D.baffle.u,O+17,O).dimV(-O,O,-26,0).text(D.L+12,-O+4,D.phi+'°');
+A.balloon(-T/2-1,c0.w/2-5,-22,48,'CP').balloon(-.5,12,-34,36,'RB').balloon(T/2,-O+1,-14,-46,'FP').balloon(60,18,60,56,'BT').balloon(130,W/2+T/2,130,56,'SL').balloon(130,-W/2-T/2,130,-52,'SR').balloon(D.baffle.u+T/2,-18,86,-14,'BA').balloon(...at(R.s1-4,T/2),168,-52,'RP').balloon(...at(-22,-1),186,12,'GR').balloon(D.L-4,42,176,66,'GP').balloon(...at(-14,T+fm.t/2),252,-14,'FM').balloon(...at(h.s0+6,T+h.depth-1),300,88,'SH').balloon(...at(-60,fn+P.t/2),286,30,'PH').balloon(...at((a0+a1)/2,pn+1),296,58,'ST').text(100,92,'위에서 본 모습 (뚜껑 생략)',{w:700});
+// 오른쪽 그림. 벨크로 띠는 홈의 윗면에서 휴대전화의 위쪽까지 보인다
+{const ox=452,oy=v=>62-v,x=s=>ox+s,sy=D.shelfY,pt=sy+P.w,by=sy-T-h.hole;rc('RP',x(R.s0),oy(R.h),REARW,R.h,C.o);A.part('FM',s=>s.rect(x(-fr),oy(Hc+fr),fm.ring,fm.ring,0,C.d).circle(x(0),oy(Hc),fm.hole/2,'var(--board)').rect(x(fm.strip[0]),oy(fm.stripY[1]),fw,fh,0,C.d));A.part('PH',s=>s.rect(x(P.cx-P.l),oy(pt),P.l,P.w,8,'none').circle(x(0),oy(Hc),4,C.s));
+A.part('SH',s=>s.rect(x(h.s0),oy(sy-T+h.lip),SHELFW,h.lip,0,C.t).rect(x(h.s0),oy(sy-T),SHELFW,h.strip,0,C.t));R.slotS.forEach(s=>A.part('BR',k=>k.rect(x(s)-sq,oy(R.slotY[1]+sq),R.slotW,yb-yt+R.slotW,sq).circle(x(s),oy(by),2.8,C.s)));A.part('ST',s=>s.rect(x(a0),oy(pt+1),a1-a0,pt+1-R.notchH,0,C.d));
+A.cross(x(0),oy(Hc),ar+1).dimV(oy(Hc),oy(0),x(R.s1+10),x(6)).dimV(oy(sy),oy(0),x(R.s0-10),x(h.s0)).balloon(x(28),oy(pt-7),x(46),oy(116),'PH').balloon(x(R.s1-8),oy(10),x(46),oy(-12),'RP').balloon(x(h.s1-4),oy(sy+1),x(-10),oy(30),'SH').balloon(x(s1),oy(by),x(-34),oy(-12),'BR').balloon(x(14),oy(80),x(20),oy(98),'FM').balloon(x((a0+a1)/2),oy(pt-3),x(-104),oy(116),'ST').text(x(-60),92,'휴대전화 쪽에서 본 모습',{w:700})}
 $('asm').innerHTML=A.svg('분광기 조립도');
 const pick=mechPick(PARTS,'GR');mechView($('v3'),{parts:PARTS,steps:STEPS,build:spectroBuild,pick,rate:1,dir:[.45,.8,-.9]});mechFigures('spectroscope',PARTS,STEPS,spectroBuild,[-.55,.5,1]);
 
 // ── 첫 화면 ──
 const tx=(x,y,s,a='middle',z=16,w=400,c='var(--onsign)')=>`<text x="${f1(x)}" y="${f1(y)}" text-anchor="${a}" font-size="${z}" font-weight="${w}" fill="${c}">${s}</text>`,re=(x,y,w,h,f,o='')=>`<rect x="${f1(x,2)}" y="${f1(y,2)}" width="${f1(w,2)}" height="${f1(h,2)}" fill="${f}" ${o}/>`;
-const hero=()=>{const id=$('hS').value,N=+$('hN').value,w=+$('hW').value,b=blur(w,N),sp=spectrum(id,b.all,.5),K=1.8,X=u=>130+u*K,Y=z=>108+z*K,po=(P,f)=>`<path d="M${P.map(([a,c])=>f1(X(a))+' '+f1(Y(c))).join('L')}z" fill="${f}"/>`,ink='#17160f';
-  let g=po(pts(D.basePts),'#fff6d6')+re(X(-4),Y(-30),7*K,(30-Math.max(.8,w*2))*K,ink)+re(X(-4),Y(Math.max(.8,w*2)),7*K,(30-Math.max(.8,w*2))*K,ink)+re(X(3),Y(-30),D.sideR*K,3*K,ink)+re(X(3),Y(27),D.sideL*K,3*K,ink)+re(X(100),Y(-27),3*K,20*K,ink)+re(X(100),Y(7),3*K,20*K,ink);
+const hero=()=>{const id=$('hS').value,N=+$('hN').value,w=+$('hW').value,b=blur(w,N),sp=spectrum(id,b.all,.5),K=1.8,X=u=>130+u*K,Y=z=>108+z*K,po=(P,f)=>`<path d="M${P.map(([a,c])=>f1(X(a))+' '+f1(Y(c))).join('L')}z" fill="${f}"/>`,ink='#17160f',e0=Math.max(.8,w*2);
+  let g=po(pts(D.basePts),'#fff6d6')+re(X(-T-1),Y(-O),(2*T+1)*K,(O-e0)*K,ink)+re(X(-T-1),Y(e0),(2*T+1)*K,(O-e0)*K,ink)+re(X(T),Y(-O),D.sideR*K,T*K,ink)+re(X(T),Y(W/2),D.sideL*K,T*K,ink)+[-W/2,bw/2].map(v=>re(X(D.baffle.u),Y(v),T*K,(W-bw)/2*K,ink)).join('');
   g+=`<circle cx="${X(-52)}" cy="${Y(0)}" r="22" fill="${id==='led'?'#eaf4ff':id==='bulb'?'#ffc46b':'#fffef2'}" stroke="${ink}" stroke-width="3"/>`+tx(4,Y(0)+44,'광원','start')+tx(X(-8),Y(0)+72,'슬릿')+tx(X(60),Y(0)-12,'상자');
   const ln=(P,c,s,o=1)=>`<path d="M${P.map(([a,d])=>f1(X(a))+' '+f1(Y(d))).join('L')}" fill="none" stroke="${c}" stroke-width="${s}" opacity="${f1(o,2)}"/>`;
-  g+=ln([[-39,0],[200,0]],'#e0a100',3);
+  g+=ln([[-39,0],[D.L,0]],'#e0a100',3);
   // 휴대전화 판, 격자, 휴대전화. 휴대전화는 광선이 보이게 판에서 조금 떼어 그린다
-  const gap=44;g+=po(q(-84,-8,0,T),'#e9a21b')+po(q(8,38,0,T),'#e9a21b')+po(q(-25,25,-2.5,-.4),'#2c9fc4')+tx(X(200)-34,Y(0)+30,'격자');
+  const gap=44;g+=po(q(-84,-ar,0,T),'#e9a21b')+po(q(ar,R.s1,0,T),'#e9a21b')+po(q(-D.card.w/2,D.card.w/2,-2.5,-.4),'#2c9fc4')+tx(X(D.L)-34,Y(0)+30,'격자');
   for(let l=400;l<=700;l+=10){const t=camTan(l,N),v=sp[(l-380)*2][1];if(t===null)continue;const e=gap+3;g+=ln([pts([toUV(0)])[0],pts([toUV(t*e,e)])[0]],waveCss(l),2.4,Math.max(.12,v))}
   g+=po(q(-80,D.phone.cx,gap+3,gap+11),'#4a4d55')+po(q(-7,7,gap+1,gap+3),ink);
   g+=tx(696,60,'스마트폰','end');

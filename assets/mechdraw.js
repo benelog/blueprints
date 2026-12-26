@@ -33,13 +33,13 @@ function sheet({w,h,x=0,y=0,k=3}){
   return A;
 }
 // ── DXF ── R12 형식, 단위 mm, y는 위쪽. shapes는 {k:'c',x,y,d}, {k:'r',x,y,w,h,r}(가운데 기준), {k:'p',p:[[x,y],…]}이고 l이 레이어다
-// 원은 CIRCLE, 모서리가 둥근 사각형은 원호를 포함한 닫힌 POLYLINE이다. notes는 [x, y, 글자(ASCII)]. 하우징(housing.js)도 이 함수를 쓴다
+// 원은 CIRCLE, 모서리가 둥근 사각형은 원호를 포함한 닫힌 POLYLINE이다. 반지름이 폭의 절반인 긴 구멍에서는 길이가 0인 직선을 뺀다. notes는 [x, y, 글자(ASCII)]. 하우징(housing.js)도 이 함수를 쓴다
 const DXF_TEXT=3.5;
 function dxfText({lo=[0,0],hi,shapes,notes=[]}){const L=[],g=(...a)=>{for(let i=0;i<a.length;i+=2)L.push(a[i],typeof a[i+1]==='number'&&a[i]>=10&&a[i]<60?a[i+1].toFixed(4):a[i+1])},B=Math.tan(Math.PI/8),layer=(n,c)=>g(0,'LAYER',2,n,70,0,62,c,6,'CONTINUOUS');
   g(0,'SECTION',2,'HEADER',9,'$ACADVER',1,'AC1009',9,'$INSUNITS',70,4,9,'$MEASUREMENT',70,1,9,'$EXTMIN',10,lo[0],20,lo[1],30,0,9,'$EXTMAX',10,hi[0],20,hi[1],30,0,0,'ENDSEC',0,'SECTION',2,'TABLES',0,'TABLE',2,'LAYER',70,notes.length?3:2);
   layer('OUTLINE',5);layer('HOLES',1);if(notes.length)layer('NOTES',8);g(0,'ENDTAB',0,'ENDSEC',0,'SECTION',2,'ENTITIES');
   for(const{k,l,x,y,d,w,h,r:q,p}of shapes){if(k==='c'){g(0,'CIRCLE',8,l,10,x,20,y,30,0,40,d/2);continue}
-    const a=w/2,b=h/2,r=Math.min(q||0,a,b),V=k==='p'?p:(r?[[-a+r,-b,0],[a-r,-b,B],[a,-b+r,0],[a,b-r,B],[a-r,b,0],[-a+r,b,B],[-a,b-r,0],[-a,-b+r,B]]:[[-a,-b],[a,-b],[a,b],[-a,b]]).map(([u,v,c])=>[x+u,y+v,c]);
+    const a=w/2,b=h/2,r=Math.min(q||0,a,b),V=k==='p'?p:(r?[[-a+r,-b,0],[a-r,-b,B],[a,-b+r,0],[a,b-r,B],[a-r,b,0],[-a+r,b,B],[-a,b-r,0],[-a,-b+r,B]].filter(([u,v,c],i,A)=>c||Math.hypot(u-A[i+1][0],v-A[i+1][1])>.002):[[-a,-b],[a,-b],[a,b],[-a,b]]).map(([u,v,c])=>[x+u,y+v,c]);
     g(0,'POLYLINE',8,l,66,1,70,1,10,0,20,0,30,0);for(const[u,v,c=0]of V)g(0,'VERTEX',8,l,10,u,20,v,30,0,42,c);g(0,'SEQEND',8,l)}
   for(const[x,y,s]of notes)g(0,'TEXT',8,'NOTES',10,x,20,y,30,0,40,DXF_TEXT,1,s);
   g(0,'ENDSEC',0,'EOF');return L.join('\r\n')+'\r\n'}

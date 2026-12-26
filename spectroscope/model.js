@@ -17,7 +17,7 @@ function spectroBuild(){
   parts.FP=root(cross(shape(box(-D.out,0,D.out,D.box.y1),[win(...S.win),...bh()]),0,T,M));
   const blade=k=>{const a=k*S.w/2,b=k*(S.w/2+B.w),y0=Hc-B.l/2,y1=Hc+B.l/2,c=2.5,P=[[a,y0+c],[a,y1-c],[a+k*3,y1],[b-k*3,y1],[b,y1-c],[b,y0+c],[b-k*3,y0],[a+k*3,y0]],m=(a+b)/2;return cross(shape(k>0?P.reverse():P,[hole(m-B.slot/2,Hc-18,m+B.slot/2,Hc+18)]),-B.t,B.t,mat('#c3c6c8',METAL))};
   parts.RB=root(blade(1),blade(-1));
-  const cp=-B.t-T;parts.CP=root(cross(shape(box(-D.cover.w/2,D.box.y0,D.cover.w/2,D.box.y1),[win(...S.win),...bh()]),cp,T,RED));
+  const cp=-B.t-T;parts.CP=root(cross(shape(box(-D.cover.w/2,D.box.y1-D.cover.h,D.cover.w/2,D.box.y1),[win(...S.win),...bh()]),cp,T,RED));
   // 볼트: 머리가 안쪽(+u), 나비너트가 바깥쪽
   const wing=()=>{const g=group('',ring3(3.2,1.5,3,BRASS(),0,0,1.5));for(const k of[-1,1]){const w=slab([[2.4,-1.2],[6.6,1.4],[8,4.6],[5.4,5.6],[2.4,1.6]].map(([x,y])=>[k*x,y]),1.3,BRASS());w.rotation.x=Math.PI/2;w.position.z=1.4;g.add(w)}return g};
   // 원점은 볼트 머리의 아랫면, 나사는 −z. grip은 조이는 두께
