@@ -278,6 +278,23 @@ const BLUEPRINTS = [
       { k: "pcb", what: "회로 기판 (선택)", send: "sch", note: "한 대만 만들면 만능기판이 저렴합니다." },
     ],
   },
+  {
+    path: "game-console/index.html",
+    practice: "game-console/practice.html",
+    cover: "game-console/cover.svg",
+    title: "휴대용 게임기",
+    fields: ["컴퓨터", "전자"],
+    category: "게임",
+    summary: "화면 메모리 1,024바이트에 그림을 그려 1초에 30번 보내는 게임기. 공을 튕겨 별을 얻는 게임을 버튼 네 개로 합니다.",
+    level: "초급. 프로그램 업로드 필요, 핀 달린 모듈이면 납땜 없이 시작",
+    power: "AA 건전지 4개 (6V) 또는 USB (5V)",
+    chips: "ESP32-WROOM-32E, SSD1306",
+    make: [
+      { k: "print", what: "하우징 몸체, 고정틀, 버튼 캡", send: "hstl" },
+      { k: "laser", what: "앞판, 아크릴이나 합판 3mm", send: "dxf" },
+      { k: "pcb", what: "회로 기판 (선택)", send: "sch", note: "한 대만 만들면 만능기판이 저렴합니다." },
+    ],
+  },
   // ── 기계 ──
   {
     path: "rubber-car/index.html",
