@@ -1,5 +1,5 @@
 // 페이지를 Chrome에서 열어 점검한다. Chrome과 Node.js 22 이상이 필요하다. 실패가 있으면 종료 코드가 1이다.
-//   node tools/check.mjs                       전체: 목록 데이터, 파일, 메타 태그, 링크와 앵커, 가로 넘침, 스크립트 오류
+//   node tools/check.mjs                       전체: 목록 데이터, 파일, 메타 태그, 링크와 앵커, 가로 넘침, 헤더의 글자 겹침, 스크립트 오류
 //   node tools/check.mjs line-tracer optics    이름을 준 폴더만 자세히: 위 항목에 더해 절마다 화면 저장, 3D 분해와 작동, 조립 실습 완주
 //                                              하우징을 고르는 제품(housing.js의 HOUSINGS가 둘 이상)은 전체와 이름을 준 점검 모두 선택마다 따로 본다
 //   --page, --practice                             이름을 준 폴더에서 화면만, 또는 실습만 점검한다. 두 명령을 동시에 실행하면 빨리 끝난다
@@ -82,12 +82,22 @@ try{
       for(const [x,r] of t)if(r.left<b.left-3||r.right>b.right+3)o.push(['그림 밖으로 나간 글자',(s.id||s.closest('[id]')?.id||'')+': '+x.textContent.slice(0,60)+' ('+Math.round(Math.max(b.left-r.left,r.right-b.right))+'px)']);
       for(let i=0;i<t.length;i++)for(let j=i+1;j<t.length;j++){if(onBoard&&[t[i],t[j]].some(([e])=>/^\\d{1,2}$/.test(e.textContent.trim())))continue;const p=t[i][1],q=t[j][1],x=Math.min(p.right,q.right)-Math.max(p.left,q.left),y=Math.min(p.bottom,q.bottom)-Math.max(p.top,q.top);if(x>4&&y>.45*Math.min(p.height,q.height)&&!t[i][0].closest('[transform*=rotate]')&&!t[j][0].closest('[transform*=rotate]'))o.push(['그림 속 글자가 겹침',(s.id||s.closest('[id]')?.id||'')+': '+t[i][0].textContent.slice(0,40)+' / '+t[j][0].textContent.slice(0,40)])}}
     return o.slice(0,25)})()`;
+  // 헤더: 폭마다 글자가 서로 겹치는지 본다. 상자는 줄어들고 글자만 넘칠 수 있어 글자의 위치를 쓴다. 언어 선택은 테두리까지 본다. style.css의 기준 폭(356, 480, 640, 760px) 바로 위가 가장 좁다
+  // 3D 화면을 폭마다 다시 그리지 않도록, 헤더와 스타일만 iframe에 복사하고 그 폭을 바꾼다
+  const WIDTHS=[320,357,390,440,481,500,540,580,620,641,700,761,900];
+  const headText=`(async()=>{const h=document.querySelector('.sitebar,.gh0'),f=document.createElement('iframe'),out=[];if(!h)return ['헤더가 없음'];f.style.cssText='position:fixed;left:0;top:0;height:400px;border:0';
+    f.srcdoc='<!DOCTYPE html><html lang="'+document.documentElement.lang+'"><head>'+[...document.querySelectorAll('link[rel=stylesheet],style')].map(e=>e.href?'<link rel="stylesheet" href="'+e.href+'">':e.outerHTML).join('')+'</head><body>'+h.outerHTML+'</body></html>';
+    await new Promise(ok=>{f.onload=ok;document.body.append(f)});const d=f.contentDocument,r=d.createRange();d.body.offsetWidth;await d.fonts.ready;
+    for(const w of ${JSON.stringify(WIDTHS)}){f.style.width=w+'px';const e=[...d.querySelectorAll('a,button,h1,.lang')].filter(x=>!x.closest('.menupanel,.lang a')&&x.checkVisibility()).map(x=>{r.selectNodeContents(x);return x.matches('.lang')?['언어 선택',x.getBoundingClientRect()]:[x.innerText.trim(),r.getBoundingClientRect()]}).filter(([,b])=>b.width),o=e.length<4?['글자를 찾지 못함']:[];
+      e.forEach(([n,a],i)=>{if(a.left<0||a.right>w)o.push(n+' 화면 밖');for(const [m,b] of e.slice(i+1))if(Math.min(a.right,b.right)-Math.max(a.left,b.left)>.5&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1)o.push(n+' / '+m)});if(o.length)out.push(w+'px: '+o.join(', '))}
+    f.remove();return out})()`;
   for(const p0 of mine){if(!has(p0))continue;for(const c of picks(dir(p0))){const p=of(p0,c);let n=bad;
     for(const w of [1280,390,320]){await size(w);if(w===320||(w===390&&p0.endsWith('practice.html')))await sleep(300);else await open(p0,c);const v=await look();
       if(v.over>0)fail(p,w+'px에서 가로 넘침',v.over+'px');
       if(w===1280){ids[p0]=[...ids[p0]||[],...v.ids];links.push(...v.links.map(l=>[p,l]));const dup=v.ids.filter((x,i)=>v.ids.indexOf(x)!==i);if(dup.length)fail(p,'중복 id',dup.join());if(v.h1!==1&&!p0.endsWith('practice.html'))fail(p,'h1 개수',v.h1);if(!v.menu)fail(p,'메뉴 없음');if(v.lang.join()!==LANGS.map(l=>W+l+'/'+p0+query(p0,c)).join())fail(p,'언어 선택 링크 오류',v.lang.join());if(!v.pager&&listed.includes(p0)&&!p0.endsWith('practice.html'))fail(p,'이전/다음 없음');if(v.imgs.length)fail(p,'읽지 못한 그림',v.imgs.join())}
       if(lang==='en'&&w===1280)for(const x of await ev(left))fail(p,...x);
       clean(p)}
+    for(const x of await ev(headText))fail(p,'헤더의 글자가 겹침',x);
     if(n===bad)console.log('ok  ',p)}}
   for(const [p,l] of links){if(!l.startsWith(R))continue;const [u,h]=l.slice(R.length).split('#'),k=(u.split('?')[0]||'index.html').replace(/\/$/,'/index.html');
     if(!seen.has(k)){seen.set(k,has(k));if(!has(k))fail(p,'없는 파일로 가는 링크',k)}
