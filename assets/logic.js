@@ -6,15 +6,23 @@
 //   logicCase    앞판에 창이 있는 상자의 3D 모형
 const CHIPS=(()=>{
   const quad=t=>({n:14,vcc:14,gnd:7,gates:[[t,[1,2],3],[t,[4,5],6],[t,[9,10],8],[t,[12,13],11]]});
+  // 게이트보다 큰 조합 회로는 출력마다 함수 하나로 쓴다. 값은 1만 HIGH로 보고, null을 돌려주면 출력이 끊긴 상태다
+  const bin=a=>a.reduce((s,x,i)=>s+(x===1?2**i:0),0),dec=k=>([g1,g2a,g2b,...a])=>g1===1&&g2a!==1&&g2b!==1&&bin(a)===k?0:1;
+  const mux=([g,a,b,...c])=>g!==1&&c[bin([a,b])]===1?1:0,sum=k=>([c,...x])=>(bin([c])+bin(x.slice(0,4))+bin(x.slice(4)))>>k&1,inv3=([g1,g2,a])=>g1===1||g2===1?null:a===1?0:1;
   return{'74HC00':quad('nand'),'74HC08':quad('and'),'74HC32':quad('or'),'74HC86':quad('xor'),
     '74HC14':{n:14,vcc:14,gnd:7,gates:[1,3,5,9,11,13].map(a=>['not',[a],a<7?a+1:a-1])},
     '74HC74':{n:14,vcc:14,gnd:7,gates:[],ffs:[{clr:1,d:2,clk:3,pre:4,q:5,nq:6},{clr:13,d:12,clk:11,pre:10,q:9,nq:8}]},
+    '74HC138':{n:16,vcc:16,gnd:8,gates:[15,14,13,12,11,10,9,7].map((y,k)=>[dec(k),[6,4,5,1,2,3],y])},
+    '74HC153':{n:16,vcc:16,gnd:8,gates:[[mux,[1,14,2,6,5,4,3],7],[mux,[15,14,2,10,11,12,13],9]]},
+    '74HC161':{n:16,vcc:16,gnd:8,gates:[],cnt:{clr:1,clk:2,d:[3,4,5,6],enp:7,ent:10,load:9,q:[14,13,12,11],co:15}},
+    '74HC283':{n:16,vcc:16,gnd:8,gates:[4,1,13,10,9].map((y,k)=>[sum(k),[7,5,3,14,12,6,2,15,11],y])},
+    '74HC540':{n:20,vcc:20,gnd:10,gates:[2,3,4,5,6,7,8,9].map(a=>[inv3,[1,19,a],20-a])},
     'CD4017':{n:16,vcc:16,gnd:8,gates:[],ctr:{clk:14,inh:13,rst:15,q:[3,2,4,7,10,1,5,6,9,11],co:12}},
     'NE555':{n:8,vcc:8,gnd:1,gates:[],osc:{out:3,rst:4}}};
 })();
 const GATE={and:a=>a.every(x=>x===1)?1:0,or:a=>a.some(x=>x===1)?1:0,nand:a=>a.every(x=>x===1)?0:1,nor:a=>a.some(x=>x===1)?0:1,xor:a=>a.filter(x=>x===1).length%2,not:a=>a[0]===1?0:1};
 // IC의 입력 핀 목록
-const chipInputs=c=>[...c.gates.flatMap(g=>g[1]),...(c.ffs||[]).flatMap(f=>[f.clr,f.d,f.clk,f.pre]),...(c.ctr?[c.ctr.clk,c.ctr.inh,c.ctr.rst]:[])];
+const chipInputs=c=>[...c.gates.flatMap(g=>g[1]),...(c.ffs||[]).flatMap(f=>[f.clr,f.d,f.clk,f.pre]),...(c.ctr?[c.ctr.clk,c.ctr.inh,c.ctr.rst]:[]),...(c.cnt?[c.cnt.clr,c.cnt.clk,...c.cnt.d,c.cnt.enp,c.cnt.ent,c.cnt.load]:[])];
 
 // 한 번의 tick이 게이트 한 단의 지연이다. 전선의 값은 센 신호(전원, 게이트 출력)가 약한 신호(풀업, 풀다운)를 이긴다.
 // slow: 커패시터가 달려 다른 신호가 모두 정해진 뒤에 바뀌는 전선의 이름
@@ -32,20 +40,20 @@ function logicSim(PARTS,NETS,{slow=[]}={}){
     else if(/^DSW/.test(r))for(let i=1;i<=8;i++)SW[r+':'+i]=[at(r,i),at(r,17-i)]}
   const n=names.length,vdd=names.indexOf('V5'),vss=names.indexOf('GND'),slowI=new Set(slow.map(s=>names.indexOf(s)));
   let val=Array(n).fill(null),old=val.slice(),str=[],on={},ext={},grp=[],clash=[];
-  const ffs=chips.flatMap(c=>(c.ffs||[]).map(f=>({ref:c.ref,f,q:0,last:null}))),ctrs=chips.filter(c=>c.ctr).map(c=>({ref:c.ref,f:c.ctr,k:0,last:null}));
+  const ffs=chips.flatMap(c=>(c.ffs||[]).map(f=>({ref:c.ref,f,q:0,last:null}))),ctrs=chips.filter(c=>c.ctr).map(c=>({ref:c.ref,f:c.ctr,k:0,last:null})),cnts=chips.filter(c=>c.cnt).map(c=>({ref:c.ref,f:c.cnt,k:0,last:null}));
   // 전선마다 값과 세기를 정한다
   const solve=out=>{const g=names.map((_,i)=>i),f=i=>g[i]===i?i:g[i]=f(g[i]);
     for(const k in on)if(on[k]&&SW[k]&&SW[k][0]!==undefined&&SW[k][1]!==undefined)g[f(SW[k][0])]=f(SW[k][1]);
     grp=names.map((_,i)=>f(i));const v=Array(n).fill(null),s=Array(n).fill(0);clash=[];
     const set=(i,x,k)=>{i=grp[i];if(k>=3&&s[i]>=3&&v[i]!==x)clash.push(names[i]);if(k>s[i]+1e-9){v[i]=x;s[i]=k;return true}return false};
-    set(vdd,1,4);set(vss,0,4);for(const[i,x]of out)if(i!==undefined)set(i,x,3);for(const k in ext)set(names.indexOf(k),ext[k],3);
+    set(vdd,1,4);set(vss,0,4);for(const[i,x]of out)if(i!==undefined&&x!==null)set(i,x,3);for(const k in ext)set(names.indexOf(k),ext[k],3);
     for(let go=true,c=0;go&&c<60;c++){go=false;
       for(const[a,b]of R)for(const[x,y]of[[a,b],[b,a]]){const i=grp[x];if(v[i]!==null&&set(y,v[i],Math.min(1,s[i])*.9))go=true}
-      for(const[a,k]of D){const i=grp[a];if(v[i]===1&&s[i]>=1&&set(k,1,Math.min(2,s[i]*.8)))go=true}
+      for(const[a,k]of D){const i=grp[a];if(v[i]===1&&s[i]>=1&&set(k,1,Math.min(2,s[i]*.8)))go=true;const j=grp[k];if(v[j]===0&&s[j]>=1&&set(a,0,Math.min(2,s[j]*.8)))go=true} // K가 0이면 풀업으로 1인 A도 0이 된다
       for(const q of Q)if(v[grp[q.b]]===(q.pnp?0:1)&&v[grp[q.e]]===(q.pnp?1:0)&&set(q.c,q.pnp?1:0,2))go=true}
     str=names.map((_,i)=>s[grp[i]]);return names.map((_,i)=>v[grp[i]])};
   const outs=()=>{const o=[];
-    for(const c of chips){for(const[t,a,y]of c.gates)o.push([at(c.ref,y),GATE[t](a.map(p=>val[at(c.ref,p)]))])}
+    for(const c of chips){for(const[t,a,y]of c.gates)o.push([at(c.ref,y),(GATE[t]||t)(a.map(p=>val[at(c.ref,p)]))])}
     for(const x of ffs){const V=p=>val[at(x.ref,p)],ck=V(x.f.clk);
       if(ck===1&&x.last===0)x.q=old[at(x.ref,x.f.d)]===1?1:0; // D는 클록보다 한 단 먼저의 값을 쓴다(셋업 시간)
       x.last=ck;let q=x.q,nq=1-q;if(V(x.f.clr)===0){x.q=q=0;nq=1}if(V(x.f.pre)===0){x.q=q=1;nq=V(x.f.clr)===0?1:0}
@@ -53,6 +61,10 @@ function logicSim(PARTS,NETS,{slow=[]}={}){
     for(const x of ctrs){const V=p=>val[at(x.ref,p)],ck=V(x.f.clk)===1&&V(x.f.inh)===0?1:0;
       if(ck&&x.last===0)x.k=(x.k+1)%10;x.last=ck;if(V(x.f.rst)===1)x.k=0;
       x.f.q.forEach((p,i)=>o.push([at(x.ref,p),i===x.k?1:0]));o.push([at(x.ref,x.f.co),x.k<5?1:0])}
+    // 74HC161: 클록이 올라가는 순간 LOAD가 0이면 D를 저장하고, 아니면 ENP와 ENT가 모두 1일 때 1을 더한다. CLR은 클록과 관계없다
+    for(const x of cnts){const V=p=>val[at(x.ref,p)],W=p=>old[at(x.ref,p)],ck=V(x.f.clk);
+      if(ck===1&&x.last===0)x.k=W(x.f.load)!==1?x.f.d.reduce((s,p,i)=>s+(W(p)===1?2**i:0),0):W(x.f.enp)===1&&W(x.f.ent)===1?(x.k+1)%16:x.k;
+      x.last=ck;if(V(x.f.clr)===0)x.k=0;x.f.q.forEach((p,i)=>o.push([at(x.ref,p),x.k>>i&1]));o.push([at(x.ref,x.f.co),x.k===15&&V(x.f.ent)===1?1:0])}
     return o};
   const tick=hold=>{const v=solve(outs());if(hold)for(const i of slowI)v[i]=val[i];old=val;const ch=v.some((x,i)=>x!==val[i]);val=v;return ch};
   // 값이 더 바뀌지 않을 때까지 돌리고 걸린 단수를 돌려준다
@@ -66,7 +78,7 @@ function logicSim(PARTS,NETS,{slow=[]}={}){
     net:k=>val[names.indexOf(k)],pin:p=>val[of[p]],netOf:p=>names[of[p]],on:k=>!!on[k],get clash(){return clash},
     level:k=>str[names.indexOf(k)],
     floating:()=>chips.flatMap(c=>chipInputs(c).filter(p=>of[c.ref+'.'+p]===undefined||val[of[c.ref+'.'+p]]===null).map(p=>c.ref+'.'+p)),
-    state:()=>[...ffs.map(x=>x.q),...ctrs.map(x=>x.k)],setState:a=>{ffs.forEach((x,i)=>x.q=a[i]);ctrs.forEach((x,i)=>x.k=a[ffs.length+i]);return S}};
+    state:()=>[...ffs.map(x=>x.q),...ctrs.map(x=>x.k),...cnts.map(x=>x.k)],setState:a=>{ffs.forEach((x,i)=>x.q=a[i]);[...ctrs,...cnts].forEach((x,i)=>x.k=a[ffs.length+i]);return S}};
   settle();return S;
 }
 

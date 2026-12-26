@@ -394,6 +394,7 @@
 "<a href=\"#drawing\">부품 도면</a>의 치수와 구멍 위치. DXF 파일은 제공하지 않으므로 도면을 보고 그리거나 업체에 도면 작성을 문의합니다.":"The dimensions and hole positions in the <a href=\"#drawing\">part drawing</a>. No DXF file is provided, so draw it from the drawing or ask the shop to do so.",
 "업체 화면에 입력할 재료, 두께, 가로, 세로. 구멍 위치는 <a href=\"#drawing\">부품 도면</a>에 있습니다.":"The material, thickness, width and height to enter on the shop's page. Hole positions are in the <a href=\"#drawing\">part drawing</a>.",
 "<a href=\"#schematic\">회로도</a>와 부품 목록. 제조용 거버 파일은 제공하지 않으므로 <a href=\"../design/index.html#pcb\">기판을 직접 설계</a>하거나 설계부터 맡깁니다.":"The <a href=\"#schematic\">schematic</a> and parts list. Gerber files are not provided, so <a href=\"../design/index.html#pcb\">design the board yourself</a> or have it designed too.",
+"<a href=\"#board\">배선도</a>에서 내려받은 거버 ZIP. 층수, 두께, 크기는 같은 절의 표에 있습니다. 부품 조립까지 맡기면 부품표 CSV도 함께 보냅니다.":"The Gerber ZIP downloaded from the <a href=\"#board\">board layout</a>. The layers, thickness and size are in the table in the same section. Send the parts list CSV as well if you order assembly.",
 "맡길 부품":"What to order",
 "보낼 자료":"What to send",
 "업체":"Shops",

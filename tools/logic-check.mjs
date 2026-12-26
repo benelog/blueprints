@@ -3,7 +3,7 @@
 //   node tools/logic-check.mjs code-lock     이름을 준 폴더만
 // 제품마다 회로도(그린 선의 좌표), 연결 정보(NETS), 배선도(구멍의 위치)를 서로 독립된 방법으로 읽어 대조하고,
 // 배선도에서 뽑은 연결로 논리 시뮬레이션을 돌려 입력의 모든 조합과 순서를 기대값과 비교한다.
-import fs from 'node:fs';import path from 'node:path';
+import fs from 'node:fs';import path from 'node:path';import {checkBoard,diffNets} from './pcb.mjs';
 const root=path.resolve(import.meta.dirname,'..'),want=process.argv.slice(2).map(a=>a.replace(/\/$/,'')),read=p=>fs.readFileSync(path.join(root,p),'utf8');
 const {GATE}=new Function('module',read('assets/logic.js')+';return{GATE}')(undefined);
 let bad=0;const ok=(n,v,x='')=>{if(v)console.log('ok  ',n);else{bad++;console.log('FAIL',n,x)}};
@@ -134,6 +134,67 @@ const TEST={
     ok(`${d} 접점이 5ms까지 튀어도 한 번 누를 때 클록 한 번, 튐이 끝난 뒤에 나감 (${runs}회, 지연 ${(dmin*1e3).toFixed(1)}~${(dmax*1e3).toFixed(1)}ms, 뗀 뒤 최대 ${(rmax*1e3).toFixed(0)}ms)`,!r.length,r.slice(0,5).join('\n'));
     const I=led(1000)+0;ok(`${d} 74HC 출력 전류 ${I.toFixed(2)}mA ≤ 4mA`,I<=4);
   },
+  cpu4(){const d='cpu4',M=new Function('document','module',['assets/diagram.js','assets/logic.js',...['nets','cpu','parts','board','schematic'].map(f=>d+'/'+f+'.js')].map(read).join('\n')+';return{CHIPS,GATE,logicSim,logicKit,readSchematic,NETS,OPEN_PINS,IC,simModel,SLOW,SHEETS,PARTS,EACH,ITEMS,STEPS,footOf,PLACE,decode,assemble,stepCpu,RESET,PROGRAMS,DELAY,clockLimit,riseTime,oscPeriod,supply}')({getElementById:()=>({})},undefined);
+    const nets=Object.values(M.NETS),all=nets.flat(),nameOf={};for(const n in M.NETS)for(const p of M.NETS[n])nameOf[p]=n;
+    // 핀: 겹치거나 빠진 것이 없는지. 연결하지 않는 핀은 모두 출력이어야 한다
+    const pins=Object.entries(M.IC).flatMap(([u,c])=>Array.from({length:M.CHIPS[c].n},(_,i)=>u+'.'+(i+1))),open=pins.filter(p=>!nameOf[p]),inp=new Set(Object.entries(M.IC).flatMap(([u,c])=>{const k=M.CHIPS[c];return[...k.gates.flatMap(g=>g[1]),...(k.ffs||[]).flatMap(f=>[f.clr,f.d,f.clk,f.pre]),...(k.cnt?[k.cnt.clr,k.cnt.clk,...k.cnt.d,k.cnt.enp,k.cnt.ent,k.cnt.load]:[])].map(p=>u+'.'+p)}));
+    ok(`${d} 연결 정보에 같은 핀이 두 번 나오지 않음 (신호 ${nets.length}개, 핀 ${all.length}개)`,new Set(all).size===all.length);
+    ok(`${d} IC의 핀 ${pins.length}개 가운데 비운 것은 쓰지 않는 출력 ${open.length}개뿐`,open.every(p=>M.OPEN_PINS.includes(p)&&!inp.has(p))&&M.OPEN_PINS.every(p=>!nameOf[p]),open.join());
+    // 회로도 네 장: 같은 이름표끼리 이어 연결 정보와 대조한다
+    {const tag={},rest=[],warn=[];let segs=0;for(const k in M.SHEETS){const K=M.logicKit(M.EACH);M.SHEETS[k].draw(K);const S=M.readSchematic(K.rec);segs+=K.rec.segs.length;warn.push(...S.warn.map(w=>k+' '+w));for(const g of S.groups){const t=[...g.tags];if(t.length>1)warn.push(k+' 이름표 둘 '+t);if(t[0])(tag[t[0]]??=[]).push(...g.pins);else rest.push(g.pins)}}
+      const got=[...Object.values(tag),...rest].map(g=>[...new Set(g)]),y=diff(nets,got),bad=Object.entries(tag).flatMap(([n,g])=>g.filter(p=>nameOf[p]!==n).map(p=>n+' '+p));ok(`${d} 회로도 네 장 = 연결 정보 (선 ${segs}개)`,!y.length&&!warn.length&&!bad.length,'\n'+[...y,...warn,...bad].slice(0,12).join('\n'))}
+    const refs=new Set(all.map(p=>p.split('.')[0])),bom=M.PARTS.flatMap(p=>p.refs),on=M.ITEMS.filter(i=>!/^K/.test(i.ref)).flatMap(i=>i.on||[]),add=M.STEPS.flatMap(s=>s.add);
+    ok(`${d} 부품 목록과 조립 순서가 회로의 부품 ${refs.size}개를 한 번씩 씀`,bom.length===refs.size&&bom.every(r=>refs.has(r))&&M.PARTS.every(p=>!p.refs.length||p.refs.length===p.q)&&on.length===refs.size&&new Set(on).size===refs.size&&add.length===M.ITEMS.length&&new Set(add).size===add.length&&M.ITEMS.every(i=>add.includes(i.ref)));
+    {const far=Object.keys(M.IC).filter(u=>{const at=(r,p)=>{const f=M.footOf(r),q=f.pads.find(a=>a[0]===p);return[f.x+q[1],f.y+q[2]]},a=at(u,M.CHIPS[M.IC[u]].vcc),b=at('C'+u.slice(1),1);return Math.hypot(a[0]-b[0],a[1]-b[1])>5.1});ok(`${d} IC마다 전원 핀에서 5.1mm 안에 100nF`,!far.length,far.join())}
+    // 거버 파일을 그림으로 옮겨 연결을 다시 뽑는다. 뒤의 시뮬레이션은 이 연결로 돌린다
+    const B=checkBoard(d),x=diffNets(nets,B.groups);ok(`${d} 거버 파일의 동박과 구멍 = 연결 정보 (랜드 ${B.pads.length}개, 점퍼선 0개)`,!x.length&&!B.err.length,'\n'+[...x,...B.err].slice(0,8).join('\n'));
+    {const w=checkBoard(d,.07),x=diffNets(nets,w.groups);ok(`${d} 동박을 0.07mm씩 넓혀도 단락되지 않음 (신호 사이 0.14mm 이상)`,!x.length,'\n'+x.slice(0,8).join('\n'))}
+    const N={};for(const g of B.groups){const n=nameOf[g[0]];if(n)N[n]=g}
+    // 배선 방식을 정한 근거
+    {let ptp=0,mem=0,etc=0,sup=0;for(const n in N){const p=N[n],own=p.filter(q=>/^(U|M|RN|SW|VR)/.test(q)).length;ptp+=p.length-1;if(/^(V5|GND)$/.test(n))sup+=own;else if(/^W\d/.test(n))mem+=8;else if(/^N\d$/.test(n)){mem+=16;etc++}else if(!/^K\d/.test(n))etc+=Math.max(0,own-1)}ok(`${d} 브레드보드라면 점퍼선 ${mem+etc+sup}개(메모리 ${mem}), 만능기판이라면 연결 ${ptp}곳`,mem+etc+sup===426&&mem===256&&ptp===655)}
+    // ── 모든 명령 × 레지스터의 모든 값 ── 조합 회로의 게이트를 거버에서 뽑은 연결 순서대로 계산한다
+    const of={};for(const n in N)for(const p of N[n])of[p]=n;const id={},ix=n=>id[n]??=Object.keys(id).length,v=[];const gates=[];
+    for(const u in M.IC){const c=M.CHIPS[M.IC[u]];if(['U10','U11','U12'].includes(u))continue;for(const[t,a,y]of c.gates){if(!of[u+'.'+y])continue;gates.push([M.GATE[t]||t,a.map(p=>ix(of[u+'.'+p])),ix(of[u+'.'+y])])}}
+    const src=['V5','GND','CN',...['A','B','IN'].flatMap(k=>[0,1,2,3].map(b=>k+b)),...[...Array(8).keys()].map(b=>'D'+b)],known=new Set([...src,'OSCI','STC','RSC','SEL'].map(ix)),order=[];for(let g=gates.slice();g.length;){const r=g.filter(q=>q[1].every(i=>known.has(i)));if(!r.length)throw Error('조합 회로에 되먹임');r.forEach(q=>{known.add(q[2]);order.push(q)});g=g.filter(q=>!r.includes(q))}
+    const cone=(()=>{const want=new Set(['S0','S1','S2','S3','CO','LDA','LDB','LDO','LDPC'].map(ix)),o=[];for(const g of order.slice().reverse())if(want.has(g[2])){o.unshift([g[0],g[1].map(i=>i),g[2],g[1].map(()=>0)]);g[1].forEach(i=>want.add(i))}return o})();
+    const I=n=>ix(n),bus=k=>[0,1,2,3].map(b=>I(k+b)),bA=bus('A'),bB=bus('B'),bI=bus('IN'),bS=bus('S'),L=['LDA','LDB','LDO','LDPC'].map(I),co=I('CO');v[I('V5')]=1;v[I('GND')]=0;let wrong=0,cases=0,first='';
+    // 레지스터 네 개와 플래그가 어느 신호를 저장하는지도 연결에서 읽는다
+    const reg=['U1','U2','U3','U4'].every((u,k)=>[3,4,5,6].every((p,b)=>of[u+'.'+p]==='S'+b)&&of[u+'.9']===['LDA','LDB','LDO','LDPC'][k]&&of[u+'.2']==='CLK'&&of[u+'.1']==='RST'&&[14,13,12,11].every((p,b)=>of[u+'.'+p]===['A','B','O','PC'][k]+b)&&[7,10].every(p=>of[u+'.'+p]===(k===3?'V5':'GND')))&&of['U8.2']==='CO'&&of['U8.3']==='CLK'&&of['U8.5']==='C'&&of['U8.6']==='CN';
+    for(let op=0;op<256;op++){for(let b=0;b<8;b++)v[I('D'+b)]=op>>b&1;for(let a=0;a<16;a++){for(let i=0;i<4;i++)v[bA[i]]=a>>i&1;for(let b=0;b<16;b++){for(let i=0;i<4;i++)v[bB[i]]=b>>i&1;for(let n=0;n<16;n++){for(let i=0;i<4;i++)v[bI[i]]=n>>i&1;for(let c=0;c<2;c++){v[I('CN')]=1-c;
+      for(const[f,p,y,t]of cone){for(let i=0;i<p.length;i++)t[i]=v[p[i]];v[y]=f(t)}cases++;
+      const s=v[bS[0]]+2*v[bS[1]]+4*v[bS[2]]+8*v[bS[3]],k=op>>6,im=op&15,q=k===3?0:[a,b,n,0][op>>4&3],sum=q+im,go=k!==3||op>>4&1||!c;
+      let e=s!==(sum&15)||v[co]!==sum>>4;for(let i=0;i<4;i++)if(v[L[i]]!==(i===k&&go?0:1))e=true;if(e){wrong++;first||=[op,a,b,n,c].join()}}}}}}
+    ok(`${d} 명령 256가지 × A × B × 입력 × C = ${cases.toLocaleString()}가지에서 결과, 자리올림, 저장 신호 네 개`,!wrong&&reg&&cases===2097152,wrong+' '+first);
+    // 화면과 같은 시뮬레이션: 스위치로 넣은 명령을 메모리에서 읽어 클록으로 실행한다
+    const m=M.simModel(N),mk=()=>{const s=M.logicSim(m.parts,m.nets,{slow:M.SLOW});s.sw('SWA',1).force('OSCI',1);s.settle();return s},g=(s,p,n=4)=>[...Array(n).keys()].reduce((t,b)=>t+s.net(p+b)*2**b,0),st=s=>({a:g(s,'A'),b:g(s,'B'),out:g(s,'O'),pc:g(s,'PC'),c:s.net('C')}),word=(s,a,w)=>{for(let b=0;b<8;b++)s.sw(`SWM${a}_${b}`,w>>b&1)},inS=(s,n)=>{for(let b=0;b<4;b++)s.sw('SWI'+b,n>>b&1)};
+    const e=new Set,tick=s=>{s.force('OSCI',0);if(s.settle()===Infinity)e.add('발진');s.force('OSCI',1);s.settle()},same=(a,b)=>JSON.stringify(a)===JSON.stringify(b),S=mk();let seed=7;const rnd=n=>(seed=seed*48271%2147483647)%n;
+    for(let op=0;op<256;op++){const a=rnd(16),q={a:rnd(16),b:rnd(16),out:rnd(16),pc:a,c:rnd(2)},n=rnd(16),rom=Array(16).fill(0);rom[a]=op;word(S,a,op);inS(S,n);S.setState([q.c,0,q.a,q.b,q.out,q.pc]);S.settle();if(g(S,'D',8)!==op)e.add('읽은 명령 '+op);sane(S,e);tick(S);const w=M.stepCpu(q,rom,n);if(!same(st(S),w))e.add(`${op} ${JSON.stringify(q)} → ${JSON.stringify(st(S))}, 기대 ${JSON.stringify(w)}`);word(S,a,0)}
+    ok(`${d} 명령 256가지를 번지를 바꿔 가며 스위치에서 읽어 실행, 떠 있는 입력과 출력 충돌 없음`,!e.size,[...e].slice(0,4).join('\n'));e.clear();
+    for(let a=0;a<16;a++)for(let b=0;b<8;b++)for(const inv of[0,255]){const w=1<<b^inv;for(let i=0;i<16;i++)word(S,i,i===a?w:~w&255);S.setState([0,0,0,0,0,a]);S.settle();if(g(S,'D',8)!==w)e.add(`${a}번지 D${b}`);if(S.clash.length)e.add('충돌')}
+    ok(`${d} 스위치 128개를 하나씩 켜고 끄며, 다른 번지는 반대로 넣고 읽기`,!e.size,[...e].slice(0,6).join());e.clear();
+    // 예제 프로그램
+    for(const p of M.PROGRAMS){const s=mk();p.rom.forEach((w,a)=>word(s,a,w));inS(s,p.input);s.sw('SW2',1).settle();s.sw('SW2',0).settle();let q=M.RESET,n=p.id==='timer'?200:60;for(let k=0;k<n;k++){if(!same(st(s),q)){e.add(p.name+' '+k);break}tick(s);q=M.stepCpu(q,p.rom,p.input)}}
+    ok(`${d} 예제 프로그램 ${M.PROGRAMS.length}개를 회로에서 실행한 상태가 매 클록 모형과 같음`,!e.size,[...e].join());e.clear();
+    const run=(p,n,k)=>{let s=M.RESET;for(let i=0;i<k;i++)s=M.stepCpu(s,p.rom,n);return s},P=Object.fromEntries(M.PROGRAMS.map(p=>[p.id,p]));for(let n=0;n<16;n++){let s=M.RESET,k=0;while(s.pc!==9&&k<999){s=M.stepCpu(s,P.timer.rom,n);k++}if(k!==5+15*n)e.add('타이머 '+n+' '+k);if(n<8&&run(P.double,n,99).out!==2*n)e.add('두 배 '+n);if(run(P.compare,n,4).out!==(n>8?15:1))e.add('비교 '+n)}ok(`${d} 타이머 5 + 15n클록, 두 배, 비교 예제의 결과 (입력 0~15)`,!e.size,[...e].join());e.clear();
+    for(let w=0;w<256;w++){const r=M.assemble(M.decode(w).text);if(r?.v!==(w>>6===3?w&0xDF:w))e.add(w)}ok(`${d} 기계어 256개 → 명령 → 기계어`,!e.size,[...e].join());e.clear();
+    // 한 단계 버튼과 리셋
+    {const s=mk();s.sw('SWA',0).sw('SWH',1).settle();s.sw('SW2',1).settle();s.sw('SW2',0).settle();for(let k=1;k<5;k++){s.sw('SW1',1).settle();const a=g(s,'PC'),c=s.net('CLK');s.sw('SW1',0).settle();if(a!==k||c!==1||g(s,'PC')!==k||s.net('CLK'))e.add('STEP '+k+' '+a)}s.sw('SW2',1).settle();if(g(s,'PC')||s.net('RST'))e.add('RESET');ok(`${d} STEP을 누를 때 한 번 실행, RESET은 즉시 0`,!e.size,[...e].join());e.clear()}
+    // 조립 중의 시험: 끼운 IC와 임시 점퍼선만으로 시뮬레이션한다
+    {const part=(ics,j)=>{const N2=JSON.parse(JSON.stringify(N));for(const n in N2)N2[n]=N2[n].filter(p=>!/^U/.test(p)||ics.includes(p.split('.')[0]));for(const n of j){N2.V5.push(...N2[n]);delete N2[n]}const m=M.simModel(N2);m.parts=m.parts.filter(p=>!p.chip||ics.includes(p.ref));const s=M.logicSim(m.parts,m.nets,{slow:M.SLOW});s.sw('SWA',1).force('OSCI',1).sw('SW2',1).settle();s.sw('SW2',0).settle();return s};
+      let s=part(['U14','U4'],['LDPC']);for(let k=1;k<20;k++){tick(s);if(g(s,'PC')!==k%16)e.add('PC '+k)}s=part(['U14','U4','U10','U11','U12'],['LDPC']);for(let a=0;a<16;a++)word(s,a,a*17^90);s.settle();for(let k=0;k<16;k++){if(g(s,'D',8)!==(k*17^90))e.add('메모리 '+k);tick(s)}
+      s=part(['U14','U4','U10','U11','U12','U5','U6','U7'],['LDPC','JP']);word(s,0,0x23);for(const[n,w,c]of[[5,8,0],[13,0,1]]){inS(s,n);s.settle();if(g(s,'S')!==w||s.net('CO')!==c)e.add(`덧셈 ${n} ${g(s,'S')}`)}ok(`${d} 5~7단계의 조립 중 시험이 설명한 결과와 같음`,!e.size,[...e].join())}
+    // ── 시간 ── 연결을 따라 가장 긴 지연을 찾는다. 데이터시트 4.5V, 25°C의 최댓값
+    {const D=M.DELAY,T={},w=(n,t)=>{if(!(T[n]>=t)){T[n]=t;return true}return false},del=(u,g,i)=>{const c=M.IC[u];return c==='74HC138'?i<3?31:36:c==='74HC540'?20:c==='74HC32'?20:c==='74HC14'?25:c==='74HC153'?(i===0?19:i<3?30:28):g===4?(i===0?39:39):(i===0?[32,36,39,46][g]:42)},rise=M.riseTime(10,104);
+      for(const q of['A','B','O','PC'])for(let b=0;b<4;b++)w(q+b,D.clkQ);w('CN',35);w('C',35);for(let go=true,k=0;go&&k<40;k++){go=false;for(const u in M.IC)M.CHIPS[M.IC[u]].gates.forEach(([,a,y],gi)=>{const o=of[u+'.'+y];if(!o||/^(OSC|STEP|CLK|RST)/.test(o))return;a.forEach((p,i)=>{const t=T[of[u+'.'+p]];if(t!==undefined&&w(o,t+del(u,gi,i)))go=true})});for(let a=0;a<16;a++)if(T['W'+a]!==undefined)for(let b=0;b<8;b++)if(w('N'+b,T['W'+a]+rise))go=true}
+      const end=Math.max(...[0,1,2,3].map(b=>T['S'+b]+D.suD),T.CO+D.suFF,...['LDA','LDB','LDO','LDPC'].map(n=>T[n]+D.suLoad)),c=M.clockLimit();ok(`${d} 가장 긴 경로 ${Math.round(end)}ns (IC ${Math.round(end-rise)}ns, 데이터선 ${Math.round(rise)}ns), 최대 클록 ${Math.round(1e6/end)}kHz`,Math.abs(end-c.T)<.01&&Math.round(end-rise)===249&&Math.round(1e6/end)===788,end+' '+c.T)}
+    // 발진기: 판정 전압의 허용 범위 전체에서 1Hz를 맞출 수 있는지. 주기를 시간 간격으로도 구한다
+    {let lo=9,hi=0;for(let p=1.55;p<=3.131;p+=.01)for(let q=.9;q<=2.451;q+=.01)if(p-q>=.4-1e-9&&p-q<=2.1+1e-9){const k=M.oscPeriod(1000,1,p,q);lo=Math.min(lo,k);hi=Math.max(hi,k)}
+      const num=(R,C)=>{let v=1.6,t=0,o=1,n=0,t0=0;const dt=R*C*1e-7;for(;;){v+=((o?4.5:0)-v)*dt/(R*C*1e-3);t+=dt;if(o&&v>=2.5)o=0;else if(!o&&v<=1.6){o=1;if(n++)return t-t0;t0=t}}},a=num(25.7,47),b=M.oscPeriod(25.7,47);
+      ok(`${d} 발진 주기: 식 ${b.toFixed(3)}초, 수치 계산 ${a.toFixed(3)}초, 계수 ${lo.toFixed(2)}~${hi.toFixed(2)}에서 모두 1Hz 가능`,Math.abs(a/b-1)<.002&&hi*4.7*47e-3*.9*.8<1&&lo*104.7*47e-3*.9*.8>1&&lo.toFixed(2)==='0.36'&&hi.toFixed(2)==='2.08',lo+' '+hi)}
+    // 전류: LED, 풀업, 풀다운 저항을 연결에서 세어 더하고 화면의 계산과 비교한다
+    {const s=M.supply(),led=(s.V-1.9)/1050*1e3,n=all.filter(p=>/^LED\d+\.A$/.test(p)).length,down=['IN0','IN1','IN2','IN3','STB','SEL','RSC'].length*s.V/10,I=n*led+8*(s.V-.75)/10+down;ok(`${d} 전체 전류 ${s.I.toFixed(0)}mA (LED ${n}개 × ${led.toFixed(2)}mA) < 퓨즈의 유지 전류 250mA, IC 전원 ${s.V.toFixed(2)}V`,Math.abs(I-s.I)<1&&Math.round(s.I)===75&&s.I<250&&s.V>4.5);
+      ok(`${d} 출력 전류: LED ${led.toFixed(2)}mA, 해독기 ${s.word.toFixed(2)}mA ≤ 4mA`,led<=4&&s.word<=4)}
+  },
   basics(){const f='basics/logic-lab.js';if(!fs.existsSync(path.join(root,f)))return;
     const M=new Function('document','module',read('assets/logic.js')+'\n'+read(f)+';return LOGIC')(null,undefined);
     // 카르노 맵: 입력 네 개로 만들 수 있는 함수 65,536개를 모두 간소화해 원래 진리표와 비교한다
@@ -148,5 +209,5 @@ const TEST={
 };
 const {BLUEPRINTS}=new Function(read('assets/blueprints.js')+';return{BLUEPRINTS}')(),logic=BLUEPRINTS.filter(b=>b.category==='논리').map(b=>b.path.split('/')[0]);
 for(const d of logic)if(!TEST[d])ok(d+' 점검 항목이 있음',false);
-for(const d of want.length?want:Object.keys(TEST)){if(!TEST[d]){ok(d+' 점검 항목이 있음',false);continue}TEST[d](d==='basics'?null:load(d))}
+for(const d of want.length?want:Object.keys(TEST)){if(!TEST[d]){ok(d+' 점검 항목이 있음',false);continue}TEST[d](/^(basics|cpu4)$/.test(d)?null:load(d))}
 console.log(bad?`실패 ${bad}건`:'모두 통과');process.exit(bad?1:0);

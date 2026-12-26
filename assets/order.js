@@ -33,6 +33,7 @@ const SENDS={
   dim:'<a href="#drawing">부품 도면</a>의 치수와 구멍 위치. DXF 파일은 제공하지 않으므로 도면을 보고 그리거나 업체에 도면 작성을 문의합니다.',
   size:'업체 화면에 입력할 재료, 두께, 가로, 세로. 구멍 위치는 <a href="#drawing">부품 도면</a>에 있습니다.',
   sch:'<a href="#schematic">회로도</a>와 부품 목록. 제조용 거버 파일은 제공하지 않으므로 <a href="../design/index.html#pcb">기판을 직접 설계</a>하거나 설계부터 맡깁니다.',
+  gerber:'<a href="#board">배선도</a>에서 내려받은 거버 ZIP. 층수, 두께, 크기는 같은 절의 표에 있습니다. 부품 조립까지 맡기면 부품표 CSV도 함께 보냅니다.',
 };
 {const el=document.getElementById('olist'),b=el&&BLUEPRINTS.find(b=>b.path.split('/')[0]===location.pathname.split('/').at(-2));
 if(b){

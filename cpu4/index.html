@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>4비트 CPU 만들기</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="스위치로 기계어를 입력해 한 단계씩 실행하는 컴퓨터. 레지스터, 덧셈기, 명령 해독기, 16칸 메모리를 IC 14개로 만듭니다.">
+<link rel="canonical" href="https://blueprints.benelog.net/cpu4/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="공작 설계도">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="4비트 CPU 만들기">
+<meta property="og:description" content="스위치로 기계어를 입력해 한 단계씩 실행하는 컴퓨터. 레지스터, 덧셈기, 명령 해독기, 16칸 메모리를 IC 14개로 만듭니다.">
+<meta property="og:url" content="https://blueprints.benelog.net/cpu4/">
+<meta property="og:image" content="https://blueprints.benelog.net/cpu4/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="4비트 CPU 그림">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>.hero{grid-template-columns:minmax(0,4fr) minmax(0,8fr)}.sim{background:#fffdf4;border-radius:12px;color-scheme:light;color:#17160f;padding:10px;overflow-x:auto}.sim svg{display:block;width:100%;min-width:620px;height:auto;touch-action:manipulation}
+.sim g:focus-visible{outline:3px solid #1550a8}.ctl2{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.ctl2 button{touch-action:manipulation;user-select:none;-webkit-user-select:none}.hero label{display:block;margin-top:8px}.hero select{width:100%}
+.warn{border-left:6px solid var(--red);padding:4px 0 4px 16px;margin:20px 0}.steps details{margin-top:8px;padding:8px 0}h3.sub{font-size:24px;margin-top:48px}.nums{width:auto}.nums td,.nums th{padding:8px 18px 8px 0}
+.used{color:var(--soft);margin-top:22px}.lab label b{float:right}#bb{color-scheme:dark;min-width:1100px}#board .draw{background:#0f1512}.cu path{fill:none;stroke-linecap:round;stroke-linejoin:round}.l1 path{stroke:#4f7fd6}.l0 path{stroke:#4fc489}.pads circle{fill:#dfc06a}#bb .hot{stroke:#ff4a3d;stroke-width:.7}#bb .pads .hot{fill:#ff4a3d}#bb rect[data-ref].on{fill:#ffd21f55;stroke:#ffd21f;stroke-width:.5;filter:none}
+.asm{width:100%;min-height:330px;font:16px/1.55 monospace;border:2px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:6px;padding:10px 14px;box-sizing:border-box}.err{color:var(--red)}.qty{white-space:nowrap}.bar{text-decoration:overline}
+input[type=text]{font:inherit;font-size:16px;min-height:44px;width:100%;border:2px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:6px;padding:6px 14px;display:block;box-sizing:border-box}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}html[lang=en] h1 span{white-space:nowrap}</style></head><body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="sitebar"><a class="home" href="../index.html">공작<span> 설계도</span></a><nav aria-label="사이트"><a data-menu href="../index.html#blueprints">설계도</a><a data-menu="basics" href="../basics/index.html">공통 기초</a><a href="../design/index.html">설계 방법</a></nav></header>
+<div class="band sign top"><div class="in">
+<div class="hero"><div><h1><span>4비트 CPU</span> 만들기</h1>
+<p>스위치로 명령을 입력하고 클록을 한 번씩 보내며 실행하는 컴퓨터입니다. 레지스터, 덧셈기, 명령 해독기, 메모리를 74HC IC 14개로 만듭니다.</p>
+<label for="prog">프로그램<select id="prog"></select></label><p id="pd" class="note" style="color:inherit"></p>
+<div class="ctl2"><button id="step">클록 한 번</button><button id="run" aria-pressed="false">연속 실행</button><button id="reset">리셋</button></div>
+<label for="hz">연속 실행의 클록 <span id="hzv"></span><input type="range" id="hz" min="1" max="10" value="2"></label>
+<p class="big" id="now" style="margin:10px 0 0" aria-live="polite"></p><p id="next" style="min-height:4.6em;margin:4px 0"></p><p id="clks" class="note" style="color:inherit;margin:0"></p></div>
+<div class="sim" tabindex="0"><svg id="live" viewBox="0 0 770 452" role="group" aria-label="메모리 스위치와 레지스터, 선택기, 덧셈기가 있는 CPU"></svg></div></div>
+</div></div>
+<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#before">시작 전 확인</a><a href="#schematic">회로도</a><a href="#board">배선도</a><a href="#view">3D 모습</a><a href="#parts">부품</a><a href="#order">제작 의뢰</a><a href="#build">조립</a><a href="#code">명령과 프로그램</a><a href="#fix">문제 해결</a><a href="#why">원리</a><a class="out" href="practice.html">3D 조립 실습</a></div></nav>
+<main id="main" tabindex="-1">
+<section class="band" id="before"><div class="in"><h2>프로그램을 실행하는 회로</h2>
+<div class="two"><div><p>CPU는 메모리에서 명령을 읽고, 명령이 고른 값을 더하고, 결과를 레지스터에 저장하는 일을 클록마다 반복합니다. 레지스터는 값 하나를 저장하는 회로입니다. 이 CPU는 4비트 레지스터 A, B, OUT과 프로그램 카운터, 자리올림 플래그 C, 명령 16개를 저장하는 스위치 메모리로 이루어집니다.</p><p><a href="../binary-adder/index.html">4비트 덧셈기</a>의 계산 회로와 <a href="../code-lock/index.html">번호 자물쇠</a>의 기억 회로를 먼저 만들어 보면 이해하기 쉽습니다.</p></div><div><p>LED 27개가 모든 레지스터와 지금 읽은 명령을 표시합니다. STEP 버튼으로 클록을 한 번씩 보내면 명령 하나의 결과를 눈으로 확인할 수 있습니다.</p><p>일본에서 2003년에 나온 책 『CPUの創りかた』의 TD4를 참고해 구성과 명령표를 새로 설계했습니다. TD4와 다른 점은 <a href="#td4">원리 절</a>에 있습니다.</p></div></div>
+<div class="facts"><div><b>5V, 최대 75mA</b>USB 충전기</div><div><b>명령 14가지</b>메모리 16칸</div><div><b>0.25~5.5Hz</b>자동 클록, 버튼으로 한 단계씩도 가능</div><div><b>약 900곳</b>납땜할 자리</div></div>
+<h3 style="margin-top:36px">제작 방식: 인쇄 기판</h3>
+<table class="stack"><thead><tr><th>방식</th><th>필요한 배선</th><th>판단</th></tr></thead><tbody>
+<tr><td>브레드보드</td><td>점퍼선 약 426개, 63열 보드 5장</td><td>메모리에만 256개가 필요합니다. 이 사이트에서 점퍼선이 가장 많은 4비트 덧셈기(69개)의 6배입니다. 빠지거나 잘못 꽂은 선 하나를 찾기 어렵습니다.</td></tr>
+<tr><td>만능기판</td><td>핀과 핀 사이 연결 655곳을 직접 배선</td><td>선마다 양 끝을 납땜하므로 약 1,300곳을 추가로 납땜합니다.</td></tr>
+<tr><td><strong>인쇄 기판 (선택)</strong></td><td>점퍼선 0개</td><td>부품의 다리 909개만 납땜합니다. 거버 파일을 제공하므로 기판만 주문하면 됩니다.</td></tr></tbody></table>
+<div class="warn"><p style="margin:0"><strong>안전</strong> 인두 끝은 350°C 안팎입니다. 받침대를 쓰고, 환기하면서 보안경을 착용하고 납땜합니다. 납이 든 땜납을 만진 뒤에는 손을 씻습니다. 자른 다리는 튀므로 손가락으로 잡고 자릅니다. 전원을 넣기 전에는 항상 5V와 GND 사이의 저항을 측정하고, 부품이 뜨거워지거나 냄새가 나면 USB를 바로 뽑으세요. 전해 커패시터를 반대로 연결하면 터질 수 있습니다.</p></div>
+<p class="note">회로도, 연결 정보, 거버 파일을 프로그램으로 서로 대조했습니다. 거버 파일에서 다시 뽑은 연결로 논리 시뮬레이션을 돌려 명령 256가지를 A, B, C, 입력의 모든 값(2,097,152가지)에서 기대 결과와 비교했습니다. 계산과 시뮬레이션으로 검토했으며 실물을 제작해 시험하지는 않았습니다. 기판은 가장 적은 수량으로 주문해 먼저 한 장을 조립하고, 단계마다 있는 확인을 거치세요.</p></div></section>
+
+<section class="band panel" id="schematic"><div class="in"><h2>회로도</h2>
+<p>네 장으로 나눴습니다. 노란 이름표는 같은 이름끼리 연결된 곳이고, 다른 장의 이름표와도 이어집니다. 점이 찍힌 교차점만 연결된 곳입니다. 상자 옆의 작은 숫자는 IC의 핀 번호입니다. 부품을 누르면 아래에 역할이 나오고 배선도에서도 같은 부품이 표시됩니다.</p>
+<h3>1. 레지스터, 선택기, 덧셈기</h3><div class="draw scroll" tabindex="0"><svg id="sch-cpu" role="group" aria-label="레지스터, 선택기, 덧셈기의 회로도"></svg></div>
+<h3>2. 명령 해독과 분기 조건</h3><div class="draw scroll" tabindex="0"><svg id="sch-dec" role="group" aria-label="명령 해독기의 회로도"></svg></div>
+<h3>3. 프로그램 메모리</h3><p>가로선이 주소, 세로선이 비트입니다. 교차하는 곳마다 스위치와 다이오드가 하나씩 있습니다.</p><div class="draw scroll" tabindex="0"><svg id="sch-rom" role="group" aria-label="스위치 메모리의 회로도"></svg></div>
+<h3>4. 전원, 클록, 리셋, 입력, 표시</h3><div class="draw scroll" tabindex="0"><svg id="sch-io" role="group" aria-label="전원, 클록, 입력, 표시 LED의 회로도"></svg></div>
+<div class="pickbox" aria-live="polite"></div></div></section>
+
+<section class="band" id="board"><div class="in"><h2>기판의 배선도와 거버 파일</h2>
+<p>200×132mm 2층 기판을 부품 면에서 본 그림입니다. 초록은 윗면, 파랑은 아랫면의 배선입니다. 왼쪽이 프로그램 메모리, 오른쪽 위가 프로그램 카운터와 전원, 가운데가 레지스터, 그 아래가 선택기와 덧셈기, 맨 아래가 조작 스위치입니다. 신호를 고르면 배선이 지나는 길을 표시합니다.</p>
+<div class="two"><div><label for="net">신호 표시<select id="net" style="width:100%"></select></label></div><div class="modes" role="group" aria-label="보이는 층" style="align-self:end"><button data-layer="l0" aria-pressed="true">윗면 배선</button><button data-layer="l1" aria-pressed="true">아랫면 배선</button><button data-layer="ink" aria-pressed="true">인쇄 글자</button></div></div>
+<p id="nt" class="note" aria-live="polite" style="min-height:3em"></p>
+<div class="draw scroll" tabindex="0"><svg id="bb" role="group" aria-label="인쇄 기판의 배선도"></svg></div>
+<div class="pickbox" aria-live="polite"></div>
+<div class="ctl"><button id="gbr">거버 ZIP 내려받기</button><button id="bom">부품표 CSV 내려받기</button></div>
+<div class="two" style="margin-top:20px"><div><h3>주문할 때 고르는 값</h3><table><tbody><tr><td>층수, 크기</td><td>2층, 200×132mm</td></tr><tr><td>두께, 동박</td><td>1.6mm, 1oz(35µm)</td></tr><tr><td>표면 처리</td><td>HASL(무연 권장)</td></tr><tr><td>가장 좁은 선과 간격</td><td>0.3mm, 0.2mm</td></tr><tr><td>가장 작은 구멍</td><td>0.4mm (비아)</td></tr><tr><td>수량</td><td>업체의 최소 수량(보통 5장)</td></tr></tbody></table></div>
+<div><h3>동박면과 배선</h3><p>두 면의 빈 곳은 모두 GND 동박면입니다. IC의 출력 여러 개가 함께 바뀌면 GND에 순간 전류가 흐르고, 선의 인덕턴스 때문에 IC마다 0V가 달라집니다. 넓은 동박면은 이 전압 차이를 줄입니다. 전원선은 0.5mm로 넓게 그렸습니다.</p><p>ZIP에는 동박, 솔더 마스크, 윗면 글자, 외곽선, 드릴 파일 여덟 개가 들어 있습니다. 주문 화면의 미리보기에서 구멍과 랜드가 맞는지 확인하세요.</p></div></div></div></section>
+
+<section class="band panel" id="view"><div class="in"><h2>3D로 보는 조립 모습</h2>
+<p>끌어서 돌려 보고, 분해 모습에서 부품의 위치를 확인하세요. 작동 시작을 누르면 LED 이동 프로그램을 1초에 두 번의 클록으로 실행합니다. 부품을 누르면 역할이 나옵니다.</p>
+<div class="v3" id="v3" role="img" aria-label="4비트 CPU 기판의 3D 그림"></div><div class="pickbox" aria-live="polite"></div>
+<p class="note">부품의 크기와 자리는 거버 파일과 같은 값에서 만들었습니다. 딥 스위치는 폭 10mm 이하, 1µF와 100nF 커패시터는 폭 5mm 이하인 제품을 기준으로 했습니다.</p></div></section>
+
+<section class="band" id="parts"><div class="in"><h2>부품 목록과 역할</h2>
+<p>모두 구멍에 끼워 납땜하는 부품입니다. IC는 74HC 계열로 통일하세요. 74LS 계열은 출력 전압과 입력 전류의 규격이 달라 섞어 쓰면 판정 전압의 여유가 줄어듭니다. 산 부품에 표시하면 이 브라우저에 저장됩니다.</p>
+<div class="ctl"><button id="copy">구매 목록 복사</button><span id="cnt"></span></div><div id="plist"></div>
+<h3 style="margin-top:32px">필요한 공구</h3><p>온도 조절 인두, 인두 받침, 땜납 제거 심지, 멀티미터, 니퍼, 드라이버, 보안경, 환풍기나 흡연기.</p></div></section>
+
+<section class="band" id="order"><div class="in"><h2>제작을 맡길 곳</h2>
+<p>이 제품에는 인쇄 기판이 꼭 필요합니다. 거버 파일이 있으므로 설계비 없이 제작만 주문합니다. 부품을 납땜하는 일(조립)까지 맡기면 비용이 크게 늘어납니다.</p>
+<div id="olist"></div></div></section>
+
+<section class="band panel" id="build"><div class="in"><h2>전원, 낮은 부품, IC 순서로 만듭니다</h2>
+<p>납땜을 마친 뒤 IC를 기능마다 하나씩 끼우며 시험합니다. 이상이 생기면 방금 끼운 IC와 그 둘레만 확인하면 됩니다. IC를 끼우거나 뺄 때는 항상 USB를 뽑으세요.</p>
+<p><a class="cta" href="practice.html">3D로 먼저 조립해 보기</a></p>
+<ol class="steps">
+<li><div><h3>기판 검사와 전원</h3><ul><li>빈 기판에서 J1의 두 구멍 사이 저항을 측정합니다. 표시가 없거나 1MΩ 이상이어야 합니다.</li><li>지지대 6개를 답니다.</li><li>D129, R3, 전원 LED, F1, C18, J1 순서로 납땜합니다.</li><li>USB 단자 기판의 5V는 J1의 왼쪽, GND는 오른쪽에 연결합니다.</li></ul><details><summary>전원을 반대로 연결하면?</summary><p>D129가 전류를 막아 LED가 켜지지 않습니다. IC에 역전압이 걸리지 않으므로 전선을 바꿔 연결하면 됩니다.</p></details></div><div class="ok"><p><strong>확인</strong> 전원을 넣기 전에 C18의 두 다리 사이가 단락되지 않았는지 측정합니다. USB를 꽂으면 PWR LED가 켜지고 C18의 전압이 4.5~5.1V입니다.</p></div><figure data-mstep="0"></figure></li>
+<li><div><h3>낮은 부품과 소켓</h3><ul><li>다이오드 128개는 띠를 모두 위쪽으로 맞춥니다. 한 줄(8개)을 끼우고 기울여 본 뒤 납땜하고 다리를 자릅니다.</li><li>저항, 소켓, 100nF, 어레이 저항 순서로 높이가 낮은 것부터 납땜합니다.</li><li>소켓에는 아직 IC를 끼우지 않습니다.</li></ul><details><summary>다이오드 하나가 반대인지 찾는 방법은?</summary><p>멀티미터의 다이오드 기능으로 한 줄씩 측정합니다. 검은 막대를 띠 쪽에 대면 모두 0.5~0.7V가 나와야 합니다. 표시가 다른 것이 반대이거나 납땜이 안 된 것입니다.</p></details></div><div class="ok"><p><strong>확인</strong> 5V와 GND의 저항을 다시 측정한 뒤 USB를 꽂습니다. 소켓마다 오른쪽 아래 끝(GND)과 왼쪽 위 끝(VCC) 사이가 4.5~5.1V입니다.</p></div><figure data-mstep="1"></figure></li>
+<li><div><h3>표시와 조작 부품</h3><ul><li>LED의 긴 다리는 위쪽 구멍입니다. 기판에 줄이 인쇄된 아래쪽이 K입니다.</li><li>딥 스위치는 숫자 1이 왼쪽, ON이 위쪽을 향하게 합니다.</li><li>택트 스위치, 슬라이드 스위치, C15, C16, VR1, C17을 납땜합니다.</li></ul><details><summary>딥 스위치를 반대로 납땜했다면?</summary><p>전기적으로는 비트의 순서가 뒤집히고 ON의 방향이 아래가 됩니다. 떼어 내기 어려우면 그 번지만 숫자 1을 D0으로 읽어 입력해도 작동합니다.</p></details></div><div class="ok"><p><strong>확인</strong> 점퍼선의 한쪽을 U14 소켓의 14번(5V)에 꽂고, 다른 쪽을 U1 소켓의 11~14번에 차례로 대면 A의 LED가 하나씩 켜집니다. U2, U3, U4와 U12(11~18번)도 같은 방법으로 확인합니다. 소켓의 GND에는 대지 않습니다.</p></div><figure data-mstep="2"></figure></li>
+<li><div><h3>클록과 리셋</h3><ul><li>U14를 끼웁니다. 홈이 왼쪽입니다.</li><li>SW3을 MANUAL에 두고 STEP을 누릅니다. 다음에 AUTO로 바꿉니다.</li></ul><details><summary>11번과 13번 핀은 아직 연결된 곳이 없는데 괜찮을까?</summary><p>U9와 U13을 끼우기 전이라 두 입력이 떠 있습니다. 출력이 정해지지 않고 전류가 조금 늘지만 시험하는 동안에는 문제가 없습니다. 완성한 뒤에는 모두 연결됩니다.</p></details></div><div class="ok"><p><strong>확인</strong> STEP을 누르는 동안 CLK LED가 켜집니다. AUTO에서는 VR1을 돌리는 데 따라 깜박이는 속도가 바뀝니다. RESET을 누르면 U1 소켓의 1번(RST)이 5V에서 0V로 바뀝니다.</p></div><figure data-mstep="3"></figure></li>
+<li><div><h3>프로그램 카운터</h3><ul><li>U4를 끼웁니다.</li><li>점퍼선으로 U13 소켓의 6번(LDPC)과 14번(5V)을 잠시 연결합니다.</li></ul><details><summary>점퍼선이 없으면 어떻게 될까?</summary><p>저장 신호가 떠 있어 0으로 판정될 수 있습니다. 그러면 덧셈기가 없는 자리의 정해지지 않은 값을 저장합니다.</p></details></div><div class="ok"><p><strong>확인</strong> STEP을 누를 때마다 PC의 LED가 0000부터 1111까지 1씩 늘고 다시 0000이 됩니다. RESET을 누르면 바로 0000입니다. 확인한 뒤 USB를 뽑고 점퍼선을 뺍니다.</p></div><figure data-mstep="4"></figure></li>
+<li><div><h3>프로그램 메모리</h3><ul><li>U10, U11, U12를 끼웁니다.</li><li>U13의 점퍼선을 다시 연결해 PC가 세게 합니다.</li><li>번지마다 한 비트만 켜 봅니다. 0번지는 D0, 1번지는 D1처럼 바꿉니다.</li></ul><details><summary>켜지 않은 비트가 함께 켜지면?</summary><p>그 비트의 다이오드가 반대이거나 납땜이 이웃 랜드와 붙은 경우입니다. 다른 번지의 스위치를 모두 끄면 사라지는지 확인해 줄을 찾습니다.</p></details></div><div class="ok"><p><strong>확인</strong> STEP으로 PC를 0부터 15까지 옮기며 명령 LED가 그 번지의 스위치와 같은지 비교합니다. 모두 ON으로 바꿔 한 번 더 비교합니다.</p></div><figure data-mstep="5"></figure></li>
+<li><div><h3>선택기와 덧셈기</h3><ul><li>U5, U6, U7을 끼웁니다.</li><li>점퍼선으로 U9 소켓의 12번(JP)과 16번(5V)을 연결해 선택기를 켭니다. U13의 점퍼선도 그대로 둡니다.</li><li>0번지에 0010 0011(IN A,3)을 넣고 입력 스위치를 바꿉니다.</li></ul><details><summary>A와 B를 고르는 시험을 아직 하지 않는 이유는?</summary><p>레지스터가 없어 선택기의 A와 B 입력이 떠 있습니다. 입력 스위치와 0은 값이 정해져 있으므로 먼저 시험합니다.</p></details></div><div class="ok"><p><strong>확인</strong> 리셋해 PC를 0에 둡니다. 입력이 5이면 U1 소켓의 6, 5, 4, 3번이 1000(8)입니다. 입력이 13이면 0000이고 U8 소켓의 2번(자리올림)이 5V입니다. 확인한 뒤 점퍼선 두 개를 모두 뺍니다.</p></div><figure data-mstep="6"></figure></li>
+<li><div><h3>명령 해독과 레지스터</h3><ul><li>U9, U13, U8, U1, U2, U3을 끼웁니다.</li><li>LED 이동 프로그램을 스위치로 입력합니다.</li><li>RESET을 누르고 STEP으로 한 단계씩 실행합니다.</li></ul><details><summary>실행하는 중에 스위치를 바꾸면?</summary><p>다음 클록부터 바뀐 명령을 실행합니다. 지금 읽는 번지의 스위치를 바꾸면 명령 LED가 바로 바뀝니다. 프로그램을 고칠 때는 MANUAL에 두면 안전합니다.</p></details></div><div class="ok"><p><strong>확인</strong> OUT의 LED가 1, 2, 4, 8, 4, 2로 이동합니다. 타이머 예제로 ADD와 JNC를, 두 배 곱셈 예제로 레지스터 B를 확인합니다. 첫 화면의 시뮬레이션과 LED가 단계마다 같은지 비교하세요.</p></div><figure data-mstep="7"></figure></li>
+</ol></div></section>
+
+<section class="band" id="code"><div class="in"><h2>명령표와 예제 프로그램</h2>
+<p>명령은 8비트입니다. D7과 D6이 결과를 저장할 곳, D5와 D4가 더할 값의 출처, 나머지 4비트가 숫자 n(0~15)입니다. 모든 명령은 ‘저장할 곳 ← 출처 + n’의 형태이므로 비트를 보고 바로 뜻을 읽을 수 있습니다.</p>
+<div style="overflow-x:auto"><table class="nums"><thead><tr><th>D7 D6 D5 D4</th><th>명령</th><th>동작</th><th>예</th></tr></thead><tbody>
+<tr><td><code>00 00</code></td><td>ADD A,n</td><td>A ← A + n</td><td>ADD A,1</td></tr>
+<tr><td><code>00 01</code></td><td>MOV A,B</td><td>A ← B + n</td><td>MOV A,B</td></tr>
+<tr><td><code>00 10</code></td><td>IN A</td><td>A ← 입력 + n</td><td>IN A,3</td></tr>
+<tr><td><code>00 11</code></td><td>LDI A,n</td><td>A ← n</td><td>LDI A,5</td></tr>
+<tr><td><code>01 00</code></td><td>MOV B,A</td><td>B ← A + n</td><td>MOV B,A</td></tr>
+<tr><td><code>01 01</code></td><td>ADD B,n</td><td>B ← B + n</td><td>ADD B,2</td></tr>
+<tr><td><code>01 10</code></td><td>IN B</td><td>B ← 입력 + n</td><td>IN B</td></tr>
+<tr><td><code>01 11</code></td><td>LDI B,n</td><td>B ← n</td><td>LDI B,11</td></tr>
+<tr><td><code>10 00</code></td><td>OUT A</td><td>OUT ← A + n</td><td>OUT A</td></tr>
+<tr><td><code>10 01</code></td><td>OUT B</td><td>OUT ← B + n</td><td>OUT B</td></tr>
+<tr><td><code>10 10</code></td><td>OUT IN</td><td>OUT ← 입력 + n</td><td>OUT IN</td></tr>
+<tr><td><code>10 11</code></td><td>OUT n</td><td>OUT ← n</td><td>OUT 15</td></tr>
+<tr><td><code>11 x0</code></td><td>JNC n</td><td>C가 0이면 n번지로 이동</td><td>JNC 5</td></tr>
+<tr><td><code>11 x1</code></td><td>JMP n</td><td>n번지로 이동</td><td>JMP 0</td></tr></tbody></table></div>
+<ul><li>C는 명령마다 덧셈의 자리올림으로 바뀝니다. JNC는 확인하려는 덧셈의 바로 다음에 둡니다.</li><li>x는 0과 1 가운데 어느 것이어도 결과가 같습니다. 변환기는 0을 씁니다.</li><li>스위치를 모두 끈 칸은 ADD A,0입니다. A는 그대로이고 C만 0이 됩니다.</li><li>뺄셈 명령은 없습니다. 1을 빼려면 15를 더합니다. 16을 더하면 4비트에서 원래 값이 되므로 15를 더한 결과는 1을 뺀 값과 같습니다. A가 0이 아니면 이때 자리올림이 생깁니다.</li></ul>
+<h3 class="sub">명령을 기계어로 바꾸는 변환기</h3>
+<p>한 줄에 명령 하나를 씁니다. 숫자는 십진수로 쓰고 0x와 0b를 붙인 16진수와 2진수도 쓸 수 있습니다. 세미콜론 뒤는 설명으로 보고 건너뜁니다.</p>
+<div class="modes" id="ex" role="group" aria-label="예제 고르기"></div>
+<div class="two"><div><label for="asm">프로그램</label><textarea id="asm" class="asm" spellcheck="false" autocapitalize="characters"></textarea><p id="ms" class="note" aria-live="polite"></p><button id="put">첫 화면의 스위치에 넣기</button></div>
+<div><table class="nums"><thead><tr><th>번지</th><th>스위치 D7~D0</th><th>명령</th></tr></thead><tbody id="mc"></tbody></table>
+<label for="mb" style="display:block;margin-top:20px">스위치에서 명령 읽기<input type="text" id="mb" value="00001111" maxlength="9" inputmode="numeric" autocomplete="off"></label><p class="big" id="mbo" aria-live="polite"></p></div></div>
+<h3 class="sub">타이머 예제의 설명</h3>
+<div class="cols"><div><h3>바깥 반복: 남은 수를 1씩 줄임</h3><p>0번지에서 입력한 수를 A에 넣습니다. 1번지는 A를 표시하고, 2번지는 15를 더해 1을 뺍니다. A가 0이었다면 0 + 15 = 15라서 자리올림이 없고, 3번지의 JNC가 8번지로 이동해 끝을 알립니다.</p></div>
+<div><h3>안쪽 반복: 시간을 보냄</h3><p>4번지에서 B에 11을 넣고 5번지와 6번지를 반복합니다. 다섯 번 더하면 16이 되어 자리올림이 생기고 반복이 끝납니다. 바깥 반복 한 번은 명령 5개와 안쪽 반복 10개, 합계 15클록입니다.</p></div>
+<div><h3>걸리는 시간</h3><p>입력이 n이면 5 + 15n클록 뒤에 끝을 알립니다. 12를 넣고 자동 클록을 1Hz로 맞추면 185초입니다. 4번지의 숫자를 바꾸면 한 번의 길이를 7클록부터 37클록까지 2클록 단위로 조정합니다.</p></div>
+<div><h3>끝을 알리는 부분</h3><p>8번지와 9번지가 LED 네 개를 켰다가 끄고, 10번지에서 되돌아갑니다. 멈추는 명령이 없으므로 끝난 뒤에도 무엇을 반복할지 정해야 합니다. 자기 번지로 이동하는 JMP는 그 자리에서 멈춘 것과 같습니다.</p></div></div>
+</div></section>
+
+<section class="band" id="fix"><div class="in"><h2>프로그램대로 움직이지 않을 때</h2>
+<table class="stack"><thead><tr><th>증상</th><th>원인</th><th>해결</th></tr></thead><tbody>
+<tr><td>PWR LED가 켜지지 않음</td><td>전원 극성, F1, D129</td><td>J1의 5V와 GND가 바뀌었는지 확인합니다. F1이 뜨거우면 단락입니다. USB를 뽑고 C18 양쪽의 저항을 측정합니다.</td></tr>
+<tr><td>F1이나 IC가 뜨거움</td><td>IC를 반대로 끼움, 납땜이 붙음</td><td>USB를 뽑고 홈의 방향을 확인합니다. IC를 모두 뺀 상태에서 저항이 정상이면 하나씩 다시 끼웁니다.</td></tr>
+<tr><td>한 비트만 항상 0이거나 1</td><td>다이오드 방향, 스위치의 납땜</td><td>모든 번지에서 같으면 RN4와 U12, 한 번지에서만 그러면 그 자리의 다이오드와 스위치를 확인합니다.</td></tr>
+<tr><td>STEP을 한 번 눌렀는데 두 번 실행됨</td><td>C15, R4</td><td>C15가 1µF(105)인지 확인합니다. 104(100nF)면 지연이 1ms로 짧아 채터링이 그대로 들어갑니다.</td></tr>
+<tr><td>AUTO와 MANUAL을 바꿀 때 한 단계가 더 실행됨</td><td>스위치의 접점이 떨어지는 순간</td><td>정상입니다. 두 신호의 값이 다르면 클록이 한 번 나갈 수 있습니다. 바꾼 뒤 RESET을 누르세요.</td></tr>
+<tr><td>JNC가 항상 이동함</td><td>JNC의 위치, U8</td><td>덧셈 바로 다음에 있는지 확인합니다. 사이에 다른 명령이 있으면 C가 바뀝니다. 자리올림이 생긴 클록 뒤에 C LED가 켜지는지 봅니다.</td></tr>
+<tr><td>JMP에서 엉뚱한 번지로 감</td><td>U14의 10번(MOFF)</td><td>분기 명령일 때 5V가 되어야 선택기가 0을 내보냅니다. 0V이면 다른 값이 더해집니다.</td></tr>
+<tr><td>전원을 켜면 PC가 0이 아님</td><td>C16, 전원이 오르는 속도</td><td>RESET을 누르고 시작합니다. 전원 전압이 느리게 오르는 충전기에서는 리셋 신호가 짧을 수 있습니다.</td></tr>
+</tbody></table></div></section>
+
+<section class="band panel" id="why"><div class="in"><h2>클록 한 번에 명령 하나를 실행하는 원리</h2>
+<p>이 CPU는 명령 하나를 클록 한 번에 끝냅니다. 클록이 올라간 뒤 다음에 올라갈 때까지 값은 다음 순서로 전해집니다. 앞의 네 단계는 기억이 없는 조합 논리이고, 마지막 단계에서만 값이 저장됩니다.</p>
+<ol><li><strong>인출</strong> PC의 값이 해독기(U10, U11)를 거쳐 메모리의 한 줄을 고르고, 그 줄의 스위치 8개가 명령 D7~D0이 됩니다.</li><li><strong>해독</strong> U9가 D7과 D6으로 저장할 곳을 고릅니다. 고른 레지스터의 LOAD만 0이 됩니다.</li><li><strong>선택</strong> U5와 U6이 D5와 D4에 따라 A, B, 입력, 0 가운데 하나를 내보냅니다.</li><li><strong>계산</strong> U7이 선택한 값에 D3~D0을 더합니다. 결과는 레지스터 네 개의 입력에 모두 전해집니다.</li><li><strong>저장</strong> 다음 클록이 올라가는 순간 LOAD가 0인 레지스터만 결과를 저장합니다. PC는 1을 더하거나, 분기할 때에는 결과를 저장합니다. 자리올림은 C에 저장됩니다.</li></ol>
+<p>명령을 레지스터에 따로 저장하고 여러 클록에 나눠 실행하는 방식은 <a href="../computing/index.html#cpu">컴퓨터 기초의 CPU</a>에서 한 단계씩 비교해 볼 수 있습니다.</p>
+
+<h3 class="sub">명령 해독의 논리식</h3>
+<p>저장 신호는 0일 때 저장하므로 식의 왼쪽을 모두 반전으로 표기합니다. 윗줄은 NOT, 가운뎃점은 AND, +는 OR입니다.</p>
+<p class="big"><span class="bar">LDA</span> = D7 + D6 &nbsp; <span class="bar">LDB</span> = D7 + <span class="bar">D6</span> &nbsp; <span class="bar">LDO</span> = <span class="bar">D7</span> + D6</p><p class="big"><span class="bar">JP</span> = <span class="bar">D7</span> + <span class="bar">D6</span> &nbsp; <span class="bar">LDPC</span> = <span class="bar">JP</span> + <span class="bar">D4</span>·C</p>
+<div class="cols" style="margin-top:24px"><div><h3>해독기 하나로 만든 저장 신호</h3><p>D7과 D6의 네 가지 조합이 저장할 곳 네 개와 일대일로 맞습니다. 74HC138은 2진수를 넣으면 해당하는 출력 하나만 0으로 만들므로, 위의 네 식을 게이트 없이 IC 하나로 계산합니다. 명령의 비트 배치를 이렇게 정한 이유입니다.</p></div>
+<div><h3>분기 조건</h3><p>D4가 1이면(JMP) 무조건, 0이면(JNC) C가 0일 때 이동합니다. 이동 조건은 D4 + <span class="bar">C</span>입니다. OR 게이트로 계산해 인버터로 뒤집고, 분기 명령 신호 <span class="bar">JP</span>와 다시 OR해 PC의 저장 신호를 만듭니다.</p></div>
+<div><h3>분기할 때 더하는 0</h3><p>PC에 저장할 값도 덧셈기를 지납니다. 명령의 숫자가 그대로 나오려면 0을 더해야 합니다. 분기 명령에서는 선택기의 G 입력을 1로 만들어 출력을 모두 0으로 고정합니다. 그래서 D5는 어떤 값이어도 됩니다.</p></div>
+<div><h3>조건 분기와 반복</h3><p>같은 명령도 C에 따라 다음 번지가 달라집니다. 자리올림을 확인하는 분기 하나로 반복 횟수 세기, 0인지 확인하기, 크기 비교를 모두 만들 수 있습니다. 크기 비교 예제는 7을 더해 16 이상이 되는지로 9 이상을 판정합니다.</p></div></div>
+
+<h3 class="sub">다이오드가 필요한 메모리</h3>
+<p>PC가 고른 줄은 0V, 나머지 줄은 5V입니다. 켜진 스위치는 데이터선을 고른 줄에 연결해 0에 가깝게 만듭니다. 다이오드가 없으면, 같은 비트가 켜진 다른 줄의 5V와 고른 줄의 0V가 스위치 두 개를 지나 단락됩니다. 다이오드는 데이터선에서 주소선으로만 전류를 흘려 고르지 않은 줄을 떼어 놓습니다.</p>
+<div class="cols"><div><h3>판정 전압의 여유</h3><p>고른 줄의 전압은 최대 0.33V, 다이오드에서 약 0.6V가 더해져 데이터선은 약 0.9V입니다. 74HC540은 전원 4.5V에서 1.35V 이하를 0으로 판정하므로 약 0.4V가 남습니다.</p></div>
+<div><h3>읽기만 하는 메모리</h3><p>스위치는 전원을 꺼도 유지되지만 CPU가 값을 쓸 수 없습니다. 명령과 자료가 다른 회로에 있으므로 하버드 구조에 해당합니다. 주소로 한 줄을 고르는 원리는 <a href="../computing/index.html#memory">컴퓨터 기초의 메모리</a>와 같습니다.</p></div></div>
+
+<h3 class="sub">최대 클록 계산</h3>
+<p>한 주기 안에 PC의 출력부터 레지스터의 준비까지 모두 끝나야 합니다. 데이터시트의 최댓값(전원 4.5V, 25°C, 부하 50pF)을 더하면 IC의 지연은 249ns입니다. 데이터선이 풀업 저항을 통해 5V 쪽으로 올라가는 시간이 가장 깁니다. 저항과 데이터선의 정전용량을 바꿔 보세요.</p>
+<div class="lab"><svg id="cv" viewBox="0 0 560 304" role="img" aria-label="가장 긴 경로의 지연 시간"></svg><div><label for="cR">풀업 저항 RN4 (kΩ)<input type="number" id="cR" min="1" max="1000" step="any" value="10"></label><label for="cC">데이터선의 정전용량 (pF)<input type="number" id="cC" min="1" max="5000" value="104"></label><p class="big" id="ct" aria-live="polite"></p><p id="cd"></p></div></div>
+<p class="note">104pF는 1N4148 16개의 최대 4pF씩 64pF, U12 입력의 최대 10pF에 배선과 스위치를 30pF로 가정해 더한 값입니다. 데이터선의 전압은 0.9V에서 3.15V까지 오르는 것으로 계산했습니다. 자동 클록의 최대 5.5Hz는 이 한계의 10만분의 1 이하이므로 시간의 여유가 충분합니다.</p>
+
+<h3 class="sub">자동 클록의 주기와 타이머의 시간</h3>
+<p>C17은 U14의 출력이 1인 동안 충전되고 0인 동안 방전됩니다. 입력 전압이 위쪽 판정 전압에 이르면 출력이 0으로, 아래쪽 판정 전압에 이르면 1로 바뀝니다. 주기는 다음과 같습니다.</p>
+<p class="big">T = RC · [ln((V − V₋) ÷ (V − V₊)) + ln(V₊ ÷ V₋)] ≈ 0.82RC</p>
+<div class="lab"><div><label for="oR">VR1의 저항 <b id="oRv"></b><input type="range" id="oR" min="0" max="100" value="21"></label><label for="oC">C17<select id="oC"><option value="10">10µF</option><option value="22">22µF</option><option value="47" selected>47µF</option><option value="100">100µF</option></select></label><label for="oN">타이머의 입력<input type="number" id="oN" min="0" max="15" value="12"></label></div><div><p class="big" id="ot" aria-live="polite"></p><p id="od"></p></div></div>
+<p>판정 전압은 제품마다 다릅니다. 데이터시트의 범위(V₊ 1.55~3.13V, V₋ 0.9~2.45V)에서 계수는 0.36~2.08까지 달라질 수 있습니다. 47µF와 4.7~104.7kΩ이면 이 범위 전체에서 1Hz를 맞출 수 있습니다. 스톱워치로 깜박임 60번의 시간을 측정하며 VR1을 조정하세요.</p>
+
+<h3 class="sub">전원 전류와 보호</h3>
+<div class="lab"><div class="calc"><label for="pN">켜진 LED의 수<input type="number" id="pN" min="1" max="27" value="27"></label><label for="pB">명령에서 1인 비트<input type="number" id="pB" min="0" max="8" value="8"></label><label for="pU">USB 전압 (V)<input type="number" id="pU" min="4.5" max="5.5" step="0.05" value="5"></label></div><div><p class="big" id="pt" aria-live="polite"></p><p id="pd2"></p></div></div>
+<div class="cols"><div><h3>전류의 구성</h3><p>LED 하나는 (4.55 − 1.9) ÷ 1.05kΩ = 2.5mA입니다. 27개를 모두 켜면 68mA, 풀업 저항에 3mA, 풀다운 저항과 나머지에 3.5mA로 합계 75mA입니다. IC 자체의 정지 전류는 개당 수십 µA 이하입니다.</p></div>
+<div><h3>단락과 역전압의 보호</h3><p>F1은 0.25A까지 계속 흘리고 0.5A 이상이면 뜨거워져 저항이 커집니다. 차단에는 전류에 따라 수 초가 걸리므로 그동안 부품이 뜨거워질 수 있습니다. D129는 전원이 반대일 때 전류를 막습니다. 전압은 약 0.3V 낮아지지만 74HC는 2~6V에서 동작합니다.</p></div></div>
+<p class="note">다이오드의 전압 0.3V, 퓨즈의 저항 1.95Ω, LED의 전압 1.9V, 74HC 출력의 저항 50Ω은 데이터시트의 대표값과 최댓값을 바탕으로 가정한 값입니다.</p>
+
+<h3 class="sub" id="td4">참고한 설계와의 차이</h3>
+<table class="stack"><thead><tr><th>항목</th><th>TD4</th><th>이 설계</th></tr></thead><tbody>
+<tr><td>같은 점</td><td colspan="2">4비트 레지스터와 PC에 74HC161 네 개, 선택기에 74HC153 두 개, 덧셈기에 74HC283, 스위치 16줄의 메모리. 모든 계산이 덧셈기 하나를 지납니다.</td></tr>
+<tr><td>명령</td><td>12가지</td><td>14가지. 저장할 곳과 출처를 비트 두 개씩으로 나눠 다시 배치했습니다. OUT A와 OUT IN이 더 있습니다.</td></tr>
+<tr><td>명령 해독</td><td>74HC10과 74HC32의 게이트 조합</td><td>74HC138 하나와 OR 게이트 두 개</td></tr>
+<tr><td>주소 해독</td><td>74HC154 (24핀)</td><td>74HC138 두 개. 같은 부품을 세 곳에 씁니다.</td></tr>
+<tr><td>표시 LED</td><td>출력 LED 4개</td><td>모든 레지스터, 명령, 클록까지 27개</td></tr>
+<tr><td>전원 보호</td><td>자료에서 확인하지 못함</td><td>자동 복구 퓨즈와 쇼트키 다이오드</td></tr></tbody></table>
+<p>TD4의 구성은 아래의 참고 자료에 공개된 부품 목록과 설명으로 확인했습니다. 책과 웹 문서의 저작권은 각 저작자에게 있으므로 회로도, 그림, 문장을 옮기지 않았습니다. 이 페이지의 회로도, 기판, 명령표, 프로그램은 직접 작성한 것입니다.</p>
+<p class="used">이어지는 페이지: <a href="../computing/index.html#cpu">컴퓨터 기초의 CPU</a>, <a href="../computing/index.html#info">정보의 표현</a>, <a href="../computing/index.html#algorithm">알고리즘과 실행 시간</a>, <a href="../binary-adder/index.html#why">4비트 덧셈기의 자리올림</a>, <a href="../code-lock/index.html#why">D 플립플롭과 채터링</a>, <a href="../basics/index.html#logic">전자 기초의 논리 게이트</a></p>
+<h3 style="margin-top:40px">참고 자료</h3><ul>
+<li><a href="https://www.ti.com/lit/ds/symlink/sn74hc161.pdf">TI SN74HC161 데이터시트</a>: 핀 배열, 준비 시간, 출력 지연</li>
+<li><a href="https://www.ti.com/lit/ds/symlink/sn74hc153.pdf">TI SN74HC153 데이터시트</a>, <a href="https://www.ti.com/lit/ds/symlink/cd74hc283.pdf">CD74HC283 데이터시트</a>: 핀 배열과 지연</li>
+<li><a href="https://www.ti.com/lit/ds/symlink/sn74hc138.pdf">TI SN74HC138 데이터시트</a>, <a href="https://www.ti.com/lit/ds/symlink/sn74hc540.pdf">SN74HC540 데이터시트</a>: 핀 배열, 출력 전압과 전류</li>
+<li><a href="https://www.ti.com/lit/ds/symlink/sn74hc74.pdf">TI SN74HC74 데이터시트</a>, <a href="https://www.ti.com/lit/ds/symlink/sn74hc32.pdf">SN74HC32 데이터시트</a>, <a href="https://www.ti.com/lit/ds/symlink/sn74hc14.pdf">SN74HC14 데이터시트</a>: 핀 배열, 판정 전압</li>
+<li><a href="https://www.vishay.com/docs/81857/1n4148.pdf">Vishay 1N4148 데이터시트</a>, <a href="https://www.vishay.com/docs/88525/1n5817.pdf">1N5819 데이터시트</a>: 정전용량, 순방향 전압, 크기</li>
+<li><a href="https://www.bourns.com/docs/product-datasheets/mfr.pdf">Bourns MF-R 데이터시트</a>: 유지 전류, 차단 전류, 저항, 크기</li>
+<li><a href="https://www.bourns.com/docs/product-datasheets/4600x.pdf">Bourns 4600X 어레이 저항</a>, <a href="https://www.bourns.com/docs/product-datasheets/3386.pdf">3386 가변저항</a>: 핀 배열과 크기</li>
+<li><a href="https://www.nidec-components.com/e/catalog/switch/cfs.pdf">Nidec CFS 딥 스위치</a>, <a href="https://omronfs.omron.com/en_US/ecb/products/pdf/en-b3f.pdf">Omron B3F 택트 스위치</a>: 구멍의 간격</li>
+<li><a href="https://jlcpcb.com/capabilities/pcb-capabilities">JLCPCB 제작 조건</a>: 선 폭, 간격, 구멍의 최솟값 (영어)</li>
+<li><a href="https://book.mynavi.jp/ec/products/detail/id=22065">『CPUの創りかた』</a> 渡波郁, 2003: TD4의 원전 (일본어)</li>
+<li><a href="https://note.com/cuboktahedron/n/n732db1315b81">TD4 제작에 필요한 부품</a> cubokta, 2019: IC 13개의 목록 (일본어)</li>
+<li><a href="https://hackaday.io/project/26215-td4-cpu">TD4 CPU, Hackaday.io</a>: TD4의 명령 12가지 (영어)</li></ul></div></section>
+</main>
+<footer class="band sign"><div class="in"><p style="margin:0"><a href="../index.html">다른 설계도 보기</a></p></div></footer>
+<script src="../assets/diagram.js"></script><script src="../assets/logic.js"></script>
+<script src="nets.js"></script><script src="cpu.js"></script><script src="parts.js"></script><script src="board.js"></script><script src="tracks.js"></script><script src="gerber.js"></script><script src="schematic.js"></script>
+<script src="../assets/vendor/three.min.js"></script><script src="../assets/vendor/OrbitControls.js"></script>
+<script src="../assets/viewer3d.js"></script><script src="../assets/mech3d.js"></script><script src="cpu3d.js"></script>
+<script src="page.js"></script>
+<script src="../assets/blueprints.js"></script><script src="../assets/order.js"></script><script src="../assets/nav.js"></script></body></html>

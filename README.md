@@ -44,6 +44,7 @@ node tools/check.mjs <폴더 이름> --lang en    # 영어 화면: 빠진 번역
 node tools/check.mjs --part 1/6     # 전체 페이지를 나눠서: 링크, 넘침, 스크립트 오류
 node tools/i18n.mjs check           # 빠졌거나 자리표시가 다른 번역
 node tools/logic-check.mjs          # 논리 회로 제품: 회로도와 배선도 대조, 진리표와 누르는 순서 전체 시뮬레이션
+node tools/pcb.mjs <폴더 이름>      # 인쇄 기판 제품: 거버 파일에서 뽑은 연결과 회로도 대조, 간격 (배선 다시 만들기: route <폴더 이름>)
 node tools/housing.mjs              # 하우징의 STL, DXF, 부품 간섭
 node tools/dxf.mjs                  # 기계 제품의 DXF: 닫힌 윤곽, 겹친 선, 도면의 치수와 대조
 ```

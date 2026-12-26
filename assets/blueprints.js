@@ -312,6 +312,21 @@ const BLUEPRINTS = [
       { k: "pcb", what: "회로 기판 (선택)", send: "sch", note: "한 대만 만들면 만능기판이 저렴합니다." },
     ],
   },
+  {
+    path: "cpu4/index.html",
+    practice: "cpu4/practice.html",
+    cover: "cpu4/cover.svg",
+    title: "4비트 CPU",
+    fields: ["컴퓨터", "전자"],
+    category: "논리",
+    summary: "스위치로 기계어를 입력해 한 단계씩 실행하는 컴퓨터. 레지스터, 덧셈기, 명령 해독기, 16칸 메모리를 IC 14개로 만듭니다.",
+    level: "고급. 인쇄 기판을 주문해 약 900곳을 납땜",
+    power: "USB 충전기 (5V)",
+    chips: "74HC161 4개, 74HC138 3개, 74HC153 2개, 74HC283, 74HC540, 74HC74, 74HC32, 74HC14",
+    make: [
+      { k: "pcb", what: "인쇄 기판, 200×132mm, 2층, 1.6mm", send: "gerber", note: "최저가는 보통 100×100mm까지의 값입니다. 이 기판은 더 크므로 견적을 확인하세요. 최소 수량은 보통 5장입니다." },
+    ],
+  },
   // ── 기계 ──
   {
     path: "rubber-car/index.html",
