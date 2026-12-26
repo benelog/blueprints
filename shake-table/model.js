@@ -91,7 +91,9 @@ function tableBuild(){
   // ── 건물 모형 ── 원점은 받침틀의 아랫면
   const F=D.frame,bm=D.beam,fl=D.floor,k0=k=>F.t+bm.h/2+D.pitch*k,bolts=[D.bolt[0],D.bolt[1],-D.bolt[1]],GR=mat('#7d8790',{metalness:.55,roughness:.4});
   const beams=y=>pm.map(s=>zy(box4(-bm.l/2,y-bm.h/2,bm.l/2,y+bm.h/2),bm.w,MDF,s*(bm.x+bm.w/2),bolts.map(z=>[z,y,2.25])));
-  const bf=group('',flat(F.w,F.d,F.t,4,PLY,0,0,0,fh.map(([x,z])=>[x,z,2.75])),...beams(k0(0)),bDir);parts.BF=group('',bf);
+  // 밑판은 접시머리 자리의 깊이에서 두 층으로 나눈다. 나사못의 머리(지름 6mm, 90도)는 아랫면보다 안쪽에 있다
+  const fs=quad(bm.x+bm.w/2,F.screw[0],(x,z)=>[x,z]),sd=F.screw[1]/2,sk=F.sink/2-sd,fp=(y,t,r)=>flat(F.w,F.d,t,4,PLY,0,y,0,[...fh.map(([x,z])=>[x,z,2.75]),...fs.map(([x,z])=>[x,z,r])]),hr=3,hy=F.sink/2-hr;
+  const bf=group('',fp(0,sk,F.sink/2),fp(sk,F.t-sk,sd),...fs.map(([x,z])=>no(rod(hr,sk-hy,ST(),x,(hy+sk)/2,z,'y',sd))),...beams(k0(0)),bDir);parts.BF=group('',bf);
   const lev=[[],[],[],[]],on=(k,o)=>{lev[k].push(o);return o};
   const bar=(k,first)=>{const g=on(k,new THREE.Group());for(const s of pm){const a=zy(box4(-D.bar.l/2,k0(k)-D.bar.h/2,D.bar.l/2,k0(k)+D.bar.h/2),D.bar.t,O,s*D.cord.x,[...bolts.map(z=>[z,k0(k),2.25]),...pm.map(q=>[q*D.bar.ear,k0(k),D.bar.hole/2])]);if(!first||s<0)no(a);g.add(a);const xo=D.cord.x+D.bar.t/2;bolts.forEach(z=>g.add(bx(4,30,s,s*xo,k0(k),z),nx(4,s*(bm.x-2.6),k0(k),z)))}return g};
   parts.KB=group('',...[0,1,2,3].map(k=>bar(k,!k)));
