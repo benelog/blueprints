@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400"><rect width="640" height="400" fill="#f0b43c"/><path d="M0 344h640v56H0z" fill="#8a5a24"/>
+<g transform="translate(45 48) scale(.86)"><rect x="40" y="322" width="560" height="22" rx="3" fill="#e3c794" stroke="#17160f" stroke-width="5"/>
+<path d="M66 106h308v216H66z" fill="#eaa9b8" stroke="#17160f" stroke-width="7"/><path d="M102 124h236v164H102z" fill="#fff1cf" stroke="#17160f" stroke-width="5"/>
+<path d="M54 66h332v40H54z" fill="#f6c6d1" stroke="#17160f" stroke-width="7"/><path d="M186 48h68v18h-68z" fill="#cfa468" stroke="#17160f" stroke-width="5"/>
+<path d="M150 150h12v138h-12z" fill="#d9a65c" stroke="#17160f" stroke-width="4"/><path d="M124 154h14v80h-14z" fill="#d8391d" stroke="#17160f" stroke-width="4"/><path d="M130 246h20v36h-20z" fill="#2c2d31" stroke="#17160f" stroke-width="4"/>
+<path d="M176 212C190 172 306 172 320 212L304 286H192Z" fill="#fffaf0" stroke="#17160f" stroke-width="5" stroke-linejoin="round"/><path d="M168 212H328L306 288H190Z" fill="#c4cace" stroke="#17160f" stroke-width="6" stroke-linejoin="round"/>
+<g fill="none" stroke="#d8391d" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M132 140C160 126 206 128 232 144M220 128l14 17-22 6"/><path d="M288 142C318 142 326 156 324 184M312 172l12 14 11-15"/></g>
+<path d="M416 236h170v16H416z" fill="#e3c794" stroke="#17160f" stroke-width="5"/><path d="M426 252h10v70h-10zM566 252h10v70h-10z" fill="#d9b64a" stroke="#17160f" stroke-width="4"/><rect x="452" y="284" width="98" height="38" fill="#0f7a80" stroke="#17160f" stroke-width="5"/>
+<rect x="404" y="112" width="194" height="92" rx="8" fill="#22211a" stroke="#17160f" stroke-width="7"/>
+<g fill="#ff4a30"><path d="M428 128h34v8h-34zM428 154h34v8h-34zM428 180h34v8h-34zM456 132h8v26h-8zM426 158h8v26h-8z"/><path d="M482 128h34v8h-34zM482 154h34v8h-34zM482 180h34v8h-34zM480 132h8v52h-8zM510 132h8v52h-8z"/><circle cx="531" cy="184" r="6"/><path d="M546 128h30v8h-30zM546 180h30v8h-30zM544 132h8v52h-8z"/></g>
+<path d="M480 218h44v18h-44z" fill="#22211a" stroke="#17160f" stroke-width="4"/></g></svg>

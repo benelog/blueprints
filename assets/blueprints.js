@@ -491,6 +491,24 @@ const BLUEPRINTS = [
       { k: "pcb", what: "구동 기판 (선택)", send: "sch", note: "한 대만 만들면 만능기판이 저렴합니다." },
     ],
   },
+  {
+    path: "thermostat/index.html",
+    practice: "thermostat/practice.html",
+    cover: "thermostat/cover.svg",
+    title: "온도 조절기",
+    fields: ["제어·로봇", "전자", "환경·에너지"],
+    category: "온도 제어",
+    summary: "단열 상자의 온도를 24~35℃로 유지하는 빵 반죽 발효 상자. 히스테리시스 제어와 PID 제어의 온도 곡선을 비교하고, 고장이 나도 히터를 끊는 차단기를 답니다.",
+    level: "초급. 단열재 절단, 배선, 프로그램 업로드 필요",
+    power: "직류 전원 어댑터 (12V 3A)",
+    chips: "Arduino Uno, NTC 서미스터, IRLZ44N, 바이메탈 KSD301",
+    make: [
+      { k: "laser", what: "칸막이, 합판 5mm", send: "cut" },
+      { k: "laser", what: "조작판, 합판이나 아크릴 3mm", send: "cut", note: "표시 장치의 크기는 판매처마다 조금 다르므로 구입한 모듈의 화면을 측정하고 창의 크기를 확인한 뒤 주문합니다." },
+      { k: "metal", what: "방열판 200×90mm, 알루미늄 2mm", send: "cut", note: "절단면의 거스러미를 없애 달라고 요청합니다. 구멍 11개는 1:1 도면을 붙이고 직접 뚫을 수도 있습니다." },
+      { k: "wood", what: "바닥판 474×340mm, 합판 12mm", send: "size", note: "지름 3.4mm 구멍 네 개는 도면을 보고 직접 뚫습니다." },
+    ],
+  },
   // ── 광학 ──
   {
     path: "telescope/index.html",
