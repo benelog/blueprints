@@ -3,7 +3,7 @@
 const RED='light-dark(#c8201c,#ff7a6b)',BLU='light-dark(#1550a8,#8db8ff)',f1=v=>v.toFixed(1),f2=v=>v.toFixed(2),neg=v=>v.replace(/-/g,'−'),down=P=>P.map(([x,y])=>[x,-y]),pol=(r,q)=>[r*Math.cos(q*RAD),-r*Math.sin(q*RAD)];
 const clock=h=>{const m=Math.round(h*60);return`${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`},MD=[31,28,31,30,31,30,31,31,30,31,30,31],dayOf=(m,d)=>MD.slice(0,m-1).reduce((s,v)=>s+v,0)+d,dateOf=n=>{let m=0;while(n>MD[m])n-=MD[m++];return[m+1,n]};
 const DN={sum:'하지',equ:'춘·추분',win:'동지'};
-drawParts(PARTS,'heliodon-parts','LED 전등 1개, 합판 18mm 368×300mm 1장, 합판 9mm 600×600mm 1장, 합판 6mm 450×450mm 1장, 합판 3mm 300×300mm 1장, 목재 20×20mm 900mm, 15×15mm 400mm, 10×10mm 200mm, 50×50mm 250mm, 접시머리 나사, 목공 풀, 딱풀');
+drawParts(PARTS,'heliodon-parts','LED 전등 1개, 합판 18mm 368×300mm 1장, 합판 9mm 600×600mm 1장, 합판 6mm 450×450mm 1장, 합판 3mm 300×300mm 1장, 목재 20×20mm 900mm, 15×15mm 400mm, 10×10mm 200mm, 50×50mm 150mm, 20×50mm 150mm, 15×50mm 350mm, 접시머리 나사, 목공 풀, 딱풀');
 
 // ── 부품 도면 ── 도면의 y는 아래로 늘어나므로 3D의 y에 음수를 붙인다
 const H=-D.hour.y,pins=D.date.stops.map(t=>pol(D.date.pin,D.date.hold(t)));
@@ -31,7 +31,20 @@ const rs=w.d/2-(w.sx-w.x),ro=c=>{c.rect(0,ry,w.roof,w.w);[1,-1].forEach(s=>c.rec
 wmS.cut('WM ROOF',1,ro).dimH(0,w.roof,ry+w.w+10,ry+w.w).dimV(ry,ry+w.w,-10,0).dimH(w.roof-rs-w.eave-1.7,w.roof-rs+1.7,ry+22,ry+10,'43.4').dimV(ry+8,ry+w.w-8,86,w.roof-rs).leader(w.roof-rs,ry+9,96,ry+26,'폭 3.4').text(62,ry+66,'지붕과 처마').text(100,ry+66,'남쪽 →');
 const dc=[dx+45,ry+25];wmS.cut('SD',1,c=>c.rect(dx,ry,90,50).circle(dc[0],dc[1]+D.dial.gx,1).circle(dc[0]-38,dc[1]+18,1.6).circle(dc[0]+38,dc[1]+18,1.6)).cross(dc[0],dc[1]+18,4);[-38,38].forEach(q=>wmS.cross(dc[0]+q,dc[1]+18,5));wmS.dimH(dx,dx+90,ry+72,ry+50).dimV(ry,ry+50,dx-10,dx).dimH(dc[0]-38,dc[0]+38,ry+61,ry+46).dimV(dc[1]+18,ry+50,dx+100,dx+84).leader(dc[0]+.7,dc[1]+17.3,dc[0]+12,ry+26,'Ø2').leader(dc[0]-37,dc[1]+17,dc[0]-28,ry+26,'2-Ø3.2').text(dc[0],ry+14,'해시계 판, 위가 북쪽');
 const wbS=sheet({w:176,h:126,x:-30,y:-14,k:3.6});wbS.cut('WM BASE',1,c=>c.rect(0,0,110,90).circle(35,45,2.8).circle(75,45,2.8)).cross(35,45,7).cross(75,45,7).dimH(0,110,102,90).dimV(0,90,-12,0).dimH(35,75,64,50).dimV(45,90,122,80).leader(77,43,92,24,'2-Ø5.6').text(55,14,'북쪽').text(55,84,'남쪽');
-const bdS=sheet({w:216,h:152,x:-28,y:-16,k:3.4});bdS.rect(0,0,110,50).cross(17,43,6).cross(93,43,6).circle(17,43,1.6).circle(93,43,1.6).dimH(17,93,58,48).dimV(43,50,126,96).leader(18,42,34,20,'2-Ø3.2, 깊이 6').text(70,12,'지붕 (앞 건물)').rect(0,68,110,50).dimH(0,110,128,118).dimV(68,118,-12,0).dimH(35,75,84,110).hidden(32,118,32,106).hidden(38,118,38,106).hidden(32,106,38,106).hidden(72,118,72,106).hidden(78,118,78,106).hidden(72,106,78,106).text(55,96,'앞면').leader(78,109,122,96,'Ø6, 깊이 12');
+// 건물 모형. 앞 건물은 아래층과 층 블록 두 개로 나눈다. z는 건물의 폭 방향이고 가운데가 55다
+const bl=D.bld,zc=bl.w/2,n1=zc-bl.sz,n2=zc+bl.sz,pit=(s,x,y0,y1,r=bl.ins/2)=>s.hidden(x-r,y0,x-r,y1).hidden(x+r,y0,x+r,y1).hidden(x-r,y1,x+r,y1);
+const rbS=sheet({w:200,h:94,x:-28,y:-10,k:3.6});rbS.rect(0,0,bl.w,bl.h).dimH(0,bl.w,65,bl.h).dimV(0,bl.h,-12,0).dimH(35,75,24,42).text(zc,12,'앞면');[35,75].forEach(x=>pit(rbS,x,bl.h,bl.h-bl.deep));rbS.leader(78,44,122,30,'2-Ø6, 깊이 12');
+const top=(s,y,big)=>{s.rect(0,y,bl.w,bl.d);[17,93].forEach(x=>s.circle(x,y+43,1.6).cross(x,y+43,5));[n1,n2].forEach(x=>{s.circle(x,y+25,bl.hole/2);big?s.circle(x,y+25,big):0;s.cross(x,y+25,8)});return s};
+const fbS=sheet({w:200,h:122,x:-30,y:-16,k:3.6});[n1,n2].forEach(x=>fbS.circle(x,25,bl.ins/2).cross(x,25,8));fbS.rect(0,0,bl.w,bl.d);[17,93].forEach(x=>fbS.circle(x,43,1.6).cross(x,43,5));fbS.dimH(n1,n2,-6,15).dimV(0,25,-12,10).dimH(17,93,37,41).dimV(43,50,122,96).leader(94,42,118,34,'2-Ø3.2, 깊이 6').leader(97.6,23,118,14,'2-Ø6, 깊이 12').text(zc,20,'윗면')
+  .rect(0,66,bl.w,bl.low).dimH(0,bl.w,98,86).dimV(66,86,-12,0);[n1,n2].forEach(x=>pit(fbS,x,66,78));[35,75].forEach(x=>pit(fbS,x,86,74));fbS.dimH(35,75,72,74).leader(78,80,118,76,'2-Ø6, 깊이 12').text(zc,82,'앞면');
+const sbS=sheet({w:204,h:116,x:-30,y:-16,k:3.6});top(sbS,0,4.5).dimH(n1,n2,-6,15).dimV(0,25,-12,10).dimH(17,93,60,48).dimV(43,50,122,96).leader(94,42,118,36,'2-Ø3.2, 깊이 6').leader(97,22.5,118,12,'2-Ø4.5, 접시머리 Ø9').text(zc,28,'윗면')
+  .rect(0,72,bl.w,bl.fl).dimH(0,bl.w,95,87).dimV(72,87,-12,0).text(zc,81,'앞면');[n1,n2].forEach(x=>sbS.hidden(x-2.25,74.3,x-2.25,87).hidden(x+2.25,74.3,x+2.25,87).hidden(x-4.5,72,x-2.25,74.3).hidden(x+4.5,72,x+2.25,74.3));
+// 고정 나사의 단면. 층 블록이 0개, 1개, 2개일 때의 왼쪽 절반
+const fxS=sheet({w:330,h:92,x:-24,y:-14,k:3.2});[0,1,2].forEach(n=>{const o=n*108,g=bl.h,t=g-D.front(n),r=(x0,y0,x1,y1,f)=>fxS.poly([[o+x0,y0],[o+x1,y0],[o+x1,y1],[o+x0,y1]],true,f);
+  r(0,g-bl.low,zc,g,'color-mix(in srgb,var(--sign) 55%,var(--panel))');for(let k=1;k<=n;k++)r(0,g-D.front(k),zc,g-D.front(k-1),'color-mix(in srgb,var(--sign) 25%,var(--panel))');r(-8,g,zc,g+D.mp.t,'var(--panel)');
+  r(n1-3,g-bl.low,n1+3,g-bl.low+bl.deep,'var(--board)');r(35-3,g-bl.deep,35+3,g,'var(--board)');r(35-2,g-6,35+2,g+D.mp.t,'var(--line)');fxS.center(o+zc,t-4,o+zc,g+10);
+  if(n){fxS.poly([[o+n1-4,t],[o+n1+4,t],[o+n1+2,t+2.3],[o+n1+2,t+D.screw(n)],[o+n1-2,t+D.screw(n)],[o+n1-2,t+2.3]],true,'var(--line)').dimV(t,g-bl.low,o+zc+7,o+zc).dimV(g-bl.low,g-bl.low+bl.grip,o+zc+20,o+n1+3)}
+  fxS.dimV(t,g,o-12,o).text(o+zc/2,g+18,`블록 ${n}개`,{w:700}).text(o+zc/2,g+24,n?`M4×${D.screw(n)}`:'나사 없음')});
 
 // ── 1:1 눈금 ──
 const small={z:17},tk=(s,m,q,a,b)=>{const u=pol(a,q),v=pol(b,q);s.line(m*u[0],u[1],m*v[0],v[1])},say=(s,m,q,r,t,o=small)=>{const u=pol(r,q);s.text(m*u[0],u[1]+1,t,o)};
@@ -70,7 +83,10 @@ drawSheets($('sheets'),[
  {ref:'BP',name:'바닥판',mat:'합판 18mm',q:1,s:bpS,wide:1,note:'아랫면에 접시머리 자리를 냅니다. 파선은 위에 놓는 각재의 자리입니다.'},
  {ref:'WM',name:'창 모형의 벽과 지붕, 해시계 판',mat:'합판 3mm',q:1,s:wmS,wide:1,note:'창은 위쪽이 열린 모양이고 지붕이 창의 윗변이 됩니다. 옆벽은 도면에 한 장만 그렸고 DXF의 수량은 2장입니다.'},
  {ref:'WM',name:'창 모형 바닥',mat:P6,q:1,s:wbS,note:'M4 발톱 너트를 윗면에서 박습니다.'},
- {ref:'FB',name:'건물 모형',mat:'목재 50×50',q:2,s:bdS,note:'지붕의 구멍 두 개는 앞 건물에만 뚫습니다. 아랫면의 인서트 너트 간격은 모형 판의 홈 간격과 같습니다.'},
+ {ref:'RB',name:'뒤 건물',mat:'목재 50×50',q:1,s:rbS,note:'아랫면의 인서트 너트 간격은 모형 판의 홈 간격과 같습니다.'},
+ {ref:'FB',name:'앞 건물의 아래층',mat:'목재 20×50',q:1,s:fbS,note:'윗면의 큰 구멍 두 개에는 층 고정 나사의 인서트 너트를, 아랫면의 구멍 두 개에는 모형 고정 나사의 인서트 너트를 박습니다. 두 구멍의 중심은 20mm 떨어져 있습니다.'},
+ {ref:'SB',name:'층 블록',mat:'목재 15×50',q:2,s:sbS,note:'두 장의 모양이 같습니다. 두 장과 아래층을 겹쳐 놓고 구멍의 위치를 함께 표시합니다. 해시계 구멍은 관통하지 않습니다.'},
+ {ref:'BS',name:'층 고정 나사의 단면',mat:'왼쪽 절반',q:1,s:fxS,wide:1,note:'블록이 없으면 아래층만 모형 고정 나사로 고정합니다. 블록이 1개이면 길이 25mm, 2개이면 40mm인 나사를 씁니다. 두 경우 모두 나사가 아래층에 10mm 들어가고, 깊이 12mm인 구멍의 바닥에 닿지 않습니다.'},
  {ref:'DS',name:'날짜 눈금, 앞쪽',mat:PAPER,q:1,s:dateScale(1),print:1,note:'숫자는 그 달의 1일이고, 숫자가 없는 짧은 선은 15일입니다. 2026년의 적위로 계산했고 다른 해와의 차이는 0.3°보다 작습니다.'},
  {ref:'DS',name:'날짜 눈금, 뒤쪽',mat:PAPER,q:1,s:dateScale(-1),print:1,note:'뒤쪽 기둥의 바깥면에 붙입니다.'},
  {ref:'HS',name:'시각 눈금',mat:PAPER,q:1,s:hourScale,print:1,wide:1,note:'A3 용지에 인쇄합니다. 구멍 17개의 중심을 뚫는 본으로도 씁니다.'},
@@ -82,19 +98,21 @@ drawSheets($('sheets'),[
 const A=sheet({w:880,h:420,x:-240,y:-160,k:1.29}),F='var(--panel)',tt=D.E,aa=90-SEOUL.lat,rt=(q,P)=>P.map(([x,y])=>[x*cosd(q)-y*sind(q),x*sind(q)+y*cosd(q)]),RC=(x0,y0,x1,y1)=>[[x0,y0],[x1,y0],[x1,y1],[x0,y1]],fr=(ref,q,P,f=F)=>A.part(ref,s=>s.poly(down(rt(q,P)),true,f)),cy=D.cp.y-D.cp.t,ph=tt-aa,yb=-D.hc,yf=yb-B.t,PT=(q,x,y)=>{const[p]=rt(q,[[x,y]]);return[p[0],-p[1]]};
 fr('BP',0,RC(-B.x,yf,B.x,yb));fr('FT',0,RC(-142,D.floor,-118,yf));fr('FT',0,RC(118,D.floor,142,yf));fr('UP',0,SHAPE.UP);A.poly(down(SHAPE.UPslot),true,F);fr('UB',0,RC(-120,yb,120,yb+20));
 fr('CC',tt,SHAPE.CC,'color-mix(in srgb,var(--sign) 30%,var(--panel))');fr('CB',tt,RC(-62,cy-20,62,cy));fr('CP',tt,RC(-cx,cy,cx,D.cp.y));fr('HD',tt,RC(-110,D.hour.y-6,110,D.hour.y));fr('TB',tt,RC(-40,D.hour.y,40,D.hour.y+15));fr('CT',tt,RC(-16,cy-13,16,cy));
-fr('TC',tt,SHAPE.TC);fr('PE',ph,SHAPE.PE,'color-mix(in srgb,var(--sign) 30%,var(--panel))');A.poly(down(rt(ph,SHAPE.PEslot)));fr('MP',ph,RC(-100,14,100,20));fr('RB',ph,RC(-100,20,-50,70));fr('FB',ph,RC(50,20,100,70),'var(--sign)');fr('SD',ph,RC(50,70,100,73));{const a=PT(ph,93,73),b=PT(ph,93,88);A.line(...a,...b)}
+fr('TC',tt,SHAPE.TC);fr('PE',ph,SHAPE.PE,'color-mix(in srgb,var(--sign) 30%,var(--panel))');A.poly(down(rt(ph,SHAPE.PEslot)));fr('MP',ph,RC(-100,14,100,20));fr('RB',ph,RC(-100,20,-50,70));fr('FB',ph,RC(50,20,100,40),'var(--sign)');A.part('SB',s=>[0,1].forEach(k=>s.poly(down(rt(ph,RC(50,20+D.front(k),100,20+D.front(k+1)))),true,'color-mix(in srgb,var(--sign) 55%,var(--panel))')));fr('SD',ph,RC(50,70,100,73));{const a=PT(ph,93,73),b=PT(ph,93,88);A.line(...a,...b)}
 A.part('LB',s=>s.circle(0,0,6,F).circle(...PT(tt,0,-50),10,F)).cross(0,0,12);
 {const L=[cosd(25),-sind(25)],p=[140,-66];A.leader(...PT(0,132,62),...PT(0,190,89),'광원, 고도 25°').text(0,252,'정면: 춘·추분 정오 (앞쪽 기둥 생략)',{w:700})}
 A.dimV(0,180,-196,-20,'180').dimH(-B.x,B.x,232,198);
 const ox=410,Rz=(ref,z0,y0,z1,y1,f=F)=>{for(const s of[1,-1])A.part(ref,o=>o.rect(ox+Math.min(s*z0,s*z1),-y1,z1-z0,y1-y0,0,f))},Rm=(ref,z,y0,y1,f=F)=>A.part(ref,o=>o.rect(ox-z,-y1,2*z,y1-y0,0,f)),u0=D.up.z+D.up.t;
-Rm('BP',B.z,yf,yb);Rz('FT',143,D.floor,167,yf);Rz('UB',u0,yb,u0+20,yb+20);Rz('UP',D.up.z,yb,u0,22);Rm('CP',Z,cy,D.cp.y);Rz('CB',Z-20,cy-20,Z,cy);Rz('CC',Z,-D.cc.low,Z+9,20);Rm('FL',80,D.cp.y,D.hour.y-6,'var(--ink)');Rm('HD',110,D.hour.y-6,D.hour.y);Rm('CT',16,cy-13,cy);Rz('TB',43,D.hour.y,58,D.hour.y+15);Rz('TC',58,D.hour.y,67,13);Rz('PE',68.5,-72,74.5,14);Rz('EB',74.5,-1,89.5,14);Rm('MP',100,14,20);Rm('FB',55,20,70,'var(--sign)');Rm('SD',45,70,73);
+Rm('BP',B.z,yf,yb);Rz('FT',143,D.floor,167,yf);Rz('UB',u0,yb,u0+20,yb+20);Rz('UP',D.up.z,yb,u0,22);Rm('CP',Z,cy,D.cp.y);Rz('CB',Z-20,cy-20,Z,cy);Rz('CC',Z,-D.cc.low,Z+9,20);Rm('FL',80,D.cp.y,D.hour.y-6,'var(--ink)');Rm('HD',110,D.hour.y-6,D.hour.y);Rm('CT',16,cy-13,cy);Rz('TB',43,D.hour.y,58,D.hour.y+15);Rz('TC',58,D.hour.y,67,13);Rz('PE',68.5,-72,74.5,14);Rz('EB',74.5,-1,89.5,14);Rm('MP',100,14,20);Rm('FB',55,20,40,'var(--sign)');A.part('SB',s=>[0,1].forEach(k=>s.rect(ox-55,-20-D.front(k+1),110,bl.fl,0,'color-mix(in srgb,var(--sign) 55%,var(--panel))')));Rz('BS',bl.sz-2,70-D.screw(2),bl.sz+2,70,'var(--line)');Rm('SD',45,70,73);
 Rz('PV',Z-5,-4,u0+12,4,'var(--line)');Rz('LK',Z-4,-78,u0+14,-72,'var(--line)');Rz('LB',54,-3,86,3,'var(--line)');Rz('LB',54,-53,90,-47,'var(--line)');Rz('TS',14,4,26,14,'var(--line)');Rz('SP',Z,-49,u0+30,-43,'var(--red)');A.cross(ox,0,12);
 A.dimH(ox-B.z,ox+B.z,232,198).dimH(ox-D.up.z,ox+D.up.z,-52,-22).dimV(0,H,ox-30,ox-10);
-A.balloon(-120,190,-170,214,'BP').balloon(-70,140,-170,150,'UP').balloon(-100,170,-216,176,'UB').balloon(...PT(tt,-60,-100),-170,96,'CP').balloon(...PT(tt,-95,-116),-216,60,'HD').balloon(...PT(tt,-30,-70),-128,34,'TC').balloon(...PT(tt,45,-140),176,150,'CC').balloon(...PT(tt,0,-50),176,52,'LB').balloon(...PT(ph,50,-40),174,-12,'PE').balloon(...PT(ph,-60,17),-150,-24,'MP').balloon(...PT(ph,-75,60),-130,-92,'RB').balloon(...PT(ph,75,50),130,-128,'FB').balloon(...PT(ph,60,72),20,-130,'SD');
-A.balloon(ox+147,-10,ox+178,-40,'PV').balloon(ox+82,-5,ox+124,-34,'EB').balloon(ox+50,105,ox+118,84,'TB').balloon(ox+72,60,ox+118,48,'PE').balloon(ox+10,136,ox+40,160,'CT').balloon(ox-60,119.5,ox-100,160,'FL').balloon(ox-20,-9,ox-128,-52,'TS').balloon(ox+122,139,ox+96,168,'CB').balloon(ox+80,50,ox+124,14,'LB').balloon(ox-155,202,ox-190,222,'FT').balloon(ox-184,46,ox-210,18,'SP').balloon(ox-168,75,ox-206,108,'LK').text(ox,252,'광원 쪽에서 본 모습',{w:700});
+A.balloon(-120,190,-170,214,'BP').balloon(-70,140,-170,150,'UP').balloon(-100,170,-216,176,'UB').balloon(...PT(tt,-60,-100),-170,96,'CP').balloon(...PT(tt,-95,-116),-216,60,'HD').balloon(...PT(tt,-30,-70),-128,34,'TC').balloon(...PT(tt,45,-140),176,150,'CC').balloon(...PT(tt,0,-50),176,52,'LB').balloon(...PT(ph,50,-40),174,-12,'PE').balloon(...PT(ph,-60,17),-150,-24,'MP').balloon(...PT(ph,-75,60),-130,-92,'RB').balloon(...PT(ph,75,52),130,-128,'SB').balloon(...PT(ph,75,30),158,-42,'FB').balloon(...PT(ph,60,72),20,-130,'SD');
+A.balloon(ox+147,-10,ox+178,-40,'PV').balloon(ox+82,-5,ox+124,-34,'EB').balloon(ox+50,105,ox+118,84,'TB').balloon(ox+72,60,ox+118,48,'PE').balloon(ox+10,136,ox+40,160,'CT').balloon(ox-60,119.5,ox-100,160,'FL').balloon(ox-20,-9,ox-128,-52,'TS').balloon(ox+40,-50,ox+92,-88,'BS').balloon(ox+122,139,ox+96,168,'CB').balloon(ox+80,50,ox+124,14,'LB').balloon(ox-155,202,ox-190,222,'FT').balloon(ox-184,46,ox-210,18,'SP').balloon(ox-168,75,ox-206,108,'LK').text(ox,252,'광원 쪽에서 본 모습',{w:700});
 $('asm').innerHTML=A.svg('일조 실험대 조립도');
 const pick=mechPick(PARTS,'MP');
-mechView($('v3'),{parts:PARTS,steps:STEPS,build:heliodonBuild,pick,rate:1.5,dir:[.45,.4,1]});mechFigures('heliodon',PARTS,STEPS,heliodonBuild,[.45,.4,1]);
+const view=mechView($('v3'),{parts:PARTS,steps:STEPS,build:heliodonBuild,pick,rate:1.5,dir:[.45,.4,1]});
+$('vF').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('vF').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));view.set({floors:+b.dataset.n})};
+mechFigures('heliodon',PARTS,STEPS,heliodonBuild,[.45,.4,1]);
 
 // ── 첫 화면 ──
 const tx=(x,y,s,c='var(--ink)',z=20,an='middle',wt=700)=>`<text x="${(+x).toFixed(1)}" y="${(+y).toFixed(1)}" text-anchor="${an}" font-size="${z}" font-weight="${wt}" fill="${c}" style="paint-order:stroke" stroke="var(--board)" stroke-width="5" stroke-linejoin="round">${s}</text>`;
@@ -157,9 +175,12 @@ const KEY='heliodon-test';let rec={};try{rec=JSON.parse(localStorage.getItem(KEY
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(rec))}catch{}},esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
 const lampPos=dec=>lampDir(setting(SEOUL.lat,dec,12,D.E),D.E).map(v=>v*D.dist),shadeBld=dec=>{const L=lampPos(dec),y=D.top+D.bld.h,k=D.bld.h/(L[1]-y);return(L[0]-50)*k},EV=.378*1000/D.win.scale,shadeWin=dec=>{const L=lampPos(dec),xw=D.win.x+D.win.d/2,y=D.top+D.win.base+D.win.sill+D.win.h;return Math.min(D.win.h,(L[1]-y)*EV/(L[0]-xw-EV))};
 const R1=DATES.flatMap(d=>{const s=sunAt(SEOUL.lat,d.dec,12);return[[DN[d.id]+', 앞 건물의 그림자',shadowLen(D.bld.h,s),shadeBld(d.dec),shadowLen(10,s)],[DN[d.id]+', 처마의 그늘',Math.min(D.win.h,eaveShade(EV,s)),shadeWin(d.dec),Math.min(1.5,eaveShade(.378,s))]]}),R2=[50,60,75,80,100].map(q=>[q,sunHours(SEOUL.lat,-OBL,{eave:0,H:10,D:q/5,W:22},WIN)]);
+// 층 블록의 수에 따른 일조 시간. 거리는 50mm, 뒤 건물의 남쪽 면은 x=−50mm, 점의 높이는 1.65m(8.25mm)다
+const GAP=50,spot=(WIN.sill+WIN.h/2)*5,R3=[0,1,2].map(n=>{const h=D.front(n);return{n,h,noon:shadowLen(h,sunAt(SEOUL.lat,-OBL,12)),sun:sunHours(SEOUL.lat,-OBL,{eave:0,H:h/5,D:GAP/5,W:22},WIN),led:lampHours(SEOUL.lat,-OBL,{H:h,D:GAP,W:D.bld.w},[-50,D.top+spot,0],D.top,D.E,D.dist)}});
 const table=()=>{$('t1').innerHTML=R1.map(([n,a,b,c],i)=>row([n,f1(a),f1(b),`<input type="number" step=".5" min="0" data-r="a${i}" aria-label="${n} 측정값" value="${esc(rec['a'+i])}">`,`<span id="da${i}"></span>`,f2(c)+'m'])).join('');
-  $('t2').innerHTML=R2.map(([q,r],i)=>row([`${q}mm (${q/5}m)`,r.spans.map(([a,b])=>clock(a)+'~'+clock(b)).join('<br>'),f1(r.total)+'시간',f1(r.run)+'시간',`<input type="number" step=".1" min="0" data-r="b${i}" aria-label="거리 ${q}mm의 관찰한 일조 시간" value="${esc(rec['b'+i])}">`,`<span id="db${i}"></span>`])).join('');diff()};
-const diff=()=>{const put=(id,v,c,u)=>$(id).textContent=v===undefined||v===''?'':neg((+v-c>0?'+':'')+f1(+v-c))+u;R1.forEach((r,i)=>put('da'+i,rec['a'+i],r[2],'mm'));R2.forEach((r,i)=>put('db'+i,rec['b'+i],r[1].total,'시간'))};
+  $('t2').innerHTML=R2.map(([q,r],i)=>row([`${q}mm (${q/5}m)`,r.spans.map(([a,b])=>clock(a)+'~'+clock(b)).join('<br>'),f1(r.total)+'시간',f1(r.run)+'시간',`<input type="number" step=".1" min="0" data-r="b${i}" aria-label="거리 ${q}mm의 관찰한 일조 시간" value="${esc(rec['b'+i])}">`,`<span id="db${i}"></span>`])).join('');
+  $('t3').innerHTML=R3.map(({n,h,noon,sun,led},i)=>row([`${h}mm (${h/5}m)`,n+'개',f1(noon)+'mm',`${f1(sun.total)}시간 (${f1(sun.run)})`,`${f1(led.total)}시간 (${f1(led.run)})`,`<input type="number" step=".1" min="0" data-r="c${i}" aria-label="높이 ${h}mm의 관찰한 일조 시간" value="${esc(rec['c'+i])}">`,`<span id="dc${i}"></span>`])).join('');diff()};
+const diff=()=>{const put=(id,v,c,u)=>$(id).textContent=v===undefined||v===''?'':neg((+v-c>0?'+':'')+f1(+v-c))+u;R1.forEach((r,i)=>put('da'+i,rec['a'+i],r[2],'mm'));R2.forEach((r,i)=>put('db'+i,rec['b'+i],r[1].total,'시간'));R3.forEach((r,i)=>put('dc'+i,rec['c'+i],r.led.total,'시간'))};
 table();$('rec').addEventListener('input',e=>{const r=e.target.dataset.r;if(r){rec[r]=e.target.value;keep();diff()}});
 $('recC').onclick=()=>{if(confirm('기록표의 값을 모두 지울까요?')){rec={};keep();table()}};
 $('recP').onclick=()=>{const c=$('rec').cloneNode(true);c.querySelectorAll('input').forEach(e=>e.replaceWith(document.createTextNode(rec[e.dataset.r]??'')));c.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));

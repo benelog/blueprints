@@ -38,10 +38,14 @@ const shadowLen=(H,sun)=>sun.alt>0?H/tand(sun.alt):Infinity;
 // 창의 상태. win은 {sill:창 아래의 높이, h:창의 높이}. lit는 햇빛이 닿는 비율, mid는 창 가운데 점에 햇빛이 닿는지
 function windowAt(sun,{eave,H,D,W},win){if(!profile(sun))return{lit:0,mid:false,top:0,low:0};
   const top=Math.min(win.h,eaveShade(eave,sun)),low=clampV(wallShade({H,D,W},sun)-win.sill,0,win.h);return{lit:Math.max(0,1-(top+low)/win.h),mid:top<win.h/2&&low<win.h/2,top,low}}
-// 하루의 일조 시간. 1분 간격으로 창 가운데 점을 조사한다. run은 9시부터 15시까지에서 가장 길게 이어진 시간
-function sunHours(lat,dec,site,win){let n=0,run=0,best=0;const spans=[];for(let m=0;m<1440;m++){const h=(m+.5)/60,s=sunAt(lat,dec,h),on=s.alt>0&&windowAt(s,site,win).mid;
+// 하루의 일조 시간. lit(h)는 태양시 h에 빛이 닿는지 알려 준다. 1분 간격으로 조사한다. run은 9시부터 15시까지에서 가장 길게 이어진 시간
+function litHours(lit){let n=0,run=0,best=0;const spans=[];for(let m=0;m<1440;m++){const h=(m+.5)/60,on=lit(h);
     if(on){n++;const l=spans.at(-1);l&&Math.abs(l[1]-m/60)<1e-9?l[1]=(m+1)/60:spans.push([m/60,(m+1)/60])}if(on&&h>9&&h<15){run++;best=Math.max(best,run)}else run=0}
   return{total:n/60,run:best/60,spans}}
+// 창 가운데 점의 일조 시간
+const sunHours=(lat,dec,site,win)=>litHours(h=>{const s=sunAt(lat,dec,h);return s.alt>0&&windowAt(s,site,win).mid});
+// 광원이 dist(mm) 떨어진 한 점일 때, 모형 판의 점 p에 빛이 닿는 시간. 앞 건물의 높이 H, 폭 W, 거리 D와 p는 모형의 mm이고 base는 모형 판 윗면의 높이다
+const lampHours=(lat,dec,{H,D,W},p,base,E,dist)=>litHours(h=>{if(sunAt(lat,dec,h).alt<=0)return false;const d=lampAt(setting(lat,dec,h,E),E,dist,p),k=D/d[0];return d[0]>0&&d[1]>0&&!(Math.abs(p[2]+d[2]*k)<W/2&&p[1]+d[1]*k<base+H)});
 
 // ── 해시계 ── 높이 g인 핀의 그림자 끝. [남쪽 x, 서쪽 z]
 const dialPoint=(lat,dec,h,g)=>{const s=sunAt(lat,dec,h);if(s.alt<=1)return null;const v=sunVec(s);return[-g*v[0]/v[1],-g*v[2]/v[1]]};

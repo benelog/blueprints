@@ -1,5 +1,6 @@
 // 일조 실험대의 3D 모형. 원점은 세 축이 만나는 점, x는 광원 쪽, y는 위쪽, z는 앞쪽이다.
 // 날짜 틀(cr), 시각 원판(hr), 모형 판(la)의 부품은 원점을 중심으로 도는 묶음에 넣고 pose에서 각도를 준다.
+// pose(q,{floors})의 floors는 앞 건물에 올린 층 블록의 수(0~2)이고, 해시계와 그림자가 그 높이를 따른다.
 // pose(q)는 서울의 하지, 춘·추분, 동지를 차례로 맞추고 날마다 일출부터 일몰까지 시각 원판을 돌린다. 노란 선은 빛, 어두운 면은 계산한 그림자다.
 function heliodonBuild(){
   const PLY=mat('#d8b980',{roughness:.9}),PLY2=mat('#c9a467',{roughness:.9}),BASE=mat('#9c6f38',{roughness:.9}),PINE=mat('#b5844a',{roughness:.9}),TOP=mat('#e9dcb8',{roughness:.95}),PAPER=mat('#fffdf2',{roughness:1}),INK=mat('#17160f'),RED=mat('#c8201c'),BLK=mat('#2b2a26'),st=STEEL();
@@ -54,13 +55,18 @@ function heliodonBuild(){
   // 모형
   const T=D.top,bd=D.bld,hw=bd.w/2,wall=mat('#d9dee5',{roughness:.9}),blu=mat('#5c7fa8'),lines=(x,s)=>Array.from({length:9},(_,i)=>box(...(s>0?[x,x+.2]:[x-.2,x]),T+(i+1)*5-.2,T+(i+1)*5+.2,-hw+3,hw-3,mat('#6f7780')));
   parts.RB=P(box(-100,-50,T,T+bd.h,-hw,hw,wall),...lines(-50,1),...[-36,-12,12,36].map(z=>box(-50,-49.6,T+4.5,T+12,z-5,z+5,blu)));
-  parts.FB=P(box(50,100,T,T+bd.h,-hw,hw,mat('#e9a21b',{roughness:.85})));
+  // 앞 건물: 아래층과 층 블록. 너트 구멍, 나사 구멍, 해시계 구멍이 있는 높이마다 판을 나눠 만든다
+  const roof=rect(50,-hw,100,hw),fy=k=>T+D.front(k),nuts=r=>[1,-1].map(s=>[75,s*bd.sz,r]),pegs=[1,-1].map(s=>[75+D.dial.px,s*D.dial.pz,1.6]),low=mat('#e9a21b',{roughness:.85}),FLOOR=['#f3bd55','#dc9212'].map(c=>mat(c,{roughness:.85}));
+  parts.FB=P(flat(roof,T,fy(0)-bd.deep,low),flat(roof,fy(0)-bd.deep,fy(0)-6,low,nuts(bd.ins/2)),flat(roof,fy(0)-6,fy(0),low,[...nuts(bd.ins/2),...pegs]));
+  const floors=FLOOR.map((m,k)=>group('',flat(roof,fy(k),fy(k+1)-6,m,nuts(bd.hole/2)),flat(roof,fy(k+1)-6,fy(k+1)-2.6,m,[...nuts(bd.hole/2),...pegs]),flat(roof,fy(k+1)-2.6,fy(k+1),m,[...nuts(4.4),...pegs])));parts.SB=P(...floors);
+  // k층까지 고정하는 나사. 머리의 윗면이 지붕과 같은 높이다
+  const screws=[1,2].map(k=>group('',...[1,-1].flatMap(s=>[rod(2,D.screw(k)-2.3,st,75,fy(k)-2.3-(D.screw(k)-2.3)/2,s*bd.sz,'y'),rod(2,2.3,st,75,fy(k)-1.2,s*bd.sz,'y',4),rod(1.4,.1,BLK,75,fy(k),s*bd.sz,'y')])));parts.BS=P(...screws);
   parts.TS=P(...[75,-75].flatMap(x=>[1,-1].flatMap(s=>[rod(2,12,st,x,mp.y+6,s*mp.slotZ,'y'),rod(5,1,st,x,mp.y-.5,s*mp.slotZ,'y'),rod(7,8,BLK,x,mp.y-5,s*mp.slotZ,'y',7,10)])));
   const dl=D.dial,dy=T+bd.h,poly=(Q,y,m)=>{for(const[i,p]of Q.slice(1).entries())dg.push(((a,c)=>{const o=block(Math.hypot(c[0]-a[0],c[1]-a[1]),.15,.5,m,(a[0]+c[0])/2,y,(a[1]+c[1])/2);o.rotation.y=-Math.atan2(c[1]-a[1],c[0]-a[0]);return o})(Q[i],p))},dg=[];
   const inD=p=>p&&Math.abs(p[1])<dl.w/2-2&&p[0]+dl.gx>-dl.d/2+2&&p[0]+dl.gx<dl.d/2-2;
   for(const d of DATES)poly(Array.from({length:33},(_,i)=>dialPoint(SEOUL.lat,d.dec,8+i/4,dl.g)).filter(inD).map(([x,z])=>[75+dl.gx+x,z]),dy+dl.t+.2,d.dec?RED:mat('#1550a8'));
   for(let h=9;h<=15;h++)poly([23.44,12,0,-12,-23.44].map(d=>dialPoint(SEOUL.lat,d,h,dl.g)).filter(inD).map(([x,z])=>[75+dl.gx+x,z]),dy+dl.t+.2,INK);
-  parts.SD=P(box(75-dl.d/2,75+dl.d/2,dy,dy+dl.t,-dl.w/2,dl.w/2,PAPER),rod(1,dl.g,st,75+dl.gx,dy+dl.t+dl.g/2,0,'y'),...[1,-1].map(s=>rod(1.5,5,PINE,75+dl.px,dy-2.5,s*dl.pz,'y')),...dg);
+  const dial=group('',box(75-dl.d/2,75+dl.d/2,dy,dy+dl.t,-dl.w/2,dl.w/2,PAPER),rod(1,dl.g,st,75+dl.gx,dy+dl.t+dl.g/2,0,'y'),...[1,-1].map(s=>rod(1.5,5,PINE,75+dl.px,dy-2.5,s*dl.pz,'y')),...dg);parts.SD=P(dial);
   // 창 모형: 기구 옆의 바닥에 놓는다. 남쪽이 +x다
   const w=D.win,x1=w.d/2,x0=-x1,W2=w.w/2,wt=w.t,y0=w.base,yh=y0+w.sill+w.h,ea=15.1,hb=w.bat,sx=w.sx-w.x;
   const wm=group('',box(x0,x1,0,y0,-W2,W2,BASE),box(x1-wt,x1,y0,y0+w.sill,-W2,W2,PLY),...sides(s=>[box(x1-wt,x1,y0+w.sill,yh,...zz(s,w.ow/2,W2),PLY),box(x0,x1-wt,y0,yh,...zz(s,W2-wt,W2),PLY2),box(x0+5,x1-wt-10,yh-hb,yh,...zz(s,W2-wt-hb,W2-wt),PINE),rod(6,6,BLK,sx,yh+wt+3.6,s*(W2-wt-hb/2),'y',6,10)]),
@@ -72,16 +78,16 @@ function heliodonBuild(){
   const clip=(Q,K)=>{for(let i=0;i<K.length&&Q.length;i++){const a=K[i],c=K[(i+1)%K.length],f=p=>(c[0]-a[0])*(p[1]-a[1])-(c[1]-a[1])*(p[0]-a[0]),o=[];Q.forEach((p,j)=>{const q=Q[(j+1)%Q.length],s=f(p),t=f(q);if(s>=0)o.push(p);if(s*t<0){const u=s/(s-t);o.push([p[0]+(q[0]-p[0])*u,p[1]+(q[1]-p[1])*u])}});Q=o}return Q};
   const fan=(o,Q,f)=>{o.visible=Q.length>2;if(!o.visible)return;const v=[];for(let i=1;i<Q.length-1;i++)for(const p of[Q[0],Q[i],Q[i+1]])v.push(...f(p));o.geometry.dispose();o.geometry=new THREE.BufferGeometry();o.geometry.setAttribute('position',new THREE.Float32BufferAttribute(v,3));o.geometry.computeVertexNormals()};
   const ground=(x0,x1,h,v)=>{const Q=rect(x0,-hw,x1,hw),k=h/v[1];return hull([...Q,...Q.map(([x,z])=>[x-v[0]*k,z-v[2]*k])])};
-  const cast=v=>{if(v[1]<.05){shadeG.visible=shadeW.visible=false;return}
-    fan(shadeG,clip(ground(50,100,bd.h,v),SHAPE.MP),([x,z])=>[x,T+.5,z]);
+  const cast=(v,ht)=>{if(v[1]<.05){shadeG.visible=shadeW.visible=false;return}
+    fan(shadeG,clip(ground(50,100,ht,v),SHAPE.MP),([x,z])=>[x,T+.5,z]);
     // 뒤 건물의 남쪽 면에 비친 그림자: 앞 건물의 모서리를 빛의 방향으로 옮겨 면과 만나는 점을 구한다
-    if(v[0]<=.02){shadeW.visible=false;return}const q=[];for(const x of[50,100])for(const z of[-hw,hw])for(const y of[0,bd.h]){const k=(x+50)/v[0];q.push([z-v[2]*k,y-v[1]*k])}fan(shadeW,clip(hull(q),[[-hw,0],[hw,0],[hw,bd.h],[-hw,bd.h]]),([z,y])=>[-49.2,T+y,z])};
-  const L=[cosd(D.E),sind(D.E),0],set=(dec,h)=>{const s=setting(SEOUL.lat,dec,h,D.E),k=Math.PI/180;cr.forEach(g=>g.rotation.z=s.t*k);hr.forEach(g=>g.rotation.y=s.H*k);la.forEach(g=>g.rotation.z=-s.a*k);
+    if(v[0]<=.02){shadeW.visible=false;return}const q=[];for(const x of[50,100])for(const z of[-hw,hw])for(const y of[0,ht]){const k=(x+50)/v[0];q.push([z-v[2]*k,y-v[1]*k])}fan(shadeW,clip(hull(q),[[-hw,0],[hw,0],[hw,bd.h],[-hw,bd.h]]),([z,y])=>[-49.2,T+y,z])};
+  const L=[cosd(D.E),sind(D.E),0],set=(dec,h,n=bd.n)=>{const ht=D.front(n),s=setting(SEOUL.lat,dec,h,D.E),k=Math.PI/180;cr.forEach(g=>g.rotation.z=s.t*k);hr.forEach(g=>g.rotation.y=s.H*k);la.forEach(g=>g.rotation.z=-s.a*k);
     const stop=D.date.stops.filter(t=>t<=s.t+1e-6).at(-1)??0,q=D.date.hold(stop)*k;pinAt.position.set(D.date.pin*Math.cos(q),D.date.pin*Math.sin(q),0);
-    const v=lampDir(s,D.E),M=pose3(s);cast(v);[[50,-40],[50,0],[50,40],[-20,-85],[-20,85]].forEach(([x,z],i)=>{const p=app(M,[x,i<3?T+bd.h:T,z]);setLink(rays[i],p,p.map((c,j)=>c+L[j]*330))});return s};
+    const v=lampDir(s,D.E),M=pose3(s);cast(v,ht);floors.forEach((o,k)=>o.visible=k<n);screws.forEach((o,k)=>o.visible=k===n-1);dial.position.y=ht-bd.h;[[50,-40],[50,0],[50,40],[-20,-85],[-20,85]].forEach(([x,z],i)=>{const p=app(M,[x,i<3?T+ht:T,z]);setLink(rays[i],p,p.map((c,j)=>c+L[j]*330))});return s};
   const ease=u=>{u=Math.max(0,Math.min(1,u));return u*u*(3-2*u)},order=[DATES[1],DATES[0],DATES[2]];
   // 날짜마다 10초: 8초 동안 하루를 돌리고 2초 동안 다음 날짜로 옮긴다
-  const pose=q=>{const u=((q+4)%30+30)%30,i=Math.floor(u/10),w=u-i*10,A=order[i],N=order[(i+1)%3],n=Math.min(7.4,dayLen(SEOUL.lat,A.dec)/2-.35),m=Math.min(7.4,dayLen(SEOUL.lat,N.dec)/2-.35),day=w<8,dec=day?A.dec:A.dec+(N.dec-A.dec)*ease((w-8)/2),h=day?12-n+2*n*w/8:12+n-(n+m)*ease((w-8)/2);
-    rays.forEach(o=>o.visible=q>0&&day);marks.visible=q>0&&day;parts.HP.visible=q===0;return set(dec,q===0?12:h)};
+  const pose=(q,p)=>{const u=((q+4)%30+30)%30,i=Math.floor(u/10),w=u-i*10,A=order[i],N=order[(i+1)%3],n=Math.min(7.4,dayLen(SEOUL.lat,A.dec)/2-.35),m=Math.min(7.4,dayLen(SEOUL.lat,N.dec)/2-.35),day=w<8,dec=day?A.dec:A.dec+(N.dec-A.dec)*ease((w-8)/2),h=day?12-n+2*n*w/8:12+n-(n+m)*ease((w-8)/2);
+    rays.forEach(o=>o.visible=q>0&&day);marks.visible=q>0&&day;parts.HP.visible=q===0;return set(dec,q===0?12:h,p?.floors)};
   pose(0);return{parts,params:{},floor:D.floor,extra,pose,set};
 }
