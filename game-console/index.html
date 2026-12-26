@@ -17,7 +17,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;700&display=swap">
 <link rel="stylesheet" href="../assets/style.css">
-<style>.lab label b{float:right}.lab .calc label{margin:0}h3.sub{font-size:24px;margin:44px 0 8px}#scr{cursor:pointer}.hero .ctl+.ctl{margin-top:10px}</style>
+<style>.lab label b{float:right}.lab .calc label{margin:0}h3.sub{font-size:24px;margin:44px 0 8px}#scr{cursor:pointer}[hidden]{display:none!important}#pcb{color-scheme:dark;min-width:760px}.pcbdraw{background:#0f1512}#pcb .hot{stroke:#ff4a3d}#pcb circle.hot{fill:#ff4a3d}#pcb rect[data-ref].on{fill:#ffd21f55;stroke:#ffd21f;stroke-width:.4;filter:none}.hero .ctl+.ctl{margin-top:10px}</style>
 </head><body>
 <!--HEADER-->
 <div class="band sign top"><div class="in">
@@ -39,13 +39,14 @@
 <p>새 건전지와 쓰던 건전지, 종류가 다른 건전지를 섞지 마세요. 한 달 넘게 쓰지 않으면 빼 둡니다. 알칼리 건전지를 충전하면 새거나 터질 수 있습니다.</p></div>
 <div><h3>USB와 건전지를 함께 연결할 때</h3><p><strong>USB를 꽂기 전에 전원 스위치를 끕니다.</strong> ESP32 개발 보드의 설명서도 전원을 한 가지만 쓰도록 정합니다. 스위치를 끄는 것을 잊었을 때 USB의 전류가 건전지로 흐르지 않게 다이오드 D1을 넣었습니다.</p>
 <p>반대로 건전지의 전류가 컴퓨터 쪽으로 가는 것은 보드 안의 다이오드가 막습니다. DevKitC V4 회로도에는 있지만 호환 보드에는 없을 수 있으므로 <a href="#fix">확인 방법</a>을 먼저 보세요.</p></div>
-<div><h3>크기와 무게</h3><p>브레드보드와 점퍼선을 그대로 넣는 하우징이라 바깥 크기가 <span class="dim"></span>로 두껍습니다. 두 손으로 잡는 크기입니다. 만능기판에 옮겨 납땜하고 선을 짧게 하면 더 얇게 다시 설계할 수 있습니다.</p></div>
-<div><h3>다칠 수 있는 부분</h3><p>버튼 기판을 만들 때 쓰는 인두의 끝은 300°C가 넘습니다. 보안경을 쓰고 환기합니다. 건전지, 볼트, 버튼 캡은 어린아이가 삼킬 수 있으므로 앞판을 나사로 닫은 뒤에 사용하게 합니다.</p></div></div>
+<div><h3>하우징 두 가지</h3><p><strong>브레드보드 하우징</strong>은 <span class="dim"></span>입니다. 브레드보드와 점퍼선을 그대로 넣으므로 두껍고, 납땜은 버튼 기판에만 합니다. 건전지를 바꿀 때 앞판의 나사 네 개를 풉니다.</p><p><strong>얇은 하우징</strong>은 <span class="dims"></span>입니다. 인쇄 기판에 부품을 납땜하고, 뒷면의 덮개를 나사 하나로 열어 건전지를 바꿉니다. 회로와 프로그램은 두 하우징이 같으므로 브레드보드에서 시험한 뒤 옮길 수 있습니다. 두께를 정한 부품은 <a href="#thick">두께 계산</a>에 있습니다.</p></div>
+<div><h3>다칠 수 있는 부분</h3><p>버튼 기판을 만들 때 쓰는 인두의 끝은 300°C가 넘습니다. 보안경을 쓰고 환기합니다. 건전지, 볼트, 버튼 캡은 어린아이가 삼킬 수 있으므로 앞판과 건전지 덮개를 나사로 닫은 뒤에 사용하게 합니다. 덮개는 드라이버가 있어야 열립니다. 장난감 안전 기준의 인증 시험은 하지 않았습니다.</p></div></div>
 <div class="facts"><div><b>1,024바이트</b>128×64 화면 한 장</div><div><b>1초에 30장</b>I2C 400kHz의 한도는 41장</div><div><b>약 14시간</b>AA 4개, 100mA로 가정</div><div><b>버튼 4개</b>왼쪽, 오른쪽, A, B</div></div>
-<p class="note" style="margin-top:20px">회로도와 배선도의 연결은 프로그램으로 대조했습니다. 게임기 프로그램은 Arduino ESP32 코어 4.0.0에서 컴파일했고, 컴퓨터에서 가상의 화면에 연결해 15만 장을 실행한 결과가 이 페이지의 게임과 화소까지 같았습니다. 치수, 전류, 사용 시간은 계산으로 검토했고 실물을 제작해 시험하지는 않았습니다.</p></div></section>
+<p class="note" style="margin-top:20px">회로도와 배선도의 연결은 프로그램으로 대조했습니다. 게임기 프로그램은 Arduino ESP32 코어 4.0.0에서 컴파일했고, 컴퓨터에서 가상의 화면에 연결해 15만 장을 실행한 결과가 이 페이지의 게임과 화소까지 같았습니다. 인쇄 기판은 거버 파일에서 다시 뽑은 연결을 회로도의 연결과 대조했습니다. 두 하우징의 치수, 전류, 사용 시간은 계산으로 검토했고 실물을 제작해 시험하지는 않았습니다.</p></div></section>
 
 <section class="band panel" id="schematic"><div class="in"><h2>회로도</h2>
 <p>전원이 두 가지입니다. <strong>약 6V</strong>는 건전지에서 D1을 지나 ESP32의 5V 핀으로 들어가고, <strong>3.3V</strong>는 보드의 전압 조정기가 만들어 화면으로 나갑니다. 같은 이름의 전원 기호끼리는 이어져 있습니다. 부품을 누르면 아래에 역할이 나오고, 배선도에서도 같은 부품이 표시됩니다. 점이 찍힌 교차점만 연결된 곳입니다.</p>
+<p>얇은 하우징의 인쇄 기판도 이 회로도와 연결이 같습니다. 전원 스위치 SW5만 토글 스위치 대신 기판에 납땜하는 슬라이드 스위치를 씁니다.</p>
 <div class="draw scroll" tabindex="0"><svg id="sch" viewBox="0 0 1240 580" role="group" aria-label="휴대용 게임기 회로도"></svg></div>
 <div class="pickbox" aria-live="polite"></div></div></section>
 
@@ -60,26 +61,61 @@
 <div><p><strong>구멍이 모두 떨어진 일반 만능기판이면 아래 납땜도가 더 필요합니다.</strong> 브레드보드 속에서 이어져 있던 칸을 뒷면에서 직접 이어야 합니다. 가로 30칸, 세로 18칸 이상인 기판을 고르세요.</p></div></div>
 <div class="draw scroll" style="color-scheme:light" tabindex="0"><svg id="sb" viewBox="-26 0 1064 530" role="img" aria-label="만능기판 뒷면 납땜도"></svg></div>
 <p class="note">뒷면(납땜하는 면)에서 본 그림이라 <strong>좌우가 뒤집혀 있습니다.</strong> 동그라미 안은 그 구멍으로 나온 부품 다리, '선'은 점퍼선입니다. 굵은 선으로 묶인 <span id="sn"></span>곳을 자른 다리나 주석도금선으로 이으세요. 빨강은 + 전원, 파랑은 GND, 흰색은 신호입니다. 다 잇고 나면 전원을 넣기 전에 멀티미터로 굵은 선마다 이어졌는지, 옆 선과는 떨어졌는지 확인하세요.</p>
+<h3 class="sub" id="pcb-board">얇은 하우징용 인쇄 기판</h3>
+<p>버튼, 화면, 전원, ESP32의 연결을 <span id="psize"></span> 2층 기판 한 장에 넣었습니다. 버튼 쪽에서 본 그림이고 초록은 앞면, 파랑은 뒷면의 배선입니다. ESP32와 C1은 뒷면에, 나머지 부품은 앞면에 납땜합니다.</p>
+<div class="two"><div><label for="pnet">신호 표시<select id="pnet" style="width:100%"></select></label></div><div class="modes" role="group" aria-label="보이는 층" style="align-self:end"><button data-pl="c0" aria-pressed="true">앞면 배선</button><button data-pl="c1" aria-pressed="true">뒷면 배선</button><button data-pl="s0" aria-pressed="true">앞면 글자</button><button data-pl="s1" aria-pressed="false">뒷면 글자</button></div></div>
+<p id="pnt" class="note" aria-live="polite" style="min-height:1.7em;margin-top:8px"></p>
+<div class="draw scroll pcbdraw" tabindex="0"><svg id="pcb" role="group" aria-label="얇은 하우징용 인쇄 기판의 배선도"></svg></div>
+<div class="pickbox" aria-live="polite"></div>
+<div class="ctl"><button id="gbr">거버 ZIP 내려받기</button><button id="bom">부품표 CSV 내려받기</button></div>
+<div class="two" style="margin-top:20px"><div><h3>주문할 때 고르는 값</h3><table><tbody><tr><td>층수, 크기</td><td>2층, 76.2×44.45mm</td></tr><tr><td>두께, 동박</td><td>1.6mm, 1oz(35µm)</td></tr><tr><td>표면 처리</td><td>HASL(무연 권장)</td></tr><tr><td>가장 좁은 선과 간격</td><td id="psig"></td></tr><tr><td>가장 작은 구멍</td><td><span id="pvia"></span> (비아)</td></tr><tr><td>수량</td><td>업체의 최소 수량(보통 5장)</td></tr></tbody></table></div>
+<div><h3>기판에 맞는 부품</h3><p>ESP32는 핀이 19개씩 두 줄이고 줄 사이가 25.4mm인 DevKitC V4만 맞습니다. 핀이 30개인 보드, 줄 사이가 22.86mm인 호환 보드는 핀의 이름과 위치가 달라 꽂을 수 없습니다. 주문하기 전에 가진 보드의 핀 이름을 뒷면 글자와 비교하세요.</p><p>화면 모듈은 전선으로 연결하므로 핀 순서가 달라도 됩니다. 기판에 인쇄된 GND, VCC, SCL, SDA와 같은 이름끼리 잇습니다.</p></div></div>
+<h3 style="margin-top:32px;font-size:21px">인쇄 기판을 선택한 이유</h3>
+<table class="stack"><thead><tr><th>방법</th><th>전체 두께</th><th>만드는 일과 위험</th></tr></thead><tbody>
+<tr><td><strong>인쇄 기판과 DevKitC V4 (선택)</strong></td><td><span class="thk"></span></td><td>기판 안의 연결은 거버 파일로 만들어지고, 납땜할 전선은 화면 네 가닥과 건전지 두 가닥입니다. 프로그램을 그대로 씁니다. 기판을 주문하고 기다려야 합니다.</td></tr>
+<tr><td>만능기판과 DevKitC V4</td><td><span class="thk"></span></td><td>기판 안의 연결 <span id="hand"></span>곳을 손으로 배선합니다. 부품이 두 면에 있어 양면 만능기판이 필요하고, 일부 전선은 ESP32 아래의 2.5mm 틈을 지나므로 단락되기 쉽습니다.</td></tr>
+<tr><td>소형 ESP32 보드 (XIAO ESP32C3 등)</td><td><span class="thk"></span></td><td>건전지가 두께를 정하므로 더 얇아지지 않습니다. 핀 번호와 칩이 달라 프로그램을 다시 시험해야 합니다. XIAO의 5V 핀은 USB 전원과 바로 이어져, 건전지의 전류가 컴퓨터로 가지 않게 막는 다이오드가 보드에 있는지도 따로 확인해야 합니다.</td></tr></tbody></table>
 </div></section>
 
 <section class="band panel" id="view"><div class="in"><h2>3D로 보는 조립 모습</h2>
 <p>끌어서 돌려 보고, 앞판을 열어 부품이 놓이는 자리와 전선이 가는 길을 확인하세요. 부품을 누르면 역할이 나옵니다. 바깥 치수와 부품의 위치는 아래 하우징의 값과 같습니다.</p>
-<div class="v3" id="v3" role="img" aria-label="휴대용 게임기 조립 모습 3D 그림"></div>
+<div class="modes" role="group" aria-label="하우징 선택"><button data-pickcase="wide" aria-pressed="true">브레드보드 하우징</button><button data-pickcase="slim" aria-pressed="false">얇은 하우징</button></div>
+<div data-case="wide"><div class="v3" id="v3" role="img" aria-label="휴대용 게임기 조립 모습 3D 그림"></div></div>
+<div data-case="slim" hidden><div class="v3" id="v3s" role="img" aria-label="얇은 하우징에 넣은 게임기의 3D 그림"></div></div>
 <div class="pickbox" aria-live="polite"></div>
-<p class="note">브레드보드에 꽂아 시험한 버튼 네 개는 하우징에 넣을 때 앞판 뒤의 버튼 기판으로 옮깁니다. 브레드보드에는 같은 구멍에 전선만 남습니다.</p></div></section>
+<p class="note" data-case="wide">브레드보드에 꽂아 시험한 버튼 네 개는 하우징에 넣을 때 앞판 뒤의 버튼 기판으로 옮깁니다. 브레드보드에는 같은 구멍에 전선만 남습니다.</p>
+<p class="note" data-case="slim" hidden>기판과 화면은 앞판에, 건전지 홀더는 몸체에 붙어 있습니다. 기판 보기는 앞판을 뗀 앞면이고, 뒤에서 덮개 열기는 건전지를 바꾸는 모습입니다.</p></div></section>
 
 <section class="band" id="housing"><div class="in"><h2>하우징 도면과 제작 파일</h2>
-<p>몸체, 앞판, 화면 고정틀, 버튼 틀, 버튼 캡 4개, 부저 고정틀로 이루어집니다. 바깥 크기는 <span class="dim"></span>입니다. 3D 미리보기, 도면, STL, DXF는 같은 치수 데이터에서 만들어집니다. 제작 방법, 업체, 견적 항목, 받은 뒤의 검사는 <a href="../housing/index.html">하우징 제작 안내</a>에 정리했습니다.</p>
+<div class="modes" role="group" aria-label="하우징 선택"><button data-pickcase="wide" aria-pressed="true">브레드보드 하우징</button><button data-pickcase="slim" aria-pressed="false">얇은 하우징</button></div>
+<p data-case="wide">몸체, 앞판, 화면 고정틀, 버튼 틀, 버튼 캡 4개, 부저 고정틀로 이루어집니다. 바깥 크기는 <span class="dim"></span>입니다.</p>
+<p data-case="slim" hidden>몸체, 앞판, 건전지 덮개, 홀더 누름대 2개, 화면 고정틀, 기판 받침, 버튼 캡 4개로 이루어집니다. 바깥 크기는 덮개를 포함해 <span class="dims"></span>입니다. 도면의 몸체 깊이에는 앞판 3mm와 덮개 2mm가 들어 있지 않습니다.</p>
+<p>3D 미리보기, 도면, STL, DXF는 같은 치수 데이터에서 만들어집니다. 제작 방법, 업체, 견적 항목, 받은 뒤의 검사는 <a href="../housing/index.html">하우징 제작 안내</a>에 정리했습니다.</p>
 <div class="ok" style="margin:20px 0"><p><strong>실물로 검증하지 않은 설계입니다.</strong> STL의 오류와 부품 사이의 간섭은 프로그램으로 검사했고, 출력해 조립하지는 않았습니다. 전체를 주문하기 전에 1:1 구멍 도면을 인쇄해 부품을 대 보고, 앞판만 먼저 시험 제작해 구멍 위치를 확인하세요.</p></div>
-<div id="housing-app"></div>
-<div class="two" style="margin-top:36px"><div><h3>버튼의 구조</h3><p>버튼 캡의 턱(지름 14mm)이 앞판의 구멍보다 커서 캡이 빠지지 않습니다. 캡을 누르면 뒤쪽 스위치의 단추가 0.25mm 들어가며 접점이 붙습니다. 캡과 스위치 사이의 틈은 <span id="lift"></span>mm입니다. 틈이 없으면 볼트를 조일 때 스위치가 눌린 채로 고정됩니다.</p>
+<div id="housing-app" data-case="wide"></div><div id="housing-slim" data-case="slim" hidden></div>
+<div class="two" style="margin-top:36px" data-case="slim" hidden><div><h3>건전지 덮개의 구조</h3><p>덮개의 갈고리 두 개를 뒤판의 틈에 넣고 위로 2.4mm 밀면 갈고리가 뒤판 안쪽에 걸립니다. 아래쪽을 M3 접시머리 볼트로 조이면 덮개가 다시 내려오지 못합니다. 드라이버로 볼트를 풀어야만 열립니다.</p>
+<ul><li>너트는 몸체 기둥의 육각 홈에 넣습니다. 금속 나사산을 쓰므로 여러 번 풀고 조여도 플라스틱이 닳지 않습니다.</li><li><strong>단락 방지:</strong> 덮개는 플라스틱이고, 볼트와 너트는 건전지 구멍의 가장자리에서 <span id="screwgap"></span>mm 떨어진 기둥 안에 있습니다. 볼트가 홀더의 단자에 닿지 않습니다.</li><li>건전지 홀더는 뒤판의 턱(폭 2mm)에 얹고 앞에서 누름대 두 개로 조입니다. 건전지를 밀어 넣는 힘은 누름대가, 빼는 힘은 턱이 받습니다.</li></ul></div>
+<div><h3>건전지를 바꾸는 순서</h3><ol><li>전원 스위치를 끄고 USB를 뽑습니다.</li><li>뒷면의 볼트를 풀고 덮개를 아래로 2.4mm 민 다음 들어 올립니다. 앞판은 열지 않습니다.</li><li>네 개를 모두 같은 종류의 새 건전지로 바꿉니다. 방향은 홀더의 바닥에 표시되어 있습니다.</li><li>덮개의 갈고리를 틈에 넣어 위로 밀고 볼트를 조입니다. 덮개를 손으로 밀어 움직이지 않는지 확인합니다.</li></ol>
+<h3 style="margin-top:20px">버튼과 스위치</h3><p>버튼 캡과 택트 스위치 사이의 틈은 <span id="lift2"></span>mm입니다. 전원 스위치의 손잡이는 앞판 안쪽에 있어 손톱이나 펜 끝으로 밉니다. 가방 안에서 눌려 켜지는 일을 줄이려고 밖으로 나오지 않게 했습니다.</p></div></div>
+<p data-case="slim" hidden>납땜과 조립의 순서는 <a href="#slim-build">얇은 하우징 조립</a>에 있습니다.</p>
+<div class="two" style="margin-top:36px" data-case="wide"><div><h3>버튼의 구조</h3><p>버튼 캡의 턱(지름 14mm)이 앞판의 구멍보다 커서 캡이 빠지지 않습니다. 캡을 누르면 뒤쪽 스위치의 단추가 0.25mm 들어가며 접점이 붙습니다. 캡과 스위치 사이의 틈은 <span id="lift"></span>mm입니다. 틈이 없으면 볼트를 조일 때 스위치가 눌린 채로 고정됩니다.</p>
 <ul><li>버튼 틀의 높이는 스위치의 높이에 맞춰 정해집니다. 높이가 5mm가 아닌 스위치를 쓰면 '기판에서 스위치 끝까지의 높이'를 바꾸세요.</li><li>스위치는 만능기판의 가운데 줄에 놓습니다. 중심 사이는 <span id="pitch"></span>mm이고 2.54mm 간격의 구멍에 맞습니다.</li><li>누르는 힘은 0.98N(약 100g)인 제품이 게임에 알맞습니다.</li></ul></div>
 <div><h3>하우징 조립 순서</h3><ol><li>버튼 틀을 만능기판에 대고 볼트 구멍 네 개를 표시해 3.2mm로 뚫습니다. 스위치 네 개와 전선 다섯 가닥(신호 네 가닥, GND 한 가닥)을 납땜합니다.</li><li>앞판 뒤에 버튼 캡, 버튼 틀, 버튼 기판을 차례로 놓고 볼트 네 개로 조입니다. 캡이 걸리지 않고 눌리는지 확인합니다.</li><li>화면과 부저를 고정틀에 넣어 앞판에 조이고, 전원 스위치를 너트로 고정합니다.</li><li>몸체의 받침대에 ESP32의 은색 덮개를 양면테이프로 붙입니다. USB 케이블을 꽂아 아래쪽 벽의 구멍과 맞는지 확인합니다.</li><li>브레드보드와 건전지 홀더를 가이드 안에 붙입니다.</li><li>점퍼선을 정리하고 앞판을 나사 네 개로 닫습니다. 건전지를 바꿀 때도 이 나사를 풉니다.</li></ol></div></div></div></section>
 
 <section class="band" id="parts"><div class="in"><h2>부품 목록과 역할</h2>
 <p>장보기 목록으로 쓰세요. 산 부품에 표시하면 이 브라우저에 저장됩니다.</p>
 <div class="ctl"><button id="copy">구매 목록 복사</button><span id="cnt"></span></div><div id="plist"></div>
-<h3 style="margin-top:32px">필요한 공구</h3><p>컴퓨터(프로그램 넣기용), 멀티미터, 니퍼. 하우징에 넣을 때는 드라이버, 인두와 실납, 3.2mm 드릴 날이 필요합니다.</p></div></section>
+<h3 style="margin-top:32px">필요한 공구</h3><p>컴퓨터(프로그램 넣기용), 멀티미터, 니퍼. 하우징에 넣을 때는 드라이버, 인두와 실납, 3.2mm 드릴 날이 필요합니다. 얇은 하우징에는 인두와 실납, 니퍼, 드라이버를 씁니다.</p>
+<h3 class="sub" id="slim-parts">얇은 하우징에 더하거나 바꾸는 부품</h3>
+<p>위의 목록에서 브레드보드, 점퍼선, 만능기판을 빼고 아래 부품을 준비합니다. 나머지 부품은 같습니다.</p>
+<table class="stack"><thead><tr><th>부품</th><th>규격과 수량</th><th>역할과 고르는 방법</th></tr></thead><tbody>
+<tr><td><strong>인쇄 기판</strong></td><td>76.2×44.45×1.6mm, 2층, 1장</td><td>모든 부품을 연결하고 버튼을 앞판 뒤에 고정합니다. <a href="#pcb-board">거버 파일</a>로 주문합니다.</td></tr>
+<tr><td><strong>슬라이드 스위치 SW5</strong></td><td>E-Switch EG1218, 1회로 2접점, 30V 200mA, 1개</td><td>토글 스위치를 대신합니다. 게임기의 전류 약 100mA는 정격보다 작습니다. 다른 제품은 핀 간격 2.5mm, 몸통 높이 5.4mm, 손잡이 2mm를 비교합니다.</td></tr>
+<tr><td><strong>ESP32 개발 보드 U1</strong></td><td>DevKitC V4, 핀 38개, 줄 사이 25.4mm, 1개</td><td>핀 헤더로 기판 뒷면에 납땜합니다. 소켓을 쓰면 8.5mm가 더 필요해 뒤판에 닿습니다.</td></tr>
+<tr><td><strong>전해 커패시터 C1</strong></td><td>16V 100µF, 지름 6.3mm, 높이 11.5mm 이하, 1개</td><td>기판 뒷면에 세웁니다. 높이가 12mm를 넘으면 뒤판에 닿습니다.</td></tr>
+<tr><td><strong>AA 4구 홀더 BT1</strong></td><td>62.6×57.3×15.8mm, 전선이 달린 제품, 1개</td><td>전체 두께를 정하는 부품입니다. 한 면에 네 개가 놓이는 제품을 고르고, 치수가 다르면 하우징의 모듈 치수를 바꿉니다.</td></tr>
+<tr><td><strong>전선</strong></td><td>AWG 26~28 연선, 110mm 네 가닥</td><td>화면과 기판을 잇습니다. 화면의 핀 헤더에 납땜하고 핀은 3mm만 남깁니다.</td></tr>
+<tr><td><strong>나사와 너트</strong></td><td><ul id="fast2" style="margin:0;padding-left:18px"></ul></td><td>덮개에는 접시머리 볼트를 씁니다. 둥근머리는 덮개 밖으로 나옵니다.</td></tr></tbody></table></div></section>
 
 <section class="band" id="order"><div class="in"><h2>제작을 맡길 곳</h2>
 <p>장비가 없거나 직접 가공하기 어려운 부품은 업체에 맡길 수 있습니다. 부품마다 보낼 자료와 업체를 정리했습니다.</p>
@@ -379,6 +415,15 @@ void loop() {
 <li><div><h3>부저 연결</h3><ul><li>R1을 10열과 13열에 꽂고 ESP32의 27번을 j10에 연결합니다.</li><li>부저의 한쪽 핀을 j13에, 다른 핀을 B−15에 연결합니다. 피에조 부저는 방향이 없습니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 켜는 순간 짧은 소리가 나고, 공이 벽에 닿을 때와 별을 얻을 때 음높이가 다릅니다. 한 가지 음만 이어서 나면 능동형 부저입니다.</p></div><figure class="stepfig" data-step="2"></figure><div class="figs"><figure data-fig="resistor"></figure></div></li>
 <li><div><h3>건전지 전원 연결</h3><ul><li>USB를 뽑습니다. D1은 흰 띠가 7열을 향하게 꽂고, j7과 B+7을 점퍼선으로 잇습니다. C1은 +를 B+ 쪽으로 꽂습니다.</li><li>홀더의 − 선을 B−2에, + 선을 스위치에, 스위치의 가운데 단자를 j3에 연결합니다. 단자는 악어클립 점퍼선으로 연결해도 됩니다.</li><li>ESP32의 5V 선은 아직 꽂지 않습니다. 스위치를 켜고 B+와 B− 사이를 측정한 뒤, 스위치를 끄고 5V 선을 B+8에 꽂습니다.</li></ul></div><div class="ok"><p><strong>확인</strong> B+와 B− 사이가 새 건전지에서 5.8~6.4V입니다. 0V에 가까우면 D1의 방향과 홀더의 +, − 선을 확인합니다. 홀더의 선이 바뀌어도 D1이 전류를 막아 보드는 손상되지 않습니다. 5V 선을 꽂고 스위치를 켜면 게임이 시작됩니다.</p></div><figure class="stepfig" data-step="3"></figure><div class="figs"><figure data-fig="diode"></figure><figure data-fig="polar"></figure></div></li>
 <li><div><h3>게임 시험과 하우징 조립</h3><ul><li>10분 동안 게임을 하며 화면이 깨지거나 다시 시작하지 않는지 확인합니다.</li><li>스위치를 끄고 건전지를 뺀 뒤, 버튼을 버튼 기판으로 옮기고 <a href="#housing">하우징 조립 순서</a>대로 넣습니다. 버튼 기판의 전선은 스위치가 있던 구멍 e15, e19, e23, e27과 f17에 꽂습니다.</li><li>앞판을 닫기 전에 점퍼선이 볼트와 버튼 기판에 눌리지 않는지 봅니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 앞판을 닫은 뒤 버튼 네 개가 눌렀다 떼면 되돌아오고, 흔들어도 게임이 다시 시작하지 않습니다.</p></div><div class="figs"><figure data-fig="solder"></figure><figure data-fig="perf"></figure></div></li>
+</ol>
+<h3 class="sub" id="slim-build">얇은 하우징용 기판 납땜과 조립</h3>
+<p>먼저 위의 순서로 브레드보드에서 게임이 작동하는지 확인하고 부품을 옮깁니다. ESP32를 붙이면 그 아래의 납땜은 고칠 수 없으므로 낮은 부품부터 붙이고 단계마다 확인합니다. 건전지는 마지막에 넣습니다.</p>
+<ol class="steps">
+<li><div><h3>빈 기판 확인과 앞면 부품</h3><ul><li>빈 기판에서 C1의 +와 − 구멍 사이의 저항을 측정합니다. 표시가 없거나 1MΩ 이상이어야 합니다.</li><li>앞면에 R1, D1, C2, SW5, 부저, 버튼 네 개의 순서로 끼워 뒷면에서 납땜합니다. D1은 띠가 인쇄된 줄 쪽을 향합니다.</li><li>뒷면으로 나온 다리를 1mm만 남기고 자릅니다. ESP32와 기판 사이의 틈이 2.5mm이므로 길면 ESP32의 뒷면에 닿습니다. 자를 때는 보안경을 씁니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 멀티미터로 버튼마다 확인합니다. SW1의 왼쪽 위와 오른쪽 아래 다리는 누를 때만 이어집니다. SW5는 손잡이를 ON 쪽으로 밀었을 때 위의 핀과 가운데 핀이 이어져야 합니다. 반대이면 스위치를 돌려 다시 납땜합니다.</p></div></li>
+<li><div><h3>ESP32와 C1</h3><ul><li>ESP32에 프로그램을 넣어 작동을 확인한 다음 붙입니다.</li><li>핀 헤더를 기판 뒷면에 끼웁니다. 은색 덮개가 뒤를 향하고, 앞에서 볼 때 USB가 오른쪽입니다. 뒷면에 인쇄된 USB, 3V3, 5V와 보드의 글자를 비교합니다.</li><li>양 끝의 핀 두 개만 먼저 납땜해 기울지 않았는지 보고, 나머지 핀을 앞면에서 납땜합니다. 앞으로 나온 핀은 2mm만 남깁니다.</li><li>C1을 뒷면에 세워 납땜합니다. 긴 다리가 + 구멍입니다.</li></ul></div><div class="ok"><p><strong>확인</strong> USB를 꽂기 전에 C1의 두 다리 사이가 0Ω이 아닌지 측정합니다. USB를 꽂으면 VCC와 GND 구멍 사이가 3.3V입니다.</p></div></li>
+<li><div><h3>화면과 앞판</h3><ul><li>USB를 뽑고 화면의 핀에 전선 네 가닥을 납땜합니다. 반대쪽은 기판의 뒷면에서 같은 이름의 구멍에 납땜합니다.</li><li>앞판 뒤에 버튼 캡 네 개, 기판 받침, 기판을 차례로 놓고 M3 볼트 세 개를 앞에서 끼워 너트로 조입니다.</li><li>화면을 고정틀에 넣고 앞에서 태핑 나사 두 개로 조입니다. 전선은 앞에서 볼 때 고정틀의 오른쪽으로 지나게 합니다.</li></ul></div><div class="ok"><p><strong>확인</strong> USB를 꽂으면 제목 화면이 나오고 버튼 네 개가 모두 작동합니다. 볼트를 조였을 때 버튼이 눌린 상태가 되면 받침의 높이와 스위치의 높이를 비교합니다.</p></div></li>
+<li><div><h3>건전지 홀더와 몸체</h3><ul><li>M3 너트를 몸체 아래쪽 기둥의 육각 홈에 넣고 옆면에 접착제를 조금 바릅니다. 나사산에는 묻지 않게 합니다.</li><li>건전지를 뺀 홀더를 열린 쪽이 뒤를 향하게 놓고 누름대 두 개를 태핑 나사 네 개로 조입니다. 전선이 나오는 쪽을 아래로 둡니다.</li><li>전원 스위치를 끄고 홀더의 빨간 선을 기판 BT1의 +에, 검은 선을 −에 뒷면에서 납땜합니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 앞판을 닫기 전에 홀더에 건전지를 넣고 BT1의 +와 − 사이를 측정합니다. 새 건전지에서 약 6.4V입니다. 스위치를 켜면 게임이 시작되고, 확인한 뒤 건전지를 뺍니다.</p></div></li>
+<li><div><h3>앞판과 건전지 덮개 닫기</h3><ul><li>전선이 볼트, 누름대, ESP32의 덮개 사이에 끼지 않게 정리하고 앞판을 태핑 나사 네 개로 닫습니다.</li><li>오른쪽 구멍으로 USB 케이블이 들어가는지 확인하고 뽑습니다. 단자가 벽의 바깥 면에서 11mm 안쪽에 있으므로 플러그의 몸통이 폭 12mm, 두께 8mm 이하인 케이블을 씁니다.</li><li>뒤에서 건전지를 넣고 덮개의 갈고리를 틈에 끼워 위로 민 다음 M3 접시머리 볼트를 조입니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 볼트의 머리가 덮개보다 나오지 않고, 덮개를 손으로 밀거나 당겨도 열리지 않습니다. 10분 동안 게임을 하며 다시 시작하지 않는지 봅니다.</p></div></li>
 </ol></div></section>
 
 <section class="band panel" id="fix"><div class="in"><h2>증상별 원인과 해결</h2>
@@ -390,6 +435,8 @@ void loop() {
 <tr><td>한 번 눌렀는데 두 번 동작함</td><td>오래된 스위치의 채터링이 33ms보다 길어짐</td><td>스위치를 바꿉니다. 원리는 <a href="#bounce">채터링 실험</a>에 있습니다.</td></tr>
 <tr><td>소리가 작음</td><td>고유 진동수에서 먼 주파수, 앞판에 막힌 구멍</td><td>4,000Hz에서 가장 큽니다. 부저의 구멍이 앞판의 구멍과 맞는지 봅니다.</td></tr>
 <tr><td>건전지로 켜면 바로 꺼지거나 다시 시작함</td><td>건전지 전압이 낮음, 접점 불량</td><td>켠 상태에서 B+와 B− 사이를 측정합니다. 4.6V보다 낮으면 건전지를 바꿉니다.</td></tr>
+<tr><td>얇은 하우징에서 버튼이 눌린 채로 있거나 눌리지 않음</td><td>택트 스위치의 높이가 5mm가 아님, 버튼이 기울게 납땜됨</td><td>기판에서 스위치 끝까지의 높이를 측정해 하우징의 '기판에서 스위치 끝까지의 높이'에 입력하고, 버튼 캡과 기판 받침을 다시 출력합니다.</td></tr>
+<tr><td>건전지 덮개가 위로 밀리지 않음</td><td>갈고리가 틈에 끝까지 들어가지 않음, 출력물의 거스러미</td><td>덮개를 뒤판에 붙인 상태에서 밉니다. 갈고리의 경사면과 틈의 모서리를 줄로 다듬습니다.</td></tr>
 <tr><td>USB와 건전지를 함께 써도 되는 보드인지 모름</td><td>호환 보드에는 USB 쪽 다이오드가 없을 수 있음</td><td>USB와 건전지를 모두 뺀 보드에서 멀티미터를 다이오드 모드로 두고, 검은 막대를 5V 핀에, 빨간 막대를 USB 단자 가까이의 다이오드 양 끝에 대 봅니다. 한쪽 끝에서 0.2~0.4V가 나오면 다이오드가 있습니다. 확인하지 못했으면 USB를 꽂을 때 5V 선을 뽑으세요.</td></tr>
 </tbody></table></div></section>
 
@@ -425,6 +472,12 @@ void loop() {
 <div class="two"><div><h3>전류 100mA의 근거</h3><p>ESP32는 80MHz에서 최대 31mA(데이터시트)입니다. 화면 30mA, USB 변환 칩과 전원 표시등, 전압 조정기를 합해 40mA로 가정하면 약 100mA입니다. 켜진 화소의 수와 보드에 따라 달라지므로 멀티미터로 측정해 다시 계산하세요.</p></div>
 <div><h3>전압 조정기의 열</h3><p>보드의 AMS1117은 남는 전압을 열로 바꿉니다. 새 건전지에서 (6.15 − 3.3) × 0.1 = 0.29W이고, 건전지가 줄어들수록 작아집니다. 하우징 안에서도 문제가 되지 않는 크기입니다.</p></div></div>
 
+<h3 class="sub" id="thick">하우징의 두께를 정하는 부품</h3>
+<p>두께는 앞판에서 뒤로 쌓이는 부품의 두께를 더한 값입니다. 부품을 나란히 놓으면 가장 두꺼운 쪽만 전체 두께가 되고, 겹치면 두 값을 더합니다. 회로를 만드는 방법과 건전지의 위치를 바꿔 비교하세요.</p>
+<div class="lab"><svg id="tv" viewBox="0 0 560 400" role="img" aria-label="앞판에서 뒤로 쌓인 부품의 두께"></svg><div><div class="ctl" id="tC" role="group" aria-label="회로를 만드는 방법"><button data-c="jump">브레드보드와 점퍼선</button><button data-c="perf">만능기판</button><button data-c="pcb">인쇄 기판</button><button data-c="mini">인쇄 기판과 소형 ESP32 보드</button></div><div class="ctl" id="tL" role="group" aria-label="건전지의 위치" style="margin-top:10px"><button data-t="side">회로와 건전지를 나란히</button><button data-t="over">건전지를 회로 뒤에</button></div><p class="big" id="tbig" aria-live="polite" style="margin-top:12px"></p><p id="tdet"></p></div></div>
+<div class="two"><div><h3>AA 홀더 15.8mm와 화면</h3><p>AA 건전지의 지름은 최대 14.5mm이고 홀더의 바닥을 더하면 15.8mm입니다. 여기에 앞판, 화면과 고정틀, 뒤판의 턱, 덮개를 더한 <span class="thk"></span>가 얇은 하우징의 두께입니다. 화면 뒤의 너트(4.6mm)를 없애려고 고정틀에 태핑 나사를 바로 박았습니다. 너트를 썼다면 30mm를 넘습니다.</p></div>
+<div><h3>더 얇게 만들 때 바뀌는 것</h3><p>화면과 건전지를 겹치지 않으면 두께가 줄지만 높이가 약 35mm 늘어납니다. AAA 건전지는 지름이 10.5mm라 홀더도 얇지만 용량이 작아 사용 시간이 줄어듭니다. 소형 보드의 두께 4mm는 USB 단자의 높이를 기준으로 정한 가정값입니다.</p></div></div>
+
 <h3 style="margin-top:40px">참고 자료</h3><ul>
 <li><a href="https://cdn-shop.adafruit.com/datasheets/SSD1306.pdf">SSD1306 데이터시트</a>: 화면 메모리의 구조, 명령, I2C 클록 주기 2.5µs</li>
 <li><a href="https://www.espressif.com/sites/default/files/documentation/esp32_datasheet_en.pdf">ESP32 데이터시트</a>: 전류, 내부 풀업 저항, 입력 전압</li>
@@ -433,17 +486,21 @@ void loop() {
 <li><a href="https://www.vishay.com/docs/88525/1n5817.pdf">Vishay 1N5817 데이터시트</a>: 순방향 전압</li>
 <li><a href="https://omronfs.omron.com/en_US/ecb/products/pdf/en-b3f.pdf">Omron B3F 데이터시트</a>: 채터링 시간, 최소 전류, 누르는 힘</li>
 <li><a href="https://cdn-shop.adafruit.com/product-files/160/160_ds.pdf">TDK PS 시리즈 데이터시트</a>: 부저의 치수와 음압</li>
+<li><a href="https://dl.espressif.com/dl/schematics/esp32_devkitc_v4_dimensions.pdf">ESP32-DevKitC V4 치수 도면</a>: 핀 간격 2.54mm, 줄 사이 25.4mm, 기판 48.26×27.94mm</li>
+<li><a href="https://sten-eswitch-13110800-production.s3.amazonaws.com/system/asset/product_line/data_sheet/119/EG.pdf">E-Switch EG 시리즈 데이터시트</a>: EG1218의 치수와 핀 위치. 정격 30V 200mA는 <a href="https://www.lcsc.com/product-detail/C273394.html">LCSC의 판매 정보</a>에서 확인했습니다.</li>
+<li><a href="https://wiki.seeedstudio.com/XIAO_ESP32C3_Getting_Started/">Seeed XIAO ESP32C3 안내</a>: 핀의 수, 5V 핀을 입력으로 쓸 때 필요한 다이오드</li>
+<li><a href="https://jlcpcb.com/capabilities/pcb-capabilities">JLCPCB 제작 조건</a>: 선 폭, 간격, 구멍의 최솟값 (영어)</li>
 <li><a href="https://data.energizer.com/pdfs/alkaline_appman.pdf">Energizer 알칼리 건전지 안내서</a>: 방전 곡선, 충전과 단락의 위험</li>
 </ul></div></section>
 </main>
 <!--FOOTER-->
 <script src="../assets/diagram.js"></script><script src="../assets/logic.js"></script>
-<script src="parts.js"></script><script src="schematic.js"></script><script src="game.js"></script><script src="gamepad.js"></script>
+<script src="nets.js"></script><script src="parts.js"></script><script src="board.js"></script><script src="tracks.js"></script><script src="gerber.js"></script><script src="schematic.js"></script><script src="game.js"></script><script src="gamepad.js"></script>
 <script src="../assets/figures.js"></script>
 <script src="../assets/vendor/three.min.js"></script><script src="../assets/vendor/OrbitControls.js"></script>
 <script src="../assets/mechdraw.js"></script><script src="../assets/housing.js"></script><script src="housing.js"></script>
-<script src="../assets/viewer3d.js"></script><script src="../assets/parts3d.js"></script><script src="console3d.js"></script>
-<script src="labs.js"></script>
+<script src="../assets/viewer3d.js"></script><script src="../assets/parts3d.js"></script><script src="console3d.js"></script><script src="slim3d.js"></script>
+<script src="labs.js"></script><script src="slim.js"></script>
 <script>{
 $('sch').innerHTML=drawSchematic(logicKit(PARTS));
 drawBoard(PARTS,LAYOUT);
@@ -451,7 +508,7 @@ drawSolder(LAYOUT);
 drawSteps(PARTS,LAYOUT,STEPS);
 drawParts(PARTS,'game-console-parts','핀 헤더, 하우징 고정 나사나 양면테이프');
 const pick=setupPick(PARTS,'U1');
-console3d($('v3'),pick);
+console3d($('v3'),pick);slimStart(pick);
 partPictures(partStudio(PARTS,LAYOUT,consoleBuild));
 housingPage(HOUSING);
 const f=Housing.fmt,A=CASE.at;document.querySelectorAll('.dim').forEach(e=>e.textContent=`${f(CASE.W)}×${f(CASE.H)}×${f(CASE.D+CASE.t)}mm`);

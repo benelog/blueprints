@@ -1,4 +1,4 @@
-// 하우징 데이터(제품 폴더의 housing.js)에서 나온 STL과 DXF를 검사한다. Node.js 22 이상이 필요하고 브라우저는 쓰지 않는다. 실패가 있으면 종료 코드가 1이다.
+// 하우징 데이터(제품 폴더의 housing.js의 HOUSING, 둘 이상이면 HOUSINGS)에서 나온 STL과 DXF를 검사한다. Node.js 22 이상이 필요하고 브라우저는 쓰지 않는다. 실패가 있으면 종료 코드가 1이다.
 //   node tools/housing.mjs                  하우징이 있는 모든 제품. 제품마다 나눠 동시에 계산한다
 //   node tools/housing.mjs air-monitor      이름을 준 제품만
 //   --out DIR                               검사한 STL과 DXF를 저장한다
@@ -19,7 +19,7 @@ if(isMainThread){
 }
 const{d,out}=workerData,log=[];let bad=0;const fail=(...m)=>{bad++;log.push('  FAIL '+m.join(' '))},ok=(v,...m)=>{if(!v)fail(...m)};
 const K=await(await import('../assets/vendor/manifold/manifold.js')).default();K.setup();
-const H=new Function(read('assets/mechdraw.js')+read('assets/housing.js')+';return Housing')(),S=new Function('Housing',read(d+'/housing.js')+';return HOUSING')(H);
+const H=new Function(read('assets/mechdraw.js')+read('assets/housing.js')+';return Housing')(),LIST=new Function('Housing',(fs.existsSync(path.join(root,d,'board.js'))?read(d+'/board.js'):'')+read(d+'/housing.js')+';return typeof HOUSINGS==="undefined"?[HOUSING]:HOUSINGS')(H);let S;
 
 // STL을 바이트에서 다시 읽는다
 const parse=b=>{const v=new DataView(b),n=v.getUint32(80,true);if(b.byteLength!==84+n*50)throw Error('STL 길이가 삼각형 수와 다름');return Array.from({length:n},(_,i)=>[0,1,2,3].map(k=>[0,4,8].map(j=>v.getFloat32(84+i*50+k*12+j,true))))};
@@ -56,12 +56,12 @@ function verify(p,full){
     // 임의의 점으로 간섭을 다시 확인한다
     const all=[...B.parts.map((q,i)=>[q.n,O.parts[i].mesh]),...B.ghosts.map((g,i)=>[g.n,O.ghosts[i].mesh])].map(([n,m])=>{const P=i=>[m.v[i*3],m.v[i*3+1],m.v[i*3+2]],T=[];for(let i=0;i<m.t.length;i+=3)T.push([0,P(m.t[i]),P(m.t[i+1]),P(m.t[i+2])]);const s=solid(T.map(t=>[[0,0,0],...t.slice(1)]));return{n,T,lo:s.lo,hi:s.hi}});let pts=0;
     all.forEach((a,i)=>all.slice(i+1).forEach(b=>{const lo=a.lo.map((v,k)=>Math.max(v,b.lo[k])),hi=a.hi.map((v,k)=>Math.min(v,b.hi[k]));if(lo.some((v,k)=>hi[k]-v<.01))return;let n=0;for(let k=0;k<250;k++){const p=lo.map((v,j)=>v+(hi[j]-v)*rnd());pts++;if(inside(b.T,p)&&inside(a.T,p))n++}say(n===0,'점 검사 간섭',a.n,'/',b.n,n)}));
-    log.push(`== ${S.name} (${d}): 상자 ${[B.W,B.H,B.D].map(H.fmt).join('×')}, 부품 ${B.parts.length}개, 삼각형 ${stl.reduce((a,x)=>a+x.T.length,0)}개, 가장 얇은 벽 ${thin.toFixed(2)}mm(${where}), 구멍 사이 살 ${Math.min(...Object.values(B.flats).map(H.web)).toFixed(2)}mm, 간섭 점검 ${pts}점`);
+    log.push(`== ${S.name} (${S.id}): 상자 ${[B.W,B.H,B.D].map(H.fmt).join('×')}, 부품 ${B.parts.length}개, 삼각형 ${stl.reduce((a,x)=>a+x.T.length,0)}개, 가장 얇은 벽 ${thin.toFixed(2)}mm(${where}), 구멍 사이 살 ${Math.min(...Object.values(B.flats).map(H.web)).toFixed(2)}mm, 간섭 점검 ${pts}점`);
     for(const{q,s}of stl)if(!q.copy)log.push(`   ${q.n}${q.q>1?` ${q.q}개`:''}: ${s.hi.map((v,k)=>H.fmt(v-s.lo[k])).join('×')}, ${(s.vol/1000).toFixed(1)}cm³`);
     B.rules.forEach(r=>log.push(`   ${r.n} ${r.v.toFixed(1)}${r.unit} (기준 ${r.min} 이상)`));
-    if(out){fs.mkdirSync(out,{recursive:true});for(const{q,buf}of stl)if(!q.copy)fs.writeFileSync(path.join(out,`${d}-${q.f}.stl`),new Uint8Array(buf));for(const[k,f]of Object.entries(B.flats))fs.writeFileSync(path.join(out,`${d}-${B.parts.find(q=>q.ref===k).f}.dxf`),H.dxf(f))}}
+    if(out){fs.mkdirSync(out,{recursive:true});for(const{q,buf}of stl)if(!q.copy)fs.writeFileSync(path.join(out,`${S.id}-${q.f}.stl`),new Uint8Array(buf));for(const[k,f]of Object.entries(B.flats))fs.writeFileSync(path.join(out,`${S.id}-${B.parts.find(q=>q.ref===k).f}.dxf`),H.dxf(f))}}
   return msg}
-try{verify(H.defaults(S),true).forEach(m=>fail(m));let n=0;
+for(S of LIST)try{verify(H.defaults(S),true).forEach(m=>fail(m));let n=0;
   for(const[k,g]of H.groups(S))for(const[a,[name,,lo,hi]]of Object.entries(g.p))for(const v of[lo,hi]){const p=H.defaults(S);if(p[k][a]===v)continue;p[k][a]=v;n++;[...new Set(verify(p,false))].slice(0,4).forEach(m=>fail(`${g.n} ${name}=${v}:`,m))}
   log.push(`   치수를 바꾼 ${n}가지 조합 점검`)}catch(e){fail(e.stack)}
 parentPort.postMessage({log,bad});

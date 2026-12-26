@@ -1,4 +1,4 @@
-// 부품, 연결 정보(NETS), 브레드보드 배치(LAYOUT), 조립 순서(STEPS). 회로도, 배선도, 3D, 실습은 모두 이 데이터로 그린다.
+// 부품, 브레드보드 배치(LAYOUT), 조립 순서(STEPS). 회로도, 배선도, 3D, 실습은 모두 이 데이터와 nets.js의 연결 정보로 그린다.
 const PARTS = [
  {g:"제어부",ref:"U1",nick:"ESP32",c:"#1f6fd1",n:"ESP32 개발 보드",s:"ESP32-WROOM-32E 모듈을 쓴 DevKitC V4 계열",
   d:"버튼을 읽고, 공과 벽의 위치를 계산하고, 화면 메모리에 그림을 그려 1초에 30번 화면으로 보냅니다. 이 제품에서는 무선 기능을 쓰지 않습니다.",
@@ -24,15 +24,6 @@ const PARTS = [
  {g:"조립 재료",ref:"공통",n:"기판과 배선재",s:"30열 브레드보드, 점퍼선, 암-수 점퍼선 20개, 악어클립 점퍼선 2개, 데이터 전송이 되는 USB 케이블. 하우징에 넣을 때는 3×7cm 만능기판 1장, 택트 스위치 4개, M3 볼트",
   d:"ESP32와 화면은 기판 밖에 두고 암-수 점퍼선으로 연결합니다. 만능기판은 버튼을 앞판 뒤에 고정할 때 씁니다."},
 ];
-
-const NETS = {
- BAT:["BT1.+","SW5.1"], VSW:["SW5.2","D1.A"], V5:["D1.K","C1.+","U1.5V"],
- V33:["U1.3V3","U3.VCC","C2.1"],
- GND:["BT1.-","U1.GND","U3.GND","C1.-","C2.2","SW1.2","SW2.2","SW3.2","SW4.2","BZ1.2"],
- SDA:["U1.21","U3.SDA"], SCL:["U1.22","U3.SCL"],
- LEFT:["U1.32","SW1.1"], RIGHT:["U1.33","SW2.1"], BTNB:["U1.26","SW3.1"], BTNA:["U1.25","SW4.1"],
- TONE:["U1.27","R1.1"], BUZ:["R1.2","BZ1.1"],
-};
 
 // 위쪽 + 레일은 3.3V, 아래쪽 + 레일은 건전지에서 온 약 6V다. 두 + 레일을 잇지 않는다
 const LAYOUT = [
@@ -60,4 +51,4 @@ const STEPS = [
  {add:["R1","x:U1.27","x:BZ1.1","x:BZ1.2"]},
  {add:["D1","w:j7","C1","x:BT1.-","d:SW5.1","x:SW5.2","x:U1.5V"],probe:["B+19","B-19","6.1V"]},
 ];
-if (typeof module !== "undefined") module.exports = {PARTS,NETS,LAYOUT,STEPS};
+if (typeof module !== "undefined") module.exports = {PARTS,LAYOUT,STEPS};

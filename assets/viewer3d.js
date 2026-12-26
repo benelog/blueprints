@@ -103,6 +103,7 @@ function door3(S,edge,z){
   return{front,at,open:v=>{hinge.rotation.y=v*2.7}};
 }
 
+// o.extra는 더할 보기의 [이름, 단추 글자] 목록이고 o.views에 같은 이름의 시점을 둔다. 이름표의 set이 그 이름이면 그때 보인다. 보기를 바꾸면 M.onView(이름)를 부른다
 function viewer3d(el,o){
   const fail=()=>{el.innerHTML='<p style="padding:24px">이 브라우저에서는 3D(WebGL)를 표시할 수 없습니다. 위의 배선도를 이용하세요.</p>'};
   if(!window.THREE)return fail();
@@ -122,19 +123,19 @@ function viewer3d(el,o){
     wires=M.wires().map(([a,b,c,r,out],i)=>{const d=a.distanceTo(b),k=Math.min(20,6+d*.12),m=a.clone().lerp(b,.5);m.y-=Math.min(12,d*.06)+i%4*1.5;if(d>70)m.z+=Math.max(0,Math.max(a.z,b.z)+M.edge+i%3*3-m.z)*open;const w=tube([a,V3(a.x,a.y,a.z+k*.6),m,out||V3(b.x,b.y,b.z+(b.z>a.z?-k*.4:k*.4)),b],r||.7,mat(c));w.visible=view!=='board';S.add(w);return w});
   };
   const frame=()=>{queued=false;const W=el.clientWidth,H=el.clientHeight;R.render(S,cam);
-    const show=view==='done'?'':view==='board'?'board':'case',boxes=[];
+    const show={done:'',board:'board',open:'case'}[view]??view,boxes=[];
     for(const t of tags){const vis=$3tag.checked&&(t.set===show);t.e.hidden=!vis;t.e.style.display=vis?'':'none';if(!vis)continue;t.e.classList.toggle('on',t.ref===cur);
       const p=t.at().project(cam),w=t.e.offsetWidth;let x=(p.x+1)/2*W-w/2,y=(1-p.y)/2*H-11;
       for(let n=0;n<8&&boxes.some(b=>x<b[0]+b[2]+2&&x+w+2>b[0]&&Math.abs(y-b[1])<23);n++)y+=8;
       boxes.push([x,y,w]);t.e.style.transform=`translate(${x}px,${y}px)`}};
   const draw=()=>{if(!queued){queued=true;requestAnimationFrame(frame)}};
   const bar=document.createElement('div');bar.className='v3bar';
-  bar.innerHTML=`<button data-v="done">완성 모습</button><button data-v="open">앞판 열기</button><button data-v="board">기판 보기</button><button data-z=".85" aria-label="확대">＋</button><button data-z="1.18" aria-label="축소">－</button><label>앞판 각도<input type="range" id="v3open" min="0" max="1" step=".01" value="0"></label><label style="flex:0 0 auto"><input type="checkbox" id="v3tag" checked>이름표</label>`;
+  bar.innerHTML=`<button data-v="done">완성 모습</button><button data-v="open">앞판 열기</button><button data-v="board">기판 보기</button>${(o.extra||[]).map(([k,t])=>`<button data-v="${k}">${t}</button>`).join('')}<button data-z=".85" aria-label="확대">＋</button><button data-z="1.18" aria-label="축소">－</button><label>앞판 각도<input type="range" id="v3open" min="0" max="1" step=".01" value="0"></label><label style="flex:0 0 auto"><input type="checkbox" id="v3tag" checked>이름표</label>`;
   el.after(bar);const $3tag=bar.querySelector('#v3tag'),rng=bar.querySelector('#v3open');
   const setOpen=v=>{open=v;rng.value=v;M.open(v);wire();draw()};
   const go=(v,now)=>{view=v;bar.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
     const c=o.views[v],k=Math.max(1,1.25/(el.clientWidth/el.clientHeight)),t1=V3(...c.target),p1=t1.clone().add(V3(...c.from).multiplyScalar(k)),t0=ctl.target.clone(),p0=cam.position.clone(),o0=open;
-    M.front.visible=v!=='board';const st=performance.now(),quick=now||matchMedia('(prefers-reduced-motion:reduce)').matches;
+    M.front.visible=v!=='board';M.onView?.(v);const st=performance.now(),quick=now||matchMedia('(prefers-reduced-motion:reduce)').matches;
     const step=n=>{const u=quick?1:Math.min(1,(n-st)/650),s=u*u*(3-2*u);ctl.target.lerpVectors(t0,t1,s);cam.position.lerpVectors(p0,p1,s);setOpen(o0+(c.open-o0)*s);ctl.update();if(u<1)requestAnimationFrame(step)};step(st)};
   bar.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v)go(b.dataset.v);else{cam.position.sub(ctl.target).multiplyScalar(+b.dataset.z).add(ctl.target);ctl.update();draw()}};
   rng.oninput=()=>{if(view==='board'||view==='done'){view='open';M.front.visible=true;bar.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==='open'))}setOpen(+rng.value)};
