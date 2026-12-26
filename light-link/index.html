@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>빛 통신기 만들기</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="LED의 깜박임으로 글자를 주고받는 장치 두 대. 부호화, 오류 검출, 재전송을 직접 만들고 손으로 빛을 가려 확인합니다.">
+<link rel="canonical" href="https://blueprints.benelog.net/light-link/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="공작 설계도">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="빛 통신기 만들기">
+<meta property="og:description" content="LED의 깜박임으로 글자를 주고받는 장치 두 대. 부호화, 오류 검출, 재전송을 직접 만들고 손으로 빛을 가려 확인합니다.">
+<meta property="og:url" content="https://blueprints.benelog.net/light-link/">
+<meta property="og:image" content="https://blueprints.benelog.net/light-link/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="빛 통신기 그림">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+input[type=text]{font:inherit;font-size:16px;min-height:44px;width:100%;border:2px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:6px;padding:6px 14px;display:block}
+h3.sub{font-size:24px;margin-top:48px}.lab label b{float:right}.lab .calc{margin-bottom:10px}.hero .calc b{float:right}
+.tries{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.tries button{font-size:14.5px;min-height:38px;padding:3px 10px}
+.tl{display:grid;gap:8px;margin:16px 0;padding:0;list-style:none}.tl li{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr);gap:12px;align-items:center}.tl i{display:block;height:26px;background:var(--red);border-radius:4px}
+@media(max-width:760px){.tl li{grid-template-columns:minmax(0,1fr);gap:2px}}
+.chk{display:flex!important;gap:10px;align-items:center}
+</style></head><body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="sitebar"><a class="home" href="../index.html">공작<span> 설계도</span></a><nav aria-label="사이트"><a data-menu href="../index.html#blueprints">설계도</a><a data-menu="basics" href="../basics/index.html">공통 기초</a><a href="../design/index.html">설계 방법</a></nav></header>
+<div class="band sign top"><div class="in">
+<div class="hero"><div><h1>빛 통신기 만들기</h1>
+<p>LED의 깜박임으로 글자를 주고받는 장치 두 대입니다. 거리와 잡음을 바꾸거나 빛을 가려, 받은 파형과 오류 검사, 재전송이 어떻게 달라지는지 확인해 보세요.</p>
+<label for="hT">보낼 글자 (6바이트까지)<input type="text" id="hT" value="빛 OK" maxlength="6" autocomplete="off" spellcheck="false"></label>
+<div class="calc" style="margin-top:10px"><label for="hD">거리 <b id="hDo"></b><input type="range" id="hD" min="0.3" max="6" step="0.1" value="1"></label>
+<label for="hN">잡음 <b id="hNo"></b><input type="range" id="hN" min="1" max="60" step="1" value="6"></label></div>
+<div class="ctl" id="hC" role="group" aria-label="빛 가리기"><button data-c="none" aria-pressed="true">가리지 않음</button><button data-c="part" aria-pressed="false">잠깐 가리기</button><button data-c="all" aria-pressed="false">계속 가리기</button><button id="hR">다시 보내기</button></div>
+<div class="tries" id="hA" role="group" aria-label="보낸 시도 고르기"></div>
+<p id="hS" class="note" style="color:inherit;margin-top:12px" aria-live="polite"></p></div>
+<svg id="hs" viewBox="0 0 700 540" role="img" aria-label="빛으로 보낸 프레임의 수신 파형과 비트"></svg></div>
+</div></div>
+<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#before">시작 전 확인</a><a href="#schematic">회로도</a><a href="#board">배선도</a><a href="#view">3D 모습</a><a href="#housing">하우징</a><a href="#parts">부품</a><a href="#order">제작 의뢰</a><a href="#code">프로그램</a><a href="#build">조립</a><a href="#fix">문제 해결</a><a href="#why">원리</a><a class="out" href="practice.html">3D 조립 실습</a></div></nav>
+<main id="main" tabindex="-1">
+<section class="band" id="before"><div class="in"><h2>실내에서 1m, 1초에 500비트를 목표로 설계했습니다</h2>
+<div class="two"><div><p>두 대를 마주 놓고 각각 컴퓨터에 연결합니다. 직렬 모니터에 글자를 입력하면 상대의 화면에 나타납니다. 한 대가 보내는 동안 다른 한 대는 듣고, 받은 쪽은 확인 응답을 보냅니다. 응답이 없으면 같은 자료를 최대 8번까지 보냅니다.</p>
+<p><strong>레이저를 쓰지 마세요.</strong> 이 설계는 표시용 적색 LED를 약 11mA로 켭니다. 레이저 다이오드나 레이저 포인터로 바꾸면 반사된 빛도 눈을 다치게 할 수 있습니다. LED도 빛이 좁은 각도로 모이는 고휘도 제품이므로 가까이에서 정면으로 들여다보지 않습니다.</p></div>
+<div><p>보내는 동안 LED는 1초에 최대 1,000번 바뀌고, 프레임 사이에서는 1초에 2~4번 깜박입니다. 빛의 깜박임에 민감한 사람은 LED를 바라보지 마세요.</p>
+<p>적외선 LED로 바꾸는 것은 권하지 않습니다. 켜져 있어도 눈에 보이지 않아 가까이에서 들여다보기 쉽고, 여기서 쓰는 센서는 940nm 적외선에 대한 감도가 최댓값의 약 15%로 낮습니다. 직사광선이 드는 창가와 야외에서는 센서의 출력이 한계에 이르러 통신할 수 없습니다.</p></div></div>
+<div class="facts"><div><b>1m</b>가장 어두운 LED와 가장 둔한 센서로 계산한 설계 거리</div><div><b>500bit/s</b>빛으로 보내는 속도. 재전송이 없으면 1초에 글자 약 41바이트</div><div><b>±8°</b>차광통의 방향을 맞추는 범위</div><div><b>5V</b>컴퓨터의 USB</div></div>
+<p class="note" style="margin-top:20px">계산으로 검토했고 실물을 제작해 시험하지는 않았습니다. 프로그램은 Arduino ESP32 코어 4.0.0에서 컴파일을 확인했고, 두 대의 프로그램을 가상의 빛 경로로 연결해 가림, 잡음, 동시 송신에서 글자가 한 번씩만 전달되는지 확인했습니다. 배선은 회로도와 자동으로 대조했습니다. 센서의 반응 시간과 ADC의 잡음은 데이터시트에 없어 가정한 값입니다. 첫 화면은 표준 부품으로 계산했고 조명의 깜박임은 넣지 않았습니다. 깜박임을 넣은 계산은 <a href="#why">원리 절</a>에 있습니다.</p></div></section>
+
+<section class="band panel" id="schematic"><div class="in"><h2>회로도</h2>
+<p>두 대의 회로는 같습니다. 같은 이름의 전원 기호(3.3V, GND)끼리는 서로 이어져 있습니다. 왼쪽이 수신부, 오른쪽이 송신부와 표시등입니다. 부품을 누르면 역할이 나옵니다.</p>
+<div class="draw scroll" tabindex="0"><svg id="sch" viewBox="40 20 1040 505" role="group" aria-label="빛 통신기 회로도"></svg></div>
+<div class="pickbox" aria-live="polite"></div></div></section>
+
+<section class="band" id="board"><div class="in"><h2>브레드보드 배선도</h2>
+<p>ESP32, 포토트랜지스터, 송신 LED는 기판 밖에 두고 암-수 점퍼선으로 연결합니다. a~e와 f~j의 세로 5개가 한 묶음이고, 위아래의 긴 줄이 전원 레일입니다.</p>
+<p><strong>위쪽 + 레일은 3.3V입니다.</strong> 5V를 연결하면 34번 핀에 허용 전압을 넘는 전압이 걸려 ESP32가 손상될 수 있습니다. 이 회로에서는 5V 핀을 쓰지 않습니다.</p>
+<div class="draw scroll" style="color-scheme:light" tabindex="0"><svg id="bb" viewBox="0 0 1010 560" role="group" aria-label="브레드보드 배선도"></svg></div>
+<div class="two" style="margin-top:28px"><div><h3>부품별 꽂을 위치</h3><table><thead><tr><th>부품</th><th>구멍</th></tr></thead><tbody id="pos1"></tbody></table><h3 style="margin-top:26px">점퍼선</h3><table><tbody id="pos2"></tbody></table></div>
+<div><h3>기판 밖으로 나가는 선</h3><table><tbody id="pos3"></tbody></table><p class="note" style="margin-top:14px">Q1의 C는 짧은 다리, E는 긴 다리입니다. LED1의 +는 긴 다리, −는 짧은 다리입니다.</p></div></div><h3 style="margin-top:40px;font-size:24px">만능기판에 납땜할 때</h3>
+<div class="two"><div><p><strong>브레드보드형 만능기판이면 같은 칸 번호로 옮깁니다.</strong> a~e, f~j가 5칸씩 이어진 기판입니다. 뒷면에서 다리만 납땜합니다.</p></div>
+<div><p><strong>구멍이 모두 떨어진 일반 만능기판이면 아래 납땜도가 더 필요합니다.</strong> 브레드보드 속에서 이어져 있던 칸을 뒷면에서 직접 잇습니다. 가로 30칸, 세로 18칸 이상인 기판을 고르세요.</p></div></div>
+<div class="draw scroll" style="color-scheme:light" tabindex="0"><svg id="sb" viewBox="-26 0 1064 530" role="img" aria-label="만능기판 뒷면 납땜도"></svg></div>
+<p class="note">뒷면(납땜하는 면)에서 본 그림이라 <strong>좌우가 뒤집혀 있습니다.</strong> 동그라미 안은 그 구멍으로 나온 부품 다리, '선'은 점퍼선입니다. 굵은 선으로 묶인 <span id="sn"></span>곳을 자른 다리나 주석도금선으로 이으세요. 빨강은 3.3V, 파랑은 GND, 흰색은 신호입니다. 전원을 넣기 전에 멀티미터로 굵은 선마다 이어졌는지, 옆 선과는 떨어졌는지 확인합니다.</p>
+</div></section>
+
+<section class="band panel" id="view"><div class="in"><h2>3D로 보는 조립 모습</h2>
+<p>끌어서 돌려 보고, 앞판을 열어 차광통 속의 센서와 전선이 가는 길을 확인하세요. 부품을 누르면 역할이 나옵니다.</p>
+<div class="v3" id="v3" role="img" aria-label="빛 통신기 조립 모습 3D 그림"></div>
+<div class="pickbox" aria-live="polite"></div>
+<p class="note">하우징 절과 같은 치수로 그렸습니다. 브레드보드의 버튼과 표시등은 상자에 넣을 때 앞판으로 옮깁니다. 검은 관이 센서를 넣는 차광통이고, 오른쪽의 빨간 LED가 송신용입니다. 두 대를 마주 놓으면 한쪽의 LED가 상대의 차광통과 같은 축에 옵니다.</p></div></section>
+
+<section class="band" id="housing"><div class="in"><h2>하우징 도면과 제작 파일</h2>
+<p>몸체, 앞판, 차광통 세 부품입니다. 브레드보드로 시험할 때에는 차광통만 먼저 출력해도 됩니다. 두 대를 만들려면 수량을 2세트로 주문하세요. 3D 미리보기, 도면, STL, DXF는 같은 치수 데이터에서 만들어집니다. 제작 방법, 업체, 견적 항목은 <a href="../housing/index.html">하우징 제작 안내</a>에 정리했습니다.</p>
+<div class="ok" style="margin:20px 0"><p><strong>실물로 검증하지 않은 설계입니다.</strong> STL의 오류와 부품 사이의 간섭은 프로그램으로 검사했고, 출력해 조립하지는 않았습니다. 차광통을 먼저 출력해 센서가 들어가는지 확인한 뒤 나머지를 제작하세요.</p></div>
+<div id="housing-app"></div>
+<div class="two" style="margin-top:36px"><div><h3>설계 조건과 주의</h3><ul><li><strong>차광통은 검은색으로 만듭니다.</strong> 얇은 흰색 플라스틱은 빛이 비쳐 주변광을 막지 못합니다.</li><li>송신 LED와 차광통의 축은 40mm 떨어져 있고 앞판에 수직입니다. 두 대의 상자를 같은 높이에 놓으면 상하 방향이 맞습니다.</li><li>차광통의 바깥으로 나온 길이를 늘리면 주변광이 줄지만 방향을 더 정확히 맞춰야 합니다. 아래 원리 절의 계산기에서 비교하세요.</li><li>앞판을 투명 아크릴로 만들면 상자 안의 표시등 빛이 센서로 들어갈 수 있으므로 불투명한 재료를 씁니다.</li></ul></div><div><h3>하우징 조립 순서</h3><ol><li>ESP32를 받침대에 양면테이프로 붙이고, 브레드보드를 가이드 사이에 붙입니다.</li><li>차광통을 앞판 뒤에서 끼우고 M3 볼트 두 개로 고정합니다.</li><li>센서를 차광통 뒤에서 테두리가 걸릴 때까지 밀어 넣고, 뒤쪽을 검은색 절연 테이프로 덮습니다. 상자 안의 빛이 투명한 몸통의 뒤로 들어오는 것을 막습니다.</li><li>LED1, LED2, LED3을 앞판의 구멍에 끼우고, 움직이면 접착제로 고정합니다. 버튼은 너트로 조입니다.</li><li>버튼과 표시등의 선을 브레드보드의 SW1, LED2, LED3 자리에 연결합니다.</li><li>USB를 꽂아 센서값과 통신을 확인한 뒤 앞판을 닫습니다.</li></ol></div></div></div></section>
+
+<section class="band" id="parts"><div class="in"><h2>부품 목록과 역할</h2>
+<p>아래는 <strong>한 대 분량</strong>입니다. 두 대를 만들려면 모두 두 배로 사세요. 포토트랜지스터와 고휘도 LED는 온라인 부품점에서 부품 번호로 찾습니다.</p>
+<div class="ctl"><button id="copy">구매 목록 복사</button><span id="cnt"></span></div><div id="plist"></div>
+<h3 style="margin-top:32px">필요한 공구</h3><p>USB 포트가 있는 컴퓨터 1~2대, 멀티미터, 니퍼, 드라이버. 만능기판에 옮길 때는 인두와 실납이 필요합니다. 컴퓨터가 한 대이면 USB 포트 두 개에 모두 연결하고 직렬 모니터를 두 개 엽니다.</p></div></section>
+
+<section class="band" id="order"><div class="in"><h2>제작을 맡길 곳</h2>
+<p>장비가 없거나 직접 가공하기 어려운 부품은 업체에 맡길 수 있습니다. 부품마다 보낼 자료와 업체를 정리했습니다.</p>
+<div id="olist"></div></div></section>
+
+<section class="band panel" id="code"><div class="in"><h2>두 대에 같은 프로그램을 넣습니다</h2>
+<div class="two"><div><h3>준비</h3><ol><li><a href="https://www.arduino.cc/en/software">Arduino IDE</a>를 설치합니다.</li><li>환경설정의 '추가 보드 관리자 URL'에 아래 주소를 넣습니다.<br><code>https://espressif.github.io/arduino-esp32/package_esp32_index.json</code></li><li>보드 관리자에서 esp32(Espressif Systems) 4.0.0을 설치합니다.</li><li><a href="light_link/light_link.ino">light_link.ino</a>를 엽니다. 파일은 같은 이름의 폴더 안에 있어야 합니다.</li><li>보드는 'ESP32 Dev Module', 포트는 새로 생긴 것을 고르고 업로드합니다.</li></ol></div>
+<div><h3>직렬 모니터 설정</h3><p>속도는 <strong>115200 baud</strong>, 줄 끝은 <strong>'새 줄(New Line)'</strong>로 정합니다. 줄 끝을 보내지 않으면 프로그램이 글자가 끝난 것을 알 수 없어 보내지 않습니다.</p>
+<table><thead><tr><th>입력</th><th>동작</th></tr></thead><tbody><tr><td>글자</td><td>12바이트씩 나눠 상대에게 보냅니다.</td></tr><tr><td><code>/level</code></td><td>센서의 전압을 10초 동안 보여 줍니다.</td></tr><tr><td><code>/aim</code></td><td>30초 동안 시험 신호를 보냅니다. 상대의 모니터에 밝기 차이가 나옵니다.</td></tr></tbody></table></div></div>
+<h3>모니터에 나오는 내용</h3>
+<div class="two"><div><pre class="code" tabindex="0"><code id="logA"></code></pre><p class="note">보내는 쪽의 예입니다. 첫 프레임에서 빛을 잠깐 가렸습니다.</p></div><div><pre class="code" tabindex="0"><code id="logB"></code></pre><p class="note">받는 쪽의 예입니다. 두 화면의 숫자는 프로그램 두 개를 가상의 빛으로 연결해 얻은 값이며 실제 값과 다를 수 있습니다.</p></div></div>
+<ul><li><b>밝기 차이</b>는 상대의 LED가 켜졌을 때와 꺼졌을 때의 ADC 값의 차이입니다. 1은 약 0.8mV입니다. 12보다 작으면 신호로 보지 않습니다.</li><li><b>여유</b>는 비트마다 비교한 두 값의 차이 가운데 가장 작은 값입니다. 밝기 차이에 비해 많이 작으면 잡음이 큽니다.</li><li><b>시도</b>가 프레임의 개수보다 크면 재전송이 있었습니다.</li></ul>
+<button id="cc">프로그램 복사</button><pre class="code" tabindex="0"><code id="src">// ESP32 빛 통신기: 글자를 LED의 깜박임으로 보내고, 확인 응답이 없으면 다시 보낸다.
+// 보드: &quot;ESP32 Dev Module&quot;, Arduino ESP32 코어 4.0.0. 추가 라이브러리는 필요 없다. 두 대에 같은 프로그램을 넣는다.
+
+// ── 두 대가 같아야 하는 값 ──
+const uint32_t CHIP_US = 1000;  // 반 비트의 길이. 1000이면 1초에 500비트
+const int MAX_DATA = 12;        // 프레임 하나에 담는 최대 바이트
+
+// ── 바꿔도 되는 값 ──
+const char *BUTTON_TEXT = &quot;버튼으로 보낸 글자&quot;;
+const int MIN_SWING = 12;       // 밝을 때와 어두울 때의 ADC 차이가 이보다 작으면 신호로 보지 않는다
+const int MAX_TRIES = 8;        // 프레임 하나를 보내는 최대 횟수
+
+// ── 핀 ──
+const int SENSOR = 34, TX_LED = 19, OK_LED = 21, RETRY_LED = 22, BUTTON = 23;
+
+// ── 수신: 반 비트마다 5번 측정하고, 파형이 안정된 뒤의 3번만 더한다 ──
+const int PER_CHIP = 5, SKIP = 2, USED = PER_CHIP - SKIP;
+const uint32_t SAMPLE_US = CHIP_US / PER_CHIP;
+const uint32_t RING = 128;
+
+// 시작 표시: 길이 13의 바커 부호. 켜짐이 5번 이어지므로 맨체스터 부호의 자료와 겹치지 않는다
+const int SYNC_LEN = 13;
+const uint8_t SYNC[SYNC_LEN] = {1, 1, 1, 1, 1, 0, 0, 1, 1, 0, 1, 0, 1};
+const int SYNC_WRONG = 1;       // 이만큼 틀려도 시작 표시로 인정한다. 자료와는 항상 2칸 이상 다르다
+const int SYNC_SAMPLES = SYNC_LEN * PER_CHIP;
+
+// 프레임: 시작 표시 | 머리 1바이트(종류 2비트, 번호 1비트, 고정값 1, 길이 4비트) | 자료 0~12바이트 | CRC 1바이트
+enum { HELLO = 1, DATA = 2, ACK = 3, AIM = 0 };
+const int TURN_MS = 10;         // 받은 뒤 응답을 보내기까지 쉬는 시간
+const int ACK_WAIT_MS = 40;     // 응답의 시작 표시를 기다리는 시간
+
+struct Frame {
+  uint8_t type, seq, len;
+  uint8_t data[MAX_DATA];
+  int swing;                    // 시작 표시에서 측정한 밝기 차이(ADC 값)
+  int margin;                   // 비트마다 앞뒤 절반의 차이 가운데 가장 작은 값
+};
+
+uint16_t ring[RING];
+uint32_t total = 0;             // 지금까지 측정한 횟수
+uint32_t nextSample = 0;
+uint32_t okUntil = 0, retryUntil = 0;
+uint8_t txSeq = 0;
+int lastSeq = -1;               // 마지막으로 받은 자료의 번호. -1이면 아직 없음
+bool linked = false;            // 상대가 번호를 맞췄는지
+uint32_t crcErrors = 0;
+String typed, line;
+
+// [codec]
+uint8_t crc8(const uint8_t *data, size_t n) {
+  uint8_t crc = 0x00;
+  while (n--) {
+    crc ^= *data++;
+    for (int i = 0; i &lt; 8; i++) crc = crc &amp; 0x80 ? (crc &lt;&lt; 1) ^ 0x07 : crc &lt;&lt; 1;
+  }
+  return crc;
+}
+// [/codec]
+
+void lamp(int pin, uint32_t &amp;until) {
+  digitalWrite(pin, HIGH);
+  until = millis() + 300;
+}
+
+// ── 측정 ──
+void takeSample() {
+  if ((int32_t)(micros() - nextSample) &gt; (int32_t)(2 * SAMPLE_US)) {  // 글자를 출력하느라 늦었으면 새로 시작한다
+    total = 0;
+    nextSample = micros();
+  }
+  while ((int32_t)(micros() - nextSample) &lt; 0) {}
+  nextSample += SAMPLE_US;
+  ring[total++ % RING] = analogRead(SENSOR);
+  uint32_t now = millis();
+  if ((int32_t)(now - okUntil) &gt;= 0) digitalWrite(OK_LED, LOW);
+  if ((int32_t)(now - retryUntil) &gt;= 0) digitalWrite(RETRY_LED, LOW);
+}
+
+// 반 비트 하나의 밝기 합. start는 그 반 비트의 첫 측정 번호
+int chipSum(uint32_t start) {
+  while (total &lt; start + PER_CHIP) takeSample();
+  int sum = 0;
+  for (int i = SKIP; i &lt; PER_CHIP; i++) sum += ring[(start + i) % RING];
+  return sum;
+}
+
+// 방금 측정한 값으로 시작 표시가 끝났으면 밝을 때와 어두울 때의 차이, 아니면 0
+int syncSwing() {
+  if (total &lt; (uint32_t)SYNC_SAMPLES) return 0;
+  uint32_t start = total - SYNC_SAMPLES;
+  int c[SYNC_LEN], on = 0, off = 0, ones = 0;
+  for (int k = 0; k &lt; SYNC_LEN; k++) {
+    c[k] = chipSum(start + k * PER_CHIP);
+    if (SYNC[k]) { on += c[k]; ones++; } else off += c[k];
+  }
+  int high = on / ones, low = off / (SYNC_LEN - ones), middle = (high + low) / 2;
+  if (high - low &lt; MIN_SWING * USED) return 0;
+  int wrong = 0;
+  for (int k = 0; k &lt; SYNC_LEN; k++) wrong += (c[k] &gt; middle) != (SYNC[k] == 1);
+  if (wrong &gt; SYNC_WRONG) return 0;
+  return (high - low) / USED;
+}
+
+// 맨체스터 부호: 어두움→밝음은 1, 밝음→어두움은 0
+void readByte(uint32_t &amp;at, uint8_t &amp;out, int &amp;margin) {
+  out = 0;
+  for (int i = 0; i &lt; 8; i++) {
+    int first = chipSum(at), second = chipSum(at + PER_CHIP);
+    out = out &lt;&lt; 1 | (second &gt; first);
+    margin = min(margin, abs(second - first) / USED);
+    at += 2 * PER_CHIP;
+  }
+}
+
+// 시작 표시를 기다린다. waitMs가 지나면 -1, CRC가 틀리면 0, 맞으면 1
+int receiveFrame(Frame &amp;f, uint32_t waitMs) {
+  uint32_t t0 = millis();
+  do {
+    takeSample();
+    int best = syncSwing();
+    if (!best) continue;
+    uint32_t at = total;        // 자료가 시작되는 측정 번호
+    for (int i = 1; i &lt; PER_CHIP; i++) {  // 차이가 가장 큰 위치로 시각을 맞춘다
+      takeSample();
+      int s = syncSwing();
+      if (s &gt; best) { best = s; at = total; }
+    }
+    uint8_t buf[MAX_DATA + 1], crc;
+    f.swing = best;
+    f.margin = 4095;
+    readByte(at, buf[0], f.margin);
+    f.type = buf[0] &gt;&gt; 6;
+    f.seq = buf[0] &gt;&gt; 5 &amp; 1;
+    f.len = buf[0] &amp; 15;
+    if (!(buf[0] &amp; 16) || f.len &gt; MAX_DATA) { crcErrors++; return 0; }  // 머리가 손상되어 길이를 알 수 없다
+    for (int i = 0; i &lt; f.len; i++) readByte(at, buf[1 + i], f.margin);
+    readByte(at, crc, f.margin);
+    memcpy(f.data, buf + 1, f.len);
+    if (crc8(buf, f.len + 1) != crc) { crcErrors++; return 0; }
+    return 1;
+  } while (millis() - t0 &lt; waitMs);
+  return -1;
+}
+
+// ── 송신 ──
+uint32_t nextChip;
+void sendChip(bool on) {
+  digitalWrite(TX_LED, on);
+  nextChip += CHIP_US;
+  while ((int32_t)(micros() - nextChip) &lt; 0) {}
+}
+
+void sendByte(uint8_t b) {
+  for (int i = 7; i &gt;= 0; i--) {
+    bool bit = b &gt;&gt; i &amp; 1;
+    sendChip(!bit);
+    sendChip(bit);
+  }
+}
+
+void sendFrame(uint8_t type, uint8_t seq, const uint8_t *data, uint8_t len) {
+  uint8_t buf[MAX_DATA + 1];
+  buf[0] = type &lt;&lt; 6 | seq &lt;&lt; 5 | 16 | len;
+  memcpy(buf + 1, data, len);
+  nextChip = micros();
+  for (int k = 0; k &lt; SYNC_LEN; k++) sendChip(SYNC[k]);
+  for (int i = 0; i &lt;= len; i++) sendByte(buf[i]);
+  sendByte(crc8(buf, len + 1));
+  digitalWrite(TX_LED, LOW);
+  total = 0;                    // 보내는 동안의 측정값을 버리고 다시 듣는다
+  nextSample = micros();
+}
+
+// 받은 프레임을 처리한다. 이미 받은 번호이면 화면에 쓰지 않고 응답만 다시 보낸다
+void accept(const Frame &amp;f) {
+  if (f.type == AIM) {
+    lamp(OK_LED, okUntil);
+    Serial.printf(&quot;조준: 밝기 차이 %d\n&quot;, f.swing);
+    return;
+  }
+  if (f.type == ACK) return;
+  bool fresh = f.type == HELLO || f.seq != lastSeq;
+  delay(TURN_MS);
+  sendFrame(ACK, f.seq, nullptr, 0);
+  lamp(OK_LED, okUntil);
+  if (f.type == HELLO) { lastSeq = -1; line = &quot;&quot;; return; }
+  if (!fresh) return;
+  lastSeq = f.seq;
+  for (int i = 0; i &lt; f.len; i++) {
+    if (f.data[i] != &#x27;\n&#x27;) { line += (char)f.data[i]; continue; }
+    Serial.printf(&quot;받음: %s (밝기 차이 %d, 여유 %d, CRC 오류 %lu)\n&quot;, line.c_str(), f.swing, f.margin, (unsigned long)crcErrors);
+    line = &quot;&quot;;
+  }
+}
+
+void damaged() {
+  lamp(RETRY_LED, retryUntil);
+  Serial.println(&quot;오류: CRC가 맞지 않아 버림&quot;);
+}
+
+// 응답을 기다린다. 기다리는 동안 상대의 자료가 오면 먼저 받는다
+bool waitAck(uint8_t seq, uint32_t ms) {
+  uint32_t t0 = millis();
+  Frame f;
+  while (millis() - t0 &lt; ms) {
+    int r = receiveFrame(f, ms - (millis() - t0));
+    if (r &lt; 0) return false;
+    if (r == 0) { damaged(); continue; }
+    if (f.type == ACK &amp;&amp; f.seq == seq) return true;
+    if (f.type != ACK) { accept(f); t0 = millis(); }
+  }
+  return false;
+}
+
+// 프레임 하나를 응답이 올 때까지 보낸다. 시도한 횟수를, 끝내 응답이 없으면 0을 돌려준다
+int deliver(uint8_t type, uint8_t seq, const uint8_t *data, uint8_t len) {
+  for (int n = 1; n &lt;= MAX_TRIES; n++) {
+    sendFrame(type, seq, data, len);
+    if (waitAck(seq, ACK_WAIT_MS)) { lamp(OK_LED, okUntil); return n; }
+    lamp(RETRY_LED, retryUntil);
+    Serial.printf(&quot;응답 없음: %d번째 시도\n&quot;, n);
+    if (waitAck(seq, random(10, 150))) return n;  // 두 대가 동시에 보냈을 때 다시 겹치지 않게 쉬는 시간을 다르게 한다
+  }
+  return 0;
+}
+
+void sendMessage(String text) {
+  text += &#x27;\n&#x27;;
+  if (!linked &amp;&amp; !deliver(HELLO, 0, nullptr, 0)) { Serial.println(&quot;실패: 상대의 응답이 없습니다&quot;); return; }
+  linked = true;
+  int frames = 0, tries = 0;
+  uint32_t t0 = millis();
+  for (size_t i = 0; i &lt; text.length(); i += MAX_DATA) {
+    uint8_t n = min((size_t)MAX_DATA, text.length() - i);
+    int k = deliver(DATA, txSeq, (const uint8_t *)text.c_str() + i, n);
+    txSeq ^= 1;
+    if (!k) { linked = false; Serial.println(&quot;실패: 보내는 중에 응답이 끊겼습니다&quot;); return; }
+    frames++;
+    tries += k;
+  }
+  Serial.printf(&quot;보냄: 프레임 %d개, 시도 %d번, %lums\n&quot;, frames, tries, (unsigned long)(millis() - t0));
+}
+
+// ── 시험 명령 ──
+void showLevel() {              // 센서의 전압을 10초 동안 보여 준다
+  for (int i = 0; i &lt; 50; i++) { Serial.printf(&quot;센서 %lumV\n&quot;, (unsigned long)analogReadMilliVolts(SENSOR)); delay(200); }
+}
+
+void aimMode() {                // 상대가 밝기 차이를 볼 수 있게 30초 동안 시험 프레임을 보낸다
+  for (int i = 0; i &lt; 75; i++) { sendFrame(AIM, 0, nullptr, 0); delay(355); }
+  Serial.println(&quot;조준 끝&quot;);
+}
+
+void readKeyboard() {
+  while (Serial.available()) {
+    char c = Serial.read();
+    if (c == &#x27;\r&#x27;) continue;
+    if (c != &#x27;\n&#x27;) { typed += c; continue; }
+    String s = typed;
+    typed = &quot;&quot;;
+    if (s == &quot;/level&quot;) showLevel();
+    else if (s == &quot;/aim&quot;) aimMode();
+    else if (s.length()) sendMessage(s);
+  }
+}
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(BUTTON, INPUT_PULLUP);
+  for (int p : {TX_LED, OK_LED, RETRY_LED}) pinMode(p, OUTPUT);
+  uint32_t t0 = micros();
+  for (int i = 0; i &lt; 100; i++) analogRead(SENSOR);
+  uint32_t adc = (micros() - t0) / 100;
+  if (adc &gt; SAMPLE_US * 3 / 4) Serial.println(&quot;주의: ADC가 느립니다. CHIP_US를 두 배로 늘리세요&quot;);
+  digitalWrite(OK_LED, HIGH);   // 표시등 두 개를 1초 동안 켜서 확인한다
+  digitalWrite(RETRY_LED, HIGH);
+  delay(1000);
+  Serial.printf(&quot;준비 완료: %lubit/s, ADC %luus, CRC 시험 0x%02X, 센서 %lumV\n&quot;, (unsigned long)(500000 / CHIP_US), (unsigned long)adc,
+                crc8((const uint8_t *)&quot;123456789&quot;, 9), (unsigned long)analogReadMilliVolts(SENSOR));
+}
+
+void loop() {
+  Frame f;
+  int r = receiveFrame(f, 20);
+  if (r == 1) accept(f);
+  if (r == 0) damaged();
+  readKeyboard();
+  static bool pressed = false;
+  bool now = digitalRead(BUTTON) == LOW;
+  if (now &amp;&amp; !pressed) sendMessage(BUTTON_TEXT);
+  pressed = now;
+}
+</code></pre></div></section>
+
+<section class="band" id="build"><div class="in"><h2>수신부부터 만들고 단계마다 확인합니다</h2>
+<p>배선을 바꿀 때는 USB를 먼저 뽑으세요. 한 대를 5단계까지 끝낸 뒤 같은 방법으로 두 번째를 만듭니다.</p>
+<p><a class="cta" href="practice.html">3D로 먼저 조립해 보기</a></p>
+<ol class="steps">
+<li><div><h3>ESP32에 프로그램 넣기</h3><ul><li>아무것도 연결하지 않은 ESP32에 프로그램을 넣습니다.</li><li>직렬 모니터를 115200 baud로 열고 보드의 EN(리셋) 버튼을 누릅니다.</li></ul><p>배선하기 전에 넣으면 보드의 고장과 배선 오류를 구분할 수 있습니다. 시작할 때 프로그램은 CRC 함수에 정해진 시험 자료를 넣어 결과를 표시합니다.</p></div><div class="ok"><p><strong>확인</strong> '준비 완료: 500bit/s'와 'CRC 시험 0xF4'가 나옵니다. 0xF4는 이 CRC 규격의 공개된 시험값입니다. ADC 시간이 150us를 넘으면 주의 문구가 나옵니다.</p></div></li>
+<li><div><h3>전원과 수신 회로</h3><ul><li>T−1과 B−1을 이어 GND를 하나로 만들고, 4열과 12열의 점퍼선을 꽂습니다.</li><li>8열에 R2, R3, C1을 모읍니다. 8열이 센서의 전압을 측정하는 자리입니다.</li><li>ESP32의 3V3, GND, 34번을 연결합니다.</li></ul><p>R3가 8열을 3.3V 쪽으로, R2가 GND 쪽으로 당겨 센서가 없을 때에도 0.3V가 됩니다. 이 값이 어두울 때의 기준 전압입니다.</p></div><div class="ok"><p><strong>확인</strong> T+가 3.2~3.4V이고, <code>/level</code>을 입력하면 센서가 240~360mV로 나옵니다. 0이면 R3나 3.3V 배선을, 3,000이 넘으면 R2나 GND 배선을 봅니다.</p></div><figure class="stepfig" data-step="0"></figure><div class="figs"><figure data-fig="dupont"></figure><figure data-fig="resistor"></figure><figure data-fig="volt"></figure></div></li>
+<li><div><h3>포토트랜지스터</h3><ul><li>Q1의 <strong>짧은 다리(C)를 T+6</strong>에, <strong>긴 다리(E)를 b8</strong>에 암-수 점퍼선으로 연결합니다.</li><li>두 다리가 닿지 않게 한쪽을 절연 테이프로 감쌉니다.</li></ul><p>빛이 닿으면 C에서 E로 전류가 흐르고, 이 전류가 R2를 지나며 8열의 전압을 올립니다. 거꾸로 연결하면 빛을 비춰도 전압이 거의 바뀌지 않습니다.</p></div><div class="ok"><p><strong>확인</strong> <code>/level</code>을 입력하고 센서를 손으로 가리면 300mV 근처, 휴대전화의 손전등을 비추면 2,000mV를 넘습니다.</p></div><figure class="stepfig" data-step="1"></figure><div class="figs"><figure id="figQ1"></figure></div></li>
+<li><div><h3>송신 LED</h3><ul><li>R1을 c15와 c19에 꽂고 ESP32의 19번을 a15에 연결합니다.</li><li>LED1의 긴 다리를 a19, 짧은 다리를 T−21에 연결합니다.</li></ul><p>LED가 켜지면 핀에서 약 11mA가 흐릅니다. R1을 빼고 직접 연결하면 전류를 제한하는 것이 핀의 내부 저항뿐이므로 LED와 핀이 손상될 수 있습니다.</p></div><div class="ok"><p><strong>확인</strong> <code>/aim</code>을 입력하면 LED1이 1초에 두세 번 짧게 켜집니다. 켜져 있는 동안 1초에 최대 1,000번 바뀌므로 눈에는 조금 어둡게 보입니다.</p></div><figure class="stepfig" data-step="2"></figure></li>
+<li><div><h3>버튼과 표시등</h3><ul><li>SW1을 가운데 홈에 걸쳐 꽂고 j18을 GND에, a16을 ESP32의 23번에 연결합니다.</li><li>R4와 LED2(초록), R5와 LED3(노랑)을 꽂고 21번과 22번을 연결합니다.</li></ul><p>표시등이 있으면 컴퓨터의 화면을 보지 않고도 통신이 되는지 알 수 있습니다. 초록은 오류 없이 받음, 노랑은 오류나 재전송입니다.</p></div><div class="ok"><p><strong>확인</strong> 전원을 켜면 LED2와 LED3이 1초 동안 함께 켜집니다. 버튼을 누르면 아직 상대가 없으므로 노란 LED가 켜지고 '응답 없음'이 8번 나온 뒤 '실패'로 끝납니다.</p></div><figure class="stepfig" data-step="3"></figure><div class="figs"><figure data-fig="tact"></figure></div></li>
+<li><div><h3>차광통과 방향 맞추기</h3><ul><li>센서를 차광통에 넣고 뒤쪽을 검은색 테이프로 덮습니다. 차광통이 없으면 무광 검은 종이를 센서의 몸통에 말아 길이 30mm의 관을 만듭니다.</li><li>두 대를 1m 떨어뜨려 같은 높이에 마주 놓습니다. 한쪽의 LED1이 상대의 차광통을 향하게 합니다.</li><li>한 대에서 <code>/aim</code>을 입력하고, 다른 한 대의 모니터에 나오는 밝기 차이가 가장 커지게 방향을 돌립니다. 역할을 바꿔 한 번 더 맞춥니다.</li></ul><p>차광통은 센서가 보는 범위를 약 ±15°로 좁혀 천장등과 벽의 빛을 막습니다. 표준 부품으로 1m에서 계산한 밝기 차이는 약 310이고, 부품의 편차 때문에 22~1,740 사이의 값이 나올 수 있습니다.</p></div><div class="ok"><p><strong>확인</strong> 밝기 차이가 두 방향 모두 100 이상이면 여유가 있습니다. 12~100이면 조명의 깜박임 때문에 재전송이 늘어날 수 있으므로, 가까이 옮기거나 방향을 다시 맞춥니다.</p></div><div class="figs"><figure id="figAim"></figure></div></li>
+<li><div><h3>글자 보내고 빛 가리기</h3><ul><li>한쪽에서 글자를 입력합니다. 한글은 한 글자가 3바이트이므로 프레임 하나에 네 글자가 들어갑니다.</li><li>긴 문장을 보내는 동안 손으로 빛을 잠깐 가려 봅니다. 노란 LED가 켜지고, 손을 치우면 이어서 전달됩니다.</li><li>거리를 0.5m씩 늘리며 밝기 차이와 시도 횟수를 기록합니다.</li></ul><p>받은 글자가 빠지거나 두 번 나오지 않는지 확인합니다. 프레임마다 0과 1을 번갈아 붙이는 번호가 겹친 프레임을 걸러 냅니다.</p></div><div class="ok"><p><strong>확인</strong> 가리는 동안 '응답 없음'이 나오고, 상대의 화면에는 완성된 문장이 한 번만 나옵니다. 거리가 2배가 되면 밝기 차이는 약 4분의 1이 됩니다.</p></div></li>
+<li><div><h3>상자에 넣기, 원하면 납땜하기</h3><ul><li>만능기판에 같은 칸 번호로 옮깁니다. 일반 만능기판이면 <a href="#board">뒷면 납땜도</a>를 함께 봅니다. ESP32는 핀 소켓을 써서 뺄 수 있게 합니다.</li><li>LED1, LED2, LED3, 버튼, 차광통을 앞판에 고정하고 <a href="#housing">하우징 조립 순서</a>대로 넣습니다.</li><li>바닥에 고무 발을 붙여 방향이 틀어지지 않게 합니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 켜기 전에 3.3V와 GND가 단락되지 않았는지 멀티미터로 확인합니다. 앞판을 닫은 뒤 6단계의 방향 맞추기를 다시 합니다.</p></div><div class="figs"><figure data-fig="perf"></figure><figure data-fig="solder"></figure><figure data-fig="cont"></figure></div></li>
+</ol></div></section>
+
+<section class="band panel" id="fix"><div class="in"><h2>글자가 전달되지 않을 때</h2>
+<table class="stack"><thead><tr><th>증상</th><th>원인</th><th>해결</th></tr></thead><tbody>
+<tr><td>글자를 입력해도 아무 반응이 없음</td><td>직렬 모니터의 줄 끝 설정</td><td>줄 끝을 '새 줄(New Line)'로 바꿉니다. 글자가 깨지면 속도가 115200 baud인지 봅니다.</td></tr>
+<tr><td><code>/level</code>이 0에 가까움</td><td>R3나 3.3V가 연결되지 않음</td><td>8열과 12열 사이에 R3가 있는지, 12열이 T+에 이어졌는지 봅니다.</td></tr>
+<tr><td><code>/level</code>이 빛에 반응하지 않음</td><td>Q1의 C와 E가 바뀜, 센서의 종류가 다름</td><td>짧은 다리가 3.3V에 연결됐는지 봅니다. 몸통이 검은 적외선 전용 센서는 적색 빛을 막습니다.</td></tr>
+<tr><td><code>/level</code>이 어디를 향해도 2,000mV를 넘음</td><td>햇빛이나 가까운 조명</td><td>차광통을 끼우고 뒤쪽을 테이프로 덮습니다. 창문을 등지게 놓습니다.</td></tr>
+<tr><td>'응답 없음'만 나옴</td><td>방향이나 거리, LED1의 극성</td><td><code>/aim</code>으로 한 방향씩 확인합니다. 통신이 되려면 두 방향이 모두 연결되어야 합니다.</td></tr>
+<tr><td>밝기 차이는 큰데 여유가 작고 CRC 오류가 많음</td><td>조명의 깜박임, 센서의 느린 반응</td><td>조명을 끄고 비교합니다. 그래도 같으면 두 대의 <code>CHIP_US</code>를 2000으로 늘립니다. 속도는 절반이 됩니다.</td></tr>
+<tr><td>아주 가까이에서만 오류가 남</td><td>센서가 포화됨</td><td>0.5m 이상 떨어뜨리거나 R1을 330Ω으로 바꿔 LED를 어둡게 합니다.</td></tr>
+<tr><td>'주의: ADC가 느립니다'</td><td>측정 한 번이 150µs보다 오래 걸림</td><td>두 대의 <code>CHIP_US</code>를 2000으로 바꿉니다.</td></tr>
+<tr><td>한 대만 다시 켠 뒤 첫 글자가 늦음</td><td>번호를 맞추는 과정</td><td>정상입니다. 다시 켠 쪽은 첫 자료를 보내기 전에 시작 프레임으로 번호를 맞춥니다.</td></tr>
+</tbody></table></div></section>
+
+<section class="band" id="why"><div class="in"><h2>글자가 빛을 지나 다시 글자가 되는 과정</h2>
+<p>보내는 쪽은 글자를 <a href="../computing/index.html#info">UTF-8 바이트</a>로 바꾸고, 12바이트씩 잘라 프레임을 만들고, 비트를 LED의 켜짐과 꺼짐으로 바꿉니다. 받는 쪽은 전압을 측정해 반대 순서로 되돌리고 오류를 검사합니다. <a href="../walkie-talkie/index.html">무전기</a>에서는 통신 모듈이 이 과정의 대부분을 처리하지만, 여기서는 모든 단계가 <a href="#code">프로그램</a>에 있습니다.</p>
+
+<h3 class="sub">거리에 따른 센서의 전류와 판정 전압</h3>
+<p>LED의 빛은 거리의 제곱에 반비례해 어두워집니다. 센서는 조도에 비례하는 전류를 내고, 이 전류가 R2와 R3를 지나 전압이 됩니다. 켜졌을 때와 꺼졌을 때의 전압 차이가 잡음보다 충분히 커야 비트를 구분할 수 있습니다.</p>
+<div class="lab"><svg id="dv" viewBox="0 0 560 350" role="img" aria-label="거리에 따른 전압 차이의 그래프"></svg><div><label for="dD">거리 <b></b><input type="range" id="dD" min="0.2" max="6" step="0.1" value="1"></label>
+<div class="calc"><label for="dK">부품의 편차<select id="dK"><option value="typ">표준값</option><option value="min">가장 어둡고 둔함</option><option value="max">가장 밝고 예민함</option></select></label><label for="dO">축에서 벗어난 각도 (°)<input type="number" id="dO" min="0" max="15" value="0"></label><label for="dN">측정 한 번의 잡음 (mV)<input type="number" id="dN" min="1" max="100" value="6"></label><label for="dL">센서 쪽을 비추는 주변광 (lx)<input type="number" id="dL" min="0" max="2000" value="200"></label></div><label class="chk"><input type="checkbox" id="dH" checked>차광통 사용</label><p class="big" id="dt" aria-live="polite"></p><p id="dd"></p></div></div>
+<div class="cols"><div><h3>전류를 전압으로 바꾸는 저항</h3><p>표준 부품이 1m에서 받는 조도는 약 8.4lx이고 전류는 약 28µA입니다. R2와 R3를 병렬로 본 저항은 9.1kΩ이므로 전압은 <code>28µA × 9.1kΩ</code> = 약 254mV 올라갑니다. 저항을 키우면 전압도 커지지만 센서가 반응하는 시간이 같은 비율로 길어집니다.</p></div>
+<div><h3>0.3V의 기준 전압</h3><p>ESP32의 ADC는 0.15~2.45V에서 정확합니다. 어두울 때 0V가 되면 작은 신호가 이 범위 아래에서 사라집니다. R3로 약한 전류를 흘려 <code>3.3V × 10 ÷ (100 + 10)</code> = 0.3V를 기준으로 만듭니다.</p></div>
+<div><h3>판정 전압과 여유</h3><p>가장 좋은 판정 전압은 밝을 때와 어두울 때의 가운데입니다. 이 장치는 비트마다 앞 절반과 뒤 절반을 비교하므로, 두 값의 평균이 그 비트의 판정 전압이 됩니다. 주변광이 바뀌면 판정 전압도 함께 바뀝니다.</p></div>
+<div><h3>차광통</h3><p>센서의 렌즈에서 입구까지 19.2mm인 관은 약 ±15°를 벗어난 빛을 막습니다. 200lx로 밝힌 벽을 향할 때 표준 센서의 주변광 전압은 관이 없으면 약 1.9V, 있으면 약 0.21V로 계산됩니다. 광원이 이 각도 안에 들어오지 않게 놓아야 합니다. 렌즈와 조리개의 각도는 <a href="../optics/index.html#aberration">광학 기초의 조리개</a>에서 다룹니다.</p></div></div>
+<p>가장 어두운 LED와 가장 둔한 센서가 만나면 1m에서 전압 차이는 약 18mV입니다. 자료 12바이트의 프레임 성공률은 잡음만 있을 때 약 98%, 200lx의 조명이 깜박일 때 약 78%로 계산됩니다. 실패한 프레임은 다시 보내므로 글자는 전달되고 속도만 느려집니다. 표준 부품이면 같은 조명에서 1.5m까지 거의 모든 프레임이 한 번에 도착합니다.</p>
+<p class="note">LED의 광도와 센서의 전류는 데이터시트의 최솟값, 표준값, 최댓값입니다. 적색 빛에 대한 감도는 분광 감도 그래프를 읽어 45~65%로 계산했습니다. 잡음 6mV는 데이터시트의 ADC 비선형 오차 ±7눈금(약 ±6mV)을 참고해 정한 가정값입니다. 조명의 밝기는 1초에 120번 ±15% 바뀐다고 가정해 프레임 성공률에 넣었습니다. 센서의 반응 시간은 0.1ms로 가정했고, 0.5ms까지 늘어나도 통신이 되는 것을 프로그램의 모의실험으로 확인했습니다. 같은 회사의 포토트랜지스터 BPW96은 부하 100Ω에서 약 2µs이며, 부하 저항에 비례한다고 보면 9.1kΩ에서 약 0.2ms입니다.</p>
+
+<h3 class="sub">부호화 방식: UART와 맨체스터 부호</h3>
+<p><a href="../computing/index.html#comm">UART</a>는 1을 켜짐, 0을 꺼짐으로 그대로 보내고 정해진 판정 전압과 비교합니다. 맨체스터 부호는 비트 하나를 두 절반으로 나눠 1을 '꺼짐 다음 켜짐', 0을 '켜짐 다음 꺼짐'으로 보냅니다. 보내는 동안 주변광을 바꿔 두 방식의 결과를 비교하세요.</p>
+<div class="lab"><svg id="ev" viewBox="0 0 560 380" role="img" aria-label="UART와 맨체스터 부호의 수신 파형 비교"></svg><div><label for="eB">보낼 바이트<select id="eB"><option value="72">0x48 (H)</option><option value="85">0x55 (U)</option><option value="0">0x00</option><option value="255">0xFF</option></select></label><label for="eA">보내는 동안 바뀐 주변광 <b></b><input type="range" id="eA" min="-200" max="200" step="10" value="0" data-u="mV"></label><p class="big" id="et" aria-live="polite"></p><p id="ed"></p></div></div>
+<table class="stack"><thead><tr><th>비교 항목</th><th>UART</th><th>맨체스터 부호</th></tr></thead><tbody>
+<tr><td>1바이트를 보내는 칸</td><td>10칸 (시작, 자료 8, 정지)</td><td>16칸 (비트마다 두 칸)</td></tr>
+<tr><td>판정 방법</td><td>정해 둔 판정 전압과 비교</td><td>같은 비트의 앞뒤 절반을 비교</td></tr>
+<tr><td>주변광이 바뀔 때</td><td>전압 전체가 움직여 0과 1을 잘못 읽음</td><td>두 절반에 함께 더해져 차이가 유지됨</td></tr>
+<tr><td>시각 맞추기</td><td>바이트마다 시작 비트로 다시 맞춤</td><td>비트마다 가운데에서 신호가 바뀜</td></tr>
+<tr><td>켜져 있는 시간</td><td>자료에 따라 10~90%</td><td>항상 50%</td></tr></tbody></table>
+<p style="margin-top:16px">맨체스터 부호는 칸을 1.6배 쓰는 대신 판정 전압을 따로 맞출 필요가 없습니다. 실내조명은 1초에 120번 밝기가 바뀌므로 이 장치에 알맞습니다. 이더넷의 10Mbit/s 규격과 여러 RFID 카드도 같은 부호를 씁니다.</p>
+
+<h3 class="sub">프레임의 구조와 시작 표시</h3>
+<svg id="fv" viewBox="0 0 900 170" role="img" aria-label="프레임을 이루는 시작 표시, 머리, 자료, CRC의 길이" style="width:100%;height:auto;display:block;margin:20px 0"></svg>
+<div class="cols"><div><h3>시작 표시: 13칸의 바커 부호</h3><p>1111100110101은 끝까지 들어오기 전에는 13칸 가운데 7칸 이상이 맞지 않아, 자료가 시작되는 시각을 정확히 찾을 수 있습니다. 켜짐이 다섯 번 이어지는 모양은 맨체스터 부호의 자료에 나오지 않습니다. 자료의 어느 위치와 비교해도 2칸 이상 다르므로 1칸이 틀린 것까지 시작 표시로 인정합니다.</p></div>
+<div><h3>머리 1바이트</h3><p>종류 2비트, 번호 1비트, 항상 1인 비트, 자료의 길이 4비트입니다. 종류는 시작, 자료, 응답, 방향 맞추기 네 가지입니다. 항상 1인 비트가 있으면 빛이 완전히 가려져 모든 비트가 0으로 읽힌 프레임을 버릴 수 있습니다.</p></div>
+<div><h3>시각을 한 번만 맞추는 이유</h3><p>ESP32 보드의 클록 오차를 ±40ppm으로 잡으면 두 대의 차이는 최대 80ppm입니다. 가장 긴 프레임 237ms 동안 어긋나는 시간은 <code>237ms × 0.00008</code> = 0.019ms로, 한 칸 1ms의 2%입니다.</p></div>
+<div><h3>링 버퍼와 가중 합</h3><p>수신 프로그램은 최근 128번의 측정값을 <a href="../computing/index.html#memory">메모리</a>의 고리 모양 배열에 저장하고, 새 값이 들어올 때마다 13칸의 모양과 비교합니다. 켜질 칸은 더하고 꺼질 칸은 빼서 기준보다 큰지 보는 계산은 <a href="../computing/index.html#neural">뉴런 하나</a>의 계산과 같습니다. 비교 한 번은 정해진 횟수의 덧셈이므로 <a href="../computing/index.html#algorithm">계산량</a>이 자료의 길이와 무관합니다.</p></div></div>
+<p>한 칸 1ms는 5번으로 나눠 측정하고, 전압이 안정된 뒤의 3번만 평균합니다. 측정 사이의 0.2ms 동안 240MHz의 <a href="../computing/index.html#cpu">CPU</a>는 48,000클록을 실행하므로 비교와 표시등 처리를 마칠 시간이 충분합니다.</p>
+
+<h3 class="sub">CRC: 오류를 찾는 1바이트</h3>
+<p>머리와 자료를 생성 다항식 0x07로 나눈 나머지를 프레임의 끝에 붙입니다. 계산 과정은 <a href="../computing/index.html#comm">컴퓨터 기초의 CRC</a>에 있습니다. 글자를 입력해 프레임을 만들고, 비트를 한 개, 두 개, 세 개씩 뒤집은 모든 경우를 검사해 보세요.</p>
+<div class="lab"><div><label for="cT">자료 (12바이트까지)<input type="text" id="cT" value="Hello, light" maxlength="12" autocomplete="off" spellcheck="false"></label><p id="cF" style="margin-top:12px"></p><button id="cR">모든 경우 검사</button></div><div><table><thead><tr><th>뒤집은 비트</th><th>경우의 수</th><th>찾지 못한 수</th></tr></thead><tbody id="cO"></tbody></table><p class="note" id="cN" style="margin-top:10px" aria-live="polite"></p></div></div>
+<p>자료가 12바이트이면 프레임은 112비트입니다. 0x07은 검사값을 포함해 127비트까지 3비트 이하의 오류를 모두 찾으므로, 자료의 최대 길이를 12바이트로 정했습니다. 비트가 많이 바뀌면 약 1/256의 확률로 놓칩니다. 이런 프레임은 머리의 고정값과 길이 검사도 통과해야 받아들여집니다.</p>
+
+<h3 class="sub">재전송과 실제 전송 속도</h3>
+<ul class="tl" id="tl"></ul>
+<p>12바이트를 보내고 응답을 받기까지 292ms가 걸리므로, 재전송이 없을 때 실제 속도는 <code>96비트 ÷ 0.292초</code> = 약 329bit/s입니다. 나머지는 시작 표시, 머리, CRC, 응답에 씁니다. 비트 오류율을 바꿔 프레임 성공률과 속도를 계산하고, 난수로 프레임을 보낸 결과와 비교하세요.</p>
+<div class="lab"><svg id="av" viewBox="0 0 560 340" role="img" aria-label="자료의 길이에 따른 실제 속도"></svg><div><label for="aP">비트 오류율 <b></b><input type="range" id="aP" min="-5" max="-1.5" step="0.1" value="-3"></label><label for="aD">프레임 하나의 자료 <b></b><input type="range" id="aD" min="1" max="12" step="1" value="12" data-u="바이트"></label><button id="aR">프레임 5,000개 보내 보기</button><p class="big" id="at" aria-live="polite"></p><p id="ad"></p><p id="am" aria-live="polite"></p></div></div>
+<div class="cols"><div><h3>프레임 성공률</h3><p>비트마다 틀릴 확률이 p이면 n비트가 모두 맞을 확률은 (1 − p)<sup>n</sup>입니다. 자료 12바이트의 프레임은 112비트이므로 p가 0.001일 때 약 89%입니다. 응답 프레임 16비트도 맞아야 한 번의 전송이 끝납니다.</p></div>
+<div><h3>번호로 겹친 자료 거르기</h3><p>자료는 도착했는데 응답만 사라지면 보내는 쪽은 같은 프레임을 다시 보냅니다. 받는 쪽은 번호가 마지막에 받은 것과 같으면 글자를 다시 쓰지 않고 응답만 보냅니다. 한 번에 하나씩 보내므로 0과 1만으로 구분할 수 있습니다.</p></div>
+<div><h3>동시에 보냈을 때</h3><p>두 대가 함께 보내면 자기가 보내는 동안에는 듣지 못해 둘 다 응답을 받지 못합니다. 다시 보내기 전에 0.01~0.15초 사이에서 무작위로 쉬므로, 먼저 시작한 쪽의 신호를 다른 쪽이 듣고 받게 됩니다.</p></div>
+<div><h3>계산과 실제의 차이</h3><p>이 계산은 비트 오류가 서로 독립이라고 가정합니다. 손으로 가리는 오류는 이어진 비트에 한꺼번에 생기므로 식과 다릅니다. 파형까지 계산한 모의실험에서 프레임 성공률은 식보다 0~4%p 낮았습니다. 시작 표시의 시각을 찾을 때 생기는 오차 때문입니다.</p></div></div>
+<details><summary>비트 오류율이 0.01이면 자료를 짧게 나누는 것이 유리할까?</summary><p>12바이트로 보내면 성공률이 32%까지 떨어져 약 78bit/s가 됩니다. 3바이트로 나눠도 부가 정보가 늘어 비슷한 속도가 나옵니다. 위의 그래프에서 6바이트 부근이 가장 빠릅니다. 속도를 바꾸기보다 거리를 줄여 오류율을 낮추는 효과가 더 큽니다.</p></details>
+
+<h3 style="margin-top:40px">참고 자료</h3><ul>
+<li><a href="https://www.vishay.com/docs/84768/tept5600.pdf">Vishay TEPT5600 데이터시트</a>: 핀 배치, 광전류의 범위, 분광 감도, 반치각, 치수</li>
+<li><a href="https://downloads.cree-led.com/files/ds/h/HB-C503B-RAS-RAN-AAS-AAN-RBS-RBN-ABS-ABN-RCS-RCN-ACS-ACN.pdf">Cree LED C503B 데이터시트</a>: 광도, 지향각, 순방향 전압, 최대 전류</li>
+<li><a href="https://documentation.espressif.com/esp32_datasheet_en.pdf">ESP32 데이터시트</a>: ADC의 유효 범위와 비선형 오차, 핀의 출력 전류</li>
+<li><a href="https://docs.espressif.com/projects/arduino-esp32/en/latest/api/adc.html">Arduino ESP32 ADC 문서</a>: 감쇠와 analogRead</li>
+<li><a href="https://www.vishay.com/docs/81532/bpw96.pdf">Vishay BPW96 데이터시트</a>: 부하 저항과 반응 시간의 예</li>
+<li><a href="https://reveng.sourceforge.io/crc-catalogue/1-15.htm">CRC 규격 목록</a>: CRC-8/SMBUS의 다항식과 시험값 0xF4</li></ul></div></section>
+</main>
+<footer class="band sign"><div class="in"><p style="margin:0"><a href="../index.html">다른 설계도 보기</a></p></div></footer>
+<script src="../assets/diagram.js"></script>
+<script src="parts.js"></script><script src="link.js"></script><script src="../assets/figures.js"></script>
+<script src="../assets/vendor/three.min.js"></script><script src="../assets/vendor/OrbitControls.js"></script>
+<script src="../assets/viewer3d.js"></script><script src="../assets/parts3d.js"></script>
+<script src="../assets/mechdraw.js"></script><script src="../assets/housing.js"></script><script src="housing.js"></script><script src="light3d.js"></script>
+<script src="page.js"></script><script src="../assets/blueprints.js"></script><script src="../assets/order.js"></script><script src="../assets/nav.js"></script></body></html>

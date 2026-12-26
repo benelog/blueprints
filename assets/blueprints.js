@@ -260,6 +260,24 @@ const BLUEPRINTS = [
       { k: "pcb", what: "회로 기판 (선택)", send: "sch", note: "한 대만 만들면 브레드보드형 만능기판이 저렴합니다." },
     ],
   },
+  // ── 컴퓨터 ──
+  {
+    path: "light-link/index.html",
+    practice: "light-link/practice.html",
+    cover: "light-link/cover.svg",
+    title: "빛 통신기",
+    fields: ["컴퓨터", "전자", "광학"],
+    category: "통신",
+    summary: "LED의 깜박임으로 글자를 주고받는 장치 두 대. 부호화, 오류 검출, 재전송을 직접 만들고 손으로 빛을 가려 확인합니다.",
+    level: "초급. 프로그램 업로드 필요, 브레드보드로 납땜 없이 시작",
+    power: "컴퓨터의 USB (5V)",
+    chips: "ESP32-WROOM-32E, TEPT5600, 고휘도 적색 LED",
+    make: [
+      { k: "print", what: "하우징 몸체와 차광통", send: "hstl", note: "차광통은 검은색 PLA나 PETG로 요청합니다. 브레드보드로 시험할 때에는 차광통만 주문해도 됩니다." },
+      { k: "laser", what: "앞판, 불투명 아크릴이나 합판 3mm", send: "dxf", note: "투명한 재료는 상자 안의 표시등 빛이 센서로 들어가므로 쓰지 않습니다." },
+      { k: "pcb", what: "회로 기판 (선택)", send: "sch", note: "한 대만 만들면 만능기판이 저렴합니다." },
+    ],
+  },
   // ── 기계 ──
   {
     path: "rubber-car/index.html",
