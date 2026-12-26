@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>소형 풍동 만들기</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="140mm 팬으로 공기를 빨아들여 날개의 양력과 항력을 로드셀로 측정하는 탁상 풍동. 풍속과 받음각에 따른 힘을 계산값과 비교합니다.">
+<link rel="canonical" href="https://blueprints.benelog.net/wind-tunnel/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="공작 설계도">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="소형 풍동 만들기">
+<meta property="og:description" content="140mm 팬으로 공기를 빨아들여 날개의 양력과 항력을 로드셀로 측정하는 탁상 풍동. 풍속과 받음각에 따른 힘을 계산값과 비교합니다.">
+<meta property="og:url" content="https://blueprints.benelog.net/wind-tunnel/">
+<meta property="og:image" content="https://blueprints.benelog.net/wind-tunnel/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="소형 풍동 그림">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>.knobs b,.lab label b{float:right}.steps ul+p{margin-top:8px}.flow{stroke-dasharray:15 9;animation:flow 1s linear infinite}@keyframes flow{from{stroke-dashoffset:96}to{stroke-dashoffset:0}}@media(prefers-reduced-motion:reduce){.flow{animation:none}}</style>
+</head><body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="sitebar"><a class="home" href="../index.html">공작<span> 설계도</span></a><nav aria-label="사이트"><a data-menu href="../index.html#blueprints">설계도</a><a data-menu="basics" href="../basics/index.html">공통 기초</a><a href="../design/index.html">설계 방법</a></nav></header>
+<div class="band sign top"><div class="in">
+<div class="hero"><div><h1>소형 풍동 만들기</h1>
+<p>책상 위에서 날개의 양력과 항력을 측정하는 흡입식 풍동입니다. 140mm 팬이 가로세로 80mm인 투명한 시험부로 공기를 빨아들입니다. 풍속과 받음각(흐름과 날개 사이의 각도)을 바꿔 힘과 유선을 비교해 보세요.</p>
+<div class="knobs"><label for="hK">풍속 조절기 <b></b><input type="range" id="hK" min="0" max="100" step="5" value="100" data-u="%"></label><label for="hA">받음각 <b></b><input type="range" id="hA" min="0" max="20" value="5" data-u="°"></label></div>
+<p class="big" id="hO" aria-live="polite" style="margin:6px 0"></p><p id="hS" class="note" style="color:inherit"></p></div>
+<svg id="hs" viewBox="0 0 700 656" role="img" aria-label="옆에서 본 풍동과 위에서 본 시험부의 유선, 양력과 항력의 막대"></svg></div>
+</div></div>
+<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#before">시작 전 확인</a><a href="#drawing">부품 도면</a><a href="#assembly">조립도</a><a href="#schematic">회로도</a><a href="#wiring">배선도</a><a href="#code">프로그램</a><a href="#view">3D 모습</a><a href="#parts">부품</a><a href="#order">제작 의뢰</a><a href="#build">조립</a><a href="#test">보정과 측정</a><a href="#fix">문제 해결</a><a href="#why">원리</a><a class="out" href="practice.html">3D 조립 실습</a></div></nav>
+<main id="main" tabindex="-1">
+<section class="band" id="before"><div class="in"><h2>회전하는 팬과 연기의 위험, 측정할 수 있는 범위</h2>
+<div class="two"><div><p><strong>팬의 앞뒤에 보호망을 모두 단 뒤에만 전원을 연결합니다.</strong> 팬은 1분에 최대 약 2,400번 회전합니다. 긴 머리카락, 목걸이, 끈은 풍동의 입구와 팬에서 멀리 둡니다. 모형을 바꾸거나 뚜껑을 열 때는 스위치를 끄고 날개가 멈출 때까지 기다립니다.</p>
+<p><strong>모형은 볼트로 고정한 것만 시험합니다.</strong> 테이프로 붙인 조각이나 종이가 떨어지면 팬 쪽으로 빨려 들어갑니다. 켜기 전에 날개를 손가락으로 가볍게 당겨 빠지지 않는지 확인합니다. 알루미늄 판의 모서리는 날카로우므로 줄로 다듬습니다.</p>
+<p><strong>전기는 KC 인증을 받은 12V 어댑터로만 공급합니다.</strong> 220V를 다루는 작업은 없습니다. 어댑터를 분해하지 말고, 처음 꽂기 전에 12V와 GND의 합선 여부를 멀티미터로 확인합니다.</p></div>
+<div><p><strong>흐름은 짧은 실로 관찰합니다.</strong> 향이나 연기는 화재와 연기 흡입의 위험이 있고, 이 풍동의 PLA와 골판은 열에 녹습니다. 연기를 꼭 써야 하면 어른과 함께 창문을 열고, 불씨는 풍동 밖의 금속 받침에 두며, 물을 옆에 둡니다. 불씨를 풍동 안에 넣지 않고, 끝나면 물에 담가 끕니다.</p>
+<p>아크릴 접착제는 증기가 생기고 불이 붙기 쉬우므로 환기하고 화기를 멀리합니다. 합판과 바닥판을 자르거나 뚫을 때는 보안경과 방진 마스크를 쓰고 재료를 클램프로 고정합니다. 드릴을 쓰는 동안 장갑은 벗습니다.</p>
+<p>로드셀은 150g보다 큰 힘을 받으면 망가집니다. 날개나 다이얼을 손으로 밀지 말고, 각도를 바꿀 때는 축의 볼트를 먼저 풉니다.</p></div></div>
+<div class="facts"><div><b id="fS"></b>바닥판의 크기와 책상에서의 높이</div><div><b id="fV"></b>시험부의 최대 풍속 (계산)</div><div><b id="fR"></b>시험 날개의 레이놀즈수 (계산)</div><div><b id="fL"></b>받음각 5°의 양력과 항력 (계산)</div></div>
+<p class="note" style="margin-top:20px">치수의 간섭, 풍속, 힘, 회로의 전류는 계산으로 검토했습니다. 회로도와 배선도의 연결은 프로그램으로 대조했고, 측정 프로그램은 센서를 흉내 낸 컴퓨터 시험으로 계산 순서를 확인했습니다. 실물을 제작해 시험하지는 않았습니다. 이 페이지에서 힘의 g은 질량이 그만큼인 물체의 무게를 뜻하며 1g은 약 0.0098N입니다. 풍속과 힘은 손실 계수와 다른 연구의 날개 측정값에 바탕을 두므로 실제 값은 다를 수 있습니다. 사람이 타거나 사람 위를 나는 기체의 안전을 이 풍동의 결과로 판단하지 마세요.</p></div></section>
+
+<section class="band panel" id="drawing"><div class="in"><h2>부품 도면</h2>
+<p>단위는 mm입니다. 파란 선은 치수, 빨간 일점쇄선은 중심선, 검은 파선은 보이지 않는 모서리입니다. 출력 부품의 STL 파일은 <a href="#parts">부품 목록</a>에서 내려받습니다. 받음각 눈금은 1:1 PDF를 인쇄해 오려 붙입니다.</p>
+<div id="sheets"></div></div></section>
+
+<section class="band" id="assembly"><div class="in"><h2>조립도</h2>
+<p>앞에서 본 단면입니다. 공기는 왼쪽의 정류 격자로 들어가 수축부에서 빨라지고, 시험부와 확산부를 지나 팬으로 나갑니다. 기호를 누르면 부품의 역할이 나옵니다. 전선과 어댑터는 그리지 않았습니다.</p>
+<div class="asm scroll" id="asm" tabindex="0"></div><div class="pickbox" aria-live="polite"></div>
+<h3 style="margin-top:32px;font-size:24px">저울의 확대도</h3>
+<p>날개, 다이얼, 축 고정대, 로드셀 두 개가 기둥 하나에 이어져 있고 시험부에는 어느 곳도 닿지 않습니다. 날개가 받는 힘은 모두 로드셀을 지나 바닥판으로 전달됩니다.</p>
+<div class="asm scroll" id="asm2" tabindex="0"></div><div class="pickbox" aria-live="polite"></div></div></section>
+
+<section class="band panel" id="schematic"><div class="in"><h2>회로도: 팬의 PWM 제어와 세 센서의 연결</h2>
+<p>왼쪽 위는 12V 전원, 오른쪽 위는 로드셀의 전압을 숫자로 바꾸는 증폭기, 왼쪽 아래는 차압 센서와 풍속 조절기, 오른쪽 아래는 팬입니다. 이름이 같은 화살표(5V, V12)는 서로 연결된 곳입니다. 기호를 읽는 방법은 <a href="../basics/index.html#symbol">전자 기초의 회로 기호</a>에 있습니다.</p>
+<div class="asm scroll" id="schbox" tabindex="0"></div><div class="pickbox" aria-live="polite"></div>
+<div class="two" style="margin-top:20px"><div><h3>팬의 회전수 조절</h3><p>4핀 팬의 PWM 선은 팬 안에서 약 5V로 당겨져 있습니다. Q1이 이 선을 1초에 25,000번 접지로 당겼다가 놓습니다. 놓은 시간의 비율(듀티)이 클수록 팬이 빨라집니다. R1은 프로그램이 시작되기 전에 Q1을 켜 두므로 전원을 넣는 순간에 팬이 최대로 회전하지 않습니다.</p></div>
+<div><h3>로드셀의 신호</h3><p>로드셀에는 저항 네 개로 만든 브리지가 붙어 있습니다. 힘을 받아 금속이 휘면 저항이 조금 변하고 두 신호선 사이에 전압이 생깁니다. TAL221은 정격 100g에서 전원 전압의 0.06%만 변합니다. 전원이 4.3V이면 1g에 약 26µV입니다. HX711은 이 전압을 128배로 증폭해 24비트 숫자로 바꿉니다.</p></div>
+<div><h3>차압 센서와 I2C</h3><p>SDP810은 데이터(SDA)와 클록(SCL) 두 선으로 값을 보냅니다. 두 선은 센서와 Uno가 접지로만 당길 수 있으므로 R3과 R4가 5V로 올려 줍니다. 센서의 전원 범위는 2.7~5.5V이므로 Uno의 5V에 바로 연결합니다.</p></div>
+<div><h3>전류와 보호</h3><p>팬의 정격 0.35A와 Uno, 센서의 약 0.1A를 더해도 0.5A보다 작습니다. 유지 전류 0.75A인 퓨즈와 2A 어댑터로 충분합니다. D1은 극성이 반대인 어댑터를 막습니다. D2는 USB만 꽂았을 때 Uno의 전류가 팬으로 거꾸로 흐르는 것을 막습니다. 퓨즈와 D1에서 약 0.5V가 낮아져 팬에는 약 11.5V가 걸립니다.</p></div></div></div></section>
+
+<section class="band" id="wiring"><div class="in"><h2>배선도: 브레드보드의 구멍 위치</h2>
+<p>위쪽 + 레일은 5V, 아래쪽 + 레일은 팬의 12V(V12)입니다. <strong>두 + 레일을 서로 연결하면 Uno가 망가집니다.</strong> 두 − 레일은 1열의 검은 선으로 이어집니다. HX1은 양력, HX2는 항력 쪽 증폭기입니다.</p>
+<div class="asm scroll" style="color-scheme:light" tabindex="0"><svg id="bb" viewBox="0 0 1010 560" style="min-width:940px;max-height:none" role="group" aria-label="풍동 제어 회로 배선도"></svg></div><div class="pickbox" aria-live="polite"></div>
+<div class="two" style="margin-top:24px"><div><h3>부품별 꽂을 위치</h3><table><thead><tr><th>부품</th><th>구멍</th></tr></thead><tbody id="pos1"></tbody></table>
+<h3 style="margin-top:26px">점퍼선</h3><table><tbody id="pos2"></tbody></table></div>
+<div><h3>브레드보드 밖으로 나가는 선</h3><table><tbody id="pos3"></tbody></table></div></div>
+<div class="two" style="margin-top:26px"><div><h3>로드셀과 증폭기</h3><table><thead><tr><th>로드셀의 전선</th><th>HX711의 단자</th></tr></thead><tbody><tr><td>빨강</td><td>E+</td></tr><tr><td>검정</td><td>E−</td></tr><tr><td>흰색</td><td>A−</td></tr><tr><td>초록</td><td>A+</td></tr></tbody></table><p class="note" style="margin-top:12px">B+와 B−에는 연결하지 않습니다. 모듈의 출력 속도는 1초에 10번이어야 합니다. RATE 핀이 접지에 연결된 기본 상태입니다.</p></div>
+<div><h3>차압 센서와 조절기의 단자</h3><p>SDP810을 뒤집어 핀이 보이게 하고 핀이 아래쪽에 오게 놓으면 왼쪽부터 SDA, GND, VDD, SCL입니다. 조절기는 축을 앞에서 보고 단자를 아래로 했을 때 왼쪽부터 1, 2, 3번입니다. 전원 잭은 가운데 핀에 연결된 단자가 +입니다.</p><p class="note">팬의 플러그는 1번 GND(검정), 2번 12V(노랑), 3번 회전수(초록), 4번 PWM(파랑)입니다. 색은 제품마다 다를 수 있으므로 번호를 기준으로 맞춥니다.</p></div></div></div></section>
+
+<section class="band panel" id="code"><div class="in"><h2>측정 프로그램</h2>
+<div class="two"><div><h3>업로드</h3><ol><li><a href="https://www.arduino.cc/en/software">Arduino IDE</a>에서 <a href="wind_tunnel/wind_tunnel.ino">wind_tunnel.ino</a>를 엽니다. 파일은 같은 이름의 폴더 안에 있어야 합니다.</li><li>보드는 Arduino Uno, 포트는 새로 생긴 것을 고르고 업로드합니다. 따로 설치할 라이브러리는 없습니다.</li><li>시리얼 모니터를 115200, '새 줄'로 설정합니다. 0.5초마다 팬의 회전수, 풍속, 두 힘이 나옵니다.</li></ol>
+<p class="note">팬의 PWM을 25kHz로 만들기 위해 ATmega328P의 타이머 레지스터를 직접 씁니다. Uno R4처럼 다른 칩을 쓰는 보드에서는 작동하지 않습니다.</p></div>
+<div><h3>명령</h3><table><thead><tr><th>입력</th><th>동작</th></tr></thead><tbody><tr><td><code>t</code></td><td>팬을 멈춘 상태에서 두 힘과 차압의 영점을 맞춥니다.</td></tr><tr><td><code>L5.42</code>, <code>D5.42</code></td><td>5.42g의 추를 매단 상태에서 양력이나 항력을 보정합니다. 값은 전원을 꺼도 남습니다.</td></tr><tr><td><code>m</code></td><td>10초 동안의 평균과 표준 편차, 계수를 출력합니다.</td></tr><tr><td><code>f60</code>, <code>k</code></td><td>팬의 듀티를 60%로 고정하거나 조절기로 돌아갑니다.</td></tr></tbody></table></div></div>
+<button id="cc">프로그램 복사</button><pre class="code" tabindex="0"><code id="src">// 소형 풍동: 로드셀 두 개와 차압 센서를 읽어 풍속, 양력, 항력, 계수를 계산하고 팬의 PWM을 정한다.
+// 보드: Arduino Uno R3 (ATmega328P). 기본으로 설치되는 Wire와 EEPROM 라이브러리만 쓴다.
+//
+// 시리얼 모니터(115200, '새 줄')로 보내는 명령
+//   t        영점: 팬을 멈춘 상태에서 두 힘과 차압을 0으로 맞춘다 (약 3초)
+//   L5.42    보정: 양력 방향으로 5.42g의 추를 매단 상태에서 보낸다      D5.42   항력 방향의 보정
+//   m        10초 동안의 평균과 표준 편차, 양력 계수와 항력 계수를 출력
+//   f60      조절기 대신 팬의 듀티를 60%로 고정       f0   팬 정지       k   조절기로 돌아가기
+#include &lt;Wire.h&gt;
+#include &lt;EEPROM.h&gt;
+
+// ── 만든 치수에 맞게 바꾸는 값 ──
+const float WING_AREA = 0.0021;    // 날개의 넓이(m²): 0.060 × 0.035
+const float RATIO = 5.0625;        // 수축비: (180 ÷ 80)²
+const float RHO = 1.2;             // 공기의 밀도(kg/m³)
+
+// ── 핀 ──
+const uint8_t TACH = 2, SCK_PIN = 3, DT_LIFT = 4, DT_DRAG = 5, FAN = 9, KNOB = A0;
+const uint8_t SDP = 0x25;          // SDP810의 I2C 주소
+const uint16_t TOP = 320;          // 16MHz ÷ (2 × 320) = 25kHz
+
+struct Cal { uint16_t mark; float lift, drag; } cal;  // 1g에 해당하는 ADC 값
+const uint16_t MARK = 0x5754;
+const float NOMINAL = 12900;       // 보정 전의 어림값: 정격 100g에서 0.6mV/V, 이득 128로 계산
+
+long rawL, rawD, zeroL = 0, zeroD = 0;
+float rawP = 0, zeroP = 0;
+int fixedDuty = -1;                // -1이면 조절기를 따른다
+volatile uint16_t pulses = 0;
+uint32_t rpmFrom = 0;
+int rpm = 0;
+uint8_t lines = 0;
+
+void onPulse() { pulses++; }
+
+// Q1이 켜지면 PWM 선이 0V가 된다. 타이머의 출력을 반전시켜 OCR1A가 팬의 듀티가 되게 한다
+void setFan(int percent) { OCR1A = (uint32_t)TOP * constrain(percent, 0, 100) / 100; }
+void fanBegin() {
+  pinMode(FAN, OUTPUT);
+  TCCR1A = _BV(COM1A1) | _BV(COM1A0) | _BV(WGM11);
+  TCCR1B = _BV(WGM13) | _BV(CS10);
+  ICR1 = TOP;
+  setFan(0);
+}
+int knobDuty() {  // 왼쪽 끝의 3%에서는 정지, 나머지는 10~100%
+  float k = analogRead(KNOB) / 1023.0;
+  return k &lt; 0.03 ? 0 : lround(10 + 90 * (k - 0.03) / 0.97);
+}
+
+// HX711 두 개를 같은 클록으로 읽는다. 클록이 60µs 이상 HIGH이면 절전 상태가 되므로 읽는 동안 인터럽트를 막는다
+bool readCells() {
+  if (digitalRead(DT_LIFT) || digitalRead(DT_DRAG)) return false;
+  uint32_t a = 0, b = 0;
+  noInterrupts();
+  for (uint8_t i = 0; i &lt; 25; i++) {  // 25번째 펄스는 다음 변환의 이득을 128로 정한다
+    digitalWrite(SCK_PIN, HIGH);
+    delayMicroseconds(1);
+    digitalWrite(SCK_PIN, LOW);
+    delayMicroseconds(1);
+    if (i &lt; 24) {
+      a = a &lt;&lt; 1 | digitalRead(DT_LIFT);
+      b = b &lt;&lt; 1 | digitalRead(DT_DRAG);
+    }
+  }
+  interrupts();
+  rawL = (int32_t)(a &lt;&lt; 8) &gt;&gt; 8;  // 24비트 2의 보수를 32비트로 늘린다
+  rawD = (int32_t)(b &lt;&lt; 8) &gt;&gt; 8;
+  return true;
+}
+
+uint8_t crc8(uint8_t x, uint8_t y) {
+  uint8_t c = 0xFF, v[2] = {x, y};
+  for (uint8_t k = 0; k &lt; 2; k++) {
+    c ^= v[k];
+    for (uint8_t i = 0; i &lt; 8; i++) c = c &amp; 0x80 ? c &lt;&lt; 1 ^ 0x31 : c &lt;&lt; 1;
+  }
+  return c;
+}
+bool pressureBegin() {
+  Wire.beginTransmission(SDP);
+  Wire.write(0x36);  // 0x3615: 차압, 읽을 때까지의 평균
+  Wire.write(0x15);
+  return Wire.endTransmission() == 0;
+}
+bool readPressure() {
+  if (Wire.requestFrom(SDP, (uint8_t)9) != 9) return false;
+  uint8_t d[9];
+  for (uint8_t i = 0; i &lt; 9; i++) d[i] = Wire.read();
+  if (crc8(d[0], d[1]) != d[2] || crc8(d[6], d[7]) != d[8]) return false;
+  rawP = (float)(int16_t)(d[0] &lt;&lt; 8 | d[1]) / (int16_t)(d[6] &lt;&lt; 8 | d[7]);  // 뒤의 값이 1Pa에 해당하는 크기
+  return true;
+}
+
+// 측정값을 한 번 새로 읽는다. 1초에 10번 갱신된다
+bool sample() {
+  uint32_t t0 = millis();
+  while (!readCells()) if (millis() - t0 &gt; 500) { Serial.println(F("HX711의 응답 없음")); return false; }
+  if (!readPressure()) { Serial.println(F("차압 센서의 응답 없음")); return false; }
+  return true;
+}
+float liftG() { return (rawL - zeroL) / cal.lift; }
+float dragG() { return (rawD - zeroD) / cal.drag; }
+float dynamicP() { return max(0.0f, (rawP - zeroP) / (1 - 1 / (RATIO * RATIO))); }  // 시험부의 동압(Pa)
+
+bool averageRaw(uint8_t n, float &amp;l, float &amp;d, float &amp;p) {
+  l = d = p = 0;
+  for (uint8_t i = 0; i &lt; n; i++) {
+    if (!sample()) return false;
+    l += rawL; d += rawD; p += rawP;
+  }
+  l /= n; d /= n; p /= n;
+  return true;
+}
+void tare() {
+  if (OCR1A) { Serial.println(F("팬을 멈춘 뒤 영점을 맞춥니다")); return; }
+  float l, d, p;
+  if (!averageRaw(30, l, d, p)) return;
+  zeroL = lround(l); zeroD = lround(d); zeroP = p;
+  Serial.println(F("영점 완료"));
+}
+void calibrate(bool lift, float grams) {
+  if (grams &lt; 1 || grams &gt; 100) { Serial.println(F("추의 질량은 1~100g입니다")); return; }
+  float l, d, p;
+  if (!averageRaw(30, l, d, p)) return;
+  float k = (lift ? l - zeroL : d - zeroD) / grams;
+  if (fabs(k) &lt; NOMINAL / 3) { Serial.println(F("값의 변화가 작습니다. 추의 방향과 배선을 확인하세요")); return; }
+  (lift ? cal.lift : cal.drag) = k;
+  EEPROM.put(0, cal);
+  Serial.print(F("1g의 값: ")); Serial.println(k);
+}
+void measure() {
+  float s[3] = {0, 0, 0}, q2[2] = {0, 0};
+  const uint8_t N = 100;
+  for (uint8_t i = 0; i &lt; N; i++) {
+    if (!sample()) return;
+    float l = liftG(), d = dragG();
+    s[0] += l; s[1] += d; s[2] += dynamicP();
+    q2[0] += l * l; q2[1] += d * d;
+  }
+  float l = s[0] / N, d = s[1] / N, q = s[2] / N, qS = q * WING_AREA / 0.00980665;
+  Serial.print(F("풍속 ")); Serial.print(sqrt(2 * q / RHO)); Serial.print(F("m/s, 동압 ")); Serial.print(q);
+  Serial.print(F("Pa, 양력 ")); Serial.print(l, 3); Serial.print(F("±")); Serial.print(sqrt(max(0.0f, q2[0] / N - l * l)), 3);
+  Serial.print(F("g, 항력 ")); Serial.print(d, 3); Serial.print(F("±")); Serial.print(sqrt(max(0.0f, q2[1] / N - d * d)), 3);
+  Serial.print(F("g"));
+  if (q &gt; 1) {
+    Serial.print(F(", CL ")); Serial.print(l / qS, 3); Serial.print(F(", CD ")); Serial.print(d / qS, 3);
+  }
+  Serial.println();
+}
+
+void readCommand() {
+  if (!Serial.available()) return;
+  char c = Serial.read();
+  if (c == 't') tare();
+  else if (c == 'm') measure();
+  else if (c == 'L' || c == 'D') { float g = Serial.parseFloat(); calibrate(c == 'L', g); }
+  else if (c == 'f') { int v = Serial.parseInt(); fixedDuty = constrain(v, 0, 100); }  // constrain은 매크로이므로 값을 먼저 읽는다
+  else if (c == 'k') fixedDuty = -1;
+}
+
+void setup() {
+  fanBegin();
+  pinMode(SCK_PIN, OUTPUT);
+  digitalWrite(SCK_PIN, LOW);
+  pinMode(DT_LIFT, INPUT);
+  pinMode(DT_DRAG, INPUT);
+  pinMode(TACH, INPUT_PULLUP);
+  attachInterrupt(digitalPinToInterrupt(TACH), onPulse, FALLING);
+  Serial.begin(115200);
+  Wire.begin();
+  delay(30);  // 차압 센서가 준비되는 시간 25ms
+  if (!pressureBegin()) Serial.println(F("차압 센서를 찾지 못함"));
+  delay(20);
+  EEPROM.get(0, cal);
+  if (cal.mark != MARK) { cal.mark = MARK; cal.lift = cal.drag = NOMINAL; Serial.println(F("보정이 필요합니다: t, L, D")); }
+  tare();
+}
+
+void loop() {
+  readCommand();
+  setFan(fixedDuty &lt; 0 ? knobDuty() : fixedDuty);
+  if (!sample()) { delay(500); pressureBegin(); return; }
+  if (++lines &lt; 5) return;  // 0.5초마다 한 줄 출력
+  lines = 0;
+  uint32_t now = millis();
+  noInterrupts();
+  uint16_t n = pulses;
+  pulses = 0;
+  interrupts();
+  rpm = 30000UL * n / (now - rpmFrom);  // 한 바퀴에 펄스 2개
+  rpmFrom = now;
+  float q = dynamicP();
+  Serial.print(F("rpm:")); Serial.print(rpm);
+  Serial.print(F(" V:")); Serial.print(sqrt(2 * q / RHO));
+  Serial.print(F(" lift:")); Serial.print(liftG(), 2);
+  Serial.print(F(" drag:")); Serial.println(dragG(), 2);
+}</code></pre></div></section>
+
+<section class="band" id="view"><div class="in"><h2>3D로 보는 조립과 공기의 흐름</h2>
+<p>끌어서 돌려 보고, 분해 정도와 조립 단계를 바꿔 부품이 놓이는 자리를 확인하세요. 작동 시작을 누르면 팬이 회전하고 파란 점으로 표시한 공기가 움직입니다. 점의 속도는 단면적에 반비례하고 실제보다 느립니다. 받음각은 손으로 바꾸는 값이지만 변화를 볼 수 있게 0°에서 12°까지 저절로 움직이게 했습니다.</p>
+<div class="v3" id="v3" role="img" aria-label="소형 풍동의 3D 그림"></div>
+<div class="pickbox" aria-live="polite"></div></div></section>
+
+<section class="band panel" id="parts"><div class="in"><h2>부품 목록과 역할</h2>
+<p>준비한 부품에 표시하면 이 브라우저에 저장됩니다. STL 단추가 있는 부품은 3D 프린터로 만듭니다. 노즐 0.4mm, 적층 높이 0.2mm, 벽 6겹을 기준으로 합니다. 출력 부품을 모두 더하면 PLA 약 1kg이 필요합니다.</p>
+<div class="ctl"><button id="copy">구매 목록 복사</button><span id="cnt"></span></div><div id="plist"></div>
+<h3 style="margin-top:32px">필요한 공구와 재료</h3><p>드릴과 1.5·2·3.2·3.4·4.5mm 날, 육각 렌치, 드라이버, 칼과 가위, 줄, 사포 #320, 자, 인두, 니퍼, 멀티미터가 필요합니다. 재료는 볼트와 너트(구매 목록에 규격과 개수가 들어 있습니다), 고무 발 4개, 5mm 지지대 4벌, 아크릴 접착제, 투명 테이프, 폼테이프, 순간접착제입니다.</p></div></section>
+
+<section class="band" id="order"><div class="in"><h2>제작을 맡길 곳</h2>
+<p>장비가 없거나 직접 가공하기 어려운 부품은 업체에 맡길 수 있습니다. 부품마다 보낼 자료와 업체를 정리했습니다.</p>
+<div id="olist"></div></div></section>
+
+<section class="band panel" id="build"><div class="in"><h2>공기가 새지 않고 저울이 닿지 않게 조립하는 순서</h2>
+<p>풍동의 성능은 두 가지 틈으로 정해집니다. 부품의 이음매에는 틈이 없어야 하고, 저울과 시험부 사이에는 틈이 있어야 합니다. 단계마다 두 조건을 확인합니다.</p>
+<p><a class="cta" href="practice.html">3D로 먼저 조립해 보기</a></p>
+<ol class="steps">
+<li><div><h3>바닥판과 받침 판</h3><ul><li><a href="#drawing">바닥판 도면</a>대로 받침 판의 자리와 나사 자리를 표시하고 지름 2mm로 뚫습니다.</li><li>받침 판에 꺾쇠를 M3 볼트와 너트로 고정합니다. 1번은 바람이 가는 쪽, 3번은 바람이 오는 쪽, 2번 두 장은 서로 마주 보는 쪽에 꺾쇠를 답니다.</li><li>받침 판을 세우고 꺾쇠를 나사못으로 바닥판에 고정합니다. 처음에는 느슨하게 조입니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 1번에서 3번까지 실을 팽팽하게 당겨 판의 가운데가 한 줄에 놓이는지 봅니다. 직각자를 대어 판이 바닥판과 90°인지 확인합니다. 2번 두 장의 간격은 안쪽에서 166mm입니다.</p></div><figure data-mstep="0"></figure></li>
+<li><div><h3>정류통과 수축부</h3><ul><li>수축부의 안쪽 면을 사포로 다듬고, 압력 구멍 두 곳을 지름 1.5mm 드릴로 안쪽까지 뚫습니다. 안쪽 가장자리에 남은 부스러기를 칼로 깎습니다.</li><li>골판을 40×180mm로 잘라 45장을 쌓습니다. 골이 40mm 방향과 나란해야 합니다. 쌓은 골판을 정류통의 앞쪽에 밀어 넣습니다.</li><li>방충망을 정류통과 수축부 사이에 펴서 끼우고 볼트 8개를 조입니다. 아래쪽 세 개는 1번 받침 판까지 지납니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 입구에 손전등을 비추면 수축부의 출구에서 격자의 칸이 모두 보여야 합니다. 어두운 곳은 골이 눌려 막힌 것입니다. 압력 구멍의 안쪽을 손끝으로 만져 튀어나온 것이 없는지 확인합니다.</p></div><figure data-mstep="1"></figure></li>
+<li><div><h3>시험부와 확산부</h3><ul><li>아크릴 판의 보호 필름을 가장자리만 벗기고 마스킹 테이프로 상자 모양을 만든 뒤 접착제를 이음매에 흘려 넣습니다. 하루 동안 말립니다.</li><li>시험부의 끝을 수축부의 소켓에 8mm 넣습니다. 바닥의 구멍이 아래를 향하게 합니다.</li><li>앞 확산부의 소켓을 시험부의 반대쪽 끝에 끼우고, 뒤 확산부를 볼트 네 개로 연결합니다.</li><li>수축부와 시험부의 이음매를 바깥에서 투명 테이프로 막습니다. 받침 판의 나사를 끝까지 조입니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 안쪽 이음매를 손끝으로 만져 단차가 0.3mm보다 작은지 봅니다. 흐름이 가는 방향으로 튀어나온 턱이 있으면 사포로 갈아 냅니다.</p></div><figure data-mstep="2"></figure></li>
+<li><div><h3>팬과 보호망</h3><ul><li>폼 패킹을 뒤 확산부의 플랜지에 놓습니다.</li><li>앞 보호망은 볼록한 면이 확산부 쪽, 뒤 보호망은 볼록한 면이 바깥쪽을 향하게 합니다. 팬은 가는 지지대가 있는 쪽이 바깥입니다.</li><li>M4×50 볼트 네 개로 받침 판부터 뒤 보호망까지 함께 조입니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 팬의 날개를 나무젓가락으로 밀어 보호망에 닿지 않는지 확인합니다. 네 모서리에서 패킹의 두께가 같아야 합니다.</p></div><figure data-mstep="3"></figure></li>
+<li><div><h3>2축 저울</h3><ul><li>항력 로드셀의 전선 쪽 끝을 저울 받침의 기둥에 고정합니다. 연결 블록과 양력 로드셀, 축 고정대를 차례로 답니다.</li><li>볼트를 조일 때는 로드셀의 가까운 쪽 끝을 손가락으로 잡습니다. 반대쪽 끝을 잡으면 조이는 힘이 로드셀에 그대로 걸립니다.</li><li>증폭기 두 개를 받침의 앞쪽에 붙이고 로드셀의 전선을 <a href="#wiring">표</a>대로 납땜합니다.</li><li>저울은 바닥판에 아직 고정하지 않습니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 위 로드셀의 넓은 면은 앞을, 아래 로드셀의 넓은 면은 바람이 오는 쪽을 향해야 합니다. 로드셀의 가운데 부분이 받침이나 블록에 닿지 않아야 합니다.</p></div><figure data-mstep="4"></figure></li>
+<li><div><h3>센서와 회로</h3><ul><li>차압 센서를 2번 받침 판에 고정하고 긴 튜브는 High, 짧은 튜브는 Low에 끼웁니다. 튜브가 꺾이지 않게 완만하게 구부립니다.</li><li>Uno, 브레드보드, 조작판을 바닥판에 고정하고 <a href="#wiring">배선도</a>대로 연결합니다.</li><li>저울로 가는 전선은 받침 판의 홈을 지나게 하고, 저울 받침에 테이프로 붙입니다. 로드셀의 위쪽으로 지나가는 전선이 없게 합니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 어댑터를 꽂기 전에 두 가지를 측정합니다. 위쪽 + 레일과 아래쪽 + 레일 사이의 저항이 0Ω에 가까우면 두 전원이 붙은 것입니다. 아래쪽 + 레일과 − 레일 사이도 0Ω이 아니어야 합니다. C1이 충전되는 동안에는 값이 커집니다.</p></div><figure data-mstep="5"></figure></li>
+<li><div><h3>다이얼, 날개, 전원</h3><ul><li>강철봉을 다이얼에 붙이고 눈금을 붙입니다. 다이얼의 기둥을 시험부의 구멍에 아래에서 넣고 손으로 받칩니다.</li><li>저울을 다이얼의 아래로 밀어 넣고 축을 고정대에 내려 끼웁니다. 기둥이 구멍의 가운데에 오게 맞춘 뒤 저울 받침을 나사 두 개로 고정합니다.</li><li>날개의 꽂이를 기둥의 홈에 넣고 볼트를 조입니다. 다이얼을 0°에 맞추고 축의 볼트를 조입니다.</li><li>뚜껑을 덮고 이음매에 테이프를 붙입니다. 어댑터를 꽂습니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 기둥과 구멍 사이에 두께 1mm인 종이(명함 네 장)가 한 바퀴 모두 들어가야 합니다. 날개의 아래 끝과 바닥의 틈은 1mm입니다. <a href="#test">보정</a>을 먼저 하고 팬을 켭니다.</p></div><figure data-mstep="6"></figure></li>
+</ol></div></section>
+
+<section class="band" id="test"><div class="in"><h2>보정과 측정</h2>
+<div class="two"><div><h3>동전으로 하는 로드셀 보정</h3><ol><li>날개를 빼고, 축의 볼트를 풀어 다이얼을 위로 들어 올립니다. 받침의 나사 두 개를 풀어 저울을 앞으로 빼고 다이얼을 내려 다시 끼웁니다. 날개도 꽂습니다.</li><li>저울을 책상의 모서리에 옆으로 눕혀 받침을 클램프로 고정합니다. 양력을 보정할 때는 저울의 뒤쪽이 아래로, 항력을 보정할 때는 바람이 가는 쪽이 아래로 오게 합니다.</li><li><code>t</code>를 보내 영점을 맞춥니다.</li><li>날개의 가운데 높이, 회전축의 위치에 가는 실로 100원 동전을 매답니다. 양력은 <code>L5.42</code>, 항력은 <code>D5.42</code>를 보냅니다.</li><li>동전을 두 개, 세 개로 늘려 표시된 값이 10.84g, 16.26g인지 확인합니다.</li></ol>
+<p class="note">동전의 질량은 한국은행의 규격입니다. 10원(지름 18mm) 1.22g, 50원 4.16g, 100원 5.42g, 500원 7.70g입니다. 질량을 아는 1~100g의 다른 추를 써도 되며 그 값을 명령에 넣습니다. 닳은 동전은 조금 가벼우므로 0.01g 저울이 있으면 먼저 측정합니다.</p></div>
+<div><h3>날개의 힘 측정</h3><ol><li>저울을 제자리에 고정하고 전원을 켠 채 10분 기다립니다. 로드셀과 증폭기의 온도가 일정해집니다.</li><li>축의 볼트를 풀고 다이얼을 돌려 받음각을 맞춘 뒤 다시 조입니다. 뚜껑을 덮습니다.</li><li>팬이 멈춘 상태에서 <code>t</code>를 보냅니다.</li><li>팬을 켜고 풍속이 일정해질 때까지 20초 기다린 뒤 <code>m</code>을 세 번 보냅니다.</li><li>팬을 끄고 멈춘 뒤 두 힘이 0으로 돌아오는지 봅니다. 0.05g보다 많이 다르면 그 측정은 버리고 다시 합니다.</li></ol>
+<p class="note">날개를 뺀 상태에서도 같은 방법으로 한 번 측정합니다. 기둥의 윗면이 받는 항력이며, 날개의 항력에서 뺍니다.</p></div></div>
+<h3 style="margin-top:32px">최대 풍속에서 예상되는 값</h3><p>평판 날개의 측정 자료와 <a href="#why">풍속 계산</a>으로 구한 값입니다. 자료의 날개는 두께가 시위의 1.8%, 레이놀즈수가 20,000입니다. 이 풍동의 날개는 2.9%, 약 15,000이므로 항력은 표보다 클 수 있습니다.</p>
+<table><thead><tr><th>다이얼의 각도</th><th>양력</th><th>항력</th><th>C<sub>L</sub></th><th>C<sub>D</sub></th><th>보정한 받음각</th></tr></thead><tbody id="exp"></tbody></table>
+<div class="two" style="margin-top:28px"><div><h3>실험 1. 양력 곡선과 실속</h3><p>받음각을 0°에서 16°까지 2°씩 바꾸며 양력과 항력을 기록합니다. 가로축을 받음각, 세로축을 양력으로 그립니다. 7~8°까지는 직선에 가깝고 그 뒤로는 양력이 늘지 않습니다. 반대쪽으로 −4°까지 측정하면 다이얼의 0°가 실제 흐름과 얼마나 다른지 알 수 있습니다. 직선이 0을 지나는 각도만큼 눈금을 옮겨 붙입니다.</p></div>
+<div><h3>실험 2. 풍속의 제곱에 비례하는 힘</h3><p>받음각을 5°로 두고 조절기를 40, 60, 80, 100%로 바꿉니다. 양력을 풍속의 제곱으로 나눈 값이 거의 같아야 합니다. 느린 풍속에서 값이 달라지면 힘이 로드셀의 오차에 가까워졌거나 레이놀즈수의 영향이 나타난 것입니다.</p></div>
+<div><h3>실험 3. 날개의 모양 비교</h3><p>같은 크기의 알루미늄 판을 지름 약 150mm인 둥근 통에 대고 눌러 가운데가 약 1.5mm(시위의 4%) 솟은 휜 판을 만듭니다. 같은 받음각에서 평판과 양력을 비교합니다. 꽂이는 휘지 않게 남깁니다. 두꺼운 날개는 발사나 스티로폼을 1mm 판의 양면에 붙여 만듭니다.</p></div>
+<div><h3>실험 4. 실로 보는 흐름</h3><p>길이 15mm인 가는 재봉실을 날개의 압력이 낮은 면(뒤쪽 면)에 5mm 간격으로 붙입니다. 실의 앞쪽 끝만 투명 테이프로 고정합니다. 받음각이 작으면 실이 뒤쪽으로 나란히 눕고, 실속하면 흔들리거나 앞쪽으로 뒤집힙니다. 실과 테이프가 항력을 늘리므로 힘은 실을 떼고 측정합니다.</p></div></div>
+<h3 style="margin-top:32px">글라이더의 날개와 비교</h3><p><a href="../glider/index.html">글라이더</a>의 날개는 폭이 약 390mm여서 이 풍동에 들어가지 않습니다. 시험 날개는 두께와 시위의 비율을 글라이더와 같게 줄인 모형입니다. 모양의 비율이 같아도 레이놀즈수가 글라이더의 약 절반이고, 바닥에 세운 반쪽 날개의 가로세로비는 3.4로 글라이더보다 작습니다. 그래서 같은 받음각에서 양력 계수가 작게 나옵니다. <a href="#why">계산기</a>로 두 조건을 비교한 뒤 계수를 적용하세요.</p></div></section>
+
+<section class="band panel" id="fix"><div class="in"><h2>측정이 되지 않거나 값이 이상할 때</h2>
+<table class="stack"><thead><tr><th>증상</th><th>원인</th><th>해결</th></tr></thead><tbody>
+<tr><td>팬이 회전하지 않음</td><td>어댑터의 극성, 작동한 퓨즈, Q1의 방향</td><td>아래쪽 + 레일이 11~12V인지 측정합니다. J2의 4번 선만 빼면 팬이 최대로 회전해야 합니다. 회전하면 팬은 정상이므로 Q1과 R1, R2를 확인합니다.</td></tr>
+<tr><td>조절기를 돌려도 항상 최대로 회전함</td><td>J2의 4번이나 Q1의 연결이 끊어짐</td><td>Q1의 S가 − 레일에 연결되었는지, D9의 선이 17열에 있는지 봅니다.</td></tr>
+<tr><td>풍속이 5.5m/s를 넘지 못함</td><td>이음매로 새는 공기, 막힌 격자, 확산부에서 벽을 떠난 흐름</td><td>팬을 켠 채 가는 실을 이음매에 대어 안쪽으로 빨려 드는 곳을 테이프로 막습니다. 입구 앞 200mm 안에 벽이나 물건이 없게 합니다.</td></tr>
+<tr><td>풍속이 0이거나 음수의 차압이 나옴</td><td>High와 Low의 튜브가 바뀜, 막힌 압력 구멍</td><td>긴 튜브가 High에 있는지 확인하고, 1.5mm 드릴로 구멍을 다시 청소합니다.</td></tr>
+<tr><td>'HX711의 응답 없음'</td><td>DT와 SCK가 바뀜, 한쪽 모듈의 전원</td><td>두 모듈의 VCC가 5V인지 측정합니다. HX1의 DT는 D4, HX2의 DT는 D5입니다.</td></tr>
+<tr><td>영점이 천천히 변함</td><td>온도 변화, 당겨진 전선</td><td>햇빛과 에어컨 바람을 피합니다. 로드셀의 영점은 10℃에 0.1g까지 변할 수 있으므로 측정마다 영점을 맞춥니다.</td></tr>
+<tr><td>팬을 켜면 힘의 표준 편차가 커짐</td><td>팬의 진동, 기둥이 구멍에 닿음</td><td>기둥 둘레의 틈을 확인합니다. 팬 볼트와 패킹을 다시 조이고 바닥판의 고무 발이 모두 닿는지 봅니다.</td></tr>
+<tr><td>받음각 0°에서 양력이 나옴</td><td>눈금의 오차, 휘어진 날개</td><td>+6°와 −6° 근처에서 양력의 크기가 같아지는 두 각도를 찾아 그 가운데를 새 0°로 정합니다. 날개를 유리판에 대어 휘었는지 확인합니다.</td></tr>
+<tr><td>양력을 바꾸면 항력도 함께 변함</td><td>두 로드셀의 각도가 90°에서 벗어남</td><td>양력 방향에 동전을 매달고 항력의 값을 봅니다. 양력의 2%가 넘으면 연결 블록과 로드셀 사이에 얇은 종이를 끼워 각도를 맞춥니다.</td></tr>
+</tbody></table></div></section>
+
+<section class="band" id="why"><div class="in"><h2>풍속, 압력 손실, 계수의 계산</h2>
+<p>풍동은 움직이는 날개 대신 공기를 움직입니다. 날개와 공기의 상대 속도가 같으면 힘도 같습니다. 멈춘 날개에는 저울과 눈금을 붙이기 쉽습니다. 힘을 동압과 넓이로 나눈 계수를 구하면 크기와 속도가 다른 날개에도 적용할 수 있습니다. 양력과 항력의 기초는 <a href="../aerospace/index.html#lift">항공 기초</a>에 있습니다.</p>
+<h3 style="margin-top:28px">팬과 풍동의 동작점</h3><p>풍동의 압력 손실은 풍속의 제곱에 거의 비례하고, 팬이 만드는 압력은 풍량이 커질수록 작아집니다. 두 곡선이 만나는 점에서 풍속이 정해집니다. 시험부를 좁히면 풍속은 빨라지지만 시험할 수 있는 날개가 작아집니다.</p>
+<div class="lab"><svg id="ov" viewBox="0 0 560 380" role="img" aria-label="팬의 풍량-정압 곡선과 풍동의 압력 손실 곡선"></svg><div><label for="oK">풍속 조절기 <b></b><input type="range" id="oK" min="0" max="100" step="5" value="100" data-u="%"></label><label for="oA">시험부의 안쪽 한 변 <b></b><input type="range" id="oA" min="60" max="100" value="80" data-u="mm"></label><label for="oX">계산한 손실에 대한 실제 손실의 비율 <b></b><input type="range" id="oX" min=".5" max="3" step=".1" value="1" data-u="배"></label><p class="big" id="oO" aria-live="polite"></p><p id="oS"></p></div></div>
+<h3 style="margin-top:28px">부분마다의 압력 손실</h3><p>손실 계수는 압력 손실을 시험부의 동압으로 나눈 값입니다. 최대 풍속, 받음각 5°에서 계산했습니다.</p>
+<table><thead><tr><th>위치</th><th>계산 방법</th><th>손실 계수</th><th>압력</th></tr></thead><tbody id="lt"></tbody></table>
+<h3 style="margin-top:36px">단면적, 풍속, 레이놀즈수</h3>
+<div class="lab"><div class="calc"><label for="rV">시험부의 풍속 (m/s)<input type="number" id="rV" min=".1" step=".1" value="6.5"></label><label for="rA">시험부의 한 변 (mm)<input type="number" id="rA" min="20" value="80"></label><label for="rB">입구의 한 변 (mm)<input type="number" id="rB" min="20" value="180"></label><label for="rC">시험 날개의 시위 (mm)<input type="number" id="rC" min="2" value="35"></label><label for="rG">비교할 기체의 속도 (m/s)<input type="number" id="rG" min=".1" step=".1" value="6.2"></label><label for="rH">비교할 날개의 시위 (mm)<input type="number" id="rH" min="2" value="68"></label></div><div><p class="big" id="rO" aria-live="polite"></p><p id="rS"></p><p class="note">레이놀즈수 = 풍속 × 시위 ÷ 동점성 계수(1.5×10⁻⁵m²/s). 비교할 값의 처음 숫자는 글라이더의 활공 속도와 평균 시위입니다.</p></div></div>
+<h3 style="margin-top:36px">측정값을 계수로 바꾸는 계산</h3>
+<div class="lab"><div class="calc"><label for="cP">차압 (Pa)<input type="number" id="cP" min="0" step=".1"></label><label for="cA">다이얼의 각도 (°)<input type="number" id="cA" step=".5" value="5"></label><label for="cL">양력 (g)<input type="number" id="cL" step=".01"></label><label for="cD">항력 (g)<input type="number" id="cD" step=".01"></label><label for="cB">날개의 폭 (mm)<input type="number" id="cB" min="5" value="60"></label><label for="cC">날개의 시위 (mm)<input type="number" id="cC" min="5" value="35"></label></div><div><p class="big" id="cO" aria-live="polite"></p><p id="cS"></p><p class="note">동압 = 차압 ÷ (1 − 1 ÷ 수축비²), 계수 = 힘 ÷ (동압 × 넓이). 항력 계수에는 벽의 영향을 보정한 값 C<sub>L</sub> × 각도(라디안)를 더했습니다. 처음의 숫자는 계산으로 만든 예시이며 실제 측정값이 아닙니다.</p></div></div>
+<div class="two" style="margin-top:36px">
+<div><h3>흡입식을 고른 이유</h3><p>팬을 지난 공기는 회전하고 날개마다 소용돌이가 생깁니다. 팬을 시험부의 뒤에 두면 방의 고요한 공기가 먼저 시험부를 지나므로 이 영향을 받지 않습니다. 대신 시험부의 압력이 방보다 약 33Pa 낮아 틈으로 공기가 새어 들어옵니다. 기둥 둘레의 틈은 88mm²이고, 유량 계수를 0.6으로 가정하면 풍량의 약 1%가 이 틈으로 들어옵니다.</p></div>
+<div><h3>수축비 5.06</h3><p>단면이 180×180mm에서 80×80mm로 줄어들어 풍속이 1.3m/s에서 6.5m/s로 커집니다. 격자의 압력 손실은 입구의 느린 풍속에서 약 5Pa입니다. 같은 격자를 시험부에 두면 손실 계수가 0.2에서 2.8로 커져 풍속이 크게 줄어듭니다. 수축부는 앞뒤 방향의 속도 차이도 상대적으로 줄입니다. NIST의 보고서는 산업용 저속 풍동의 수축비를 3~8로 정리했습니다.</p></div>
+<div><h3>수축부의 곡선</h3><p>안쪽 면은 양 끝의 기울기와 곡률이 0인 5차 곡선입니다. 직선으로 줄이면 출구의 모서리에서 압력이 갑자기 변해 흐름이 벽을 떠날 수 있습니다. 가장 가파른 가운데에서 벽의 각도는 32°입니다. 이 각도는 지지대 없이 출력할 수 있는 45°보다 작습니다.</p></div>
+<div><h3>격자의 길이와 망의 위치</h3><p>격자의 칸은 길이 40mm로 수력 지름 3.4mm의 약 12배입니다. NIST의 보고서는 칸 지름의 약 8배를 만족스러운 길이로 소개합니다. 옆 방향 속도는 대부분 처음 5~10배 구간에서 줄어듭니다. 망은 격자에서 20mm 떨어져 있습니다. 칸 크기의 5배쯤 되는 이 거리에서 격자가 만든 소용돌이를 더 잘게 나눕니다.</p></div>
+<div><h3>확산부의 각도</h3><p>확산부는 공기의 속도를 6.5m/s에서 3.0m/s로 줄여 운동 에너지의 일부를 압력으로 되돌립니다. 확산부 없이 시험부에서 바로 내보내면 동압 26Pa을 모두 잃습니다. 단면적이 같은 원뿔로 환산한 각도는 8.3°입니다. NASA의 지침서는 8°가 넘는 각도를 큰 편이라고 설명하므로 여유가 작습니다. 흐름이 벽을 떠나 전체 손실이 1.5배가 되면 최대 풍속은 약 5.9m/s로 낮아집니다. 책상 위의 길이와 출력판의 크기를 고려해 300mm로 정했습니다.</p></div>
+<div><h3>차압으로 구하는 풍속</h3><p>공기가 빨라지면 압력이 낮아집니다. 손실이 작은 수축부의 양 끝에서는 압력 차이가 동압의 차이와 같습니다. 입구의 동압은 시험부의 1 ÷ 5.06² = 3.9%이므로 시험부의 동압은 차압 ÷ 0.961입니다. 벽의 마찰을 무시해 생기는 오차는 동압의 약 1.5%입니다. SDP810-125Pa의 오차는 영점 0.08Pa과 읽은 값의 3%이고, 최대 풍속에서 풍속의 오차로는 약 1.7%입니다.</p></div>
+<div><h3>로드셀의 분해능과 예상되는 힘</h3><p>HX711의 잡음 50nV는 약 0.002g에 해당합니다. 로드셀의 반복 오차는 정격 100g의 0.05%인 0.05g으로 이보다 큽니다. 최대 풍속, 받음각 5°에서 예상되는 양력 2.2g은 반복 오차의 약 45배, 항력 0.38g은 약 8배입니다. 받음각 0°의 항력 0.17g은 3배여서 오차가 30%쯤 됩니다. 작은 항력은 여러 번 측정해 평균을 구하거나 풍속을 최대로 하고 측정합니다. 제조사의 반복 오차는 정격까지 힘을 바꾼 값이므로, 작은 힘만 바꾸는 이 실험에서는 더 작을 수 있습니다.</p></div>
+<div><h3>방향을 나누는 두 로드셀</h3><p>로드셀의 가운데에는 구멍이 뚫려 얇은 판 두 장이 나란히 남아 있습니다. 두께 방향으로 밀면 두 판이 함께 휘어 끝이 평행하게 움직입니다. 폭 방향으로는 판의 높이가 커서 거의 휘지 않습니다. 이 구조는 힘이 작용하는 높이가 달라도 거의 같은 값을 냅니다. 그래도 남는 오차가 있으므로 동전은 날개의 가운데 높이에 매달아 보정합니다.</p></div>
+<div><h3>바닥에 세운 반쪽 날개</h3><p>바닥은 거울처럼 작용합니다. 폭 60mm인 날개를 바닥에 세우면 폭 120mm인 온전한 날개의 절반과 비슷하게 흐릅니다. 그래서 가로세로비는 120 ÷ 35 = 3.4입니다. 로드셀과 다이얼을 흐름의 밖에 둘 수 있고 날개 끝은 하나만 생깁니다. 바닥 가까이의 느린 공기층은 날개의 위치에서 약 2~3mm로 추정되며, 이 부분의 양력은 조금 작습니다.</p></div>
+<div><h3>벽의 영향</h3><p>날개가 공기를 한쪽으로 밀면 넓은 공간에서는 흐름이 휘지만, 풍동에서는 벽이 막습니다. 그 결과 받음각이 조금 더 큰 것처럼 측정됩니다. 벽을 와류의 거울상으로 바꿔 계산한 차이는 양력 계수 1마다 1.7°입니다. C<sub>L</sub>이 0.4이면 0.7°를 더합니다. 정사각형 풍동의 작은 날개로 같은 계산을 하면 보정 계수가 0.136으로, 알려진 값 0.137과 1% 안에서 같습니다.</p></div>
+<div><h3>유선 그림의 계산</h3><p>첫 화면의 유선은 폭 80mm인 통로 안의 얇은 판을 와류 12개로 바꿔 계산했습니다. 판을 뚫고 지나는 흐름이 없도록 와류의 세기를 정하고, 벽은 무한히 반복되는 거울상으로 처리했습니다. 높이 방향으로 모양이 같은 2차원 흐름이므로 날개 끝을 돌아 나가는 흐름은 나타나지 않습니다. 실속한 뒤의 소용돌이는 위치를 어림해 그린 것입니다.</p></div>
+<div><h3>풍속의 검산</h3><p>화면의 계산과 별도로 작성한 프로그램에서 팬의 데이터시트와 손실 식을 다시 넣어 교점을 구했습니다. 확산부의 마찰은 공식 대신 구간을 4,000개로 나눠 더했습니다. 받음각 0~15°에서 풍속은 0.02m/s, 양력과 항력은 0.02g 안에서 같았습니다. 두 계산이 같은 손실 식을 쓰므로 식 자체의 오차는 이 방법으로 확인할 수 없습니다.</p></div></div>
+<h3 style="margin-top:32px">계산에 쓴 가정</h3><p>벽의 마찰 계수 0.024, 망의 개구율 66%, 격자의 개구율 80%, 틈의 유량 계수 0.6, 팬에 걸리는 전압 11.5V, 증폭기가 로드셀에 주는 전압 4.3V는 가정한 값입니다. 공기의 밀도는 1.2kg/m³, 동점성 계수는 1.5×10⁻⁵m²/s로 20℃ 근처의 값입니다. 팬의 곡선은 제조사가 저항만 바꿔 가며 시험한 값이므로, 확산부의 뒤에서 흐름이 고르지 않으면 압력이 더 작을 수 있습니다.</p>
+<h3 style="margin-top:40px">참고 자료</h3><ul>
+<li><a href="https://ntrs.nasa.gov/api/citations/19770005050/downloads/19770005050.pdf">NASA TN D-8243, Eckert 외 (1976)</a>: 풍동 각 부분의 손실 계수와 확산부의 설계 지침 (PDF)</li>
+<li><a href="https://nvlpubs.nist.gov/nistpubs/Legacy/IR/nbsir85-3168.pdf">NBSIR 85-3168, Marshall (1985)</a>: 정류 격자의 길이, 망의 위치, 수축비 (PDF)</li>
+<li><a href="https://arxiv.org/abs/2310.12101">de la Cruz, Luzzatto-Fegiz, Design and testing of an affordable desktop wind tunnel (2023)</a>: 3D 프린터로 만든 탁상 풍동</li>
+<li><a href="https://sites.usc.edu/drydenwt/files/2023/05/mcarthur-thesis-2008.pdf">McArthur, Aerodynamics of Wings at Low Reynolds Numbers (USC, 2008)</a>: 평판의 양력과 항력 계수 (PDF)</li>
+<li><a href="https://m-selig.ae.illinois.edu/pubs/AnandaSukumarSelig-2015-AeroSciTech-LowReWings.pdf">Ananda 외, Measured aerodynamic characteristics of wings at low Reynolds numbers (2015)</a>: 가로세로비 2~5인 평판 날개의 측정값 (PDF)</li>
+<li><a href="https://www.1foteam.com/ressources/site/document/product/fiche-technique-pour-arctic-p14-pro_14527.pdf">ARCTIC P14 Pro 데이터시트</a>: 치수, 풍량-정압 곡선, 핀 배치 (PDF)</li>
+<li><a href="https://support.arctic.de/products/p14-pro/techdocs/P14%20Pro%20Series_PWM%20curve.pdf">ARCTIC P14 Pro의 PWM 시험 성적</a>: 듀티와 전압에 따른 회전수 (PDF)</li>
+<li><a href="https://support.arctic.de/products/p14-max/techdocs/140mm_fan-Mounting_hole_pattern.pdf">ARCTIC 140mm 팬의 고정 구멍 도면</a> (PDF)</li>
+<li><a href="https://www.glkinst.com/cables/cable_pics/4_Wire_PWM_Spec.pdf">Intel 4-Wire PWM Controlled Fans Specification</a>: PWM 주파수와 신호 전압 (PDF)</li>
+<li><a href="https://www.electrokit.com/upload/product/41018/41018972/TAL221.pdf">TAL221 로드셀 데이터시트</a>: 치수, 정격 출력, 반복 오차, 전선 색 (PDF)</li>
+<li><a href="https://cdn.sparkfun.com/datasheets/Sensors/ForceFlex/hx711_english.pdf">HX711 데이터시트</a>: 이득, 잡음, 통신 순서 (PDF)</li>
+<li><a href="https://sensirion.com/media/documents/90500156/6167E43B/Sensirion_Differential_Pressure_Datasheet_SDP8xx_Digital.pdf">Sensirion SDP8xx 데이터시트</a>: 핀 배치, 정확도, I2C 명령 (PDF)</li>
+<li><a href="https://www.onsemi.com/pdf/datasheet/nds7002a-d.pdf">onsemi 2N7000 데이터시트</a>, <a href="https://www.vishay.com/docs/88525/1n5817.pdf">Vishay 1N5819 데이터시트</a> (PDF)</li>
+<li>한국은행의 주화 규격: <a href="https://www.bok.or.kr/eng/main/contents.do?menuNo=400120">50원, 100원, 500원</a>, <a href="https://www.bok.or.kr/eng/main/contents.do?menuNo=400121">10원</a> (영어)</li>
+<li><a href="../aerospace/index.html">항공 기초</a>: 양력과 항력, 실속, 안정성, 추진력</li></ul></div></section>
+</main>
+<footer class="band sign"><div class="in"><p style="margin:0"><a href="../index.html">다른 설계도 보기</a></p></div></footer>
+<script src="../assets/vendor/three.min.js"></script><script src="../assets/vendor/OrbitControls.js"></script>
+<script src="../assets/diagram.js"></script><script src="../assets/viewer3d.js"></script><script src="../assets/mech3d.js"></script><script src="../assets/mechdraw.js"></script>
+<script src="../aerospace/aero.js"></script><script src="data.js"></script><script src="sim.js"></script><script src="circuit.js"></script><script src="model.js"></script><script src="page.js"></script>
+<script src="../assets/blueprints.js"></script><script src="../assets/order.js"></script><script src="../assets/nav.js"></script></body></html>

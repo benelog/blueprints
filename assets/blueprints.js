@@ -537,6 +537,25 @@ const BLUEPRINTS = [
       { k: "print", what: "날개 받침", send: "stl" },
     ],
   },
+  {
+    path: "wind-tunnel/index.html",
+    practice: "wind-tunnel/practice.html",
+    cover: "wind-tunnel/cover.svg",
+    title: "소형 풍동",
+    fields: ["항공우주", "전자"],
+    category: "측정",
+    summary: "140mm 팬으로 공기를 빨아들여 날개의 양력과 항력을 로드셀로 측정하는 탁상 풍동. 풍속과 받음각에 따른 힘을 계산값과 비교합니다.",
+    level: "중급. 3D 프린터와 아크릴 접착, 프로그램 업로드 필요",
+    power: "직류 전원 어댑터 (12V 2A)",
+    chips: "140mm 팬, TAL221 로드셀 2개, HX711, SDP810, Arduino Uno",
+    make: [
+      { k: "print", what: "정류통, 수축부, 확산부, 저울 부품, 다이얼, 조작판", send: "stl", note: "정류통과 수축부의 플랜지는 204×204mm입니다. 한 변이 220mm 이상인 출력판이 필요하므로 크기를 먼저 문의합니다." },
+      { k: "laser", what: "시험부와 뚜껑, 투명 아크릴 3mm", send: "cut", note: "안이 들여다보여야 하므로 보호 필름을 붙인 채 보내 달라고 요청합니다. 붙이는 작업은 직접 합니다." },
+      { k: "laser", what: "받침 판 4장, 합판 6mm", send: "cut" },
+      { k: "metal", what: "시험 날개, 알루미늄 1mm", send: "cut", note: "크기가 35×73.5mm로 작으므로 최소 주문 크기와 금액을 확인합니다. 가위로 자르고 줄로 다듬어 만들 수도 있습니다." },
+      { k: "wood", what: "바닥판 780×240mm, MDF 18mm", send: "size", note: "나사 자리는 도면을 보고 직접 뚫습니다." },
+    ],
+  },
   // ── 음향 ──
   {
     path: "panpipe/index.html",
