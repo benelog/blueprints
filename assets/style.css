@@ -40,6 +40,8 @@ table{border-collapse:collapse;width:100%}th,td{text-align:start;vertical-align:
 .draw{background:var(--board);border:1px solid var(--line);border-radius:8px;margin:20px 0 12px}
 .draw svg{display:block;width:100%;min-width:940px;height:auto}
 [data-ref]{cursor:pointer}svg [data-ref].on{filter:drop-shadow(0 0 5px var(--red)) drop-shadow(0 0 2px var(--red))}
+/* Safari는 SVG 안쪽 요소의 filter를 그리지 않으므로 조립도에서는 외형선의 색도 바꾼다 */
+.asm svg [data-ref].on :is(path,rect,circle){stroke:var(--red)}
 .part{display:grid;grid-template-columns:32px 128px minmax(0,3fr) minmax(0,5fr);gap:4px 20px;padding:18px 0;border-bottom:1px solid var(--line)}
 .part.on{background:var(--panel)}.part p{margin:0 0 6px}.part b{font-size:18px}
 .part input{margin-top:4px}.part:has(:checked) b{text-decoration:line-through}
