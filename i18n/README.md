@@ -47,5 +47,10 @@ node tools/check.mjs gear-winch --lang en           # 영어 화면 점검
 | 건전지 / 보조배터리 | battery / power bank |
 | 실물을 제작해 시험하지는 않았습니다 | has not been built and tested |
 
-제품 이름은 `common.json`과 각 폴더의 JSON에 있는 이름을 그대로 씁니다: AM Radio, Walkie-Talkie, CO₂, Temperature & Humidity Monitor, Electronic Organ, Desk Fan, Bluetooth Speaker, Metal Detector, Quiz Buzzer, 4-Bit Adder, Electronic Dice, Code Lock, Rubber Band Car, Catapult, Automata, Geared Hand Winch, Hydraulic Syringe Arm, Pendulum Clock, Stirling Engine, Wind Turbine, Pen Plotter, Line Tracer, Galilean & Keplerian Telescope, Truss Bridge, Glider, Panpipe, Air Purifier.
-이론 페이지는 Electronics, Mechanics, Control, Optics, Structures, Aeronautics, Acoustics, Environment & Energy, Computing 뒤에 Basics를 붙입니다.
+제품과 이론 페이지의 영어 이름은 번역 JSON에만 있습니다. 다른 페이지에서 언급할 때도 아래 명령이 출력하는 이름을 그대로 씁니다. 줄여 부르는 말은 문맥에 맞게 옮깁니다.
+
+```sh
+node tools/i18n.mjs names           # 폴더 | 한국어 이름 | 영어 이름
+```
+
+새 제품의 이름은 폴더의 JSON에서 `assets/blueprints.js`의 `title`과 같은 문구에 붙인 번역입니다. `check`는 이 이름이 없거나, 페이지 제목이나 다른 JSON의 이름과 다르면 실패합니다.

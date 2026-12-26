@@ -1,7 +1,8 @@
 // 영어 번역 도구. 원본은 한국어 파일이고, 번역은 i18n/<폴더>.json에 {"한국어 문구":"English"}로 둔다. 빌드(tools/build.mjs)가 이 번역으로 /en/을 만든다.
 //   node tools/i18n.mjs todo <폴더>             번역이 없는 문구를 번호와 함께 출력한다
 //   node tools/i18n.mjs fill <폴더> <파일>      "번호<탭이나 공백>|번역" 줄을 읽어 i18n/<폴더>.json에 넣는다. 원문이 바뀌어 쓰지 않는 번역은 지운다
-//   node tools/i18n.mjs check [폴더…]           빠진 번역, 자리표시나 태그가 다른 번역, 한글이 남은 번역이 있으면 종료 코드가 1이다
+//   node tools/i18n.mjs check [폴더…]           빠진 번역, 자리표시나 태그가 다른 번역, 한글이 남은 번역, 서로 다른 제품 이름이 있으면 종료 코드가 1이다
+//   node tools/i18n.mjs names                   제품과 이론 페이지의 영어 이름을 출력한다
 // 폴더 이름: 제품과 이론 폴더, 첫 페이지는 home, 공용 코드는 assets, 세 폴더 이상에서 쓰는 문구는 common.
 // 번호는 원본이 바뀌면 달라진다. todo를 출력한 뒤 원본을 고쳤으면 todo부터 다시 한다.
 // 문구 안의 ${0}, ${1}은 코드가 넣는 값이다. 번역에서 순서를 바꿀 수 있지만 빠뜨리면 안 된다.
@@ -113,6 +114,19 @@ export function keys(name,all=false){
   const r=rec('blueprints.js',common);for(const b of [...D.BASICS,...D.BLUEPRINTS])if(b.path.split('/')[0]===name)strings(Object.fromEntries(Object.entries(b).filter(([k])=>!['path','practice','cover','field','fields'].includes(k))),r);
   for(const k of [...found.keys()])if(fields.has(k)&&name!=='assets')found.delete(k);
   return found}
+// 제품과 이론 페이지의 이름: blueprints.js의 title과 그 번역. 이름은 JSON에만 두고 안내에는 목록을 만들지 않는다
+export const titles=()=>{const D=new Function(fs.readFileSync(path.join(root,'assets/blueprints.js'),'utf8')+';return [...BASICS,...BLUEPRINTS]')();
+  return D.map(b=>({dir:group(b.path),pages:[b.path,b.practice].filter(Boolean),ko:b.title,en:lookup(b.path)(b.title)}))};
+// 이름이 없거나, 겹치거나, 페이지 제목이나 다른 JSON에서 다르게 쓴 것
+export function nameProblems(want){const bad=[],seen=new Map();
+  for(const {dir,pages,ko,en} of titles()){if(want?.length&&!want.includes(dir))continue;
+    if(!en){bad.push(['영어 이름 없음',dir,ko]);continue}
+    if(seen.has(en))bad.push(['영어 이름이 겹침',dir,seen.get(en),en]);seen.set(en,dir);
+    for(const n of names())for(const [k,v] of Object.entries(dict(n)))if(k.replace(/^[\w.-]+::/,'')===ko&&v!==en)bad.push(['영어 이름이 다름',`i18n/${n}.json`,v,en]);
+      else if(k.includes(`>${ko}</a>`)&&!v.toLowerCase().includes(en.toLowerCase()))bad.push(['링크의 이름이 다름',`i18n/${n}.json`,k.slice(0,80),en]);
+    for(const p of pages){const t=fs.readFileSync(path.join(root,p),'utf8').match(/<title>([\s\S]*?)<\/title>/)?.[1].trim()||'',e=lookup(p)(t)||'';
+      if(t.includes(ko)&&!e.includes(en))bad.push(['페이지 제목의 이름이 다름',p,e,en])}}
+  return bad}
 const tagsOf=s=>(s.match(/<\/?[a-z0-9]+|href="[^"]*"|id="[^"]*"/gi)||[]).sort().join();
 const phs=s=>[...new Set(s.match(PH)||[])].sort().join();
 export function problems(name){const d=dict(name),bad=[];if(name!=='common')for(const [k] of keys(name)){
@@ -129,6 +143,8 @@ if(process.argv[1]&&path.resolve(process.argv[1])===import.meta.filename){
     for(const k of list)if(Object.hasOwn(d,k))out[k]=d[k];for(const k of Object.keys(d))if(/^[\w.-]+::/.test(k))out[k]=d[k];
     fs.mkdirSync(path.join(root,'i18n'),{recursive:true});fs.writeFileSync(path.join(root,'i18n',name+'.json'),JSON.stringify(out,null,0).replace(/^\{/,'{\n').replace(/\}$/,'\n}\n').replace(/","/g,'",\n"'));
     cache[name]=out;console.log(`${n}개를 넣음. 남은 문구 ${list.filter(k=>!Object.hasOwn(out,k)).length}개`);for(const b of problems(name).filter(b=>b[0]!=='번역 없음'))console.log(...b)}
-  else if(cmd==='check'){let bad=0;for(const n of name?process.argv.slice(3):all()){const p=problems(n),miss=p.filter(b=>b[0]==='번역 없음').length;bad+=p.length;console.log(p.length?'FAIL':'ok  ',n,miss?`번역 없음 ${miss}개`:'');for(const b of p.filter(b=>b[0]!=='번역 없음'))console.log('  ',...b)}process.exit(bad?1:0)}
-  else{console.log('todo, fill, check 가운데 하나를 쓰세요');process.exit(1)}
+  else if(cmd==='check'){let bad=0;for(const n of name?process.argv.slice(3):all()){const p=problems(n),miss=p.filter(b=>b[0]==='번역 없음').length;bad+=p.length;console.log(p.length?'FAIL':'ok  ',n,miss?`번역 없음 ${miss}개`:'');for(const b of p.filter(b=>b[0]!=='번역 없음'))console.log('  ',...b)}
+    const p=nameProblems(process.argv.slice(3));bad+=p.length;console.log(p.length?'FAIL':'ok  ','제품 이름');for(const b of p)console.log('  ',...b);process.exit(bad?1:0)}
+  else if(cmd==='names')for(const t of titles())console.log([t.dir,t.ko,t.en??'번역 없음'].join(' | '))
+  else{console.log('todo, fill, check, names 가운데 하나를 쓰세요');process.exit(1)}
 }
