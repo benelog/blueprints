@@ -10,8 +10,8 @@ const WOOD='light-dark(#e5c88f,#6d5730)',PLY='light-dark(#efd9ae,#77613a)',BE='l
 const w=bx.w/2,l=bx.l/2,k0=D.block;
 // 앞판
 const sb=sheet({w:190,h:212,x:-88,y:-102,k:3.6});
-sb.rect(-w,-l,bx.w,bx.l,bx.r,PLY);for(const[a,b2,c,d]of[[-k0.w/2,-68,k0.w/2,-68],[-k0.w/2,-8,k0.w/2,-8],[-k0.w/2,-68,-k0.w/2,-8],[k0.w/2,-68,k0.w/2,-8]])sb.hidden(a,b2,c,d);
-sb.center(-52,D.zf,52,D.zf).center(-52,D.zr,52,D.zr).center(0,-90,0,90);b.x.forEach(x=>sb.circle(x,D.zb,b.hole/2,'var(--board)').cross(x,D.zb,6));sb.circle(0,D.hole.z,D.hole.d/2,'var(--board)').cross(0,D.hole.z,14);
+const plate=c=>c.rect(-w,-l,bx.w,bx.l,bx.r,PLY);sb.cut('SB',1,c=>{plate(c).circle(0,D.hole.z,D.hole.d/2,'var(--board)');b.x.forEach(x=>c.circle(x,D.zb,b.hole/2,'var(--board)'))}).cut('BP',1,plate,false);for(const[a,b2,c,d]of[[-k0.w/2,-68,k0.w/2,-68],[-k0.w/2,-8,k0.w/2,-8],[-k0.w/2,-68,-k0.w/2,-8],[k0.w/2,-68,k0.w/2,-8]])sb.hidden(a,b2,c,d);
+sb.center(-52,D.zf,52,D.zf).center(-52,D.zr,52,D.zr).center(0,-90,0,90);b.x.forEach(x=>sb.cross(x,D.zb,6));sb.cross(0,D.hole.z,14);
 sb.dimH(-w,w,98,l).dimV(-l,l,82,w).dimH(b.x[0],0,-92,D.zb-3).dimH(0,b.x[2],-92,D.zb-3).dimV(-l,D.zb,-74,-w).dimV(D.zf,D.zb,-74,-50).dimV(D.zr,D.zb,-82,-50).dimV(D.hole.z,l,-74,-12).dia(0,D.hole.z,10,24,36,'Ø20').dia(b.x[0],D.zb,2.25,-28,-46,'3-Ø4.5').leader(w-1.5,l-1.5,44,76,'4-R5')
  .text(0,D.zr-5,'뒤 받침봉의 중심').text(0,D.zf+8,'앞 받침봉의 중심').text(0,2,'파선은 안쪽 버팀목의 자리').text(0,80,'연주자 쪽',{w:700});
 // 버팀목
@@ -29,9 +29,9 @@ const pb=sheet({w:122,h:46,x:-61,y:-15,k:5.6});pb.rect(-52,-5,104,10,0,AL).rect(
 // 건반
 const kt=sheet({w:148,h:134,x:-24,y:-9,k:5.6});
 D.N.forEach((o,i)=>{const y=i*15.5,c=o.cut,r=T.R,p=[[0,-2.5]];for(const q of[-1,1])for(let j=0;j<=6;j++){const a=(q<0?-1:0)*Math.PI/2+j*Math.PI/12;p.push([c-r+r*Math.cos(a),q*(2.5-r)+r*Math.sin(a)])}p.push([0,2.5]);
-  kt.poly(p.map(([x,v])=>[x,y+v]),true,ST).center(c-o.L,y-4.4,c-o.L,y+4.4).text(-4,y+.9,`K${i+1} ${o.k}`,{w:700,an:'end'}).dimH(c-o.L,c,y-4,y-2.5,n1(o.L)).dimH(0,c,y+7,y+2.5)});
+  kt.cut('K'+(i+1),1,s=>s.poly(p.map(([x,v])=>[x,y+v]),true,ST)).center(c-o.L,y-4.4,c-o.L,y+4.4).text(-4,y+.9,`K${i+1} ${o.k}`,{w:700,an:'end'}).dimH(c-o.L,c,y-4,y-2.5,n1(o.L)).dimH(0,c,y+7,y+2.5)});
 kt.dimV(-2.5,2.5,108,99).leader(95.4,17.4,106,25,'2-R2');
-drawSheets($('sheets'),[{ref:'SB',name:'앞판과 뒤판',mat:'자작 합판 3mm',q:2,s:sb,print:1,note:'뒤판은 바깥 치수만 같고 구멍이 없습니다. 중심선 두 줄은 받침봉의 자리입니다.'},{ref:'K1',name:'건반 여덟 개',mat:'스프링강 1.0mm, 폭 5mm',s:kt,print:1,note:'위쪽 치수는 앞 받침봉의 중심선에서 끝까지 진동하는 길이, 아래쪽 치수는 자르는 길이입니다.'},{ref:'RF',name:'받침과 누름대의 단면',mat:'너도밤나무 각재, 강철봉, 알루미늄',s:rs,wide:1,note:'건반의 휜 모양은 40N으로 눌렀을 때의 계산값입니다. 앞 받침봉과 누름대의 가까운 모서리 사이가 13mm입니다.'},{ref:'BK',name:'버팀목',mat:'소나무 10mm',s:bk,note:'티너트의 원통이 들어갈 구멍은 안쪽 면에서 9mm 깊이까지만 넓히고, 나머지는 4.5mm로 둡니다.'},{ref:'SD',name:'옆판과 끝판',mat:'소나무 10mm, 두 개씩',s:fr},{ref:'PB',name:'누름대',mat:'알루미늄 각봉 10×10mm',s:pb,print:1}]);
+drawSheets($('sheets'),[{ref:'SB',name:'앞판과 뒤판',mat:'자작 합판 3mm',q:2,s:sb,print:1,note:'뒤판은 바깥 치수만 같고 구멍이 없습니다. 중심선 두 줄은 받침봉의 자리입니다. DXF에는 앞판(SB)과 뒤판(BP)이 따로 들어 있고, 받침봉과 버팀목의 자리는 절단하지 않으므로 없습니다.'},{ref:'K1',name:'건반 여덟 개',mat:'스프링강 1.0mm, 폭 5mm',s:kt,print:1,note:'위쪽 치수는 앞 받침봉의 중심선에서 끝까지 진동하는 길이, 아래쪽 치수는 자르는 길이입니다. 앞 받침봉의 중심선은 절단하지 않으므로 DXF에 없습니다.'},{ref:'RF',name:'받침과 누름대의 단면',mat:'너도밤나무 각재, 강철봉, 알루미늄',s:rs,wide:1,note:'건반의 휜 모양은 40N으로 눌렀을 때의 계산값입니다. 앞 받침봉과 누름대의 가까운 모서리 사이가 13mm입니다.'},{ref:'BK',name:'버팀목',mat:'소나무 10mm',s:bk,note:'티너트의 원통이 들어갈 구멍은 안쪽 면에서 9mm 깊이까지만 넓히고, 나머지는 4.5mm로 둡니다.'},{ref:'SD',name:'옆판과 끝판',mat:'소나무 10mm, 두 개씩',s:fr},{ref:'PB',name:'누름대',mat:'알루미늄 각봉 10×10mm',s:pb,print:1}]);
 
 // ── 조립도 ── 왼쪽은 위에서 본 모습(아래가 연주자), 오른쪽은 낮은 도 건반을 따라 자른 단면
 const A=sheet({w:420,h:216,x:-98,y:-104,k:3});

@@ -12,8 +12,12 @@ const root=path.resolve(import.meta.dirname,'..'),read=f=>fs.readFileSync(path.j
 const args=process.argv.slice(2),oi=args.indexOf('--out'),out=oi>=0?path.resolve(args.splice(oi,2)[1]):null,want=args.map(a=>a.replace(/\/$/,''));
 let bad=0;const fail=(...m)=>{bad++;console.log('  FAIL',...m)},r2=v=>+v.toFixed(2);
 
-// ── 페이지의 스크립트를 drawSheets까지 실행해 도면과 치수선을 받는다. 화면은 무엇이든 받아들이는 빈 객체로 대신한다 ──
-const blank=()=>{const f=function(){},p=new Proxy(f,{get:(t,k)=>k===Symbol.toPrimitive?()=>0:k===Symbol.iterator?function*(){}:k==='length'?0:k==='then'?undefined:p,set:()=>true,apply:()=>p,construct:()=>p,has:()=>true});return p};
+// ── 페이지의 스크립트를 drawSheets까지 실행해 도면과 치수선을 받는다. 화면은 무엇이든 받아들이는 빈 객체로 대신한다. 입력란과 선택 목록의 value는 HTML에 있는 처음 값이다 ──
+const blank=(own={})=>{const f=function(){},p=new Proxy(f,{get:(t,k)=>Object.hasOwn(own,k)?own[k]:k===Symbol.toPrimitive?()=>0:k===Symbol.iterator?function*(){}:k==='length'?0:k==='then'?undefined:p,set:()=>true,apply:()=>p,construct:()=>p,has:()=>true});return p};
+const attr=(a,n)=>a.match(new RegExp(`\\b${n}="([^"]*)"`))?.[1];
+const page=html=>{const v={};for(const[,a]of html.matchAll(/<input\b([^>]*)>/g))v[attr(a,'id')]=attr(a,'value')??'';
+  for(const[,a,o]of html.matchAll(/<select\b([^>]*)>([\s\S]*?)<\/select>/g)){const l=[...o.matchAll(/<option\b([^>]*)>([^<]*)/g)],m=l.find(m=>/\bselected\b/.test(m[1]))||l[0];if(m)v[attr(a,'id')]=attr(m[1],'value')??m[2]}
+  return blank({getElementById:id=>blank(Object.hasOwn(v,id)?{value:v[id]}:{})})};
 const HOOK=`
 {const make=sheet;sheet=o=>{const s=make(o),log=s.log=[];for(const k of ['dimH','dimV','leader','text','cross','center']){const f=s[k];s[k]=(...a)=>{log.push([k,...a]);return f(...a)}}return s};
 drawSheets=(el,list)=>{throw{list,PARTS:typeof PARTS==='undefined'?[]:PARTS}}}
@@ -22,7 +26,7 @@ function sheetsOf(d){
   const src=[];for(const[,a,body]of read(d+'/index.html').matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)){const u=a.match(/src="([^"]+)"/)?.[1],f=u&&path.posix.join(d,u);
     if(!u)src.push(body);else if(!/vendor\/|blueprints\.js|order\.js|nav\.js/.test(f)){src.push(read(f));if(f==='assets/mechdraw.js')src.push(HOOK)}}
   const env=['document','window','THREE','navigator','localStorage','matchMedia','requestAnimationFrame','IntersectionObserver','ResizeObserver','addEventListener','getComputedStyle','Image','XMLSerializer'];
-  try{new Function(...env,'location',src.join('\n;')+'\n;return')(...env.map(blank),{pathname:`/ko/${d}/`,search:'',hash:'',href:''})}catch(e){if(e.list)return e;throw e}
+  try{new Function(...env,'location',src.join('\n;')+'\n;return')(page(read(d+'/index.html')),...env.slice(1).map(()=>blank()),{pathname:`/ko/${d}/`,search:'',hash:'',href:''})}catch(e){if(e.list)return e;throw e}
   return{list:[],PARTS:[]}}
 const CUT=/\.cut\(['"`]/,dxfOf=new Function(read('assets/mechdraw.js')+';return dxfOf')();
 
