@@ -474,6 +474,23 @@ const BLUEPRINTS = [
       { k: "pcb", what: "센서 기판 (선택)", send: "sch", note: "한 대만 만들면 만능기판이 저렴합니다." },
     ],
   },
+  {
+    path: "balancing-robot/index.html",
+    practice: "balancing-robot/practice.html",
+    cover: "balancing-robot/cover.svg",
+    title: "밸런싱 로봇",
+    fields: ["제어·로봇", "전자", "기계"],
+    category: "균형 로봇",
+    summary: "바퀴 두 개로 균형을 유지하는 로봇. 가속도와 자이로 센서로 기울기를 구하고 PID 제어로 넘어지는 쪽에 바퀴를 굴립니다.",
+    level: "고급. 납땜, 3D 프린터, 프로그램 업로드와 이득 조정 필요",
+    power: "AA 충전지 8개 (9.6V)",
+    chips: "Arduino Uno, MPU-6050, TB6612FNG",
+    make: [
+      { k: "print", what: "모터 고정대 2개", send: "stl" },
+      { k: "laser", what: "판 세 장, 합판 3mm", send: "cut", note: "모터 고정대용 구멍의 접시머리 자리는 자른 뒤에 직접 냅니다." },
+      { k: "pcb", what: "구동 기판 (선택)", send: "sch", note: "한 대만 만들면 만능기판이 저렴합니다." },
+    ],
+  },
   // ── 광학 ──
   {
     path: "telescope/index.html",

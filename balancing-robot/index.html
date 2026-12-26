@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>밸런싱 로봇 만들기</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="바퀴 두 개로 균형을 유지하는 로봇. 가속도와 자이로 센서로 기울기를 구하고 PID 제어로 넘어지는 쪽에 바퀴를 굴립니다.">
+<link rel="canonical" href="https://blueprints.benelog.net/balancing-robot/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="공작 설계도">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="밸런싱 로봇 만들기">
+<meta property="og:description" content="바퀴 두 개로 균형을 유지하는 로봇. 가속도와 자이로 센서로 기울기를 구하고 PID 제어로 넘어지는 쪽에 바퀴를 굴립니다.">
+<meta property="og:url" content="https://blueprints.benelog.net/balancing-robot/">
+<meta property="og:image" content="https://blueprints.benelog.net/balancing-robot/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="밸런싱 로봇 그림">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>.gains{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px}.gains b,.lab label b{float:right}.hero .ctl select{display:block;width:100%}</style>
+</head><body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="sitebar"><a class="home" href="../index.html">공작<span> 설계도</span></a><nav aria-label="사이트"><a data-menu href="../index.html#blueprints">설계도</a><a data-menu="basics" href="../basics/index.html">공통 기초</a><a href="../design/index.html">설계 방법</a></nav></header>
+<div class="band sign top"><div class="in">
+<div class="hero"><div><h1>밸런싱 로봇 만들기</h1>
+<p>바퀴 두 개로 균형을 유지하는 로봇입니다. 가속도와 회전 속도를 측정해 기울기를 구하고, PID 제어로 넘어지는 쪽으로 바퀴를 굴립니다. 무게중심의 높이와 이득을 바꾸고 로봇을 밀어 보세요.</p>
+<div class="ctl"><label for="pre">조건의 예<select id="pre"><option value="64,0.3,1,6,0.03">이 설계의 기본값</option><option value="64,0.3,0.15,6,0.03">P 이득 부족</option><option value="64,0.3,1,6,0.3">D 이득 과다</option><option value="64,0.3,1,0,0.03">적분 없음</option><option value="110,0.3,1,6,0.03">높은 무게중심</option><option value="64,0.6,1,6,0.03">세게 밀기</option><option value="">직접 조절</option></select></label><button id="play">밀기</button></div>
+<div class="gains"><label for="gl">무게중심의 높이 <b></b><input type="range" id="gl" min="50" max="110" step="1" value="64"></label><label for="gj">미는 세기 <b></b><input type="range" id="gj" min="0" max="0.8" step=".05" value="0.3"></label><label for="gp">비례 이득 Kp <b></b><input type="range" id="gp" min="0" max="3" step=".05" value="1"></label><label for="gi">적분 이득 Ki <b></b><input type="range" id="gi" min="0" max="20" step=".5" value="6"></label><label for="gd">미분 이득 Kd <b></b><input type="range" id="gd" min="0" max=".4" step=".01" value="0.03"></label></div>
+<p class="big" id="res" aria-live="polite" style="margin:6px 0"></p><p id="say" class="note" style="color:inherit"></p></div>
+<svg id="hs" viewBox="0 0 700 660" role="img" aria-label="옆에서 본 로봇의 기울기와 바퀴의 움직임, 시간에 따른 기울기와 모터 전압의 곡선"></svg></div>
+</div></div>
+<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#before">시작 전 확인</a><a href="#schematic">회로도</a><a href="#wiring">배선도</a><a href="#drawing">부품 도면</a><a href="#assembly">조립도</a><a href="#view">3D 모습</a><a href="#parts">부품</a><a href="#order">제작 의뢰</a><a href="#build">조립</a><a href="#code">프로그램</a><a href="#fix">문제 해결</a><a href="#why">원리</a><a class="out" href="practice.html">3D 조립 실습</a></div></nav>
+<main id="main" tabindex="-1">
+<section class="band" id="before"><div class="in"><h2>전지, 회전하는 바퀴, 넘어짐의 안전 수칙</h2>
+<div class="two"><div><h3>충전지</h3><p><strong>전지의 +와 −를 직접 연결하지 마세요.</strong> NiMH 전지 여덟 개가 합선되면 수십 A가 흘러 전선이 뜨거워지고 화상이나 화재로 이어질 수 있습니다. 배선을 바꿀 때는 스위치를 끄고 전지 하나를 뺍니다. 충전은 전지를 홀더에서 꺼내 NiMH 전용 충전기로 하고, 같은 제품을 같은 충전 상태로 함께 씁니다. 쓰지 않을 때는 전지를 빼서 단자가 금속에 닿지 않게 보관합니다.</p></div>
+<div><h3>바퀴와 넘어짐</h3><p><strong>손가락, 머리카락, 끈을 바퀴에 가까이 두지 마세요.</strong> 바퀴는 0.1초 안에 빨라지고 방향을 갑자기 바꿉니다. 로봇을 잡을 때는 위 판의 앞뒤 가장자리를 잡고, 긴 머리는 묶습니다. 책상 위에서 시험하면 떨어질 수 있으므로 바닥의 1.5m 안을 비우고 시험합니다.</p></div>
+<div><h3>프로그램의 정지 조건</h3><p>기울기가 40°를 넘으면 모터를 정지합니다. 바퀴가 1m/s보다 빠르게 0.5초 동안 돌거나, 전지가 8V보다 낮거나, 센서를 읽지 못해도 정지합니다. 다시 작동하려면 버튼을 눌러야 합니다. 작동 중에 버튼을 눌러도 멈춥니다.</p></div>
+<div><h3>납땜과 가공</h3><p>인두의 끝은 300℃가 넘습니다. 받침대를 쓰고 환기하며, 납땜한 뒤에는 손을 씻습니다. 판과 기판을 뚫을 때는 보안경을 쓰고 클램프로 고정합니다. 막힌 모터에는 1.2A가 흘러 뜨거워지므로 바로 스위치를 끕니다.</p></div></div>
+<h3 style="margin-top:28px">전지의 선택과 리튬 전지로 바꾸는 조건</h3>
+<table class="stack"><thead><tr><th>종류</th><th>전압과 회복할 수 있는 기울기(계산)</th><th>보호와 충전</th></tr></thead><tbody>
+<tr><td>NiMH AA 8개 (기준)</td><td id="bN"></td><td>보호 회로가 없어도 되고, 가정용 충전기로 하나씩 충전합니다. 전지마다 단단한 금속 통에 들어 있어 넘어지는 로봇에 알맞습니다. 합선은 PTC 퓨즈가 제한합니다.</td></tr>
+<tr><td>리튬 이온 18650 2개 직렬</td><td id="bL"></td><td>전지마다 보호 회로가 들어 있고 KC 인증을 받은 제품을 씁니다. 2.5V 아래로 방전하거나 4.2V보다 높게 충전하면 발열과 화재의 위험이 있습니다. 전지를 빼서 리튬 이온 전용 충전기로 사람이 있을 때 충전하고, 절반쯤 충전한 상태로 불에 타지 않는 용기에 보관합니다. 찌그러지거나 부푼 전지는 쓰지 않습니다.</td></tr></tbody></table>
+<p>이 설계는 구하기 쉽고 충격과 충전 실수에 덜 위험한 NiMH 전지를 기준으로 했습니다. 리튬 전지로 바꾸면 프로그램의 <code>LOW_BATTERY</code>를 6.4로 고치고, 홀더의 크기와 무게중심을 다시 확인합니다.</p>
+<div class="facts"><div><b>168×80×182mm</b>폭, 앞뒤, 높이</div><div><b id="fm"></b>전지를 포함한 무게</div><div><b id="ft"></b>회복할 수 있는 최대 기울기(계산)</div><div><b>5ms</b>제어 주기</div></div>
+<p class="note" style="margin-top:20px">치수의 간섭, 무게중심, 토크, 전류는 계산으로 검토했습니다. 회로도와 배선도의 연결은 프로그램으로 대조했습니다. 아래의 프로그램은 Arduino Uno용으로 컴파일했고, PC에서 가상의 로봇에 연결해 균형 유지, 밀기, 센서 고장, 전압 저하를 시험했습니다. 실물을 제작해 시험하지는 않았습니다. 실제 로봇에는 기어의 틈, 바닥의 요철, 전선의 당김이 있으므로 회복할 수 있는 기울기는 계산보다 작습니다.</p></div></section>
+
+<section class="band panel" id="schematic"><div class="in"><h2>회로도</h2>
+<p>검은 점에서 만나는 선은 이어져 있고, 점 없이 교차하는 선은 떨어져 있습니다. 이름이 같은 깃발(VM, 5V, SDA)과 접지 기호는 서로 연결된 곳입니다. 부품을 누르면 설명이 나옵니다.</p>
+<div class="asm scroll" id="sch" tabindex="0"></div><div class="pickbox" aria-live="polite"></div>
+<div class="two" style="margin-top:20px"><div><h3>모터 전원</h3><p>전지의 전압은 스위치와 PTC 퓨즈를 지나 드라이버의 VM과 Uno의 VIN에 들어갑니다. 드라이버는 PWM의 켜진 시간 비율로 모터의 평균 전압을 정하고, IN1과 IN2로 방향을 정합니다. STBY가 0V이면 두 출력이 모두 끊어집니다.</p></div>
+<div><h3>전지 전압 측정</h3><p>R1과 R2가 전압을 3분의 1로 낮춥니다. 막 충전한 전지의 11.6V도 3.9V가 되어 A0에 넣을 수 있습니다. 프로그램은 이 값으로 PWM을 보정해, 전지가 방전되어도 같은 기울기에 같은 전압을 줍니다.</p></div>
+<div><h3>인코더</h3><p>모터 축의 자석이 돌면 A와 B에서 5V 신호가 번갈아 나옵니다. A 신호가 바뀌는 순간 Uno가 실행하던 명령을 잠시 멈추고 B의 값을 읽어 방향을 판단합니다. 이런 처리를 인터럽트라고 하며, Uno에서는 D2와 D3이 이 기능을 지원합니다.</p></div>
+<div><h3>관성 측정 장치의 신호 전압</h3><p>Uno는 I2C 신호가 3.5V보다 높아야 1로 읽습니다. MPU-6050은 3.3V로 작동하므로 전압을 바꾸는 회로가 있는 모듈이 기준입니다. 이 회로가 없는 GY-521도 작동하는 경우가 많지만 규격의 여유가 없습니다.</p></div></div></div></section>
+
+<section class="band" id="wiring"><div class="in"><h2>배선도와 납땜도</h2>
+<p>위에서 본 그림이고 위쪽이 로봇의 앞입니다. Uno는 구동 기판의 위쪽 판에 있지만 겹치지 않게 아래로 옮겨 그렸습니다. 굵은 선은 기판 아랫면의 땜납 선, 가는 선은 전선입니다.</p>
+<div class="asm scroll" id="wd" tabindex="0"></div><div class="pickbox" aria-live="polite"></div>
+<h3 style="margin-top:32px">구동 기판의 부품 자리</h3><p>부품이 있는 윗면에서 본 그림입니다. 번호는 구멍의 열과 줄입니다. 흰 점은 전선을 납땜하는 자리이고, 숫자는 Uno의 핀 번호입니다. 아랫면에서 납땜할 때는 좌우가 반대로 보입니다.</p>
+<div class="asm scroll" id="sm" tabindex="0"></div>
+<div class="two" style="margin-top:20px"><div><table class="stack"><thead><tr><th>구동 기판 (열, 줄)</th><th>연결</th></tr></thead><tbody>
+<tr><td>9~15, 16</td><td>Uno 10, 12, 11, 6, 7, 8, 9 (PWMB, BIN2, BIN1, STBY, AIN1, AIN2, PWMA)</td></tr>
+<tr><td>3, 5와 2, 5</td><td>Uno 2, 4 (왼쪽 인코더 A, B)</td></tr><tr><td>20, 5와 21, 5</td><td>Uno 3, 5 (오른쪽 인코더 A, B)</td></tr>
+<tr><td>22, 1과 19, 17</td><td>Uno 5V, GND</td></tr><tr><td>20, 8과 23, 14</td><td>Uno VIN, A0</td></tr></tbody></table></div>
+<div><table class="stack"><thead><tr><th>나머지 연결</th><th></th></tr></thead><tbody>
+<tr><td>구동 기판 3, 1과 3, 8</td><td>관성 측정 장치의 VIN, GND</td></tr><tr><td>관성 측정 장치 SDA, SCL</td><td>Uno A4, A5</td></tr>
+<tr><td>구동 기판 22, 8</td><td>전원 스위치 → 전지 +</td></tr><tr><td>구동 기판 17, 17</td><td>전지 −</td></tr><tr><td>시작 버튼</td><td>Uno A1, 13번 핀 옆의 GND</td></tr></tbody></table></div></div>
+<h3 style="margin-top:28px">납땜 순서</h3>
+<ol><li>부품을 놓기 전에 기판의 네 모서리에서 표시한 구멍을 3.2mm로 넓힙니다.</li><li>아랫면에서 주석도금선으로 굵은 선을 따라 연결합니다. 전원과 모터의 선은 지름 0.8mm인 선을 씁니다.</li><li>윗면에 빨강(14번 열의 2번 줄에서 7번 줄)과 주황(12번 줄의 16번 열에서 20번 열) 점퍼선 두 개를 놓습니다. 다른 선 위를 건너가므로 피복이 있어야 합니다.</li><li>저항, 콘덴서, 헤더, 퓨즈의 순서로 납땜합니다. C1은 띠가 있는 쪽이 18번 열입니다.</li><li>드라이버를 끼우지 않은 상태에서 VM과 GND, 5V와 GND 사이의 저항을 측정합니다. 0Ω에 가까우면 합선된 곳을 찾습니다.</li></ol></div></section>
+
+<section class="band panel" id="drawing"><div class="in"><h2>부품 도면</h2>
+<p>단위는 mm입니다. 파란 선은 치수, 빨간 일점쇄선은 중심선, 검은 파선은 보이지 않는 모서리입니다. 모터 고정대의 STL 파일은 <a href="#parts">부품 목록</a>에서 내려받습니다.</p>
+<div id="sheets"></div></div></section>
+
+<section class="band" id="assembly"><div class="in"><h2>조립도</h2>
+<p>앞에서 본 그림입니다. 앞에서 보면 로봇의 왼쪽이 그림의 오른쪽에 놓입니다. 바퀴는 윤곽만 표시했습니다. 기호를 누르면 부품의 역할이 나옵니다.</p>
+<div class="asm scroll" id="asm" tabindex="0"></div><div class="pickbox" aria-live="polite"></div>
+<h3 style="margin-top:32px">옆에서 본 높이와 무게중심</h3><p>로봇의 오른쪽에서 본 그림입니다. 오른쪽이 앞입니다. 전지가 위 판에 있어 무게중심은 구동축보다 <span id="cgT"></span>mm 높습니다.</p>
+<div class="asm scroll" id="asm2" tabindex="0"></div></div></section>
+
+<section class="band panel" id="view"><div class="in"><h2>3D로 보는 조립과 균형 제어</h2>
+<p>끌어서 돌려 보고, 분해 정도와 조립 단계를 바꿔 부품이 놓이는 자리를 확인하세요. 작동 시작을 누르면 시뮬레이션의 기록대로 움직입니다. 14° 기운 상태에서 일어선 뒤, 앞에서 한 번 밀립니다. 바닥의 눈금은 50mm 간격입니다.</p>
+<div class="v3" id="v3" role="img" aria-label="밸런싱 로봇의 3D 그림"></div>
+<div class="pickbox" aria-live="polite"></div></div></section>
+
+<section class="band" id="parts"><div class="in"><h2>부품 목록과 역할</h2>
+<p>준비한 부품에 표시하면 이 브라우저에 저장됩니다. STL 단추가 있는 부품은 3D 프린터로 만듭니다.</p>
+<div class="ctl"><button id="copy">구매 목록 복사</button><span id="cnt"></span></div><div id="plist"></div>
+<h3 style="margin-top:32px">볼트, 공구, 재료</h3><p id="screws"></p>
+<p>공구는 드릴(2.7, 3.2, 6.2, 7.2mm), 접시머리용 카운터싱크, 드라이버, 인두, 니퍼, 멀티미터, 버니어 캘리퍼스입니다. 납땜에는 주석도금선, 피복 점퍼선, 1×8 암 핀 헤더 두 개를 씁니다. 충전기는 NiMH 전용 제품을 준비합니다.</p></div></section>
+
+<section class="band" id="order"><div class="in"><h2>제작을 맡길 곳</h2>
+<p>장비가 없거나 직접 가공하기 어려운 부품은 업체에 맡길 수 있습니다. 부품마다 보낼 자료와 업체를 정리했습니다.</p>
+<div id="olist"></div></div></section>
+
+<section class="band panel" id="build"><div class="in"><h2>단계마다 확인하는 조립 순서</h2>
+<p>아래쪽 판부터 위로 쌓고, 전지와 바퀴는 회로를 확인한 뒤에 끼웁니다.</p>
+<p><a class="cta" href="practice.html">3D로 먼저 조립해 보기</a></p>
+<ol class="steps">
+<li><div><h3>모터 고정대와 모터</h3><p>두 모터의 축이 한 직선 위에 놓이고 아래 판과 평행해야 바퀴 두 개가 같은 속도로 굴러갑니다. 바퀴가 받는 하중은 고정대의 벽, 플랜지, 볼트 네 개를 지나 판으로 전달됩니다.</p><ul><li>모터 고정대용 구멍 여덟 개의 윗면에 접시머리 자리를 지름 6mm로 냅니다. 구동 기판이 이 위에 놓이므로 볼트 머리가 판보다 높으면 안 됩니다.</li><li>고정대를 판의 아래에 대고 M3×10 볼트와 너트로 조입니다.</li><li>모터를 안쪽에서 넣고 바깥에서 M3×8 볼트 두 개로 고정합니다. 전선이 나오는 쪽은 위를 향하게 합니다.</li><li>전선의 커넥터를 앞쪽의 긴 구멍으로 올립니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 두 축의 끝에 곧은 자를 대어 한 직선인지 봅니다. 축을 손으로 돌렸을 때 걸리는 곳이 없어야 합니다. 걸리면 볼트가 6mm보다 깊이 들어갔는지 확인합니다.</p></div><figure data-mstep="0"></figure></li>
+<li><div><h3>구동 기판의 납땜과 고정</h3><p>모터의 큰 전류와 센서의 작은 신호가 한 기판을 지납니다. 전원과 모터의 선은 짧고 굵게, 신호선은 따로 놓아 모터 전류가 만드는 전압 변화가 신호에 섞이지 않게 합니다.</p><ul><li><a href="#wiring">납땜 순서</a>대로 부품을 납땜합니다.</li><li>신호선 11가닥은 길이 20cm, 전원선은 22AWG로 준비해 표시한 자리에 납땜합니다.</li><li>합선이 없는 것을 확인한 뒤 드라이버를 끼웁니다.</li><li>기판을 6mm 스페이서 위에 고정하고 모터의 커넥터를 끼웁니다. 빨간 선이 기판의 1번입니다.</li></ul></div><div class="ok"><p><strong>확인</strong> R1과 R2가 만나는 곳과 GND 사이의 저항이 약 6.7kΩ, VM과 GND 사이가 수 kΩ 이상이면 정상입니다. 콘덴서가 충전되는 동안 값이 천천히 커집니다. 커넥터의 초록 선이 G, 파란 선이 V에 있는지 봅니다.</p></div><figure data-mstep="1"></figure></li>
+<li><div><h3>관성 측정 장치와 아래쪽 지지봉</h3><p>프로그램은 이 센서의 자세를 수직의 기준으로 씁니다. 1° 기울게 달면 균형점의 계산이 그만큼 어긋나고, 로봇은 출발한 자리에서 약 12cm 벗어난 곳에 멈춥니다.</p><ul><li>모듈의 VIN 핀 줄이 앞쪽을 향하게 놓습니다. 인쇄된 X 화살표가 앞, Y 화살표가 왼쪽입니다.</li><li>네 볼트를 고르게 조여 판과 평행하게 합니다. 양면테이프만으로 붙이면 진동에 흔들립니다.</li><li>지지봉 네 개를 세우고 아래에서 M3×8 볼트로 조입니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 센서의 가장자리에서 판까지의 높이가 네 곳에서 같아야 합니다. 지지봉 네 개의 윗면에 곧은 판을 올려 흔들리지 않는지 봅니다.</p></div><figure data-mstep="2"></figure></li>
+<li><div><h3>가운데 판과 제어 보드</h3><p>Uno는 5ms마다 측정, 계산, 출력을 반복합니다. 센서 값을 읽는 데 약 1.7ms가 걸리고 계산까지 마쳐도 주기 안에 끝나야 이득이 정한 대로 작동합니다.</p><ul><li>가운데 판에 Uno를 고정합니다. USB 단자가 왼쪽입니다.</li><li>신호선을 오른쪽의 큰 구멍으로 올려 <a href="#wiring">배선도</a>대로 꽂습니다.</li><li>판을 지지봉의 나사에 끼우고 위쪽 지지봉 네 개를 돌려 고정합니다.</li></ul></div><div class="ok"><p><strong>확인</strong> USB를 연결하고 <a href="#code">프로그램</a>을 업로드합니다. 시리얼 모니터에 <code>?</code>를 보내고 로봇을 앞으로 기울였을 때 기울기가 커지면 센서의 방향이 맞습니다.</p></div><figure data-mstep="3"></figure></li>
+<li><div><h3>위 판과 전지</h3><p>전지와 홀더는 전체 무게의 약 3분의 1입니다. 이 높이가 무게중심을 정하고, 무게중심은 넘어지는 속도와 필요한 토크를 정합니다.</p><ul><li>스위치와 버튼을 위 판에 고정하고 전선을 납땜합니다.</li><li>위 판을 끼우고 너트 네 개로 조입니다.</li><li>홀더를 벨크로로 가운데에 붙이고 끈으로 묶습니다. 전지는 아직 넣지 않습니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 홀더의 가운데가 판의 가운데에 있는지 자로 측정합니다. 앞뒤로 5mm 치우치면 균형점이 약 <span id="cgS"></span>° 달라집니다.</p></div><figure data-mstep="4"></figure></li>
+<li><div><h3>배선, 바퀴, 회전 방향 시험</h3><p>모터나 인코더의 방향이 반대이면 로봇은 넘어지는 쪽의 반대로 바퀴를 굴려 더 빨리 넘어집니다. 바퀴를 띄운 상태에서 방향을 먼저 확인합니다.</p><ul><li>배선도와 한 번 더 비교하고, 멀티미터로 전원의 합선을 확인합니다.</li><li>로봇을 상자 위에 올려 바퀴를 띄우고 전지를 넣은 뒤 스위치를 켭니다. VM과 GND 사이가 9~11.6V인지 측정합니다.</li><li>시리얼 모니터에 <code>m</code>을 보냅니다. 왼쪽, 오른쪽 바퀴가 차례로 0.6초 동안 앞으로 돌고 카운트가 나옵니다.</li><li>뒤로 도는 바퀴가 있으면 프로그램의 <code>DIR_L</code>이나 <code>DIR_R</code>의 부호를, 앞으로 도는데 카운트가 음수이면 <code>ENC_L</code>이나 <code>ENC_R</code>의 부호를 바꿉니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 두 바퀴가 앞으로 돌고 카운트가 모두 양수이며 차이가 10% 안이어야 합니다. 이 상태에서 바닥에 내려놓고 <a href="#code">첫 시험</a>을 시작합니다.</p></div><figure data-mstep="5"></figure></li>
+</ol></div></section>
+
+<section class="band" id="code"><div class="in"><h2>프로그램과 이득 조정</h2>
+<div class="two"><div><h3>업로드</h3><ol><li><a href="https://www.arduino.cc/en/software">Arduino IDE</a>에서 <a href="balancing_robot/balancing_robot.ino">balancing_robot.ino</a>를 엽니다. 파일은 같은 이름의 폴더 안에 있어야 합니다.</li><li>보드는 Arduino Uno, 포트는 새로 생긴 것을 고르고 업로드합니다. Wire와 EEPROM 라이브러리는 Arduino IDE에 들어 있습니다.</li><li>시리얼 모니터를 115200, '새 줄'로 설정합니다.</li></ol>
+<p class="note">D9와 D10의 PWM 주파수와 인코더의 핀을 ATmega328P의 레지스터로 직접 다룹니다. Uno R4처럼 다른 칩을 쓰는 보드에서는 이 부분을 바꿔야 합니다.</p></div>
+<div><h3>첫 시험</h3><ol><li>로봇을 눕혀 놓고 전원을 켭니다. LED가 천천히 깜박입니다.</li><li>버튼을 누르고 손을 뗍니다. 1초 동안 자이로의 영점을 측정하므로 건드리지 않습니다. 성공하면 LED가 계속 켜집니다.</li><li>위 판의 가장자리를 잡고 로봇을 똑바로 세웁니다. 0.5초 동안 2° 안에 있으면 바퀴가 움직이기 시작합니다. 손을 가볍게 떼고 앞뒤 10cm에서 받칠 준비를 합니다.</li><li>넘어지면 모터가 멈춥니다. 다시 하려면 버튼을 누릅니다.</li></ol></div></div>
+<h3 style="margin-top:28px">이득을 조정하는 순서</h3>
+<table class="stack"><thead><tr><th>순서</th><th>설정</th><th>관찰</th></tr></thead><tbody>
+<tr><td>1. 균형점 맞추기</td><td>모터를 끈 채 앞뒤로 넘어지지 않는 각도에 손으로 세우고 <code>?</code>를 보냅니다. 나온 기울기를 <code>t</code>에 넣습니다.</td><td>예를 들어 0.8이 나오면 <code>t0.8</code>입니다. 이 값이 맞으면 로봇이 한쪽으로 옮겨 가지 않습니다.</td></tr>
+<tr><td>2. P</td><td><code>i0</code>, <code>d0</code>, <code>s0</code>, <code>x0</code>에서 <code>p0.3</code>부터 0.1씩 올립니다.</td><td>손을 대고 기울였을 때 바퀴가 바로 따라오고 기울기에 맞서는 토크가 손에 느껴지는 값을 찾습니다. 빠른 진동이 시작되면 그 값의 60%로 내립니다.</td></tr>
+<tr><td>3. D</td><td><code>d0.01</code>부터 0.01씩 올립니다.</td><td>흔들림이 줄어드는 값을 고릅니다. 모터에서 거친 소리가 나거나 진동이 빨라지면 내립니다.</td></tr>
+<tr><td>4. 속도와 위치</td><td><code>s5</code>부터 3씩, 다음에 <code>x2</code>부터 2씩 올립니다.</td><td>한쪽으로 달려 나가지 않고 제자리로 돌아오는 값을 찾습니다. 앞뒤로 크게 왕복하면 <code>x</code>를 내립니다.</td></tr>
+<tr><td>5. I</td><td><code>i1</code>부터 1씩 올립니다.</td><td>기울기가 천천히 왕복하는 폭이 줄어듭니다. 민 뒤에 크게 지나치면 내립니다.</td></tr>
+<tr><td>6. 저장</td><td>로봇을 정지하고 <code>w</code>를 보냅니다.</td><td>전원을 꺼도 값이 남습니다.</td></tr></tbody></table>
+<p style="margin-top:16px">2단계와 3단계는 로봇을 손으로 받친 채 짧게 시험합니다. P와 D만으로는 제자리에 서지 못하고 한쪽으로 점점 빨라지다 넘어지는 것이 정상입니다. 시리얼 모니터를 새로 열면 Uno가 다시 시작되므로 모니터를 연 상태에서 버튼을 누릅니다. 2m 이상의 가벼운 USB 케이블을 쓰고, 케이블이 로봇을 당기지 않게 듭니다. 정지한 뒤 <code>g</code>를 보내면 처음 5초의 기울기와 전압이 0.02초 간격으로 출력됩니다.</p>
+<h3 style="margin-top:28px">선형 계산으로 구한 안정 범위</h3>
+<table class="stack"><thead><tr><th>값</th><th>기본값</th><th>안정한 범위</th></tr></thead><tbody>
+<tr><td>Kp (V/°)</td><td>1.0</td><td>0.34~11.9</td></tr><tr><td>Kd (V·s/°)</td><td>0.03</td><td>0.15 이하</td></tr><tr><td>속도 이득 (°/(m/s))</td><td>14</td><td>3.4~33</td></tr><tr><td>센서의 지연</td><td>7ms</td><td>28ms 이하</td></tr><tr><td>제어 주기</td><td>5ms</td><td>40ms 이하</td></tr></tbody></table>
+<p class="note">한 번에 값 하나만 바꾸고 나머지는 기본값으로 두었습니다. 센서의 지연, 이산 계산, 필터를 넣은 선형 모형에서 폐루프의 고유값이 모두 1보다 작은 범위입니다. 기어의 틈과 마찰이 빠져 있으므로 실제 상한은 더 낮습니다.</p>
+<button id="cc">프로그램 복사</button><pre class="code" tabindex="0"><code id="src">// 밸런싱 로봇: MPU-6050으로 기울기를 측정하고 PID 제어로 두 모터의 전압을 바꿔 두 바퀴로 균형을 유지한다.
+// 보드: Arduino Uno R3 (ATmega328P). Arduino에 포함된 Wire와 EEPROM만 쓴다.
+//
+// 버튼을 누르면 움직이지 않는 상태에서 자이로의 영점을 측정한다. LED가 켜지면 로봇을 똑바로 세운다.
+// 0.5초 동안 2° 안에 있으면 균형 제어를 시작한다. 40°보다 기울거나, 들어 올려져 바퀴가 계속 빠르게 돌거나,
+// 전지 전압이 낮거나, 센서를 읽지 못하면 모터를 정지한다. 작동 중에 버튼을 눌러도 정지한다.
+// 시리얼 모니터(115200, '새 줄')로 보내는 명령
+//   p1  i6  d0.03   기울기 PID의 이득        s14  x8    속도와 위치 이득
+//   t0.5   균형을 유지하는 각도(°)            w     이득과 각도 저장(정지 상태)
+//   ?      기울기, 회전 속도, 카운트, 전지 전압   m     바퀴의 회전 방향 시험
+//   g      마지막 작동의 처음 5초 기록(시리얼 플로터용)
+#include &lt;EEPROM.h&gt;
+#include &lt;Wire.h&gt;
+
+// ── 바꿔도 되는 값 ──
+struct Gains {
+  float kp = 1.0;      // V/°       기울기 오차 1°마다 더하는 전압
+  float ki = 6.0;      // V/(°·s)   오차가 1초 동안 쌓인 값에 곱한다
+  float kd = 0.03;     // V·s/°     기울기가 변하는 속도에 곱한다
+  float ks = 14.0;     // °/(m/s)   앞으로 굴러가는 속도만큼 목표 기울기를 뒤로 옮긴다
+  float kx = 8.0;      // °/m       출발한 자리에서 멀어진 만큼 목표 기울기를 뒤로 옮긴다
+  float target = 0.0;  // °         균형을 유지하는 각도
+} g;
+
+// ── 핀 ──
+const uint8_t ENC_LA = 2, ENC_RA = 3, ENC_LB = 4, ENC_RB = 5;  // 인코더. A는 외부 인터럽트 핀
+const uint8_t STBY = 6, AIN1 = 7, AIN2 = 8, PWMA = 9;          // 오른쪽 모터
+const uint8_t PWMB = 10, BIN1 = 11, BIN2 = 12;                 // 왼쪽 모터
+const uint8_t LED = 13, VBAT = A0, BUTTON = A1;                // I2C는 A4(SDA), A5(SCL)
+// 시험 명령 m에서 뒤로 도는 바퀴가 있으면 그 바퀴의 부호를 바꾼다. 두 모터는 서로 반대쪽을 향해 달려 있다
+const int8_t DIR_L = 1, DIR_R = -1;    // 모터에 주는 전압의 부호
+const int8_t ENC_L = 1, ENC_R = -1;    // 인코더 카운트의 부호
+
+// ── 로봇과 부품의 값 ──
+const float WHEEL_R = 0.040;                    // 바퀴의 반지름(m)
+const float CPR = 24 * 20.4087;                 // 바퀴 한 바퀴의 카운트. A의 양쪽 에지만 센다
+const float FRICTION = 0.55;                    // 기어와 브러시의 마찰을 이기는 전압(V)
+const float VBAT_SCALE = 5.0 / 1023 * 3;        // 20kΩ과 10kΩ으로 3분의 1로 낮춘 전압
+const float LOW_BATTERY = 8.0;                  // V. 전지 하나에 1.0V
+
+// ── 제어의 상수 ──
+const uint32_t PERIOD_US = 5000;  // 제어 주기 5ms (1초에 200번)
+const float DT = 0.005;           // 초
+const float TAU = 1.0;            // 상보 필터의 시정수(초)
+const float TV = 0.05;            // 속도의 저역 통과 필터 시간(초)
+const float REF_MAX = 10;         // 속도와 위치로 옮기는 목표 기울기의 한계(°)
+const float I_MAX = 3;            // 적분 항의 한계(V)
+const float CUTOFF = 40;          // 이보다 기울면 모터를 정지한다(°)
+const float V_MAX = 1.0;          // 이 속도(m/s)가 0.5초 이어지면 들어 올려진 것으로 본다
+const float K_YAW = 0.01;         // 두 바퀴의 카운트 차이 1마다 더하는 전압(V)
+const float RAD = 57.29578;       // 1rad의 각도(°)
+
+enum State : uint8_t { IDLE, READY, RUN } state = IDLE;
+volatile int16_t countL = 0, countR = 0;
+float angle, rate, accelAngle, bias, integral, speed, position, battery = 0, yaw;
+uint16_t still = 0, waited = 0, fast = 0, low = 0;
+uint8_t errors = 0;
+const char *reason = "";
+uint32_t nextUs = 0;
+int8_t logA[250], logU[250];  // 20ms마다 저장한 기울기(0.5° 단위)와 전압(0.1V 단위), 5초
+uint8_t points = 0, tick = 0;
+
+// A 신호가 바뀔 때마다 B와 비교해 방향을 정한다
+void encoderL() { ((PIND &gt;&gt; 2) ^ (PIND &gt;&gt; 4)) &amp; 1 ? countL++ : countL--; }
+void encoderR() { ((PIND &gt;&gt; 3) ^ (PIND &gt;&gt; 5)) &amp; 1 ? countR++ : countR--; }
+
+// volts가 양수이면 앞으로, 음수이면 뒤로 돌린다. 전지 전압이 변해도 같은 전압이 나가도록 PWM을 계산한다
+void drive(uint8_t pwmPin, uint8_t in1, uint8_t in2, float volts) {
+  int pwm = constrain((int)(volts / max(battery, 6.0f) * 255), -255, 255);
+  digitalWrite(in1, pwm &gt;= 0);
+  digitalWrite(in2, pwm &lt; 0);
+  analogWrite(pwmPin, abs(pwm));
+}
+void motors(float left, float right) {
+  drive(PWMB, BIN1, BIN2, DIR_L * left);
+  drive(PWMA, AIN1, AIN2, DIR_R * right);
+}
+void stopMotors() {
+  motors(0, 0);
+  digitalWrite(STBY, LOW);  // 드라이버를 대기 상태로 두어 출력을 끊는다
+}
+void finish(const char *why) {
+  stopMotors();
+  reason = why;
+  state = IDLE;
+}
+
+// ── MPU-6050 ──
+const uint8_t MPU = 0x68;
+bool writeReg(uint8_t reg, uint8_t value) {
+  Wire.beginTransmission(MPU);
+  Wire.write(reg);
+  Wire.write(value);
+  return Wire.endTransmission() == 0;
+}
+bool startSensor() {
+  return writeReg(0x6B, 0x01)     // 절전 해제, 자이로의 클록 사용
+         &amp;&amp; writeReg(0x1A, 0x03)  // 저역 통과 필터 42~44Hz (지연 약 4.9ms)
+         &amp;&amp; writeReg(0x1B, 0x08)  // 자이로 범위 ±500°/s (65.5/°/s)
+         &amp;&amp; writeReg(0x1C, 0x08); // 가속도 범위 ±4g
+}
+// 기울기의 속도(°/s)와 중력의 방향에서 구한 기울기(°). 기판의 X 화살표가 앞, Y 화살표가 왼쪽을 향한다
+bool readSensor() {
+  Wire.beginTransmission(MPU);
+  Wire.write(0x3B);
+  if (Wire.endTransmission(false) != 0 || Wire.requestFrom(MPU, (uint8_t)14) != 14) return false;
+  int16_t v[7];  // 가속도 X Y Z, 온도, 자이로 X Y Z
+  for (uint8_t i = 0; i &lt; 7; i++) {
+    uint8_t high = Wire.read();
+    v[i] = (int16_t)(high &lt;&lt; 8 | Wire.read());
+  }
+  rate = v[5] / 65.5 - bias;
+  accelAngle = atan2(-(float)v[0], (float)v[2]) * RAD;
+  return true;
+}
+float readBattery() { return analogRead(VBAT) * VBAT_SCALE; }
+
+// 움직이지 않는 상태에서 1초 동안 자이로 값을 평균한다. 흔들리면 false
+bool calibrate() {
+  float sum = 0, lo = 1000, hi = -1000;
+  bias = 0;
+  for (uint8_t i = 0; i &lt; 200; i++) {
+    if (!readSensor()) return false;
+    sum += rate;
+    lo = min(lo, rate);
+    hi = max(hi, rate);
+    delay(5);
+  }
+  if (hi - lo &gt; 3) return false;
+  bias = sum / 200;
+  angle = accelAngle;
+  return true;
+}
+
+void start() {
+  integral = speed = position = yaw = 0;
+  fast = points = tick = 0;
+  noInterrupts();
+  countL = countR = 0;
+  interrupts();
+  digitalWrite(STBY, HIGH);
+  state = RUN;
+}
+
+void control() {
+  noInterrupts();
+  int left = countL, right = countR;
+  countL = countR = 0;
+  interrupts();
+  left *= ENC_L;
+  right *= ENC_R;
+  // 바퀴는 차체에 대해 회전하므로 차체가 기운 속도를 더해야 바닥에서 움직인 거리가 된다
+  float moved = ((left + right) / 2.0 / CPR * TWO_PI + rate / RAD * DT) * WHEEL_R;
+  position += moved;
+  speed += (moved / DT - speed) * DT / (TV + DT);
+  yaw += left - right;
+
+  float ref = -constrain(g.ks * speed + g.kx * position, -REF_MAX, REF_MAX);
+  float error = angle - g.target - ref;  // 앞으로 기울면 양수
+  float volts = g.kp * error + g.kd * rate + integral;
+  if (fabs(volts) &lt; battery) integral = constrain(integral + g.ki * error * DT, -I_MAX, I_MAX);  // 한계에 걸리면 적분을 멈춘다
+  volts = g.kp * error + g.kd * rate + integral;
+  volts += FRICTION * constrain(volts / 0.3, -1, 1);
+  float turn = constrain(K_YAW * yaw, -1, 1);
+  motors(volts - turn, volts + turn);
+
+  if (++tick &gt;= 4) {
+    tick = 0;
+    if (points &lt; 250) {
+      logA[points] = (int8_t)constrain(angle * 2, -127, 127);
+      logU[points++] = (int8_t)constrain(volts * 10, -127, 127);
+    }
+  }
+  fast = fabs(speed) &gt; V_MAX ? fast + 1 : 0;
+  if (fabs(angle) &gt; CUTOFF) finish("기울기가 40°를 넘음");
+  else if (fast &gt; 100) finish("바퀴가 너무 빠름: 바닥에서 떨어짐");
+}
+
+// 바퀴를 띄우고 한 쪽씩 앞으로 0.6초 돌린다. 카운트가 양수이면 배선과 부호가 맞다
+void testMotors() {
+  for (uint8_t side = 0; side &lt; 2; side++) {
+    countL = countR = 0;
+    digitalWrite(STBY, HIGH);
+    motors(side ? 0 : 2.5, side ? 2.5 : 0);
+    delay(600);
+    stopMotors();
+    Serial.print(side ? F("오른쪽 ") : F("왼쪽 "));
+    Serial.println(side ? countR * ENC_R : countL * ENC_L);
+    delay(400);
+  }
+}
+
+bool pressed() {
+  static bool was = false;
+  static uint32_t since = 0;
+  bool now = digitalRead(BUTTON) == LOW;
+  if (now == was || millis() - since &lt; 30) return false;  // 30ms 안의 변화는 접점의 튐으로 본다
+  since = millis();
+  was = now;
+  return now;
+}
+
+const int16_t SAVED = 0x4243;  // EEPROM에 저장한 값이 있다는 표시
+void readCommand() {
+  if (!Serial.available()) return;
+  char c = Serial.read();
+  switch (c) {
+    case 'p': g.kp = Serial.parseFloat(); break;
+    case 'i': g.ki = Serial.parseFloat(); break;
+    case 'd': g.kd = Serial.parseFloat(); break;
+    case 's': g.ks = Serial.parseFloat(); break;
+    case 'x': g.kx = Serial.parseFloat(); break;
+    case 't': g.target = Serial.parseFloat(); break;
+    case 'w':  // 저장하는 동안 제어가 멈추므로 정지한 상태에서만 받는다
+      if (state == RUN) return;
+      EEPROM.put(0, SAVED); EEPROM.put(2, g); Serial.println(F("저장했습니다"));
+      break;
+    case 'm':
+      if (state != RUN) testMotors();
+      nextUs = micros();
+      return;
+    case 'g':
+      if (state != RUN) for (uint8_t i = 0; i &lt; points; i++) { Serial.print(logA[i] / 2.0); Serial.print(' '); Serial.println(logU[i] / 10.0); }
+      return;
+    case '?':
+      Serial.print(F("기울기 ")); Serial.print(angle, 1);
+      Serial.print(F("  회전 속도 ")); Serial.print(rate, 1);
+      Serial.print(F("  카운트 ")); Serial.print(countL * ENC_L); Serial.print(' '); Serial.print(countR * ENC_R);
+      Serial.print(F("  전지 ")); Serial.print(battery, 1);
+      Serial.print(F("V  ")); Serial.println(reason);
+      return;
+    default: return;
+  }
+  Serial.print(F("p")); Serial.print(g.kp); Serial.print(F(" i")); Serial.print(g.ki);
+  Serial.print(F(" d")); Serial.print(g.kd, 3); Serial.print(F(" s")); Serial.print(g.ks);
+  Serial.print(F(" x")); Serial.print(g.kx); Serial.print(F(" t")); Serial.println(g.target);
+}
+
+void setup() {
+  const uint8_t out[] = {PWMA, AIN1, AIN2, PWMB, BIN1, BIN2, STBY, LED};
+  for (uint8_t p : out) pinMode(p, OUTPUT);
+  pinMode(BUTTON, INPUT_PULLUP);
+  TCCR1B = (TCCR1B &amp; 0xF8) | 0x01;  // D9와 D10의 PWM 주파수를 31.4kHz로 높인다
+  stopMotors();
+  attachInterrupt(digitalPinToInterrupt(ENC_LA), encoderL, CHANGE);
+  attachInterrupt(digitalPinToInterrupt(ENC_RA), encoderR, CHANGE);
+  Serial.begin(115200);
+  Serial.setTimeout(50);
+  Wire.begin();
+  Wire.setWireTimeout(3000, true);  // 선이 빠져도 멈추지 않게 한다
+  int16_t saved;
+  EEPROM.get(0, saved);
+  if (saved == SAVED) EEPROM.get(2, g);
+  if (!startSensor()) reason = "센서가 응답하지 않음";
+  battery = readBattery();
+  nextUs = micros();
+}
+
+void loop() {
+  if ((int32_t)(micros() - nextUs) &gt;= 0) {
+    nextUs += PERIOD_US;
+    if (readSensor()) {
+      errors = 0;
+      float k = TAU / (TAU + DT);
+      angle = k * (angle + rate * DT) + (1 - k) * accelAngle;  // 상보 필터
+    } else if (++errors &gt;= 4) {
+      errors = 4;
+      if (state != IDLE) finish("센서를 읽지 못함");
+    }
+    battery += (readBattery() - battery) * 0.02;  // 시정수 0.25초
+    low = battery &lt; LOW_BATTERY ? low + 1 : 0;
+    if (low &gt; 400) {
+      low = 400;
+      if (state != IDLE) finish("전지 전압이 낮음");
+    }
+    if (state == RUN) control();
+    else if (state == READY) {
+      still = fabs(angle - g.target) &lt; 2 &amp;&amp; fabs(rate) &lt; 20 ? still + 1 : 0;
+      if (still &gt;= 100) start();
+      else if (++waited &gt; 6000) finish("30초 안에 세우지 않음");
+    }
+    // 느린 깜박임: 대기, 빠른 깜박임: 전지나 센서의 이상, 켜짐: 세우면 출발하거나 작동 중
+    digitalWrite(LED, state != IDLE ? HIGH : (millis() / (low &gt;= 400 || errors &gt;= 4 ? 100 : 500)) % 2);
+  }
+  if (pressed()) {
+    if (state != IDLE) finish("버튼으로 정지");
+    else {
+      delay(500);  // 손을 뗄 시간
+      still = waited = 0;
+      if (startSensor() &amp;&amp; calibrate() &amp;&amp; low &lt; 400) state = READY;
+      else reason = "흔들렸거나 센서, 전지를 확인";
+      nextUs = micros();
+    }
+  }
+  readCommand();
+}</code></pre></div></section>
+
+<section class="band panel" id="fix"><div class="in"><h2>작동이 이상할 때</h2>
+<table class="stack"><thead><tr><th>증상</th><th>원인</th><th>해결</th></tr></thead><tbody>
+<tr><td>전원을 켜면 LED가 빠르게 깜박임</td><td>전지 전압이 8V보다 낮거나 센서가 응답하지 않음</td><td><code>?</code>를 보내 전압과 이유를 확인합니다. 전지를 충전하고, 센서의 VIN과 GND 사이가 5V인지, SDA와 SCL이 바뀌지 않았는지 봅니다.</td></tr>
+<tr><td>버튼을 눌러도 LED가 켜진 채로 있지 않음</td><td>영점을 측정하는 동안 로봇이 흔들림</td><td>단단한 바닥에 눕히고 손을 뗀 뒤 다시 누릅니다.</td></tr>
+<tr><td>세우자마자 한쪽으로 튀어 나가 넘어짐</td><td>모터나 인코더의 부호가 반대, 센서의 방향이 반대</td><td>바퀴를 띄우고 <code>m</code>을 보내 회전 방향과 카운트의 부호를 확인합니다. 앞으로 기울일 때 <code>?</code>의 기울기가 커지는지도 봅니다.</td></tr>
+<tr><td>천천히 한쪽으로 굴러가다 넘어짐</td><td>균형점의 오차, 속도 이득 부족</td><td><code>t</code>를 0.2씩 바꿉니다. 앞으로 굴러가면 값을 내립니다. <code>s</code>를 3 올려 봅니다.</td></tr>
+<tr><td>제자리에서 빠르게 진동함</td><td>P나 D의 과다, 기어의 틈, 헐거운 바퀴</td><td>바퀴의 볼트를 조이고 <code>p</code>를 60%로 줄입니다. 그래도 남으면 <code>d</code>를 0.01 내립니다.</td></tr>
+<tr><td>앞뒤로 크게 천천히 왕복함</td><td>위치 이득 과다, P 부족</td><td><code>x</code>를 절반으로 내리고 <code>p</code>를 0.2 올립니다.</td></tr>
+<tr><td>조금만 밀어도 넘어짐</td><td>바닥의 미끄러짐, 전압 부족, 무게중심이 높음</td><td>타이어와 바닥을 닦습니다. 작동 중의 VM이 8.5V보다 낮으면 충전합니다. 위 판에 올린 물건을 치웁니다.</td></tr>
+<tr><td>계속 한쪽으로 회전함</td><td>좌우 인코더 가운데 하나가 빠짐</td><td><code>m</code>을 보내 두 카운트를 비교합니다. 커넥터의 A 선(노랑)을 확인합니다.</td></tr>
+<tr><td>기울기 값이 서 있는 동안 점점 변함</td><td>자이로의 영점이 온도에 따라 변함</td><td>전원을 켜고 1분 뒤에 버튼을 다시 눌러 영점을 측정합니다.</td></tr>
+<tr><td>작동하다가 갑자기 정지함</td><td>정지 조건 가운데 하나가 충족됨</td><td><code>?</code>를 보내면 마지막 줄에 정지한 이유가 나옵니다.</td></tr>
+</tbody></table></div></section>
+
+<section class="band" id="why"><div class="in"><h2>역진자의 균형과 모터 토크의 한계</h2>
+<p>바퀴 위에 선 로봇은 무게중심이 축보다 위에 있는 역진자입니다. 조금 기울면 중력이 기울기를 더 키우므로 가만히 두면 넘어집니다. 바퀴를 넘어지는 쪽으로 가속하면 차체가 반대 방향으로 회전해 다시 섭니다. 피드백과 센서 융합의 기초는 <a href="../control/index.html">제어 기초</a>에 있습니다.</p>
+<h3 style="margin-top:28px">역진자의 운동 방정식과 넘어지는 속도</h3>
+<div class="lab"><svg id="pv" viewBox="0 0 560 340" role="img" aria-label="무게중심의 높이에 따라 기울기가 커지는 곡선"></svg><div><label for="wl">무게중심의 높이 <b></b><input type="range" id="wl" min="45" max="120" step="1" value="64"></label><label for="wa">처음 기울기 <b></b><input type="range" id="wa" min="0.5" max="10" step=".5" value="2"></label><p class="big" id="wO" aria-live="polite"></p><p id="wS"></p></div></div>
+<div class="two"><div><h3>차체의 회전</h3><p><code>(I + m l²) θ″ + m l cosθ · v′ = m g l sinθ − T</code></p><p>θ는 기울기, l은 구동축에서 무게중심까지의 거리, I는 무게중심을 지나는 축의 관성 모멘트, v′는 구동축의 가속도, T는 두 모터가 바퀴에 주는 토크입니다. 중력은 기울기를 키우고, 모터의 반작용과 구동축의 가속은 기울기를 줄입니다.</p></div>
+<div><h3>바퀴의 구름</h3><p><code>(M + 2I<sub>w</sub>÷r²) v′ + m l (cosθ·θ″ − sinθ·θ′²) = T÷r</code></p><p>M은 전체 질량, r은 바퀴의 반지름, I<sub>w</sub>는 바퀴 하나의 관성 모멘트입니다. 토크가 바닥을 미는 힘으로 바뀌어 로봇을 가속합니다. 시뮬레이션은 여기에 감속비의 제곱을 곱한 회전자의 관성을 더합니다.</p></div></div>
+<h3 style="margin-top:32px">상보 필터로 구하는 기울기</h3>
+<div class="lab"><svg id="fv" viewBox="0 0 560 340" role="img" aria-label="실제 기울기와 가속도 센서, 자이로 센서, 상보 필터로 구한 기울기"></svg><div><label for="fT">필터의 시정수 <b></b><input type="range" id="fT" min=".02" max="4" step=".02" value="1"></label><label for="fB">자이로의 영점 오차 <b></b><input type="range" id="fB" min="0" max="3" step=".1" value=".3"></label><p class="big" id="fO" aria-live="polite"></p><p id="fS"></p><p class="note">기울기 = a × (기울기 + 회전 속도 × 주기) + (1 − a) × 가속도로 구한 기울기, a = 시정수 ÷ (시정수 + 주기)입니다. 균형을 유지하던 로봇을 1초에 민 시뮬레이션의 센서 값으로 계산했습니다.</p></div></div>
+<p>가속도 센서는 중력과 로봇의 가속을 구분하지 못합니다. 밀린 로봇이 균형을 되찾으려고 앞으로 가속하는 동안 기울기를 실제보다 작게 측정합니다. 자이로는 이 영향을 받지 않지만 영점 오차가 시간에 따라 쌓입니다. 시정수가 길면 가속의 영향이 줄지만 영점 오차가 시정수에 비례해 남습니다. 이 설계는 영점을 측정한 뒤 남는 오차를 0.3°/s로 보고 시정수를 1초로 정했습니다. 남는 기울기 오차는 0.3°입니다. 원리와 다른 조건은 <a href="../control/index.html#fusion">제어 기초의 센서 융합</a>에서 비교할 수 있습니다.</p>
+<h3 style="margin-top:32px">모터 토크로 회복할 수 있는 최대 기울기</h3>
+<div class="lab"><div><svg id="tq" viewBox="0 0 560 340" role="img" aria-label="모터의 토크-속도 직선과 회복하는 동안의 작동점"></svg><div class="calc" style="margin-top:14px"><label for="mr">무부하 회전수 (rpm)<input type="number" id="mr" min="20" max="3000" value="380"></label><label for="mt">정지 토크 (kg·cm)<input type="number" id="mt" min=".1" max="40" step=".1" value="3.2"></label><label for="ms">정지 전류 (A)<input type="number" id="ms" min=".2" max="20" step=".1" value="1.8"></label><label for="mv">앞의 세 값을 측정한 전압 (V)<input type="number" id="mv" min="1" max="48" step=".5" value="12"></label><label for="mn">감속비<input type="number" id="mn" min="1" max="500" step=".1" value="20.4"></label><label for="mb">전지 전압 (V)<input type="number" id="mb" min="1" max="48" step=".1" value="9.6"></label><label for="ml">무게중심의 높이 (mm)<input type="number" id="ml" min="45" max="150" value="64"></label><label for="mw">바퀴의 지름 (mm)<input type="number" id="mw" min="30" max="200" value="80"></label></div></div><div><p class="big" id="mO" aria-live="polite"></p><p id="mS"></p><p id="mC"></p><p class="note">차체의 질량은 이 설계의 값으로 고정하고, 회전자의 관성은 5×10⁻⁷kg·m²로 가정했습니다. 전지, 퓨즈, 전선, 드라이버의 저항 1.14Ω을 더했습니다.</p></div></div>
+<div class="two"><div><h3>토크-속도 직선</h3><p>모터의 토크는 정지할 때 가장 크고 회전 속도에 비례해 줄어듭니다. 회전하는 모터가 만드는 역기전력이 전류를 줄이기 때문입니다. 넘어지는 로봇을 따라잡으려면 바퀴가 빨라져야 하므로, 되돌리는 동안 쓸 수 있는 토크가 계속 작아집니다.</p></div>
+<div><h3>계산 1: 불안정한 고유 모드</h3><p>작은 기울기에서 운동 방정식은 선형입니다. 이 식에는 시간에 따라 e<sup>λt</sup>으로 커지는 성분이 하나 있습니다. 기울기, 회전 속도, 구동축 속도가 이 성분에 들어 있는 양이 최대 전압으로 줄일 수 있는 양보다 작아야 회복합니다. 정지 상태의 기울기로 바꾸면 한계가 나옵니다.</p></div>
+<div><h3>계산 2: 비선형 시뮬레이션</h3><p>원래의 운동 방정식에 최대 전압을 계속 주고 되돌아오는 가장 큰 기울기를 찾습니다. 큰 기울기에서는 바퀴의 가속이 차체를 세우는 효과가 cosθ만큼 작아져 계산 1보다 작은 값이 나옵니다. 4° 부근의 작은 기울기에서는 두 계산의 차이가 1% 안입니다.</p></div>
+<div><h3>계산 3: 제어기를 넣은 시뮬레이션</h3><p>센서의 지연 7ms, 제어 주기 5ms, 필터, 마찰을 넣고 이 설계의 이득으로 회복하는 한계를 찾습니다. 이보다 작은 기울기에서는 모두 회복합니다. 크게 기울면 PID의 출력이 전지 전압에 걸려 최대 전압을 주는 것과 같아지므로 계산 2에 가깝습니다.</p></div></div>
+<table class="stack" style="margin-top:20px"><thead><tr><th>조건</th><th>계산 1</th><th>계산 2</th><th>계산 3</th></tr></thead><tbody id="cmp"></tbody></table>
+<p class="note">바퀴와 바닥의 마찰 계수는 0.8로 가정했습니다. 마지막 두 줄은 다른 조건을 바꾸지 않고 마찰 계수만 줄인 값이며, 계산 1은 미끄러짐을 다루지 않습니다. 마찰 계수 0.2에서는 미끄러진 바퀴의 회전이 이동 속도로 측정되어 속도 제어가 지나치게 작용하므로 계산 3이 작습니다. 속도 이득을 7로 내리면 약 20°가 됩니다. 프로그램은 기어의 틈처럼 계산에 없는 요소를 고려해 40°에서 정지합니다.</p>
+<h3 style="margin-top:32px">제어 주기와 센서의 지연</h3>
+<div class="lab"><svg id="dv" viewBox="0 0 560 340" role="img" aria-label="지연과 제어 주기에 따른 기울기의 변화"></svg><div><label for="dd">센서의 지연 <b></b><input type="range" id="dd" min="2" max="60" step="1" value="7"></label><label for="dt">제어 주기 <b></b><input type="range" id="dt" min="2" max="60" step="1" value="5"></label><p class="big" id="dO" aria-live="polite"></p><p id="dS"></p></div></div>
+<p>MPU-6050의 저역 통과 필터를 44Hz로 정하면 값이 약 4.9ms 늦게 나옵니다. I2C를 100kHz로 읽는 시간 1.6ms와 계산 시간을 더해 지연을 7ms로 두었습니다. 지연이 길면 이미 지나간 기울기를 보고 바퀴를 움직이므로 진동이 커집니다. 위상 여유로 보는 방법은 <a href="../control/index.html#stability">제어 기초의 안정성</a>에 있습니다.</p>
+<h3 style="margin-top:32px">PID에 속도와 위치를 더하는 이유</h3>
+<div class="two"><div><h3>기울기의 PID</h3><p>모터 전압 = Kp × 기울기 오차 + Ki × 누적된 오차 + Kd × 회전 속도입니다. 자이로가 기울기의 변화율을 직접 측정하므로 D 항에서 미분을 하지 않습니다. 이 모터는 역기전력이 회전을 방해하는 토크를 만들어 D가 작아도 진동이 줄어듭니다. 항마다의 역할은 <a href="../control/index.html#pid">제어 기초의 PID 제어</a>에서 조작해 볼 수 있습니다.</p></div>
+<div><h3>목표 기울기의 이동</h3><p>기울기만 0으로 유지하면 로봇은 일정한 속도로 계속 굴러갈 수 있습니다. 프로그램은 앞으로 1m/s로 구를 때 목표 기울기를 뒤로 14°, 1m 벗어날 때 8° 옮깁니다. 차체가 뒤로 기울면 구동축이 뒤로 가속되어 느려집니다. 안쪽의 빠른 기울기 제어에 바깥쪽의 느린 속도 제어를 더한 구조입니다.</p></div>
+<div><h3>바퀴의 회전과 이동 거리</h3><p>인코더는 차체에 대한 바퀴의 회전을 셉니다. 차체가 앞으로 기우는 동안에는 바퀴가 멈춰 있어도 카운트가 변합니다. 차체의 회전 속도를 더해야 바닥에서 이동한 거리가 됩니다. 한 카운트는 바닥에서 0.51mm입니다.</p></div>
+<div><h3>마찰 보상</h3><p id="fcS"></p></div></div>
+<h3 style="margin-top:32px">모터와 구동부의 비교</h3>
+<p>같은 차체에 <a href="../line-tracer/index.html">라인 트레이서</a>의 TT 모터를 쓴 경우와 비교했습니다. 드라이버와 제어 보드는 두 로봇이 같습니다.</p>
+<table class="stack"><thead><tr><th>모터</th><th>전압</th><th>회복할 수 있는 기울기 (계산 2)</th><th>특징</th></tr></thead><tbody id="mtb"></tbody></table>
+<h3 style="margin-top:32px">설계값의 근거</h3>
+<div class="two"><div><h3>감속비 20.4:1</h3><p id="gS"></p></div><div><h3>전류와 작동 시간</h3><p id="iS"></p></div><div><h3>판의 앞뒤 길이</h3><p id="eS"></p></div><div><h3>시뮬레이션의 가정</h3><p id="aS"></p></div></div>
+<h3 style="margin-top:40px">참고 자료</h3><ul>
+<li><a href="https://www.pololu.com/file/0J1829/pololu-25d-metal-gearmotors.pdf">Pololu 25D 기어드 모터 자료</a>, <a href="https://www.pololu.com/product/4863">제품 4863</a>: 치수, 무부하 회전수, 정지 토크와 전류, 인코더의 배선</li>
+<li><a href="https://www.pololu.com/product/3690">Pololu 80×10mm 바퀴</a>, <a href="https://www.pololu.com/product/1161">AA 8개용 홀더</a>: 크기와 무게</li>
+<li><a href="https://cdn.sparkfun.com/datasheets/Robotics/TB6612FNG.pdf">Toshiba TB6612FNG 데이터시트</a>, <a href="https://learn.sparkfun.com/tutorials/tb6612fng-hookup-guide/all">SparkFun 모듈 안내</a>: 전압과 전류의 한계, 켜진 저항, 핀의 순서</li>
+<li><a href="https://cdn.sparkfun.com/datasheets/Components/General%20IC/PS-MPU-6000A.pdf">MPU-6050 데이터시트</a>, <a href="https://cdn.sparkfun.com/datasheets/Sensors/Accelerometers/RM-MPU-6000A.pdf">레지스터 설명서</a>: 감도, 잡음, 저역 통과 필터의 지연</li>
+<li><a href="https://learn.adafruit.com/mpu6050-6-dof-accelerometer-and-gyro/pinouts">Adafruit MPU-6050 모듈</a>, <a href="https://github.com/adafruit/Adafruit-MPU6050-PCB">기판 파일</a>: 핀 배치, 고정 구멍, 축의 방향</li>
+<li><a href="https://docs.arduino.cc/hardware/uno-rev3/">Arduino Uno R3 문서</a>: 핀 배치와 입력 전압</li>
+<li><a href="https://www.kronium.cz/uploads/BK-3MCCE.pdf">Panasonic BK-3MCCE 사양서</a>: 용량, 무게, 내부 저항</li>
+<li><a href="https://makerselectronics.com/product/rxef250-ptc-fuse-72v-2-5a/">RXEF250 사양</a>: 유지 전류와 저항</li>
+<li><a href="https://www.adafruit.com/product/3777">Adafruit TT 모터</a>: 비교한 모터의 회전수, 정지 토크, 전류</li>
+<li><a href="https://fbswiki.org/wiki/index.php/Main_Page">Åström, Murray, Feedback Systems</a>: 역진자의 모형, 입력의 제한, 안정성</li></ul></div></section>
+</main>
+<footer class="band sign"><div class="in"><p style="margin:0"><a href="../index.html">다른 설계도 보기</a></p></div></footer>
+<script src="../assets/vendor/three.min.js"></script><script src="../assets/vendor/OrbitControls.js"></script>
+<script src="../assets/diagram.js"></script><script src="../assets/viewer3d.js"></script><script src="../assets/mech3d.js"></script><script src="../assets/mechdraw.js"></script>
+<script src="data.js"></script><script src="sim.js"></script><script src="circuit.js"></script><script src="model.js"></script><script src="page.js"></script>
+<script src="../assets/blueprints.js"></script><script src="../assets/order.js"></script><script src="../assets/nav.js"></script></body></html>
