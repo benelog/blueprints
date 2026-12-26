@@ -82,9 +82,9 @@ try{
       for(const [x,r] of t)if(r.left<b.left-3||r.right>b.right+3)o.push(['그림 밖으로 나간 글자',(s.id||s.closest('[id]')?.id||'')+': '+x.textContent.slice(0,60)+' ('+Math.round(Math.max(b.left-r.left,r.right-b.right))+'px)']);
       for(let i=0;i<t.length;i++)for(let j=i+1;j<t.length;j++){if(onBoard&&[t[i],t[j]].some(([e])=>/^\\d{1,2}$/.test(e.textContent.trim())))continue;const p=t[i][1],q=t[j][1],x=Math.min(p.right,q.right)-Math.max(p.left,q.left),y=Math.min(p.bottom,q.bottom)-Math.max(p.top,q.top);if(x>4&&y>.45*Math.min(p.height,q.height)&&!t[i][0].closest('[transform*=rotate]')&&!t[j][0].closest('[transform*=rotate]'))o.push(['그림 속 글자가 겹침',(s.id||s.closest('[id]')?.id||'')+': '+t[i][0].textContent.slice(0,40)+' / '+t[j][0].textContent.slice(0,40)])}}
     return o.slice(0,25)})()`;
-  // 헤더: 폭마다 글자가 서로 겹치는지 본다. 상자는 줄어들고 글자만 넘칠 수 있어 글자의 위치를 쓴다. 언어 선택은 테두리까지 본다. style.css의 기준 폭(356, 480, 640, 760px) 바로 위가 가장 좁다
+  // 헤더: 폭마다 글자가 서로 겹치는지 본다. 상자는 줄어들고 글자만 넘칠 수 있어 글자의 위치를 쓴다. 언어 선택은 테두리까지 본다. style.css의 기준 폭(356, 385, 480, 520, 560, 600, 680, 760, 860px) 바로 위가 가장 좁다
   // 3D 화면을 폭마다 다시 그리지 않도록, 헤더와 스타일만 iframe에 복사하고 그 폭을 바꾼다
-  const WIDTHS=[320,357,390,440,481,500,540,580,620,641,700,761,900];
+  const WIDTHS=[320,357,386,390,440,481,521,540,561,580,601,620,681,700,761,861,900];
   const headText=`(async()=>{const h=document.querySelector('.sitebar,.gh0'),f=document.createElement('iframe'),out=[];if(!h)return ['헤더가 없음'];f.style.cssText='position:fixed;left:0;top:0;height:400px;border:0';
     f.srcdoc='<!DOCTYPE html><html lang="'+document.documentElement.lang+'"><head>'+[...document.querySelectorAll('link[rel=stylesheet],style')].map(e=>e.href?'<link rel="stylesheet" href="'+e.href+'">':e.outerHTML).join('')+'</head><body>'+h.outerHTML+'</body></html>';
     await new Promise(ok=>{f.onload=ok;document.body.append(f)});const d=f.contentDocument,r=d.createRange();d.body.offsetWidth;await d.fonts.ready;

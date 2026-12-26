@@ -1,13 +1,13 @@
 // 공유 미리보기 이미지(1200×630)를 만든다. 제품 페이지는 og.png, 조립 실습은 실습 화면을 찍은 og-practice.jpg를 쓴다. Chrome과 Node.js 22 이상이 필요하다.
 //   node tools/og.mjs            모든 페이지
-//   node tools/og.mjs gear-winch 이름을 준 폴더만. 첫 페이지는 home, 공통 기초와 설계 방법, 하우징 안내, 추천 자료는 폴더 이름(basics, design, housing, books 등)을 쓴다
+//   node tools/og.mjs gear-winch 이름을 준 폴더만. 첫 페이지는 home, 공통 기초와 설계 방법, 하우징 안내, 추천 도서는 폴더 이름(basics, design, housing, books 등)을 쓴다
 //   --practice                   조립 실습의 이미지만
 //   --lang en                    영어 이미지(og.en.png, og-practice.en.jpg). 번역(i18n/)을 먼저 채운다
 // 제품은 계속 늘어나므로 이미지에 개수를 넣지 않는다.
 import fs from 'node:fs';import path from 'node:path';import {build,serve} from './build.mjs';import {workdir,cleanup,launch,reason,space} from './chrome.mjs';
 const root=path.resolve(import.meta.dirname,'..'),args=process.argv.slice(2),li=args.indexOf('--lang'),lang=li<0?'ko':args.splice(li,2)[1],pi=args.indexOf('--practice'),drill=pi>=0&&!!args.splice(pi,1),want=args,sleep=ms=>new Promise(r=>setTimeout(r,ms));
 // 이미지에만 쓰는 글
-const T=lang==='ko'?{site:'공작 설계도',home:'직접 만들며 원리를 배우는<br>설계도 모음',basics:'직접 조작하며 익히기',design:'새 기기<br>설계 방법',design2:'요구 사양부터 검증까지,<br>계산기와 예제로 익히는 절차',housing:'하우징<br>제작 안내',housing2:'도면과 STL 준비부터<br>견적, 검사까지',books:'추천 자료',books2:'만들기와 원리를 함께<br>다루는 국내외 도서',circuit:'회로도 · 배선도',mech:'도면 · 조립도',asm:'3D 조립',practice:'3D 조립 실습',practice2:'부품을 순서대로 끼우며<br>단계마다 원리를 확인'}
+const T=lang==='ko'?{site:'공작 설계도',home:'직접 만들며 원리를 배우는<br>설계도 모음',basics:'직접 조작하며 익히기',design:'새 기기<br>설계 방법',design2:'요구 사양부터 검증까지,<br>계산기와 예제로 익히는 절차',housing:'하우징<br>제작 안내',housing2:'도면과 STL 준비부터<br>견적, 검사까지',books:'추천 도서',books2:'만들기와 원리를 함께<br>다루는 국내외 도서',circuit:'회로도 · 배선도',mech:'도면 · 조립도',asm:'3D 조립',practice:'3D 조립 실습',practice2:'부품을 순서대로 끼우며<br>단계마다 원리를 확인'}
   :{site:'Maker Blueprints',home:'Build it yourself and learn<br>how it works',basics:'Learn by experimenting',design:'Designing<br>a new device',design2:'From requirements to testing,<br>with calculators and examples',housing:'Enclosure<br>guide',housing2:'Drawings and STL files,<br>quotes and inspection',books:'Recommended<br>books',books2:'Books on building things<br>and how they work',circuit:'Schematic · Wiring',mech:'Drawings · Assembly',asm:'3D assembly',practice:'3D assembly practice',practice2:'Fit the parts in order and<br>see why at every step'};
 let srv;
 try{

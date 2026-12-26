@@ -515,7 +515,10 @@
 "설계도":"Blueprints",
 "공통 기초":"Basics",
 "설계 방법":"Design guide",
-"추천 자료":"Recommended books",
+"<span>공통 </span>기초":"<span></span>Basics",
+"설계<span> 방법</span>":"Design<span> guide</span>",
+"<span>추천 </span>도서":"<span></span>Books",
+"추천 도서":"Recommended books",
 "더 읽을 책":"Further reading",
 "figures.js::홈":"Notch"
 }
