@@ -1,0 +1,41 @@
+// 급수기의 계산: 펌프와 관의 유량, 사이펀, 전력, 흙의 수분과 급수 프로그램의 모의실험. 화면과 떼어 두어 따로 검산할 수 있다.
+const WATER=(()=>{
+const g=9.81,NU=1.0e-6,area=d=>Math.PI*d*d/4,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+// ── 펌프 ── 판매처가 공개한 범위(3~6V, 80~120L/h, 0.4~1.1m, 130~220mA)를 전압에 따라 직선으로 나눴다. 양정과 유량의 관계도 직선으로 가정했다
+const pump=V=>{const u=(V-3)/3;return{Q0:Math.max(0,80+40*u)/3.6e6,H0:Math.max(0,.4+.7*u),I:Math.max(0,.13+.09*u)}};
+// 건전지에서 펌프까지의 저항(Ω): 건전지 3개의 내부 저항, 퓨즈 F1, MOSFET 두 개
+const R={cell:.2,fuse:.77,fet:.05},pumpV=Vb=>{let V=Vb;for(let i=0;i<30;i++)V=Vb-pump(V).I*(3*R.cell+R.fuse+2*R.fet);return V};
+// 관 마찰 계수. 환경·에너지 기초의 pipe와 같은 식이다
+const fric=(Re,D)=>{const tur=R=>.25/Math.log10(1.5e-6/D/3.7+5.74/R**.9)**2;return Re<2300?64/Math.max(Re,1e-9):Re>4000?tur(Re):64/2300+(tur(4000)-64/2300)*(Re-2300)/1700};
+const head=(Q,D,L,K)=>{const v=Q/area(D);return(fric(v*D/NU,D)*L/D+K)*v*v/(2*g)};
+// 펌프 → 사이펀 방지 구멍 → 관의 끝. 높이와 길이는 m, 결과의 유량은 m³/s. lift는 수면에서 관의 끝까지, up은 수면에서 구멍까지
+function flow({V=4.5,lift=.1,up=.05,len=.29,id=.006,vent=.0015,nozzle=.0047}={}){
+  const P=pump(V),L1=Math.min(len,.14),L2=len-L1,jet=h=>vent>0&&h>0?.62*area(vent)*Math.sqrt(2*g*h):0;
+  const at=Q=>{const down=lift-up+head(Q,id,L2,1.9),leak=jet(down),q=Q+leak,need=up+down+head(q,id,L1,0)+1.5*(q/area(nozzle))**2/(2*g);return{down,leak,q,need,have:P.H0*(1-q/P.Q0)}};
+  let lo=0,hi=P.Q0;if(at(0).need>=at(0).have)return{Q:0,leak:0,head:P.H0,v:0,Re:0,P,at};
+  for(let i=0;i<60;i++){const m=(lo+hi)/2,a=at(m);a.need>a.have?hi=m:lo=m}
+  const a=at(lo),v=lo/area(id);return{Q:lo,leak:a.leak,head:a.need,v,Re:v*id/NU,loss:a.need-lift,P,at}}
+// 펌프를 끈 뒤 사이펀으로 흐르는 유량(m³/s). 관의 끝이 수면보다 낮고 공기 구멍이 없을 때만 흐른다
+const siphon=(drop,len=.29,id=.006)=>{if(drop<=0)return 0;let lo=0,hi=1e-3;for(let i=0;i<60;i++){const m=(lo+hi)/2;head(m,id,len,2.4)>drop?hi=m:lo=m}return lo};
+
+// ── 전력 ── 하루의 사용량(mAh)과 건전지의 수명(일)
+function power({sleep=14,every=30,awake=.7,active=40,pumpS=12,pumpA=.175,cap=1500}={}){const wakes=1440/every,s=sleep*24/1000,a=wakes*awake*active/3600,p=pumpS*(pumpA*1000+active)/3600,day=s+a+p;return{s,a,p,day,avg:day/24*1000,days:cap/day,wakes}}
+
+// ── 흙 ── 체적 함수비 th(흙의 부피에서 물이 차지하는 비율). 배수된 뒤의 상한 .5, 식물이 쓸 수 없는 물 .15, 센서의 표시값은 1.3 × 함수비(%)로 가정
+const SOIL={cc:.5,dry:.15,k:130,lag:12},potL=cm=>.43*(cm/10)**3; // 화분의 안지름(cm)에서 흙의 부피(L). 깊이는 지름의 0.75배
+// 급수 프로그램(plant_waterer.ino)과 같은 규칙을 1분 간격으로 계산한다. fault: none, dry(센서가 건조한 값에 고정), empty(물통이 빔), nolimit(고정 + 한도 없음)
+function grow({cm=18,on=35,off=45,dose=80,use=100,days=14,fault='none',from=3,th0=null,every=30,max=3,rise=2}={}){
+  const V=potL(cm)*1000,cap=d=>clamp((d-SOIL.dry)/.08,0,1);let th=th0??(on+off)/2/SOIL.k,seen=th*SOIL.k,water=false,before=null,gain=0,tries=0,lock=null,given=[],run=0,dish=0,total=0,worst=0,low=1;const L=[],D=[];
+  for(let m=0;m<=days*1440;m++){const h=m/60%24,sunny=Math.max(0,Math.sin((h-6)/12*Math.PI))*Math.PI;th-=use*sunny*cap(th)/1440/V;
+    if(th>SOIL.cc){const x=(th-SOIL.cc)*V/8;th-=x/V;dish+=x}
+    seen+=(th*SOIL.k-seen)/SOIL.lag;low=Math.min(low,th);const bad=fault!=='none'&&m>=from*1440,stuck=bad&&(fault==='dry'||fault==='nolimit'),pct=stuck?5:seen;
+    if(m%10===0)L.push([m/1440,th*SOIL.k,pct,total]);
+    if(m%every||lock!==null)continue;
+    if(before!==null){gain+=pct-before;before=null;if(++tries===max){if(gain<rise&&fault!=='nolimit'){lock=m/1440;continue}tries=gain=0}}
+    if(pct<on)water=true;if(pct>=off)water=false;if(!water)continue;
+    given=given.filter(t=>m-t<1440);if(given.length>=max&&fault!=='nolimit')continue;
+    given.push(m);before=pct;const got=bad&&fault==='empty'?0:dose;th+=got/V;total+=got;D.push([m/1440,got]);worst=Math.max(worst,given.length*got)}
+  return{L,D,lock,dish,total,worst,th,low,V}}
+return{pump,pumpV,R,flow,head,siphon,power,SOIL,potL,grow,g,NU,area};
+})();
+if(typeof module!=='undefined')module.exports=WATER;

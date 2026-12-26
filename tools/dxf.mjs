@@ -49,7 +49,7 @@ const nums=s=>(String(s).match(/\d+(\.\d+)?/g)||[]).map(Number);
 const dimsOf=log=>log.filter(l=>l[0]==='dimH'||l[0]==='dimV').map(([k,a,b,,,s])=>({ax:k==='dimH'?0:1,a,b,s:s===undefined?Math.abs(b-a):nums(String(s).replace(/^.*Ø/,''))[0]}));
 
 const {BLUEPRINTS}=new Function(read('assets/blueprints.js')+';return {BLUEPRINTS}')(),dirs=BLUEPRINTS.map(b=>b.path.split('/')[0]),cutters=BLUEPRINTS.filter(b=>b.make?.some(m=>m.send==='cut')).map(b=>b.path.split('/')[0]);
-const products=dirs.filter(d=>read(d+'/index.html').includes('mechdraw.js')&&!has(d+'/housing.js')&&fs.readdirSync(path.join(root,d)).some(f=>/\.(js|html)$/.test(f)&&CUT.test(read(d+'/'+f))));
+const products=dirs.filter(d=>read(d+'/index.html').includes('mechdraw.js')&&(!has(d+'/housing.js')||cutters.includes(d))&&fs.readdirSync(path.join(root,d)).some(f=>/\.(js|html)$/.test(f)&&CUT.test(read(d+'/'+f))));
 for(const d of want)if(!products.includes(d))fail(d,'DXF가 있는 제품이 아님');
 for(const d of cutters)if((!want.length||want.includes(d))&&!products.includes(d))fail(d,'make의 send가 cut인데 DXF로 내보낼 도면이 없음');
 for(const d of products){if(want.length&&!want.includes(d))continue;console.log('== '+d);

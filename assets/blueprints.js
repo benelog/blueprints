@@ -761,4 +761,22 @@ const BLUEPRINTS = [
       { k: "metal", what: "내부 상자 0.5mm와 흡열판 1mm, 알루미늄", send: "cut", note: "내부 상자는 펼친 모양으로 절단한 뒤 직접 접습니다. 가장 긴 판이 480×818mm이므로 크기와 두께 0.5mm를 취급하는지 먼저 문의합니다. 금속판용 가위로 직접 잘라도 됩니다." },
     ],
   },
+  {
+    path: "plant-waterer/index.html",
+    practice: "plant-waterer/practice.html",
+    cover: "plant-waterer/cover.svg",
+    title: "자동 화분 급수기",
+    fields: ["환경·에너지", "전자", "제어·로봇"],
+    category: "물",
+    summary: "흙이 마르면 정해진 양만 물을 주는 건전지식 급수기. 센서나 스위치가 고장 나도 하루 급수량을 제한합니다.",
+    level: "초급. 프로그램 업로드 필요, 핀 달린 모듈이면 납땜 없이 시작",
+    power: "AA 건전지 3개 (4.5V)",
+    chips: "ESP32-WROOM-32E, IRLZ44N 2개, 토양 수분 센서",
+    make: [
+      { k: "print", what: "전자 부품 상자의 몸체와 관 고정 집게", send: "hstl" },
+      { k: "laser", what: "받침판, 뒤판, 보강판 2개, 아크릴 5mm", send: "cut", note: "뒤판의 다리를 끼울 홈은 폭 5.3mm입니다. 판의 두께를 측정해 홈의 폭을 맞춰 달라고 요청합니다." },
+      { k: "laser", what: "상자의 앞판, 아크릴 3mm", send: "dxf" },
+      { k: "pcb", what: "회로 기판 (선택)", send: "sch", note: "한 대만 만들면 만능기판이 저렴합니다." },
+    ],
+  },
 ];

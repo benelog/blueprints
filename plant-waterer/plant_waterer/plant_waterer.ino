@@ -1,0 +1,323 @@
+// 자동 화분 급수기: 흙이 마르면 정해진 양만 물을 주고, 나머지 시간에는 절전 모드로 쉰다.
+// 보드: "FireBeetle 2 ESP32-E" 또는 "ESP32 Dev Module", Arduino ESP32 코어 4.0.0. 추가 라이브러리는 필요 없다.
+#include <Preferences.h>
+#include <driver/gpio.h>
+#include <esp_sleep.h>
+#include <esp_task_wdt.h>
+#include <esp_timer.h>
+#include <time.h>
+
+// ── 화분에 맞게 바꾸는 값 ──
+const float ON_PERCENT = 35;      // 이보다 마르면 물을 주기 시작한다
+const float OFF_PERCENT = 45;     // 이만큼 젖으면 멈춘다
+const float DOSE_ML = 80;         // 한 번에 주는 양. 흙 부피의 약 3%
+const int CHECK_MIN = 30;         // 측정 간격(분). 물이 퍼지기를 기다리는 시간이기도 하다
+
+// ── 안전 한도: 늘리기 전에 받침 용기의 크기를 확인한다 ──
+const int MAX_DOSES = 3;          // 24시간 동안 물을 주는 최대 횟수
+const float MAX_DOSE_ML = 100;    // 한 번의 최대량
+const uint32_t MAX_RUN_MS = 6000; // 펌프를 켜는 최대 시간
+const uint32_t WATCHDOG_MS = 7000;// 프로그램이 멈추면 이 시간 뒤에 보드를 다시 시작한다
+const float MIN_RISE = 2;         // 세 번 준 뒤 값이 모두 합해 이만큼(%p) 오르지 않으면 잠근다
+const int LOW_BATTERY_MV = 3600;  // 이보다 낮으면 물을 주지 않는다
+
+// ── 핀 ──
+const int GATE1 = 25, GATE2 = 26; // 직렬로 연결한 MOSFET 두 개
+const int SOIL_POWER = 13, SOIL = 35, PUMP_NODE = 36, LED = 17;
+const gpio_num_t BUTTON = GPIO_NUM_4;
+
+enum Fault : uint8_t { NONE, BATTERY, SENSOR, NO_RISE, SWITCH, INTERRUPTED, STORAGE };
+const char *FAULT_TEXT[] = {"정상", "건전지 전압이 낮음", "센서 단선 또는 단락", "물을 줘도 값이 오르지 않음",
+                            "MOSFET 고장", "펌프가 켜진 동안 다시 시작됨", "기록 실패"};
+
+// 절전 모드에서도 유지되는 값. 전원을 끄면 지워지므로 꼭 필요한 값은 플래시 메모리(NVS)에도 저장한다
+struct State {
+  uint32_t magic;
+  time_t given[MAX_DOSES];        // 최근 24시간 동안 물을 준 시각
+  int count;                      // 그 횟수
+  time_t nextCheck;
+  bool watering, pending;         // 물을 주는 중인지, 마지막 급수의 결과를 확인하기 전인지
+  float before, gain;             // 마지막 급수 직전의 값, 급수로 오른 값의 합
+  int tries;
+  Fault fault;                    // NO_RISE부터는 버튼으로 풀 때까지 물을 주지 않는다
+  int dryMv, wetMv;               // 보정값: 공기 중, 물속
+  float flow;                     // 1초에 나오는 양(mL)
+};
+RTC_DATA_ATTR State st;
+Preferences prefs;
+
+void pumpOff(void * = nullptr) {
+  digitalWrite(GATE1, LOW);
+  digitalWrite(GATE2, LOW);
+}
+
+bool locked() { return st.fault >= NO_RISE; }
+
+bool save(bool running = false) {  // running: 지금부터 펌프를 켠다는 표시
+  bool ok = prefs.putUChar("count", st.count) && prefs.putUChar("fault", locked() ? st.fault : NONE) && prefs.putBool("running", running);
+  return ok && prefs.getUChar("count", 255) == st.count;
+}
+
+void lock(Fault f) {
+  st.fault = f;
+  st.watering = st.pending = false;
+  save();
+  Serial.printf("잠금: %s\n", FAULT_TEXT[f]);
+}
+
+// 전원을 새로 켰거나 다시 시작했을 때. 지난 시간을 알 수 없으므로 저장된 급수를 모두 방금 준 것으로 본다
+void restore() {
+  st = State();
+  st.magic = 0x57415452;
+  st.count = min((int)prefs.getUChar("count", 0), MAX_DOSES);
+  for (int i = 0; i < st.count; i++) st.given[i] = time(nullptr);
+  st.fault = (Fault)prefs.getUChar("fault", NONE);
+  st.dryMv = prefs.getInt("dry", 2500);
+  st.wetMv = prefs.getInt("wet", 1250);
+  st.flow = prefs.getFloat("flow", 16);
+  if (prefs.getBool("running", false)) {  // 펌프가 켜진 동안 멈췄다. 하루의 양을 모두 준 것으로 본다
+    while (st.count < MAX_DOSES) st.given[st.count++] = time(nullptr);
+    lock(INTERRUPTED);
+  }
+}
+
+int millivolts(int pin, int n = 16) {
+  uint32_t sum = 0;
+  for (int i = 0; i < n; i++) sum += analogReadMilliVolts(pin);
+  return sum / n;
+}
+
+// 센서를 측정한다. 선이 끊기면 100kΩ 저항 때문에 0V, 3.3V에 닿으면 3.1V 이상이 되어 보정 범위를 벗어난다
+bool readSoil(int &mv, float &percent) {
+  digitalWrite(SOIL_POWER, HIGH);
+  delay(300);
+  int lo = 9999, hi = 0;
+  uint32_t sum = 0;
+  for (int i = 0; i < 16; i++) {
+    int v = millivolts(SOIL, 4);
+    lo = min(lo, v);
+    hi = max(hi, v);
+    sum += v;
+    delay(5);
+  }
+  digitalWrite(SOIL_POWER, LOW);
+  mv = sum / 16;
+  percent = 100.0f * (st.dryMv - mv) / (st.dryMv - st.wetMv);
+  return hi - lo < 150 && mv > st.wetMv - 250 && mv < st.dryMv + 250;
+}
+
+// 펌프와 MOSFET 사이의 전압. 둘 다 꺼져 있으면 건전지 전압과 같다. 1MΩ 두 개로 나눠 측정한다
+int pumpNode() {
+  delay(300);
+  return millivolts(PUMP_NODE) * 2;
+}
+
+// MOSFET을 하나씩 켠다. 다른 하나가 정상이면 전류가 흐르지 않아 전압이 그대로다
+bool switchesOk(int battery) {
+  digitalWrite(GATE1, HIGH);
+  bool second = pumpNode() > battery * 3 / 4;
+  digitalWrite(GATE1, LOW);
+  digitalWrite(GATE2, HIGH);
+  bool first = pumpNode() > battery * 3 / 4;
+  digitalWrite(GATE2, LOW);
+  return first && second;
+}
+
+void runPump(uint32_t ms) {
+  ms = min(ms, MAX_RUN_MS);
+  esp_timer_handle_t timer;
+  esp_timer_create_args_t args = {};
+  args.callback = pumpOff;
+  args.name = "pump";
+  if (esp_timer_create(&args, &timer) != ESP_OK) return;
+  esp_task_wdt_reset();
+  if (esp_timer_start_once(timer, (uint64_t)(ms + 50) * 1000) == ESP_OK) {  // 아래의 delay가 끝나지 않아도 타이머가 끈다
+    digitalWrite(GATE2, HIGH);
+    digitalWrite(GATE1, HIGH);
+    delay(ms);
+  }
+  pumpOff();
+  esp_timer_stop(timer);
+  esp_timer_delete(timer);
+}
+
+void forgetOld() {  // 24시간이 지난 급수를 목록에서 지운다
+  int n = 0;
+  for (int i = 0; i < st.count; i++)
+    if (time(nullptr) - st.given[i] < 24 * 3600) st.given[n++] = st.given[i];
+  if (n != st.count) {
+    st.count = n;
+    save();
+  }
+}
+
+// 한 번 물을 준다. 켜기 전에 횟수를 먼저 저장하므로, 켜는 순간 전원이 꺼져도 횟수가 남는다
+bool giveWater(float ml) {
+  forgetOld();
+  if (st.count >= MAX_DOSES || locked()) return false;
+  st.given[st.count++] = time(nullptr);
+  if (!save(true)) {
+    lock(STORAGE);
+    return false;
+  }
+  runPump(min(ml, MAX_DOSE_ML) / st.flow * 1000);
+  save();
+  Serial.printf("급수 %.0fmL, 24시간 동안 %d번째\n", min(ml, MAX_DOSE_ML), st.count);
+  return true;
+}
+
+// 정해진 간격마다 한 번 실행하는 판단
+void check() {
+  if (locked()) return;
+  st.fault = NONE;
+  int battery = pumpNode(), mv;
+  float percent;
+  if (battery < LOW_BATTERY_MV) st.fault = BATTERY;
+  else if (!readSoil(mv, percent)) st.fault = SENSOR;
+  if (st.fault != NONE) {
+    Serial.printf("쉼: %s\n", FAULT_TEXT[st.fault]);
+    return;
+  }
+  Serial.printf("수분 %.0f%% (%dmV), 건전지 %.2fV\n", percent, mv, battery / 1000.0);
+  if (st.pending) {  // 지난 급수로 값이 올랐는지 확인한다
+    st.pending = false;
+    st.gain += percent - st.before;
+    if (++st.tries == MAX_DOSES) {
+      if (st.gain < MIN_RISE) return lock(NO_RISE);
+      st.tries = 0;
+      st.gain = 0;
+    }
+  }
+  if (percent < ON_PERCENT) st.watering = true;
+  if (percent >= OFF_PERCENT) st.watering = false;
+  if (!st.watering) return;
+  forgetOld();
+  if (st.count >= MAX_DOSES) return;
+  if (!switchesOk(battery)) return lock(SWITCH);
+  st.before = percent;
+  st.pending = giveWater(DOSE_ML);
+}
+
+void blink(int times, int ms) {
+  for (int i = 0; i < times; i++) {
+    digitalWrite(LED, HIGH);
+    delay(ms);
+    digitalWrite(LED, LOW);
+    delay(ms * 2);
+  }
+}
+
+void clearLock() {
+  st.fault = NONE;
+  st.tries = 0;
+  st.gain = 0;
+  st.pending = false;
+  save();
+  Serial.println("잠금을 풀었습니다");
+}
+
+void printStatus() {
+  int mv;
+  float percent;
+  bool ok = readSoil(mv, percent);
+  int battery = pumpNode();
+  if (!locked()) st.fault = battery < LOW_BATTERY_MV ? BATTERY : ok ? NONE : SENSOR;
+  Serial.printf("센서 %dmV, 수분 %.0f%%%s\n", mv, percent, ok ? "" : " (범위 밖)");
+  Serial.printf("건전지 %.2fV, 상태 %s, 24시간 급수 %d번\n", battery / 1000.0, FAULT_TEXT[st.fault], st.count);
+  Serial.printf("보정값 건조 %dmV, 젖음 %dmV, 유량 %.1fmL/s\n", st.dryMv, st.wetMv, st.flow);
+}
+
+// 직렬 모니터의 명령. 사람이 지켜볼 때만 쓴다
+void command(String s) {
+  int mv;
+  float percent;
+  if (s == "s") printStatus();
+  else if (s == "d" || s == "w") {
+    readSoil(mv, percent);
+    int dry = s == "d" ? mv : st.dryMv, wet = s == "w" ? mv : st.wetMv;
+    if (mv < 500 || mv > 3000 || (s == "w" && dry - wet < 300)) {
+      Serial.printf("저장하지 않음: %dmV. 배선과 순서를 확인하세요\n", mv);
+      return;
+    }
+    st.dryMv = dry;
+    st.wetMv = wet;
+    prefs.putInt(s == "d" ? "dry" : "wet", mv);
+    Serial.printf("%s 값 %dmV 저장\n", s == "d" ? "건조" : "젖은", mv);
+  } else if (s == "f") {
+    Serial.println("관의 끝을 계량컵에 넣으세요. 3초 뒤 5초 동안 켭니다");
+    delay(3000);
+    forgetOld();
+    float flow = st.flow;
+    st.flow = 20;                 // 100mL ÷ 20 = 5초
+    if (!giveWater(100)) Serial.println("켜지 않음: 한도에 이르렀거나 잠긴 상태입니다");
+    st.flow = flow;
+  } else if (s.startsWith("m")) {  // m 82: 계량컵에 나온 양이 82mL
+    float ml = s.substring(1).toFloat();
+    if (ml < 25 || ml > 200) { Serial.println("25~200 사이의 값을 넣으세요"); return; }
+    st.flow = ml / 5;
+    prefs.putFloat("flow", st.flow);
+    Serial.printf("유량 %.1fmL/s 저장\n", st.flow);
+  } else if (s == "p") {
+    if (!giveWater(DOSE_ML)) Serial.println("켜지 않음: 한도에 이르렀거나 잠긴 상태입니다");
+  } else if (s == "c") {
+    st.count = 0;
+    clearLock();
+  } else Serial.println("s 상태, d 건조 보정, w 젖은 보정, f 유량 시험, m 양, p 한 번 급수, c 한도와 잠금 지우기");
+}
+
+// 버튼으로 깨우면 상태를 깜박임으로 알리고 3분 동안 명령을 받는다. 5초 누르면 잠금을 푼다
+void service() {
+  blink(st.fault + 1, 150);       // 1번이면 정상, 2번부터 고장의 번호
+  Serial.println("확인 모드: s, d, w, f, m, p, c");
+  uint32_t t0 = millis();
+  while (digitalRead(BUTTON) == LOW && millis() - t0 < 5000) { esp_task_wdt_reset(); delay(20); }
+  if (millis() - t0 >= 5000) {
+    clearLock();
+    blink(1, 1000);
+  }
+  String line;
+  for (t0 = millis(); millis() - t0 < 180000; delay(10)) {
+    esp_task_wdt_reset();
+    while (Serial.available()) {
+      char c = Serial.read();
+      if (c == '\n') { command(line); line = ""; t0 = millis(); }
+      else if (c != '\r') line += c;
+    }
+  }
+  st.nextCheck = 0;               // 확인을 마치면 바로 한 번 측정한다
+}
+
+void setup() {
+  pinMode(GATE1, OUTPUT);
+  pinMode(GATE2, OUTPUT);
+  pumpOff();
+  pinMode(LED, OUTPUT);
+  pinMode(SOIL_POWER, OUTPUT);
+  pinMode(BUTTON, INPUT_PULLUP);
+  setCpuFrequencyMhz(80);
+  Serial.begin(115200);
+  esp_task_wdt_config_t wdt = {};
+  wdt.timeout_ms = WATCHDOG_MS;
+  wdt.trigger_panic = true;
+  if (esp_task_wdt_reconfigure(&wdt) != ESP_OK) esp_task_wdt_init(&wdt);
+  esp_task_wdt_add(nullptr);
+  prefs.begin("water");
+  if (st.magic != 0x57415452) restore();
+  if (digitalRead(BUTTON) == LOW) service();
+  if (time(nullptr) >= st.nextCheck) {
+    st.nextCheck = time(nullptr) + CHECK_MIN * 60;
+    esp_task_wdt_reset();
+    check();
+  }
+  if (st.fault != NONE) blink(1, 30);
+  long wait = max((long)(st.nextCheck - time(nullptr)), 1L);
+  if (st.fault != NONE) wait = min(wait, 20L);  // 고장이면 20초마다 깨어 짧게 깜박인다
+  Serial.flush();
+  prefs.end();
+  pumpOff();
+  esp_sleep_enable_timer_wakeup((uint64_t)wait * 1000000);
+  esp_sleep_enable_ext1_wakeup(1ULL << BUTTON, ESP_EXT1_WAKEUP_ALL_LOW);
+  esp_deep_sleep_start();
+}
+
+void loop() {}
