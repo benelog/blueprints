@@ -117,6 +117,7 @@
 "핀이나 모터의 극성이 바뀌면 바퀴가 예상과 다르게 회전합니다. 띄운 상태에서 방향을 확인하고 바닥에 내려놓습니다.":"If pins or motor polarity are swapped, the wheels turn in unexpected directions. Check the directions with the wheels raised, then put it on the floor.",
 "라인 트레이서 조립 실습":"Line Tracer: assembly practice",
 "라인 트레이서의 부품을 3D 화면에서 순서대로 끼우며 조립을 연습합니다.":"Practice assembling the Line Tracer by fitting its parts in order in 3D.",
+"라인 트레이서 조립 실습 화면":"Line Tracer assembly practice screen",
 "라인 트레이서 그림":"Line Tracer illustration",
 "라인 트레이서":"Line Tracer",
 "실제로 만들 때는 전지를 넣기 전에 VM과 GND가 합선되지 않았는지 확인하고, 바퀴를 띄운 상태에서 회전 방향을 시험하세요.":"When you build the real one, check that VM and GND are not shorted before you insert the batteries, and test the wheel directions with the wheels raised.",

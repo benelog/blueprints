@@ -35,6 +35,7 @@
 "센서 배선 확인":"Check sensor",
 "CO₂ 측정기 조립 실습":"CO₂ Monitor: assembly practice",
 "CO₂·온습도 측정기의 부품을 3D 브레드보드에 순서대로 꽂으며 조립을 연습합니다.":"Practice the assembly of the CO₂, Temperature & Humidity Monitor by inserting its parts in order on a 3D breadboard.",
+"CO₂·온습도 측정기 조립 실습 화면":"CO₂, Temperature & Humidity Monitor assembly practice screen",
 "CO₂·온습도 측정기 그림":"CO₂, Temperature & Humidity Monitor",
 "CO₂ 측정기":"CO₂ Monitor",
 "실제 센서는 처음 켠 뒤 값이 자리를 잡는 데 몇 분이 걸립니다. 모듈마다 핀 순서가 다르니 기판에 인쇄된 이름을 보고 연결하세요.":"A real sensor needs a few minutes after first power-on for the value to settle. Pin order differs between modules, so follow the names printed on the board.",

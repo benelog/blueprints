@@ -163,6 +163,7 @@
 "평균 전진 속도는 ${0}m/s, 평균 하강 속도는 ${1}m/s입니다. 던진 속도가 균형 속도보다 빠르면 남는 운동 에너지만큼 멀리 가므로 실제보다 큰 값이 나옵니다.":"The average forward speed is ${0}m/s and the average sink rate is ${1}m/s. If you threw it faster than the trim speed, the extra kinetic energy carries it farther and this value comes out higher than the true glide ratio.",
 "글라이더 조립 실습":"Glider: assembly practice",
 "글라이더의 부품을 3D 화면에서 순서대로 끼우며 조립을 연습합니다.":"Practice the assembly of the Glider by fitting its parts in order on a 3D screen.",
+"글라이더 조립 실습 화면":"Glider assembly practice screen",
 "글라이더 그림":"Glider",
 "글라이더":"Glider",
 "실제로 만들 때는 무게 중심을 먼저 맞춘 뒤 조절판으로 꼬리날개의 각도를 조정하세요. 날릴 때는 보안경을 쓰고 사람을 향해 던지지 마세요.":"When you build the real one, set the center of gravity first, then adjust the tail angle with the shims. Wear safety glasses when flying, and do not throw it toward people.",

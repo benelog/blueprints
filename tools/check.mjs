@@ -25,12 +25,18 @@ for(const b of [...BASICS,...BLUEPRINTS]){if(want.length&&!want.includes(dir(b.p
     const s=read(b.path);for(const x of['id="olist"','href="#order"','assets/order.js'])if(!s.includes(x))fail(b.path,'제작 의뢰 절에 필요한 요소 없음',x);
     for(const f of b.fields)if(!home.split('\n').some(l=>l.startsWith(`<li>${f}: `)&&l.includes(`href="${b.path}"`)))fail(b.path,'noscript 목록의 분야에 없음',f)}
   for(const k of BLUEPRINTS.includes(b)?['title','category','summary','level','power','chips','cover']:['title','small','desc'])if(!b[k])fail(b.path,'빈 항목',k);
-  for(const f of [b.path,b.practice,b.cover,dir(b.path)+'/og.png'])if(f&&!has(f))fail(b.path,'파일 없음',f);
+  for(const f of [b.path,b.practice,b.cover])if(f&&!has(f))fail(b.path,'파일 없음',f);
   if(!home.includes(`href="${b.path}"`))fail(b.path,'index.html의 noscript 목록에 없음')}
 for(const p of mine){if(!has(p))continue;const s=read(p),u=BASE+(p.endsWith('practice.html')?p:p.replace(/index\.html$/,''));
   if(s.includes('<!--META-->'))fail(p,'node tools/meta.mjs를 실행하지 않음');
   for(const t of [`rel="canonical" href="${u}"`,`property="og:url" content="${u}"`,'property="og:title"','property="og:image"','name="description"'])if(!s.includes(t))fail(p,'메타 태그 없음',t);
   if(p!=='index.html'&&!/^(design|housing)\//.test(p)&&!listed.includes(p))console.log('note',p,'blueprints.js 목록에 없는 페이지')}
+
+// ── 공유 이미지: 페이지마다 자기 내용의 이미지를 가리키고, 한국어와 영어 파일이 1200×630인지 ──
+const dim=f=>{const b=fs.readFileSync(path.join(root,f));if(f.endsWith('.png'))return b.readUInt32BE(16)+'x'+b.readUInt32BE(20);for(let i=2;i<b.length;i+=2+b.readUInt16BE(i+2))if(b[i]===255&&b[i+1]>=0xc0&&b[i+1]<=0xc2)return b.readUInt16BE(i+7)+'x'+b.readUInt16BE(i+5)};
+for(const p of mine){if(!has(p))continue;const img=p==='index.html'?'assets/og.png':dir(p)+(p.endsWith('practice.html')?'/og-practice.jpg':'/og.png'),got=read(p).match(/property="og:image" content="([^"]*)"/)?.[1];
+  if(got!==BASE+img)fail(p,'공유 이미지가 페이지와 다름',got);
+  for(const f of [img,img.replace(/\.(\w+)$/,'.en.$1')])if(!has(f))fail(p,'공유 이미지 없음. node tools/og.mjs를 실행하지 않음',f);else if(dim(f)!=='1200x630')fail(p,'공유 이미지의 크기가 1200x630이 아님',f+' '+dim(f))}
 
 // ── 조립 실습의 단계 해설: 단계마다 의미 하나, 이론 둘 이상, 관련 페이지 링크 하나 이상 ──
 for(const p of mine)if(p.endsWith('practice.html')){const f=dir(p)+'/lessons.js';if(!has(f)){fail(p,'단계 해설(lessons.js)이 없음');continue}

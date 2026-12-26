@@ -1,6 +1,7 @@
 {
 "AM 라디오 조립 실습":"AM Radio: assembly practice",
 "AM 라디오의 부품을 3D 브레드보드에 순서대로 꽂으며 조립을 연습합니다.":"Practice the assembly of the AM Radio by inserting its parts in order on a 3D breadboard.",
+"AM 라디오 조립 실습 화면":"AM Radio assembly practice screen",
 "AM 라디오 그림":"AM Radio",
 "실제로 만들 때도 같은 순서입니다. 화면과 달리 진짜 부품은 다리가 휘고 구멍이 뻑뻑하니, 단계마다 전압을 측정하며 천천히 하세요.":"The order is the same when you build the real one. Unlike on the screen, real legs bend and real holes are stiff, so work slowly and measure the voltage at every step.",
 "멀티미터의 빨간 막대를 T+에, 검은 막대를 T−에 댔습니다. 6.2V가 나옵니다. 새 건전지 4개면 6V보다 조금 높은 것이 정상입니다.":"The red multimeter probe is on T+ and the black probe on T−. It reads 6.2V. With four new batteries, slightly more than 6V is normal.",

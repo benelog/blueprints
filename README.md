@@ -22,7 +22,7 @@ node tools/build.mjs --serve 8000    # 만들고 보여 준다. 원본을 고치
 1. 제품 폴더를 만들고 `index.html`, `practice.html`, `cover.svg`(640×400)를 넣습니다. 전자 제품은 `am-radio/`, 기계 제품은 `gear-winch/`를 기준으로 삼습니다.
 2. `assets/blueprints.js`의 대표 분야 자리에 항목을 추가합니다. 첫 페이지 목록, 상단 메뉴, 이전/다음 링크에 함께 나타납니다. 분야(`fields`)는 해시태그처럼 여러 개를 쓸 수 있고 첫 항목이 대표 분야입니다. `index.html`의 noscript 목록에는 붙인 분야마다 링크를 추가합니다.
    제작을 맡길 부품은 `make`에 쓰고, 페이지에는 부품 절 다음에 `id="order"` 절을 둡니다. 업체 목록과 확인한 날짜는 `assets/order.js`에 있습니다.
-3. `<head>`에 `<!--META-->`를 두고 `node tools/meta.mjs <폴더 이름>`으로 설명과 OG 태그를, `node tools/og.mjs <폴더 이름>`으로 공유 미리보기 이미지를 만듭니다. 제품은 계속 늘어나므로 제품 개수는 넣지 않습니다.
+3. `<head>`에 `<!--META-->`를 두고 `node tools/meta.mjs <폴더 이름>`으로 설명과 OG 태그를, `node tools/og.mjs <폴더 이름>`으로 공유 미리보기 이미지를 만듭니다. 제품 페이지는 `cover.svg`로 만든 `og.png`를, 조립 실습은 실습 화면을 찍은 `og-practice.jpg`를 씁니다. 제품은 계속 늘어나므로 제품 개수는 넣지 않습니다.
 4. `lessons.js`에 조립 실습의 단계 해설을 씁니다. 기준은 아래의 "단계 해설"에 있습니다.
 5. 영어 번역을 `i18n/<폴더 이름>.json`에 넣고 `node tools/og.mjs <폴더 이름> --lang en`으로 영어 공유 이미지를 만듭니다. 방법과 용어는 `i18n/README.md`에 있습니다.
 6. 페이지 끝에서 `assets/blueprints.js`, `assets/order.js`, `assets/nav.js`를 차례로 불러옵니다.

@@ -4,6 +4,7 @@
 "부저":"Buzzer",
 "금속 탐지기 조립 실습":"Metal Detector: assembly practice",
 "금속 탐지기의 부품을 3D 브레드보드에 순서대로 꽂으며 조립을 연습합니다.":"Practice the assembly of the Metal Detector by inserting its parts in order on a 3D breadboard.",
+"금속 탐지기 조립 실습 화면":"Metal Detector assembly practice screen",
 "금속 탐지기 그림":"Metal Detector",
 "실제 코일은 감은 모양이 흔들리면 금속이 없어도 소리가 납니다. 테이프로 단단히 묶고, 책상의 쇠다리에서 떨어진 곳에서 시험하세요.":"If the windings of a real coil can move, it sounds even with no metal nearby. Bind it tightly with tape and test it away from the steel legs of your desk.",
 "배선하기 전에 ESP32에 프로그램부터 넣습니다.":"Upload the program to the ESP32 before wiring.",

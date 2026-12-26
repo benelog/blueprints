@@ -5,7 +5,7 @@
 //   node tools/build.mjs --strict        번역이 빠진 문구가 있으면 종료 코드가 1이다. 배포할 때 쓴다
 import fs from 'node:fs';import path from 'node:path';import http from 'node:http';import os from 'node:os';import {spawnSync} from 'node:child_process';import {root,files,convert,lookup,homeList,HAN} from './i18n.mjs';
 export const BASE='https://blueprints.benelog.net/',LANGS=['ko','en'];
-export const TYPE={'.html':'text/html;charset=utf-8','.js':'text/javascript;charset=utf-8','.css':'text/css;charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.wasm':'application/wasm','.json':'application/json;charset=utf-8'};
+export const TYPE={'.html':'text/html;charset=utf-8','.js':'text/javascript;charset=utf-8','.css':'text/css;charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.wasm':'application/wasm','.json':'application/json;charset=utf-8'};
 // 언어를 고르는 순서: 주소의 ?lang=, 전에 헤더에서 고른 언어, 브라우저의 언어 순서. 한국어와 영어가 모두 없으면 영어
 const pick=`(()=>{const q=new URLSearchParams(location.search),ok=l=>l==='ko'||l==='en';let s;try{s=localStorage.getItem('lang')}catch{}
 const b=(navigator.languages||[navigator.language||'']).map(l=>l.slice(0,2).toLowerCase()).find(ok),l=[q.get('lang'),s,b].find(ok)||'en';q.delete('lang');const r=q.toString();
@@ -17,9 +17,9 @@ export function build(out){
   fs.rmSync(out,{recursive:true,force:true});const missing=new Map();
   const put=(p,s)=>{const f=path.join(out,p);fs.mkdirSync(path.dirname(f),{recursive:true});fs.writeFileSync(f,s)};
   for(const p of [...files(),...fs.readdirSync(path.join(root,'assets/vendor'),{recursive:true,withFileTypes:true}).filter(f=>f.isFile()).map(f=>path.relative(root,path.join(f.parentPath,f.name)))]){
-    if(p.endsWith('og.en.png'))continue;
+    if(/og(-practice)?\.en\.(png|jpg)$/.test(p))continue;
     for(const l of LANGS){const text=/\.(html|js|svg|ino|css)$/.test(p)&&!p.includes('/vendor/');
-      if(!text){const e=p.replace(/og\.png$/,'og.en.png'),src=l==='en'&&fs.existsSync(path.join(root,e))?e:p;put(l+'/'+p,fs.readFileSync(path.join(root,src)));continue}
+      if(!text){const e=p.replace(/(og(-practice)?)\.(png|jpg)$/,'$1.en.$3'),src=l==='en'&&fs.existsSync(path.join(root,e))?e:p;put(l+'/'+p,fs.readFileSync(path.join(root,src)));continue}
       let s=fs.readFileSync(path.join(root,p),'utf8');
       if(l==='en'&&HAN.test(s)){const f=lookup(p),tr=k=>{const v=f(k);if(v==null){if(!missing.has(p))missing.set(p,new Set());missing.get(p).add(k)}return v};
         if(p==='index.html')s=homeList(s,tr);s=convert(p,s,tr)}

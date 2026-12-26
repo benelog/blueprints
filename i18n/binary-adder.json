@@ -6,6 +6,7 @@
 "스위치 두 묶음과 LED 다섯 개가 있는 덧셈기 그림":"Adder with two groups of switches and five LEDs",
 "4비트 덧셈기 조립 실습":"4-Bit Adder: assembly practice",
 "4비트 덧셈기의 부품을 3D 화면에서 순서대로 끼우며 조립을 연습합니다.":"Practice the assembly of the 4-Bit Adder by fitting its parts in order in 3D.",
+"4비트 덧셈기 조립 실습 화면":"4-Bit Adder assembly practice screen",
 "4비트 덧셈기 그림":"4-Bit Adder illustration",
 "실제로 만들 때는 한 자리를 완성할 때마다 덧셈을 시험하세요. 틀린 결과가 나오면 그 자리의 점퍼선만 확인하면 됩니다.":"When you build the real one, test the addition each time you finish a bit. If the result is wrong, you only need to check the jumper wires of that bit.",
 "다음 줄 시험하기":"Test the next row",

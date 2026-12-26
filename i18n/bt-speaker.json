@@ -11,6 +11,7 @@
 "손잡이를 돌렸을 때만 바꿔 휴대전화의 음량 버튼과 다투지 않게 한다":"Change it only when the knob is turned, so that it does not conflict with the volume buttons of the phone",
 "블루투스 스피커 조립 실습":"Bluetooth Speaker: assembly practice",
 "블루투스 스피커의 부품을 3D 브레드보드에 순서대로 꽂으며 조립을 연습합니다.":"Practice the assembly of the Bluetooth Speaker by inserting its parts in order on a 3D breadboard.",
+"블루투스 스피커 조립 실습 화면":"Bluetooth Speaker assembly practice screen",
 "블루투스 스피커 그림":"Bluetooth Speaker",
 "실제로 만들 때 프로그램을 다시 넣으려면 ESP32의 5V 선을 먼저 뽑으세요. USB 전원 두 개가 만나는 일을 막기 위해서입니다.":"On the real one, unplug the 5V wire of the ESP32 before uploading the program again. This keeps two USB supplies from being connected together.",
 "배선하기 전에 ESP32에 프로그램부터 넣습니다. 끝나면 컴퓨터에서 뽑습니다.":"Upload the program to the ESP32 before wiring. Unplug it from the computer when done.",

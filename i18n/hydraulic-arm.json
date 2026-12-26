@@ -129,6 +129,7 @@
 "공기는 압력을 받으면 부피가 줄어듭니다. 줄어든 부피만큼 피스톤의 이동이 전달되지 않습니다.":"Air shrinks under pressure. The piston movement that corresponds to the lost volume is not passed on.",
 "주사기 유압 로봇 팔 조립 실습":"Hydraulic Syringe Arm: assembly practice",
 "주사기 유압 로봇 팔의 부품을 3D 화면에서 순서대로 끼우며 조립을 연습합니다.":"Practice the assembly of the Hydraulic Syringe Arm by fitting its parts in order on a 3D screen.",
+"주사기 유압 로봇 팔 조립 실습 화면":"Hydraulic Syringe Arm assembly practice screen",
 "주사기 유압 로봇 팔 그림":"Hydraulic Syringe Arm",
 "주사기 유압 로봇 팔":"Hydraulic Syringe Arm",
 "실제로 만들 때는 튜브를 연결하기 전에 각 관절을 손으로 끝까지 움직여 판끼리 닿는 곳이 없는지 확인하세요.":"When you build the real one, move each joint by hand through its full range before you connect the tubes and check that no plates touch each other.",

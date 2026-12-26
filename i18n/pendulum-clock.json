@@ -178,6 +178,7 @@
 "진자가 짧아지면 주기가 줄어 시계가 빨라집니다. 0.5mm에 하루 약 59초가 바뀝니다.":"A shorter pendulum has a shorter period, so the clock runs faster. 0.5mm changes it by about 59 seconds per day.",
 "진자시계 조립 실습":"Pendulum Clock: assembly practice",
 "진자시계의 부품을 3D 화면에서 순서대로 끼우며 조립을 연습합니다.":"Practice the assembly of the Pendulum Clock by fitting its parts in order on a 3D screen.",
+"진자시계 조립 실습 화면":"Pendulum Clock assembly practice screen",
 "진자시계 그림":"Pendulum Clock",
 "진자시계":"Pendulum Clock",
 "실제로 만들 때는 진자를 달기 전에 이스케이프 휠을 손가락으로 돌려 앵커가 좌우로 번갈아 움직이는지 확인하세요.":"When you build the real one, turn the escape wheel with a finger before you attach the pendulum and check that the anchor moves left and right in turn.",

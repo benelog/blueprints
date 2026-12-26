@@ -7,6 +7,7 @@
 "A와 B 버튼과 LED가 있는 퀴즈 버저 그림":"Quiz buzzer with A and B buttons and LEDs",
 "퀴즈 버저 조립 실습":"Quiz Buzzer: assembly practice",
 "퀴즈 버저의 부품을 3D 화면에서 순서대로 끼우며 조립을 연습합니다.":"Practice the assembly of the Quiz Buzzer by fitting its parts in order in 3D.",
+"퀴즈 버저 조립 실습 화면":"Quiz Buzzer assembly practice screen",
 "퀴즈 버저 그림":"Quiz Buzzer illustration",
 "퀴즈 버저":"Quiz Buzzer",
 "실제로 만들 때는 버튼을 연결하기 전에 멀티미터로 A와 B의 출력이 모두 0V인지 확인하세요. 버튼의 두 선은 서로 바뀌어도 됩니다.":"When you build the real one, use a multimeter to check that the A and B outputs are both 0V before connecting the buttons. The two wires of a button can be swapped.",

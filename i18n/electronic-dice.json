@@ -7,6 +7,7 @@
 "눈 5를 표시한 전자 주사위 그림":"Electronic dice showing 5",
 "전자 주사위 조립 실습":"Electronic Dice: assembly practice",
 "전자 주사위의 부품을 3D 화면에서 순서대로 끼우며 조립을 연습합니다.":"Practice the assembly of the Electronic Dice by fitting its parts in order in 3D.",
+"전자 주사위 조립 실습 화면":"Electronic Dice assembly practice screen",
 "전자 주사위 그림":"Electronic Dice illustration",
 "실제로 만들 때는 다이오드 여섯 개의 띠가 모두 오른쪽인지, 하나뿐인 BC557이 28열에 있는지 먼저 확인하세요.":"When you build the real one, first check that the bands of all six diodes face right and that the only BC557 is at column 28.",
 "44열(위)과 5V":"Column 44 (top) and 5V",

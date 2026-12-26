@@ -1,6 +1,7 @@
 {
 "무전기 조립 실습":"Walkie-Talkie: assembly practice",
 "무전기의 부품을 3D 브레드보드에 순서대로 꽂으며 조립을 연습합니다.":"Practice the assembly of the Walkie-Talkie by inserting its parts in order on a 3D breadboard.",
+"무전기 조립 실습 화면":"Walkie-Talkie assembly practice screen",
 "무전기 그림":"Walkie-Talkie",
 "무전기는 두 대가 있어야 통화할 수 있습니다. 같은 순서로 한 대를 더 만드세요. 실제 보드는 핀 위치가 실습과 다르니 보드에 인쇄된 번호를 보고 연결하세요.":"You need two units to talk. Build a second one in the same order. Pin positions on a real board differ from the practice, so connect by the numbers printed on the board.",
 "배선하기 전에 ESP32에 프로그램부터 넣습니다. 불량 보드를 먼저 걸러낼 수 있습니다.":"Upload the program to the ESP32 before wiring. This finds a faulty board first.",

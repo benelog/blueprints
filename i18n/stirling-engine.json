@@ -106,6 +106,7 @@
 "한 바퀴에 얻는 일은 수 mJ입니다. 마찰이 이보다 크면 온도를 높여도 돌지 않습니다.":"One turn yields a few mJ of work. If friction takes more than this, the engine does not run however hot the water is.",
 "스털링 엔진 조립 실습":"Stirling Engine: assembly practice",
 "스털링 엔진의 부품을 3D 화면에서 순서대로 끼우며 조립을 연습합니다.":"Practice the assembly of the Stirling Engine by fitting its parts in order on a 3D screen.",
+"스털링 엔진 조립 실습 화면":"Stirling Engine assembly practice screen",
 "스털링 엔진 그림":"Stirling Engine",
 "스털링 엔진":"Stirling Engine",
 "실제로 만들 때는 물을 올리기 전에 플라이휠을 손으로 돌려 마찰을 확인하고, 두 크랭크 핀의 각도가 90도인지 측정하세요.":"When you build the real one, turn the flywheel by hand to check the friction before you put the engine on the water, and measure that the two crank pins are 90 degrees apart.",

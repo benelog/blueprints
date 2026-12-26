@@ -161,6 +161,7 @@
 "윗판을 들면 팬의 아래쪽이 드러납니다. 아래에는 보호망이 없으므로 전원을 완전히 끊은 상태에서 작업합니다.":"Lifting the top plate exposes the underside of the fan. There is no guard below, so work with the power completely disconnected.",
 "공기청정기 조립 실습":"Air Purifier: assembly practice",
 "공기청정기의 부품을 3D 화면에서 순서대로 끼우며 조립을 연습합니다.":"Practice the assembly of the Air Purifier by fitting its parts in order on a 3D screen.",
+"공기청정기 조립 실습 화면":"Air Purifier assembly practice screen",
 "공기청정기 그림":"Air Purifier",
 "공기청정기":"Air Purifier",
 "실제로 만들 때는 어댑터를 꽂기 전에 12V와 GND가 합선되지 않았는지 확인하고, 보호망을 고정한 뒤 팬의 회전과 바람의 방향을 시험하세요.":"When you build the real one, check that 12V and GND are not shorted before plugging in the adapter. Test the fan rotation and the airflow direction only after the guard is fixed.",

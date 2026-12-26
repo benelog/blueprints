@@ -1,6 +1,7 @@
 {
 "전자 오르간 조립 실습":"Electronic Organ: assembly practice",
 "전자 오르간의 부품을 3D 브레드보드에 순서대로 꽂으며 조립을 연습합니다.":"Practice the assembly of the Electronic Organ by inserting its parts into a 3D breadboard in order.",
+"전자 오르간 조립 실습 화면":"Electronic Organ assembly practice screen",
 "전자 오르간 그림":"Electronic Organ illustration",
 "건반 저항은 값이 비슷해 헷갈리기 쉽습니다. 실제로 만들 때는 색띠를 읽고 멀티미터로 한 번 더 확인하면서 꽂으세요.":"The keyboard resistors have similar values and are easy to mix up. When you build the real one, read the color bands and check each resistor with a multimeter before inserting it.",
 "멀티미터의 빨간 막대를 T+에, 검은 막대를 T−에 댔습니다. 6.2V가 나옵니다.":"The red multimeter probe is on T+ and the black probe on T−. It reads 6.2V.",
