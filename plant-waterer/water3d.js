@@ -12,7 +12,7 @@ function fireBeetle(ex,ey,ez){
 }
 // 받침 용기의 바닥 가운데가 원점인 전체 모습
 function waterBuild(S){
-  const p=Housing.defaults(HOUSING),q=HOUSING.place(p),{y,t,base:b,back,gus,tank:k,pump,hose:h,pot,sensor,tray}=PW,{W,H,D,f}=q,root=new THREE.Group();root.position.set(-tray.x,-170,-tray.z);S.add(root);
+  const p=Housing.defaults(HOUSING),q=HOUSING.place(p),{y,t,base:b,back,gus,tank:k,pump,hose:h,pot,sensor,tray,float:fl,hang:hg}=PW,{W,H,D,f}=q,root=new THREE.Group();root.position.set(-tray.x,-170,-tray.z);S.add(root);
   const add=(ref,...c)=>{const g=group(ref,...c);root.add(g);return g},bh=y.box+H+back.over-t,clear=mat('#bfe0e6',{transparent:true,opacity:.42,roughness:.15}),glass=mat('#d8ecf2',{transparent:true,opacity:.26,roughness:.1,depthWrite:false}),water=mat('#4aa3d8',{transparent:true,opacity:.5,roughness:.1,depthWrite:false});
   const slab=(pts,d,m,x,yy,z,rx=0,ry=0,holes=[])=>{const s=new THREE.Shape(pts.map(a=>new THREE.Vector2(...a)));s.holes=holes;const o=mesh(new THREE.ExtrudeGeometry(s,{depth:d,bevelEnabled:false,curveSegments:12}),m,x,yy,z);o.rotation.set(rx,ry,0);return o};
   // 받침 용기
@@ -25,9 +25,14 @@ function waterBuild(S){
   add('BP',bp);add('BK',bk,...[-1,1].map(s=>block(b.tab,t,t,clear,s*b.tabX,t/2,-t/2)));add('GS',...[-1,1].map(s=>slab([[0,0],[-gus.a,0],[0,gus.a]],t,clear,s*gus.x-t/2,t,0,0,Math.PI/2)));
   // 물통, 물, 뚜껑
   const tz=k.z+k.d/2,tw=ring(k.w-2*k.wall,k.d-2*k.wall,5,k.wall,k.h-k.wall,glass);tw.position.set(0,y.floor,tz);const bx=(w,d,hh,m,yy)=>{const o=plate(w,d,hh,6,m);o.rotation.x=-Math.PI/2;o.position.set(0,yy,tz);return o};
-  const lid=plate(k.w+4,k.d+4,k.lid,8,'#f2f0e6',0,0,0,[circleHole(h.x,tz-h.z,h.od/2+.5),circleHole(-20,tz-h.z,3.5)]);lid.rotation.x=-Math.PI/2;lid.position.set(0,t+k.h,tz);
+  const seat=y.floor+PW.seat(p.lv),hh=PW.hangH(p.lv),wx=fl.x-hg.t-(hg.foot-hg.t)/2,bx0=wx+hg.t+(hg.tab-hg.t)/2; // 수위 스위치의 고정면, 걸이의 높이와 위치
+  const lid=plate(k.w+4,k.d+4,k.lid,8,'#f2f0e6',0,0,0,[circleHole(h.x,tz-h.z,h.od/2+.5),circleHole(-20,tz-h.z,3.5),...[-1,1].map(s=>circleHole(bx0,tz-fl.z+s*hg.bolt/2,1.7))]);lid.rotation.x=-Math.PI/2;lid.position.set(0,t+k.h,tz);
   add('TK1',bx(k.w,k.d,k.wall,glass,t),tw,lid);const wt=bx(k.w-2*k.wall-.6,k.d-2*k.wall-.6,k.fill-.4,water,y.floor+.2);wt.castShadow=false;root.add(wt);
   for(const lv of[y.max,y.min])root.add(block(k.w-24,.8,.5,lv===y.max?'#c8201c':'#1550a8',-6,lv,k.z+k.d+.3));
+  // 수위 스위치와 걸이. 물통에 물이 있으므로 플로트가 올라가 있다
+  const hb=hg.bolt/2,sm3=mat('#c3c6c8',METAL),hc='#e07a2f';add('HK1',block(hg.t,hh,hg.w,hc,wx+hg.t/2,seat+hh/2,fl.z),slab([[wx,-hg.w/2],[wx+hg.foot,-hg.w/2],[wx+hg.foot,hg.w/2],[wx,hg.w/2]],hg.t,hc,0,seat,fl.z,-Math.PI/2,0,[circleHole(fl.x,0,p.lv.d/2)]),slab([[wx,-hg.w/2],[wx+hg.tab,-hg.w/2],[wx+hg.tab,hg.w/2],[wx,hg.w/2]],hg.t,hc,0,seat+hh-hg.t,fl.z,-Math.PI/2,0,[-1,1].map(s=>circleHole(bx0,s*hb,1.7))),
+   ...[-1,1].flatMap(s=>[rod(3,2.4,sm3,bx0,y.lid+1.2,fl.z+s*hb,'y'),rod(1.5,16,sm3,bx0,y.lid-8,fl.z+s*hb,'y'),rod(3.2,2.4,sm3,bx0,seat+hh-hg.t-1.2,fl.z+s*hb,'y',3.2,6)]));
+  const fw='#f4f4f0';add('FS1',rod(fl.thread/2-.1,fl.up,fw,fl.x,seat+fl.up/2,fl.z,'y'),rod(fl.nut/2-1,1.5,fw,fl.x,seat+hg.t+.75,fl.z,'y'),rod(10.5,8,fw,fl.x,seat+hg.t+5.5,fl.z,'y',10.5,6),rod(13,1.5,'#2b2a24',fl.x,seat-.75,fl.z,'y'),rod(fl.stem/2,fl.len,fw,fl.x,seat-fl.len/2,fl.z,'y'),rod(fl.d/2,fl.h,'#b9a6e0',fl.x,seat-fl.top-fl.h/2,fl.z,'y'),rod(fl.stem/2+2,2,fw,fl.x,seat-fl.len+1,fl.z,'y'));
   // 펌프와 관
   const blk='#22211a';add('M1',rod(pump.d/2,pump.h-8,'#e8e6da',h.x,y.floor+(pump.h-8)/2,h.z,'y'),rod(pump.d/2-2,4,blk,h.x,y.floor+pump.h-6,h.z,'y'),rod(pump.od/2,10,'#e8e6da',h.x,y.floor+pump.h,h.z,'y'));
   const hy=[[h.x,y.floor+pump.h-3,h.z],[h.x,90,h.z],[h.x,y.lid,h.z],[h.x+3,y.lid+18,h.z-1]],mx=(h.x+PW.hoseX)/2,rr=(PW.hoseX-h.x)/2;for(let i=1;i<8;i++){const a=Math.PI*(1-i/8);hy.push([mx+rr*Math.cos(a),y.lid+16+rr*Math.sin(a),h.z+(pot.z-h.z)*i/8])}hy.push([PW.hoseX,y.lid+14,pot.z],[PW.hoseX,y.out,pot.z]);
@@ -55,15 +60,17 @@ function waterBuild(S){
   front.add(group('LED1',rod(2.5,5,mat('#ff2a20',{emissive:'#c01008',emissiveIntensity:.6,roughness:.3}),...q.led,2.5),mesh(new THREE.SphereGeometry(2.5,20,14),mat('#ff2a20',{emissive:'#c01008',emissiveIntensity:.6,roughness:.3}),...q.led,5)),
    group('SW1',rod(p.btn.n/2,2,blk,...q.btn,4),rod(p.btn.d/2-2,4,'#1550a8',...q.btn,7),rod(p.btn.d/2-.1,p.btn.h,'#3a382f',...q.btn,-p.btn.h/2)));
   // 상자 밖의 전선: 아래로 처지게 해 물방울이 상자로 흐르지 않게 한다
-  const c0=q.cable[0],c1=q.cable[1],bz=D+c0[1],cab=(pts,r,c)=>root.add(tube(pts.map(a=>V3(...a)),r,mat(c)));
+  const c0=q.cable[0],c1=q.cable[1],c2=q.cable[2],bz=D+c0[1],cab=(pts,r,c)=>root.add(tube(pts.map(a=>V3(...a)),r,mat(c)));
   cab([[c0[0],y.box+4,bz],[c0[0],y.box-10,bz],[c0[0]-8,y.lid+12,bz+10],[-20,y.lid+16,h.z-8],[-20,y.lid-4,h.z],[-20,90,h.z],[0,y.floor+20,h.z],[h.x-pump.d/2+1,y.floor+14,h.z]],1.6,blk);
   cab([[c1[0],y.box+4,bz],[c1[0],y.box-12,bz],[c1[0]+22,y.lid+16,bz+22],[84,y.lid+8,bz+46],[sx-46,y.rim+26,sz+34],[sx-10,sb+sensor.l+14,sz+20],[sx,sb+sensor.l-4,sz+8]],1.8,'#a3410f');
+  // 수위 스위치의 선: 나사의 위쪽에서 나와 뚜껑의 전선 구멍을 지난다
+  cab([[c2[0],y.box+4,bz],[c2[0],y.box-12,bz],[c2[0]-6,y.lid+9,bz+4],[-17.5,y.lid+14,h.z-4],[-17.5,y.lid-4,h.z],[-19,y.lid-20,h.z-6],[fl.x+1,seat+fl.up+12,fl.z+6],[fl.x,seat+fl.up-1,fl.z]],1.3,'#7a48b8');
   const T={};for(const n in pin)T['U1.'+n]=C(...pin[n]);T['BT1.+']=C(ax+28,ay+10,f+14);T['BT1.-']=C(ax+28,ay-10,f+14);
-  T['M1.+']=C(c0[0]-1.5,-H/2+3,c0[1]);T['M1.-']=C(c0[0]+1.5,-H/2+3,c0[1]);['VCC','AOUT','GND'].forEach((n,i)=>T['U2.'+n]=C(c1[0]-2+i*2,-H/2+3,c1[1]));
+  T['M1.+']=C(c0[0]-1.5,-H/2+3,c0[1]);T['M1.-']=C(c0[0]+1.5,-H/2+3,c0[1]);T['FS1.1']=C(c2[0]-1.2,-H/2+3,c2[1]);T['FS1.2']=C(c2[0]+1.2,-H/2+3,c2[1]);['VCC','AOUT','GND'].forEach((n,i)=>T['U2.'+n]=C(c1[0]-2+i*2,-H/2+3,c1[1]));
   const at=(x,yy,z)=>()=>root.localToWorld(V3(x,yy,z));
   return{front,floor:-170-tray.t,edge:8,open:X.open,wires:X.wires(B,LAYOUT,PARTS,T),
    tags:[...B.tags,tag('U1','ESP32',C(ex,ey+4,f+18)),tag('BT1','건전지',C(ax,ay,f+20)),{ref:'C1',text:'기판',at:C(q.bb[0],q.bb[1],f+20),set:'case'},
-    {ref:'TK1',text:'물통',at:at(-30,70,95),set:'case'},{ref:'M1',text:'펌프',at:at(h.x,30,h.z+14),set:'case'},{ref:'H1',text:'관',at:at(mx,y.lid+rr+22,60),set:'case'},{ref:'CL1',text:'집게',at:at(PW.hoseX,y.rim,60),set:'case'},{ref:'U2',text:'센서',at:at(sx,y.soil+24,sz),set:'case'},{ref:'TR1',text:'받침 용기',at:at(120,20,190),set:'case'},{ref:'BK',text:'뒤판',at:at(-70,110,10),set:'case'}]};
+    {ref:'TK1',text:'물통',at:at(-30,70,95),set:'case'},{ref:'M1',text:'펌프',at:at(h.x,30,h.z+14),set:'case'},{ref:'FS1',text:'수위 스위치',at:at(fl.x,seat-20,fl.z+20),set:'case'},{ref:'H1',text:'관',at:at(mx,y.lid+rr+22,60),set:'case'},{ref:'CL1',text:'집게',at:at(PW.hoseX,y.rim,60),set:'case'},{ref:'U2',text:'센서',at:at(sx,y.soil+24,sz),set:'case'},{ref:'TR1',text:'받침 용기',at:at(120,20,190),set:'case'},{ref:'BK',text:'뒤판',at:at(-70,110,10),set:'case'}]};
 }
 function water3d(el,pick){const q=HOUSING.place(Housing.defaults(HOUSING)),cy=PW.y.box+q.H/2-170,zz=PW.tray.z;viewer3d(el,{pick,start:'done',build:waterBuild,
  views:{done:{target:[4,14,0],from:[-250,210,760],open:0},open:{target:[0,14,20],from:[-150,190,800],open:1},board:{target:[-PW.tray.x,cy+q.bb[1],q.D+q.f-zz],from:[0,-34,172],open:1}}})}

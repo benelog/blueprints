@@ -774,7 +774,7 @@ const BLUEPRINTS = [
     power: "AA 건전지 3개 (4.5V)",
     chips: "ESP32-WROOM-32E, IRLZ44N 2개, 토양 수분 센서",
     make: [
-      { k: "print", what: "전자 부품 상자의 몸체와 관 고정 집게", send: "hstl" },
+      { k: "print", what: "전자 부품 상자의 몸체, 관 고정 집게, 수위 스위치 걸이", send: "hstl", note: "수위 스위치 걸이는 물에 잠기므로 PETG로 요청합니다." },
       { k: "laser", what: "받침판, 뒤판, 보강판 2개, 아크릴 5mm", send: "cut", note: "뒤판의 다리를 끼울 홈은 폭 5.3mm입니다. 판의 두께를 측정해 홈의 폭을 맞춰 달라고 요청합니다." },
       { k: "laser", what: "상자의 앞판, 아크릴 3mm", send: "dxf" },
       { k: "pcb", what: "회로 기판 (선택)", send: "sch", note: "한 대만 만들면 만능기판이 저렴합니다." },

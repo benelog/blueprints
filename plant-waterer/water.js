@@ -19,23 +19,31 @@ function flow({V=4.5,lift=.1,up=.05,len=.29,id=.006,vent=.0015,nozzle=.0047}={})
 const siphon=(drop,len=.29,id=.006)=>{if(drop<=0)return 0;let lo=0,hi=1e-3;for(let i=0;i<60;i++){const m=(lo+hi)/2;head(m,id,len,2.4)>drop?hi=m:lo=m}return lo};
 
 // ── 전력 ── 하루의 사용량(mAh)과 건전지의 수명(일)
-function power({sleep=14,every=30,awake=.7,active=40,pumpS=12,pumpA=.175,cap=1500}={}){const wakes=1440/every,s=sleep*24/1000,a=wakes*awake*active/3600,p=pumpS*(pumpA*1000+active)/3600,day=s+a+p;return{s,a,p,day,avg:day/24*1000,days:cap/day,wakes}}
+function power({sleep=14,every=30,awake=.72,active=40,pumpS=12,pumpA=.175,cap=1500}={}){const wakes=1440/every,s=sleep*24/1000,a=wakes*awake*active/3600,p=pumpS*(pumpA*1000+active)/3600,day=s+a+p;return{s,a,p,day,avg:day/24*1000,days:cap/day,wakes}}
 
 // ── 흙 ── 체적 함수비 th(흙의 부피에서 물이 차지하는 비율). 배수된 뒤의 상한 .5, 식물이 쓸 수 없는 물 .15, 센서의 표시값은 1.3 × 함수비(%)로 가정
 const SOIL={cc:.5,dry:.15,k:130,lag:12},potL=cm=>.43*(cm/10)**3; // 화분의 안지름(cm)에서 흙의 부피(L). 깊이는 지름의 0.75배
-// 급수 프로그램(plant_waterer.ino)과 같은 규칙을 1분 간격으로 계산한다. fault: none, dry(센서가 건조한 값에 고정), empty(물통이 빔), nolimit(고정 + 한도 없음)
-function grow({cm=18,on=35,off=45,dose=80,use=100,days=14,fault='none',from=3,th0=null,every=30,max=3,rise=2}={}){
-  const V=potL(cm)*1000,cap=d=>clamp((d-SOIL.dry)/.08,0,1);let th=th0??(on+off)/2/SOIL.k,seen=th*SOIL.k,water=false,before=null,gain=0,tries=0,lock=null,given=[],run=0,dish=0,total=0,worst=0,low=1;const L=[],D=[];
+// 물통. tank는 최고 수위의 양(mL), alarm은 수위 스위치가 열리는 양(46mm). 판단 기준은 housing.js의 PW.set과 같다
+const TANK={full:1000,alarm:430};
+// 급수 프로그램(plant_waterer.ino)과 같은 규칙을 1분 간격으로 계산한다
+// fault: none, dry(센서가 건조한 값에 고정), drift(센서값이 하루에 5%p씩 내려감), empty(물통을 다시 채우지 않음), nolimit(고정 + 한도 없음)
+function grow({cm=18,on=35,off=45,dose=80,use=100,days=14,fault='none',from=3,th0=null,every=30,max=3,rise=2,maxLost=250,margin=.3,drift=5}={}){
+  const V=potL(cm)*1000,cap=d=>clamp((d-SOIL.dry)/.08,0,1);let th=th0??(on+off)/2/SOIL.k,seen=th*SOIL.k,water=false,before=null,gain=0,soak=0,tries=0,lock=null,why=null,given=[],dish=0,total=0,worst=0,low=1,last=null,dry=0,learned=0,usual=0,lost=0,tank=TANK.full,empty=null,sensor=null;const L=[],D=[];
   for(let m=0;m<=days*1440;m++){const h=m/60%24,sunny=Math.max(0,Math.sin((h-6)/12*Math.PI))*Math.PI;th-=use*sunny*cap(th)/1440/V;
     if(th>SOIL.cc){const x=(th-SOIL.cc)*V/8;th-=x/V;dish+=x}
-    seen+=(th*SOIL.k-seen)/SOIL.lag;low=Math.min(low,th);const bad=fault!=='none'&&m>=from*1440,stuck=bad&&(fault==='dry'||fault==='nolimit'),pct=stuck?5:seen;
-    if(m%10===0)L.push([m/1440,th*SOIL.k,pct,total]);
-    if(m%every||lock!==null)continue;
-    if(before!==null){gain+=pct-before;before=null;if(++tries===max){if(gain<rise&&fault!=='nolimit'){lock=m/1440;continue}tries=gain=0}}
+    seen+=(th*SOIL.k-seen)/SOIL.lag;low=Math.min(low,th);const bad=fault!=='none'&&m>=from*1440,stuck=bad&&(fault==='dry'||fault==='nolimit'),pct=stuck?5:seen-(bad&&fault==='drift'?drift*(m/1440-from):0);
+    if(m%10===0)L.push([m/1440,th*SOIL.k,pct,total]);if(!(bad&&fault==='empty'))tank=TANK.full; // 고장이 없으면 물통을 늘 채워 둔 것으로 본다
+    if(m%every||lock!==null)continue;if(pct<-20){sensor??=m/1440;continue} // 보정 범위를 벗어남
+    if(before!==null){gain+=pct-before;soak+=pct-before+Math.max(0,dry);before=null;if(++tries===max){
+        if(fault!=='nolimit'){if(learned<2?gain<rise:soak<Math.min(rise,usual/6)){lock=m/1440;why='norise';continue}
+          if(learned<2){const a=Math.min(usual,soak),b=Math.max(usual,soak);usual=learned&&a>b*(1-margin)?a:b;learned++}else{const miss=clamp(1-soak/usual,0,1);if(miss<margin)usual+=(soak-usual)/16;lost=Math.max(0,lost+(miss-margin)*max*dose);if(lost>=maxLost){lock=m/1440;why='runoff';continue}}}
+        tries=gain=soak=0}}
+    else if(last!==null)dry+=(clamp(last-pct,-1.5,1.5)-dry)/8;
+    last=pct;if(tank<=TANK.alarm){empty??=m/1440;continue}
     if(pct<on)water=true;if(pct>=off)water=false;if(!water)continue;
-    given=given.filter(t=>m-t<1440);if(given.length>=max&&fault!=='nolimit')continue;
-    given.push(m);before=pct;const got=bad&&fault==='empty'?0:dose;th+=got/V;total+=got;D.push([m/1440,got]);worst=Math.max(worst,given.length*got)}
-  return{L,D,lock,dish,total,worst,th,low,V}}
-return{pump,pumpV,R,flow,head,siphon,power,SOIL,potL,grow,g,NU,area};
+    given=given.filter(t=>m-t<=1440);if(given.length>=max&&fault!=='nolimit')continue;
+    given.push(m);before=pct;th+=dose/V;total+=dose;tank-=dose;D.push([m/1440,dose]);worst=Math.max(worst,given.length*dose)}
+  return{L,D,lock,why,empty,sensor,lost,usual,dish,total,worst,th,low,V,tank}}
+return{pump,pumpV,R,flow,head,siphon,power,SOIL,TANK,potL,grow,g,NU,area};
 })();
 if(typeof module!=='undefined')module.exports=WATER;
