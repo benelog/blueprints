@@ -1,6 +1,7 @@
 // 페이지를 Chrome에서 열어 점검한다. Chrome과 Node.js 22 이상이 필요하다. 실패가 있으면 종료 코드가 1이다.
 //   node tools/check.mjs                       전체: 목록 데이터, 파일, 메타 태그, 링크와 앵커, 가로 넘침, 스크립트 오류
 //   node tools/check.mjs line-tracer optics    이름을 준 폴더만 자세히: 위 항목에 더해 절마다 화면 저장, 3D 분해와 작동, 조립 실습 완주
+//                                              하우징을 고르는 제품(housing.js의 HOUSINGS가 둘 이상)은 전체와 이름을 준 점검 모두 선택마다 따로 본다
 //   --page, --practice                             이름을 준 폴더에서 화면만, 또는 실습만 점검한다. 두 명령을 동시에 실행하면 빨리 끝난다
 //   --part 1/6                                 전체 점검을 나눈 조각. 여섯 조각을 동시에 실행하면 1분 안에 끝난다
 //   --lang en                                  영어 사이트(/en/)를 점검한다. 기본값은 ko. 번역이 빠졌거나 한글이 남았거나 그림 속 글자가 넘치면 실패다
@@ -40,10 +41,16 @@ for(const p of mine){if(!has(p))continue;const img=p==='index.html'?'assets/og.p
   if(got!==BASE+img)fail(p,'공유 이미지가 페이지와 다름',got);
   for(const f of [img,img.replace(/\.(\w+)$/,'.en.$1')])if(!has(f))fail(p,'공유 이미지 없음. node tools/og.mjs를 실행하지 않음',f);else if(dim(f)!=='1200x630')fail(p,'공유 이미지의 크기가 1200x630이 아님',f+' '+dim(f))}
 
+// ── 하우징을 고르는 제품 ── housing.js의 HOUSINGS가 둘 이상이면 선택마다 {name,id}를 돌려준다. 고르지 않는 제품은 이름이 빈 선택 하나다
+const picks=n=>picks[n]??=(()=>{const L=has(n+'/housing.js')?new Function(read(n+'/housing.js')+';return typeof HOUSINGS==="undefined"?[]:HOUSINGS')():[];if(L.length<2)return [{name:'',id:n}];
+  if(L.some(h=>!/^[a-z0-9-]+$/.test(h.case||''))||new Set(L.map(h=>h.case)).size!==L.length||new Set(L.map(h=>h.id)).size!==L.length)fail(n,'HOUSINGS의 case나 id가 비었거나 겹침');return L.map(h=>({name:h.case,id:h.id}))})();
+const lessons=n=>{const L=new Function(read(n+'/lessons.js')+';return typeof LESSONS_BY==="undefined"?LESSONS:LESSONS_BY')();return c=>Array.isArray(L)?L:L[c.name]||[]},of=(p,c)=>c.name?`${p} (${c.name})`:p;
+
 // ── 조립 실습의 단계 해설: 단계마다 의미 하나, 이론 둘 이상, 관련 페이지 링크 하나 이상 ──
 for(const p of mine)if(p.endsWith('practice.html')){const f=dir(p)+'/lessons.js';if(!has(f)){fail(p,'단계 해설(lessons.js)이 없음');continue}
-  const L=new Function(read(f)+';return LESSONS')(),plain=t=>String(t||'').replace(/<[^>]*>/g,'');if(!L.length)fail(p,'단계 해설이 비었음');
-  L.forEach((l,i)=>{if(plain(l.why).length<80)fail(p,`${i+1}단계 해설의 의미가 짧음`);if(!(l.theory?.length>=2)||l.theory.some(([h,t])=>!h||plain(t).length<100))fail(p,`${i+1}단계 해설의 이론이 둘 미만이거나 짧음`);if(!l.more?.length)fail(p,`${i+1}단계 해설에 관련 페이지 링크가 없음`)})}
+  const get=lessons(dir(p)),plain=t=>String(t||'').replace(/<[^>]*>/g,'');
+  for(const c of picks(dir(p))){const L=get(c),q=of(p,c);if(!L.length)fail(q,'단계 해설이 비었음');
+  L.forEach((l,i)=>{if(plain(l.why).length<80)fail(q,`${i+1}단계 해설의 의미가 짧음`);if(!(l.theory?.length>=2)||l.theory.some(([h,t])=>!h||plain(t).length<100))fail(q,`${i+1}단계 해설의 이론이 둘 미만이거나 짧음`);if(!l.more?.length)fail(q,`${i+1}단계 해설에 관련 페이지 링크가 없음`)})}}
 if(lang==='en')for(const n of want.length?want:part===1?['home','assets']:[])for(const b of problems(n))fail(n,...b);
 
 // ── 빌드한 사이트를 여는 서버와 Chrome ──
@@ -56,6 +63,12 @@ try{
   for(const d of ['Page','Runtime','Network'])await send(d+'.enable');
   const size=(w,h=900)=>send('Emulation.setDeviceMetricsOverride',{width:w,height:h,deviceScaleFactor:1,mobile:w<700});
   const go=async(p,ms=200)=>{errs=[];await send('Page.navigate',{url:'about:blank'});await send('Page.navigate',{url:R+p});for(let i=0;i<150;i++){await sleep(60);if(await ev(`document.readyState==='complete'&&location.href===${JSON.stringify(R+p)}`))break}await sleep(ms)};
+  // 하우징을 골라 연다. 제품 페이지는 단추(data-pickcase)를 누르고 그 하우징의 도면까지 계산한다. 조립 실습은 주소의 ?case=로 고른다
+  const query=(p,c)=>c.name&&p.endsWith('practice.html')?'?case='+c.name:'';
+  const open=async(p,c,ms)=>{await go(p+query(p,c),ms);if(!c.name)return;
+    if(!query(p,c)){await ev(`document.querySelector('[data-pickcase="${c.name}"]')?.click()`);await ev(`Promise.all([...document.querySelectorAll('.hs')].filter(e=>e.checkVisibility()).map(e=>e.housing?.load()))`);await sleep(300)}
+    const on=await ev(`[...new Set([...document.querySelectorAll('[data-pickcase][aria-pressed=true],[data-pickcase][aria-current]')].map(e=>e.dataset.pickcase))].join()`),part=await ev(`[...document.querySelectorAll('[data-case]')].filter(e=>!e.hidden).map(e=>e.dataset.case).filter(x=>x!==${JSON.stringify(c.name)}).join()`);
+    if(on!==c.name||part)fail(of(p,c),'하우징을 고를 수 없음',`고른 것 ${on||'없음'}, 함께 보이는 것 ${part||'없음'}`)};
   const shot=async n=>{fs.mkdirSync(shots,{recursive:true});fs.writeFileSync(path.join(shots,n+'.png'),Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'))};
   const clean=p=>{if(errs.length)fail(p,'스크립트나 파일 오류',errs.slice(0,3).join('\n'));errs=[]};
 
@@ -69,13 +82,13 @@ try{
       for(const [x,r] of t)if(r.left<b.left-3||r.right>b.right+3)o.push(['그림 밖으로 나간 글자',(s.id||s.closest('[id]')?.id||'')+': '+x.textContent.slice(0,60)+' ('+Math.round(Math.max(b.left-r.left,r.right-b.right))+'px)']);
       for(let i=0;i<t.length;i++)for(let j=i+1;j<t.length;j++){if(onBoard&&[t[i],t[j]].some(([e])=>/^\\d{1,2}$/.test(e.textContent.trim())))continue;const p=t[i][1],q=t[j][1],x=Math.min(p.right,q.right)-Math.max(p.left,q.left),y=Math.min(p.bottom,q.bottom)-Math.max(p.top,q.top);if(x>4&&y>.45*Math.min(p.height,q.height)&&!t[i][0].closest('[transform*=rotate]')&&!t[j][0].closest('[transform*=rotate]'))o.push(['그림 속 글자가 겹침',(s.id||s.closest('[id]')?.id||'')+': '+t[i][0].textContent.slice(0,40)+' / '+t[j][0].textContent.slice(0,40)])}}
     return o.slice(0,25)})()`;
-  for(const p of mine){if(!has(p))continue;let n=bad;
-    for(const w of [1280,390,320]){await size(w);if(w===320||(w===390&&p.endsWith('practice.html')))await sleep(300);else await go(p);const v=await look();
+  for(const p0 of mine){if(!has(p0))continue;for(const c of picks(dir(p0))){const p=of(p0,c);let n=bad;
+    for(const w of [1280,390,320]){await size(w);if(w===320||(w===390&&p0.endsWith('practice.html')))await sleep(300);else await open(p0,c);const v=await look();
       if(v.over>0)fail(p,w+'px에서 가로 넘침',v.over+'px');
-      if(w===1280){ids[p]=v.ids;links.push(...v.links.map(l=>[p,l]));const dup=v.ids.filter((x,i)=>v.ids.indexOf(x)!==i);if(dup.length)fail(p,'중복 id',dup.join());if(v.h1!==1&&!p.endsWith('practice.html'))fail(p,'h1 개수',v.h1);if(!v.menu)fail(p,'메뉴 없음');if(v.lang.join()!==LANGS.map(l=>W+l+'/'+p).join())fail(p,'언어 선택 링크 오류',v.lang.join());if(!v.pager&&listed.includes(p)&&!p.endsWith('practice.html'))fail(p,'이전/다음 없음');if(v.imgs.length)fail(p,'읽지 못한 그림',v.imgs.join())}
+      if(w===1280){ids[p0]=[...ids[p0]||[],...v.ids];links.push(...v.links.map(l=>[p,l]));const dup=v.ids.filter((x,i)=>v.ids.indexOf(x)!==i);if(dup.length)fail(p,'중복 id',dup.join());if(v.h1!==1&&!p0.endsWith('practice.html'))fail(p,'h1 개수',v.h1);if(!v.menu)fail(p,'메뉴 없음');if(v.lang.join()!==LANGS.map(l=>W+l+'/'+p0+query(p0,c)).join())fail(p,'언어 선택 링크 오류',v.lang.join());if(!v.pager&&listed.includes(p0)&&!p0.endsWith('practice.html'))fail(p,'이전/다음 없음');if(v.imgs.length)fail(p,'읽지 못한 그림',v.imgs.join())}
       if(lang==='en'&&w===1280)for(const x of await ev(left))fail(p,...x);
       clean(p)}
-    if(n===bad)console.log('ok  ',p)}
+    if(n===bad)console.log('ok  ',p)}}
   for(const [p,l] of links){if(!l.startsWith(R))continue;const [u,h]=l.slice(R.length).split('#'),k=(u.split('?')[0]||'index.html').replace(/\/$/,'/index.html');
     if(!seen.has(k)){seen.set(k,has(k));if(!has(k))fail(p,'없는 파일로 가는 링크',k)}
     if(h&&seen.get(k)&&k.endsWith('.html')){if(!ids[k]){await size(1280);await go(k);ids[k]=(await look()).ids}if(!ids[k].includes(decodeURIComponent(h)))fail(p,'없는 앵커',k+'#'+h)}}
@@ -89,21 +102,26 @@ try{
       if(await ev(`!!document.querySelector('#v3 .v3bar [data-a=ex],.v3bar [data-a=ex]')`)){
         await ev(`document.getElementById('v3').scrollIntoView({block:'center'})`);const c=s=>ev(`document.querySelector('.v3bar ${s}')?.click()`);
         await c('[data-a=ex]');await sleep(1300);await shot(d+'-3d-ex');await c('[data-a=ex]');await c('[data-a=run]');await sleep(1800);await shot(d+'-3d-run');await c('[data-a=run]')}
-      clean(d+'/index.html')}
+      clean(d+'/index.html');
+      // 처음에 보이는 하우징은 위에서 저장했다. 나머지는 하우징에 따라 바뀌는 절만 저장한다
+      for(const c of picks(d).slice(1)){const p=d+'/index.html',X=`[data-case="${c.name}"]`;await open(p,c,500);
+        for(const s of await ev(`[...document.querySelectorAll('main section[id]')].filter(s=>s.querySelector('${X}')).map(s=>s.id)`)){const [y,h]=await ev(`(()=>{const e=document.getElementById('${s}');e.scrollIntoView();return [scrollY,e.offsetHeight]})()`);
+          for(let k=0;k*760<h&&k<12;k++){await ev(`scrollTo(0,${y+k*760})`);await sleep(350);await shot(`${d}-${c.name}-${s}${k?'-'+(k+1):''}`)}}
+        await size(390);await open(p,c,500);await ev(`document.querySelector('${X}').scrollIntoView()`);await sleep(350);await shot(`${d}-${c.name}-m`);await size(1280);clean(of(p,c))}}
     if(only==='page'||!has(d+'/practice.html'))continue;
-    const L=new Function(read(d+'/lessons.js')+';return LESSONS')();
-    const key=`assembly-${d}`;await size(480,400);await go(d+'/practice.html',400);await ev(`localStorage.removeItem('${key}')`);await go(d+'/practice.html',400);
+    const get=lessons(d);for(const c of picks(d)){const L=get(c),p=d+'/practice.html',n=of(d,c),pic=c.name&&c!==picks(d)[0]?`${d}-${c.name}`:d;
+    const key=`assembly-${c.id}`;await size(480,400);await open(p,c,400);await ev(`localStorage.removeItem('${key}')`);await open(p,c,400);
     // 그리기 부담을 줄이려고 작은 화면에서 진행한다. 마지막 화면이 나올 때까지 '대신 끼우기'와 확인 카드를 차례로 누른다
     const done=await ev(`(async()=>{const $=i=>document.getElementById(i),w=ms=>new Promise(r=>setTimeout(r,ms));
       const t0=performance.now();while($('final').hidden&&performance.now()-t0<90000){
         if(!$('card').hidden){for(const x of document.querySelectorAll('#cans button')){if(!$('cnext').hidden)break;x.click()}for(const x of document.querySelectorAll('#cfx button')){if(!$('cnext').disabled)break;x.click()}$('cnext').hidden=$('cnext').disabled=false;$('cnext').click();await w(20);continue}
         const n=document.querySelector('#tray .next');if($('put').hidden&&n)n.click();if(!$('put').hidden)$('put').click();await w(25)}
-      return $('final').hidden?$('stname').textContent+' '+$('count').textContent:true})()`);ok(d+' 조립 실습 완주',done===true,done);
-    const stages=+(await ev(`$('stname').textContent`)).match(/\d+\D+(\d+)/)?.[1];ok(d+' 단계 해설의 개수',stages===L.length,`단계 ${stages}, 해설 ${L.length}`);
-    for(const [u] of L.flatMap(l=>l.more||[]))if(!/^https?:/.test(u)){const [f,h]=u.split('#'),k=path.posix.join(d,f||'practice.html');if(!has(k))fail(d,'단계 해설의 링크에 파일이 없음',u);else if(h){if(!ids[k]){await size(1280);await go(k);ids[k]=(await look()).ids}if(!ids[k].includes(h))fail(d,'단계 해설의 링크에 앵커가 없음',u)}}
-    await go(d+'/practice.html',400);await size(1280);await shot(d+'-practice-end');
-    await ev(`localStorage.removeItem('${key}');Storage.prototype.setItem=()=>{}`);await go(d+'/practice.html',400);await ev(`document.querySelector('#tray .next')?.click()`);await sleep(300);await shot(d+'-practice');
-    await size(390,800);await go(d+'/practice.html',400);await shot(d+'-practice-m');clean(d+'/practice.html')}
+      return $('final').hidden?$('stname').textContent+' '+$('count').textContent:true})()`);ok(n+' 조립 실습 완주',done===true,done);
+    const stages=+(await ev(`$('stname').textContent`)).match(/\d+\D+(\d+)/)?.[1];ok(n+' 단계 해설의 개수',stages===L.length,`단계 ${stages}, 해설 ${L.length}`);
+    for(const [u] of L.flatMap(l=>l.more||[]))if(!/^https?:/.test(u)){const [f,h]=u.split('#'),k=path.posix.join(d,f||'practice.html');if(!has(k))fail(n,'단계 해설의 링크에 파일이 없음',u);else if(h){if(!ids[k]){await size(1280);await go(k);ids[k]=(await look()).ids}if(!ids[k].includes(h))fail(n,'단계 해설의 링크에 앵커가 없음',u)}}
+    await open(p,c,400);await size(1280);await shot(pic+'-practice-end');
+    await ev(`localStorage.removeItem('${key}');Storage.prototype.setItem=()=>{}`);await open(p,c,400);await ev(`document.querySelector('#tray .next')?.click()`);await sleep(300);await shot(pic+'-practice');
+    await size(390,800);await open(p,c,400);await shot(pic+'-practice-m');clean(of(p,c))}}
 }catch(e){fail('점검을 끝내지 못함.',reason(e))}
 if(bad&&space())console.log(space());
 srv?.close();cleanup();

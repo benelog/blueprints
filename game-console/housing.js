@@ -3,7 +3,7 @@
 // ── 브레드보드용 ──
 // 바닥에는 위에 브레드보드, 아래 왼쪽에 건전지, 아래 오른쪽에 USB가 아래를 향한 ESP32를 둔다. 화면, 버튼, 부저, 전원 스위치는 앞판에 붙는다.
 // 버튼은 브레드보드 실습과 같은 6×6mm 택트 스위치를 만능기판에 납땜하고, 출력한 버튼 캡으로 누른다.
-const HOUSING={id:'game-console',name:'휴대용 게임기',mods:['bb','esp','oled','aa','sw'],
+const HOUSING={id:'game-console',case:'wide',name:'휴대용 게임기',mods:['bb','esp','oled','aa','sw'],
  params:{
   key:{n:'버튼 기판',m:'3×7cm 만능기판과 6×6mm 택트 스위치',u:'https://omronfs.omron.com/en_US/ecb/products/pdf/en-b3f.pdf',p:{w:['기판 가로',70,70,72],h:['기판 세로',30,28,32],t:['기판 두께',1.6,1,2],k:['기판에서 스위치 끝까지의 높이',5,4.3,7.3]},d:'네 귀퉁이의 볼트 구멍은 버튼 틀을 대고 표시해 3.2mm로 뚫습니다.'},
   cap:{n:'버튼 캡',p:{d:['앞판 밖으로 나온 지름',10.6,9,11],h:['앞판에서 나온 높이',3,2,5]}},
@@ -45,7 +45,7 @@ const HOUSING={id:'game-console',name:'휴대용 게임기',mods:['bb','esp','ol
 
 // ── 얇은 하우징 ── 위쪽 뒤에 건전지 홀더, 앞에 화면을 겹치고 아래쪽에 인쇄 기판을 둔다. 기판의 앞면에 버튼, 부저, 전원 스위치, 뒷면에 ESP32가 있다.
 // 건전지 홀더는 열린 쪽이 뒤를 향한다. 뒷면의 덮개는 위쪽 갈고리 두 개와 아래쪽 M3 나사 하나로 고정한다. 덮개는 뒷면에서 LID만큼 나온다.
-const HOUSING_SLIM={id:'game-console-slim',name:'얇은 휴대용 게임기',mods:['esp','oled','aa'],
+const HOUSING_SLIM={id:'game-console-slim',case:'slim',name:'얇은 휴대용 게임기',mods:['esp','oled','aa'],
  params:{
   key:{n:'기판과 버튼',m:'인쇄 기판과 6×6mm 택트 스위치',u:'https://omronfs.omron.com/en_US/ecb/products/pdf/en-b3f.pdf',p:{t:['기판 두께',1.6,1,2],k:['기판에서 스위치 끝까지의 높이',5,4.3,6]},d:'기판의 가로, 세로와 구멍 위치는 거버 파일과 같아 바꿀 수 없습니다.'},
   cap:{n:'버튼 캡',p:{d:['앞판 밖으로 나온 지름',10.6,9,11],h:['앞판에서 나온 높이',2,1.5,4]}},

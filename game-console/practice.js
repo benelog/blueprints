@@ -1,6 +1,7 @@
-// 게임기 조립 실습 설정: 단계 확인과 작업대 배치. 꽂는 순서(STEPS)는 parts.js에 있다.
-assemblyPractice({
-  id:'game-console',title:'휴대용 게임기',view:[-4,4,262],
+// 게임기 조립 실습. 주소의 ?case=로 하우징을 고르고, 진행 상태는 하우징의 id마다 따로 저장한다. 얇은 하우징의 설정은 slim-practice.js에 있다.
+// 브레드보드 하우징: 단계 확인과 작업대 배치. 꽂는 순서(STEPS)는 parts.js에 있다.
+const widePractice=()=>assemblyPractice({
+  id:HOUSING.id,title:'휴대용 게임기',view:[-4,4,262],
   after:'실제 모듈은 제품마다 핀 순서가 다르니 기판에 인쇄된 이름을 보고 연결하세요. USB를 꽂을 때는 건전지 스위치를 먼저 끕니다.',
   stages:[
     {name:'프로그램 넣기',items:[],check:{text:'배선하기 전에 ESP32에 프로그램부터 넣습니다. 시리얼 모니터에 결과가 나옵니다.',fx:'ask',load:1,button:'프로그램 넣기',say:'시작 실패: 화면이 응답하지 않음',
@@ -32,3 +33,8 @@ assemblyPractice({
     {ref:'BZ1',name:'부저',at:[16,-56],up:1,tag:[0,-11],pads:{'BZ1.1':[-5,12],'BZ1.2':[5,12]}},
   ],
 },PARTS,LAYOUT,consoleBuild,el=>console3d(el,()=>{}));
+{
+  const want=new URLSearchParams(location.search).get('case'),now=HOUSINGS.some(h=>h.case===want)?want:HOUSINGS[0].case;
+  LESSONS=LESSONS_BY[now];({wide:widePractice,slim:slimPractice})[now]();
+  document.querySelector('.gh0').insertAdjacentHTML('afterend','<nav class="cases" aria-label="하우징 선택">'+[['wide','브레드보드 하우징'],['slim','얇은 하우징']].map(([k,t])=>`<a data-pickcase="${k}" href="practice.html?case=${k}"${k===now?' aria-current="true"':''}>${t}</a>`).join('')+'</nav>');
+}

@@ -51,7 +51,7 @@ node tools/build.mjs --serve 8000    # 만들고 보여 준다. 원본을 고치
 ## 점검하기
 
 ```sh
-node tools/check.mjs <폴더 이름>    # 화면 저장, 3D, 조립 실습까지 자세히
+node tools/check.mjs <폴더 이름>    # 화면 저장, 3D, 조립 실습까지 자세히. 하우징을 고르는 제품은 하우징마다
 node tools/check.mjs <폴더 이름> --lang en    # 영어 화면: 빠진 번역, 남은 한글, 그림 속 글자의 넘침과 겹침까지
 node tools/check.mjs --part 1/6     # 전체 페이지를 나눠서: 링크, 넘침, 스크립트 오류
 node tools/i18n.mjs check           # 빠졌거나 자리표시가 다른 번역
@@ -109,5 +109,20 @@ drawSheets($('sheets'),[{ref:'PF',name:'앞판과 뒤판',mat:'합판 6mm',q:1,s
 | `assets/housing.js` | 기준 모듈의 치수, 배치 도구, STL·DXF·도면 생성, 제품 페이지의 하우징 화면 |
 | `assets/vendor/manifold/` | 입체의 합집합과 차집합을 계산하는 [Manifold](https://github.com/elalish/manifold) 4.0.0(Apache-2.0). 하우징 절이 화면에 가까워질 때 읽습니다. |
 | `housing/` | 제작 방법, 업체, 견적, 검사 안내 |
+
+`node tools/housing.mjs`는 브라우저 없이 `housing.js`의 데이터로 STL과 DXF를 만들어 검사합니다. STL의 열린 모서리와 부피, DXF의 구멍 위치, 부품과 배선 공간의 간섭, 설계 조건(`B.rule`)을 확인하고, 치수를 하나씩 최솟값과 최댓값으로 바꿔 같은 검사를 반복합니다. `--out DIR`을 붙이면 검사한 파일을 저장합니다.
+
+### 하우징을 고르는 제품
+
+한 제품에 하우징이 둘 이상이면 `housing.js`에서 `HOUSING` 대신 모든 하우징을 배열 `HOUSINGS`에 넣습니다. 예는 `game-console/`에 있습니다.
+
+```js
+const HOUSINGS=[HOUSING,HOUSING_SLIM]; // {id:'game-console',case:'wide',…}, {id:'game-console-slim',case:'slim',…}
+```
+
+- `case`는 화면에서 하우징을 구분하는 영문 이름, `id`는 내려받는 파일의 이름이자 저장 키입니다. 둘 다 제품 안에서 겹치지 않아야 합니다. 첫 항목이 처음에 보이는 하우징입니다. `tools/og.mjs`가 폴더 이름의 키로 진행 상태를 저장하므로 첫 항목의 `id`는 폴더 이름과 같게 씁니다.
+- 제품 페이지: 고르는 단추에 `data-pickcase="slim"`과 `aria-pressed`를, 그 하우징에서만 보이는 부분에 `data-case="slim"`을 붙입니다. 하우징마다 `housingPage(spec, 요소)`를 부릅니다.
+- 조립 실습: `practice.html?case=slim`으로 고르고, 고르는 링크에 `data-pickcase`와 `aria-current`를 붙입니다. 진행 상태는 `assembly-<id>`에 따로 저장합니다. 단계 해설은 `lessons.js`의 `LESSONS_BY={wide:[…],slim:[…]}`에 하우징마다 둡니다.
+- `tools/housing.mjs`는 `HOUSINGS`의 모든 하우징을 같은 항목으로 검사합니다. `tools/check.mjs`는 하우징마다 넘침, 스크립트 오류, 영어 화면의 글자 겹침을 확인하고 조립 실습을 완주합니다. 처음에 보이지 않는 하우징의 화면은 `<폴더>-<case>-…png`로 저장합니다.
 
 `main` 브랜치에 push하면 GitHub Actions(`.github/workflows/deploy.yml`)가 사이트를 만들어 GitHub Pages로 배포합니다.
