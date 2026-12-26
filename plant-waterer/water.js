@@ -25,10 +25,10 @@ function power({sleep=14,every=30,awake=.72,active=40,pumpS=12,pumpA=.175,cap=15
 const SOIL={cc:.5,dry:.15,wilt:.2,k:130,lag:12},potL=cm=>.43*(cm/10)**3; // 화분의 안지름(cm)에서 흙의 부피(L). 깊이는 지름의 0.75배
 // 물통. tank는 최고 수위의 양(mL), alarm은 수위 스위치가 열리는 양(46mm). 판단 기준은 housing.js의 PW.set과 같다
 const TANK={full:1000,alarm:430};
-// 급수 프로그램(plant_waterer.ino)과 같은 규칙을 1분 간격으로 계산한다
+// 급수 프로그램(plant_waterer.ino)과 같은 규칙을 1분 간격으로 계산한다. 사람이 물을 주지 않는 조건이므로, 그 물이 섞인 묶음을 제외하는 규칙은 넣지 않았다
 // fault: none, dry(센서가 건조한 값에 고정), drift(센서값이 하루에 5%p씩 내려감), wet(하루에 5%p씩 올라감), empty(물통을 다시 채우지 않음), nolimit(고정 + 한도 없음)
 function grow({cm=18,on=35,off=45,dose=80,use=100,days=14,fault='none',from=3,th0=null,every=30,max=3,rise=2,maxLost=250,margin=.3,drift=5,firstNight=4,spare=.7,maxWetter=1}={}){
-  const V=potL(cm)*1000,cap=d=>clamp((d-SOIL.dry)/.08,0,1);let th=th0??(on+off)/2/SOIL.k,seen=th*SOIL.k,water=false,before=null,gain=0,soak=0,tries=0,lock=null,why=null,given=[],dish=0,total=0,worst=0,low=1,last=null,dry=0,learned=0,usual=0,lost=0,tank=TANK.full,empty=null,sensor=null,dried=null;const L=[],D=[],at=1440/every,half=at/2;
+  const V=potL(cm)*1000,cap=d=>clamp((d-SOIL.dry)/.08,0,1);let th=th0??(on+off)/2/SOIL.k,seen=th*SOIL.k,water=false,before=null,gain=0,soak=0,most=0,tries=0,lock=null,why=null,given=[],dish=0,total=0,worst=0,low=1,last=null,dry=0,learned=0,usual=0,other=0,lost=0,tank=TANK.full,empty=null,sensor=null,dried=null;const L=[],D=[],at=1440/every,half=at/2;
   // 급수 없이 오르는 값을 평소의 밤과 비교한다. 프로그램의 driftsWet과 같다
   let C=[0],points=0,jump=false,nights=0,night=0,whole=0,top=-99,excess=-99,wetter=0;const newCurve=()=>{C=[0];points=0;jump=false;top=excess=-99;wetter=0};
   const driftsWet=(change,watered)=>{const j=watered||change>2;if(j||jump)change=0;jump=j;C.unshift(C[0]+change);C.length=Math.min(C.length,at+2);const n=++points;if(n<=half)return false;
@@ -40,10 +40,10 @@ function grow({cm=18,on=35,off=45,dose=80,use=100,days=14,fault='none',from=3,th
     if(m%10===0)L.push([m/1440,th*SOIL.k,pct,total]);if(!(bad&&fault==='empty'))tank=TANK.full; // 고장이 없으면 물통을 늘 채워 둔 것으로 본다
     if(m%every||lock!==null)continue;if(pct<-20||pct>120){sensor??=m/1440;newCurve();continue} // 보정 범위를 벗어남
     const watered=before!==null,change=last===null?0:pct-last;
-    if(before!==null){gain+=pct-before;soak+=pct-before+Math.max(0,dry);before=null;if(++tries===max){
+    if(before!==null){gain+=pct-before;const rose=pct-before+Math.max(0,dry);soak+=rose;most=Math.max(most,rose);before=null;if(++tries===max){
         if(fault!=='nolimit'){if(learned<2?gain<rise:soak<Math.min(rise,usual/6)){lock=m/1440;why='norise';continue}
-          if(learned<2){const a=Math.min(usual,soak),b=Math.max(usual,soak);usual=learned&&a>b*(1-margin)?a:b;learned++}else{const miss=clamp(1-soak/usual,0,1);if(miss<margin)usual+=(soak-usual)/16;lost=Math.max(0,lost+(miss-margin)*max*dose);if(lost>=maxLost){lock=m/1440;why='runoff';continue}}}
-        tries=gain=soak=0}}
+          if(learned<2){const a=Math.min(usual,soak),b=Math.max(usual,soak),rough=most>soak/2;if(!learned)usual=soak;else if(other){const lo=Math.min(usual,other),hi=Math.max(usual,other);usual=!rough&&soak>lo*(1-margin)&&lo>soak*(1-margin)?clamp(soak,lo,hi):hi}else if(a>b*(1-margin))usual=a;else if(rough)usual=b;else{other=soak;learned--}learned++}else{const miss=clamp(1-soak/usual,0,1);if(miss<margin)usual+=clamp((soak-usual)/16,-usual/100,usual/100);lost=Math.max(0,lost+(miss-margin)*max*dose);if(lost>=maxLost){lock=m/1440;why='runoff';continue}}}
+        tries=gain=soak=most=0}}
     else if(last!==null)dry+=(clamp(last-pct,-1.5,1.5)-dry)/8;
     last=pct;if(tank<=TANK.alarm){empty??=m/1440;newCurve();continue}
     if(driftsWet(change,watered)&&fault!=='nolimit'){lock=m/1440;why='wet';continue}

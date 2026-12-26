@@ -21,6 +21,8 @@ const uint32_t WATCHDOG_MS = 7000;// 프로그램이 멈추면 이 시간 뒤에
 const float MIN_RISE = 2;         // 세 번 준 뒤 값이 모두 합해 이만큼(%p) 오르지 않으면 잠근다
 const float MAX_LOST_ML = 250;    // 흙에 남지 않은 물의 합계가 이보다 많으면 잠근다
 const float MARGIN = 0.3;         // 세 번에 오른 값이 평소보다 이 비율까지 작은 것은 정상으로 본다
+const float HAND_RISE = 2.5;      // 30분 동안 평소보다 이만큼(%p) 넘게 더 오르면 사람이 물을 준 것으로 본다
+const int MAX_SKIPS = 2;          // 사람이 준 물이 섞여 연달아 제외하는 묶음의 최대 개수
 const int LOW_BATTERY_MV = 3600;  // 이보다 낮으면 물을 주지 않는다
 
 // ── 젖은 쪽으로 어긋남: 급수 없이 오르는 값을 평소와 비교한다 ──
@@ -51,8 +53,12 @@ struct State {
   float last, drying;             // 지난번 측정값, 30분 동안 저절로 내려가는 값의 평균
   float soak;                     // 급수로 오른 값의 합에 그동안 식물이 쓴 양을 더한 값
   bool late;                      // 결과를 제때 확인하지 못한 급수가 있음
+  float most;                     // 한 번의 급수로 가장 많이 오른 값
+  bool mixed;                     // 급수와 급수 사이에 사람이 물을 줬음
+  int skipped;                    // 사람이 준 물이 섞여 연달아 제외한 묶음의 수
   int learned;                    // 평소의 상승을 배운 횟수. 두 번이면 끝난다
   float rise, lost;               // 평소에 세 번으로 오르는 값(%p), 흙에 남지 않은 물의 합계(mL)
+  float other;                    // 처음 두 묶음이 크게 다를 때 둘째 묶음의 값
   float curve[PER_DAY + 1];       // 지난 24시간의 센서값에서 급수로 오른 값을 뺀 곡선. curve[0]이 최신
   int points;                     // 곡선에 모은 측정 횟수
   bool jumped;                    // 지난번에 급수로 값이 올랐음
@@ -215,8 +221,8 @@ bool giveWater(float ml) {
 
 void newBlock() {  // 급수 세 번을 한 묶음으로 센다
   st.tries = 0;
-  st.gain = st.soak = 0;
-  st.late = false;
+  st.gain = st.soak = st.most = 0;
+  st.late = st.mixed = false;
 }
 
 void saveLearned() {
@@ -227,7 +233,7 @@ void saveLearned() {
 
 void relearn() {  // 센서, 흙, 유량이 바뀌면 평소의 상승을 다시 배운다
   st.learned = 0;
-  st.rise = st.lost = 0;
+  st.rise = st.lost = st.other = 0;
   st.nights = 0;
   st.night = st.day = 0;
   st.asked = false;
@@ -236,16 +242,45 @@ void relearn() {  // 센서, 흙, 유량이 바뀌면 평소의 상승을 다시
   saveLearned();
 }
 
+bool uneven() { return st.most > st.soak / 2; }  // 한 번이 합의 절반을 넘게 올랐음. 고르게 오르면 3분의 1이다
+
+// 묶음에 사람이 준 물이 섞였는지 확인한다. 한 번만 유난히 많이 올랐으면 그 30분 사이에 사람이 물을 준 것이다
+bool handWatered() {
+  if (st.mixed) return true;
+  // 사람이 준 물은 값을 올리기만 한다. 그래도 합이 평소보다 모자라면 준 물이 흙에 남지 않은 것이므로 제외하지 않는다
+  if (st.soak <= st.rise * (1 - MARGIN)) return false;
+  // 배우기 전에는 나머지 두 번의 평균과 비교한다
+  if (st.learned < 2) return uneven() && st.most > (st.soak - st.most) / (MAX_DOSES - 1) + HAND_RISE;
+  return st.most > st.rise / MAX_DOSES + HAND_RISE;
+}
+
+// 처음 두 묶음으로 평소의 값을 정한다. 두 값이 비슷하면 작은 쪽을 쓴다. 크게 다르면 셋째 묶음까지 본다.
+// 작은 쪽이 고르지 않으면 이미 젖은 흙에서 나온 값이므로 큰 쪽을 쓴다
+void learn() {
+  float low = min(st.rise, st.soak), high = max(st.rise, st.soak);
+  if (!st.learned) st.rise = uneven() ? high : st.soak;  // 이때의 st.rise는 0이거나 제외한 묶음의 값이다
+  else if (st.other > 0) {          // 셋째 묶음도 작은 쪽과 비슷하면 큰 쪽에 사람이 준 물이 섞인 것이다
+    low = min(st.rise, st.other);
+    high = max(st.rise, st.other);
+    bool similar = !uneven() && st.soak > low * (1 - MARGIN) && low > st.soak * (1 - MARGIN);
+    st.rise = similar ? constrain(st.soak, low, high) : high;
+  } else if (low > high * (1 - MARGIN)) st.rise = low;
+  else if (uneven()) st.rise = high;
+  else {
+    st.other = st.soak;
+    return;
+  }
+  st.learned++;
+}
+
 // 세 번 준 뒤에 오른 값을 평소와 비교한다. 모자란 만큼의 물은 흙에 남지 않고 받침으로 나온 것으로 계산한다
 bool staysInSoil() {
   if (st.late) return true;
-  if (st.learned < 2) {             // 처음 두 묶음으로 평소의 값을 정한다. 두 값이 비슷하면 작은 쪽을 쓴다
-    float low = min(st.rise, st.soak), high = max(st.rise, st.soak);
-    st.rise = st.learned && low > high * (1 - MARGIN) ? low : high;  // 크게 다르면 작은 쪽은 이미 젖은 흙에서 나온 값이다
-    st.learned++;
-  } else {
+  if (st.learned < 2) learn();
+  else {
     float missing = constrain(1 - st.soak / st.rise, 0.0f, 1.0f);
-    if (missing < MARGIN) st.rise += (st.soak - st.rise) / 16;  // 유량이나 흙이 천천히 바뀌면 따라간다
+    // 유량이나 흙이 천천히 바뀌면 따라간다. 조금 섞인 물에 끌려가지 않게 한 번에 1%까지만 바꾼다
+    if (missing < MARGIN) st.rise += constrain((st.soak - st.rise) / 16, -st.rise / 100, st.rise / 100);
     st.lost = max(0.0f, st.lost + (missing - MARGIN) * MAX_DOSES * DOSE_ML);
   }
   saveLearned();
@@ -296,14 +331,25 @@ void check() {
   long since = st.count ? time(nullptr) - st.given[st.count - 1] : 24 * 3600;
   if (st.pending && since < CHECK_MIN * 60 - 60) return;  // 버튼 때문에 일찍 측정했다. 물이 퍼질 때까지 기다린다
   bool watered = st.pending;
+  bool byHand = !watered && st.last > -900 && percent - st.last > HAND_RISE;  // 급수하지 않았는데 올랐다
+  if (byHand) st.mixed = true;
   if (st.pending) {  // 지난 급수로 값이 올랐는지 확인한다
     st.pending = false;
+    float rose = percent - st.before + max(0.0f, st.drying);
     st.gain += percent - st.before;
-    st.soak += percent - st.before + max(0.0f, st.drying);
+    st.soak += rose;
+    st.most = max(st.most, rose);
     st.late = st.late || since > CHECK_MIN * 120;
     if (++st.tries == MAX_DOSES) {
       if (st.learned < 2 ? st.gain < MIN_RISE : st.soak < min(MIN_RISE, st.rise / 6)) return lock(NO_RISE);
-      if (!staysInSoil()) return lock(RUNOFF);
+      // 사람이 준 물이 섞인 묶음은 제외한다. 계속 제외하면 고장을 찾지 못하므로 세 번째는 계산한다
+      if (handWatered() && st.skipped < MAX_SKIPS) {
+        st.skipped++;
+        if (!st.learned) st.rise = max(st.rise, st.soak);
+      } else {
+        st.skipped = 0;
+        if (!staysInSoil()) return lock(RUNOFF);
+      }
       newBlock();
     }
   } else if (st.last > -900) st.drying += (constrain(st.last - percent, -1.5f, 1.5f) - st.drying) / 8;
@@ -326,6 +372,7 @@ void check() {
   if (st.count >= MAX_DOSES) return;
   if (!switchesOk(battery)) return lock(SWITCH);
   st.before = percent;
+  if (!st.tries) st.mixed = byHand;           // 새 묶음의 첫 급수. 사람이 준 물이 아직 퍼지는 중이면 섞인 것으로 본다
   st.pending = giveWater(DOSE_ML);
 }
 
