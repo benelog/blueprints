@@ -23,14 +23,21 @@ const float MAX_LOST_ML = 250;    // 흙에 남지 않은 물의 합계가 이�
 const float MARGIN = 0.3;         // 세 번에 오른 값이 평소보다 이 비율까지 작은 것은 정상으로 본다
 const int LOW_BATTERY_MV = 3600;  // 이보다 낮으면 물을 주지 않는다
 
+// ── 젖은 쪽으로 어긋남: 급수 없이 오르는 값을 평소와 비교한다 ──
+const int PER_DAY = 24 * 60 / CHECK_MIN;  // 하루의 측정 횟수
+const float FIRST_NIGHT = 4;      // 평소의 값을 배우기 전에는 12시간 동안 이만큼(%p) 오르면 알린다
+const float DAILY_SPARE = 0.7;    // 하루에 이만큼(%p) 더 오르는 것은 정상으로 본다
+const float MAX_WETTER = 1.0;     // 그보다 더 오른 값의 합계가 이보다 크면 알린다
+
 // ── 핀 ──
 const int GATE1 = 25, GATE2 = 26; // 직렬로 연결한 MOSFET 두 개
 const int SOIL_POWER = 13, SOIL = 35, LEVEL = 34, PUMP_NODE = 36, LED = 17;
 const gpio_num_t BUTTON = GPIO_NUM_4;
 
-enum Fault : uint8_t { NONE, BATTERY, SENSOR, EMPTY, NO_RISE, RUNOFF, SWITCH, INTERRUPTED, STORAGE };
+enum Fault : uint8_t { NONE, BATTERY, SENSOR, EMPTY, NO_RISE, RUNOFF, SWITCH, INTERRUPTED, STORAGE, WETTER };
 const char *FAULT_TEXT[] = {"정상", "건전지 전압이 낮음", "센서 단선 또는 단락", "물통이 빔", "물을 줘도 값이 오르지 않음",
-                            "준 물이 흙에 남지 않음", "MOSFET 고장", "펌프가 켜진 동안 다시 시작됨", "기록 실패"};
+                            "준 물이 흙에 남지 않음", "MOSFET 고장", "펌프가 켜진 동안 다시 시작됨", "기록 실패",
+                            "센서값이 젖은 쪽으로 어긋남"};
 
 // 절전 모드에서도 유지되는 값. 전원을 끄면 지워지므로 꼭 필요한 값은 플래시 메모리(NVS)에도 저장한다
 struct State {
@@ -46,6 +53,13 @@ struct State {
   bool late;                      // 결과를 제때 확인하지 못한 급수가 있음
   int learned;                    // 평소의 상승을 배운 횟수. 두 번이면 끝난다
   float rise, lost;               // 평소에 세 번으로 오르는 값(%p), 흙에 남지 않은 물의 합계(mL)
+  float curve[PER_DAY + 1];       // 지난 24시간의 센서값에서 급수로 오른 값을 뺀 곡선. curve[0]이 최신
+  int points;                     // 곡선에 모은 측정 횟수
+  bool jumped;                    // 지난번에 급수로 값이 올랐음
+  int nights;                     // 아래의 평소 값을 배운 날의 수
+  float night, day;               // 평소에 12시간 동안 가장 많이 오르는 값, 24시간 동안 변하는 값
+  float top, excess, wetter;      // 오늘 12시간 동안 가장 많이 오른 값, 평소보다 더 오른 값, 그 합계
+  bool asked;                     // 배우기 전의 알림은 한 번만 한다
   Fault fault;                    // NO_RISE부터는 버튼으로 풀 때까지 물을 주지 않는다
   int dryMv, wetMv;               // 보정값: 공기 중, 물속
   float flow;                     // 1초에 나오는 양(mL)
@@ -72,6 +86,13 @@ void lock(Fault f) {
   Serial.printf("잠금: %s\n", FAULT_TEXT[f]);
 }
 
+void newCurve() {  // 밤의 상승을 처음부터 다시 측정한다. 배운 평소의 값은 남긴다
+  st.points = 0;
+  st.jumped = false;
+  st.top = st.excess = -99;
+  st.wetter = 0;
+}
+
 // 전원을 새로 켰거나 다시 시작했을 때. 지난 시간을 알 수 없으므로 저장된 급수를 모두 방금 준 것으로 본다
 void restore() {
   st = State();
@@ -86,6 +107,7 @@ void restore() {
   st.rise = prefs.getFloat("rise", 0);
   st.lost = prefs.getFloat("lost", 0);
   st.last = -999;
+  newCurve();
   if (prefs.getBool("running", false)) {  // 펌프가 켜진 동안 멈췄다. 하루의 양을 모두 준 것으로 본다
     while (st.count < MAX_DOSES) st.given[st.count++] = time(nullptr);
     lock(INTERRUPTED);
@@ -206,6 +228,10 @@ void saveLearned() {
 void relearn() {  // 센서, 흙, 유량이 바뀌면 평소의 상승을 다시 배운다
   st.learned = 0;
   st.rise = st.lost = 0;
+  st.nights = 0;
+  st.night = st.day = 0;
+  st.asked = false;
+  newCurve();
   newBlock();
   saveLearned();
 }
@@ -226,6 +252,33 @@ bool staysInSoil() {
   return st.lost < MAX_LOST_ML;
 }
 
+// 급수 없이 값이 오르는지 확인한다. 식물이 물을 거의 쓰지 않는 밤에도 값이 평소보다 많이 오르면 센서가 어긋난 것이다.
+// 날씨가 흐려 물을 적게 쓰면 하루의 변화만 달라지고, 온도의 영향은 낮과 밤에 반대로 나타난다. 그래서 둘 다 커질 때만 더한다
+bool driftsWet(float percent, bool watered) {
+  float change = st.last > -900 ? percent - st.last : 0;
+  bool jump = watered || change > 2;          // 급수했거나 사람이 물을 줬다
+  if (jump || st.jumped) change = 0;          // 센서가 늦게 따라오므로 다음 한 번도 뺀다
+  st.jumped = jump;
+  for (int i = PER_DAY; i > 0; i--) st.curve[i] = st.curve[i - 1];
+  st.curve[0] = st.curve[1] + change;
+  if (++st.points <= PER_DAY / 2) return false;
+  float rise = st.curve[0] - st.curve[PER_DAY / 2];
+  st.top = max(st.top, rise);
+  if (!st.asked && st.nights < 2 && rise > FIRST_NIGHT) return true;
+  if (st.points <= PER_DAY) return false;
+  float whole = st.curve[0] - st.curve[PER_DAY];
+  if (st.nights) st.excess = max(st.excess, min(rise - st.night, (whole - st.day) * 0.7f));
+  bool alert = st.wetter + st.excess - DAILY_SPARE > MAX_WETTER;
+  if (alert || st.points % PER_DAY == PER_DAY / 2 + 1) {  // 하루에 한 번, 그리고 알릴 때 합계와 평소의 값을 고친다
+    if (st.nights) st.wetter = max(0.0f, st.wetter + st.excess - DAILY_SPARE);
+    float n = min(++st.nights, 10);
+    st.night += (st.top - st.night) / n;
+    st.day += (whole - st.day) / n;
+    st.top = st.excess = -99;
+  }
+  return alert;
+}
+
 // 정해진 간격마다 한 번 실행하는 판단
 void check() {
   if (locked()) return;
@@ -236,11 +289,13 @@ void check() {
   else if (!readSoil(mv, percent)) st.fault = SENSOR;
   if (st.fault != NONE) {
     Serial.printf("쉼: %s\n", FAULT_TEXT[st.fault]);
+    newCurve();
     return;
   }
   Serial.printf("수분 %.0f%% (%dmV), 건전지 %.2fV\n", percent, mv, battery / 1000.0);
   long since = st.count ? time(nullptr) - st.given[st.count - 1] : 24 * 3600;
   if (st.pending && since < CHECK_MIN * 60 - 60) return;  // 버튼 때문에 일찍 측정했다. 물이 퍼질 때까지 기다린다
+  bool watered = st.pending;
   if (st.pending) {  // 지난 급수로 값이 올랐는지 확인한다
     st.pending = false;
     st.gain += percent - st.before;
@@ -252,9 +307,15 @@ void check() {
       newBlock();
     }
   } else if (st.last > -900) st.drying += (constrain(st.last - percent, -1.5f, 1.5f) - st.drying) / 8;
+  bool water = tankHasWater(), wetter = water && driftsWet(percent, watered);
   st.last = percent;
-  if (!tankHasWater()) {
+  if (wetter) {                               // 물은 주지 않고 알리기만 한다
+    st.asked = true;
+    return lock(WETTER);
+  }
+  if (!water) {
     st.fault = EMPTY;
+    newCurve();
     Serial.printf("쉼: %s\n", FAULT_TEXT[EMPTY]);
     return;
   }
@@ -281,6 +342,7 @@ void clearLock() {
   st.fault = NONE;
   st.pending = false;
   st.lost = 0;
+  newCurve();
   newBlock();
   save();
   saveLearned();
@@ -297,6 +359,7 @@ void printStatus() {
   Serial.printf("센서 %dmV, 수분 %.0f%%%s\n", mv, percent, ok ? "" : " (범위 밖)");
   Serial.printf("건전지 %.2fV, 상태 %s, 24시간 급수 %d번\n", battery / 1000.0, FAULT_TEXT[st.fault], st.count);
   Serial.printf("물통 %s, 세 번에 오르는 값 %.1f%%p, 흙에 남지 않은 물 %.0fmL\n", water ? "물 있음" : "빔", st.rise, st.lost);
+  Serial.printf("평소 밤에 오르는 값 %.1f%%p, 평소보다 더 오른 값의 합계 %.1f%%p\n", st.night, st.wetter);
   Serial.printf("보정값 건조 %dmV, 젖음 %dmV, 유량 %.1fmL/s\n", st.dryMv, st.wetMv, st.flow);
 }
 

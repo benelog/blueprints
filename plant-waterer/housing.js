@@ -15,7 +15,7 @@ const PW={
  clip:{top:6,ring:12},                                  // 집게가 테두리 위로 나온 높이, 관을 잡는 고리의 길이
  sensor:{l:98,w:23,t:1.6,line:68},                      // 센서. line은 흙에 넣는 최대 깊이
  tray:{w:460,d:320,h:35,t:3,x:85,z:35},                 // 받침 용기의 안쪽 크기와 중심
- set:{on:35,off:45,dose:80,every:30,maxDoses:3,maxDose:100,maxRun:6000,watchdog:7000,minRise:2,maxLost:250,margin:.3,low:3600}, // 프로그램의 기준값과 같다
+ set:{on:35,off:45,dose:80,every:30,maxDoses:3,maxDose:100,maxRun:6000,watchdog:7000,minRise:2,maxLost:250,margin:.3,low:3600,firstNight:4,spare:.7,maxWetter:1}, // 프로그램의 기준값과 같다
 };
 // 집게의 치수(하우징의 clip 값에서 계산): 테두리의 중심에서 관의 중심까지
 PW.clipOff=c=>(c.rim+.5+5.2)/2+(c.od+.4)/2+2.4-2;
