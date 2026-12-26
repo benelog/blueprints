@@ -72,7 +72,7 @@ function drawSchematic(all){
   s+=g('RV',box(120,540,16,100)+`<path d="M138 590l12-6v12z" fill="var(--ink)"/>`+t(112,556,'3','end','--soft',13)+t(112,634,'1','end','--soft',13)+lab(108,586,'RV','10kΩ','end'),44,540,110,110);
   s+=g('DS',box(780,505,150,140)+t(890,580,'DS','middle')+t(882,600,'TM1637','middle','--soft',14)+[['VCC',530],['CLK',560],['DIO',590],['GND',620]].map(([n,y])=>t(788,y+5,n)).join(''),780,505,150,140);
   s+=g('FN',w([1060,470],[1060,494])+`<circle cx="1060" cy="520" r="26" ${I}/>`+t(1060,526,'M','middle')+w([1060,546],[1060,570])+lab(1096,518,'FN','12V 팬'),1030,470,140,100);
-  SCH.w.forEach(l=>{s+=w(...l);l.forEach((q,i)=>N[q]=(N[q]||0)+(i&&i<l.length-1?2:1))});for(const n in SCH.pin)if(/^(R3\.2|C1\.\+|R2\.1)$/.test(n))N[SCH.pin[n]]=3;for(const q in N)if(N[q]>2)s+=dot(...q.split(','));
+  SCH.w.forEach(l=>{s+=w(...l);l.forEach((q,i)=>N[q]=(N[q]||0)+(i&&i<l.length-1?2:1))});for(const q of[...Object.values(SCH.pin),...SCH.net.map(n=>n[1])])N[q]=(N[q]||0)+1;for(const q in N)if(N[q]>2)s+=dot(...q.split(','));
   SCH.net.forEach(([n,[x,y]])=>s+=n==='GND'?gnd(x,y):up(x,y,n));
   return`<svg id="sch" viewBox="20 30 1190 640" style="min-width:980px;max-height:none" role="group" aria-label="온도 조절기 회로도">${s}</svg>`;
 }

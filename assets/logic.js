@@ -131,7 +131,7 @@ function readSchematic(rec){
   const pts=[...segs.flatMap((s,i)=>[[s[0],i],[s[s.length-1],i]]),...pins.map(([,x,y],i)=>[[x,y],segs.length+i]),...tags.map(([,x,y],i)=>[[x,y],N+i])];
   for(let i=0;i<pts.length;i++)for(let j=0;j<i;j++)if(same(pts[i][0],pts[j][0]))u(pts[i][1],pts[j][1]);
   for(const[p,i]of pts)segs.forEach((s,j)=>{if(i===j||f(i)===f(j)||!onSeg(p,s))return;if(dots.some(d=>same(d,p)))u(i,j);else warn.push(`점이 없는 접점 (${p})`)});
-  for(const d of dots){const on=segs.map((s,i)=>onSeg(d,s)?i:-1).filter(i=>i>=0);if(on.length<2&&!pins.some(p=>same(d,[p[1],p[2]])))warn.push(`선이 하나뿐인 점 (${d})`);on.forEach(i=>u(i,on[0]))}
+  for(const d of dots){const on=segs.map((s,i)=>onSeg(d,s)?i:-1).filter(i=>i>=0);if(on.length<2&&![...pins,...tags].some(p=>same(d,[p[1],p[2]])))warn.push(`선이 하나뿐인 점 (${d})`);on.forEach(i=>u(i,on[0]))}
   const nm={};tags.forEach(([n],i)=>{if(nm[n]===undefined)nm[n]=N+i;else u(N+i,nm[n])});
   const groups={};pins.forEach(([p],i)=>(groups[f(segs.length+i)]??={pins:[],tags:new Set}).pins.push(p));tags.forEach(([n],i)=>groups[f(N+i)]?.tags.add(n));
   return{groups:Object.values(groups),warn,segGroup:i=>{const g=groups[f(i)];return g?.pins[0]},tagOf:i=>[...(groups[f(i)]?.tags||[])][0]};

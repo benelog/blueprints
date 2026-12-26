@@ -271,6 +271,7 @@
 "Uno는 I2C 신호가 3.5V보다 높아야 1로 읽습니다. MPU-6050은 3.3V로 작동하므로 전압을 바꾸는 회로가 있는 모듈이 기준입니다. 이 회로가 없는 GY-521도 작동하는 경우가 많지만 규격의 여유가 없습니다.":"The Uno reads an I2C signal as 1 only above 3.5V. The MPU-6050 runs at 3.3V, so this design uses a module with a level-shifting circuit. The GY-521 has no such circuit. It often works, but without any margin to the specification.",
 "배선도와 납땜도":"Wiring diagram and solder map",
 "위에서 본 그림이고 위쪽이 로봇의 앞입니다. Uno는 구동 기판의 위쪽 판에 있지만 겹치지 않게 아래로 옮겨 그렸습니다. 굵은 선은 기판 아랫면의 땜납 선, 가는 선은 전선입니다.":"The view is from above and the top of the picture is the front of the robot. The Uno sits on the plate above the driver board but is drawn lower to avoid overlap. Thick lines are solder tracks on the underside of the board and thin lines are wires.",
+"드라이버의 GND 핀 세 개는 모듈 안에서 이어져 있습니다. 배선도에서 선이 없는 GND 핀 하나는 연결하지 않아도 됩니다.":"The three GND pins of the driver are connected inside the module. The one GND pin without a wire in the wiring diagram can stay unconnected.",
 "구동 기판의 부품 자리":"Part positions on the driver board",
 "부품이 있는 윗면에서 본 그림입니다. 번호는 구멍의 열과 줄입니다. 흰 점은 전선을 납땜하는 자리이고, 숫자는 Uno의 핀 번호입니다. 아랫면에서 납땜할 때는 좌우가 반대로 보입니다.":"The view is from the top side, where the parts are. The numbers are the columns and rows of the holes. White dots are where wires are soldered, and their numbers are Uno pins. When you solder on the underside, left and right are reversed.",
 "구동 기판 (열, 줄)":"Driver board (column, row)",

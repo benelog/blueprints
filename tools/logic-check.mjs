@@ -3,29 +3,10 @@
 //   node tools/logic-check.mjs code-lock     이름을 준 폴더만
 // 제품마다 회로도(그린 선의 좌표), 연결 정보(NETS), 배선도(구멍의 위치)를 서로 독립된 방법으로 읽어 대조하고,
 // 배선도에서 뽑은 연결로 논리 시뮬레이션을 돌려 입력의 모든 조합과 순서를 기대값과 비교한다.
-import fs from 'node:fs';import path from 'node:path';import {checkBoard,diffNets} from './pcb.mjs';
-const root=path.resolve(import.meta.dirname,'..'),want=process.argv.slice(2).map(a=>a.replace(/\/$/,'')),read=p=>fs.readFileSync(path.join(root,p),'utf8');
-const {GATE}=new Function('module',read('assets/logic.js')+';return{GATE}')(undefined);
+import fs from 'node:fs';import path from 'node:path';import {checkBoard,diffNets} from './pcb.mjs';import {root,read,GATE,boardNets,diff} from './circuit.mjs';
+const want=process.argv.slice(2).map(a=>a.replace(/\/$/,''));
 let bad=0;const ok=(n,v,x='')=>{if(v)console.log('ok  ',n);else{bad++;console.log('FAIL',n,x)}};
 const load=d=>new Function('document','module',['assets/diagram.js','assets/logic.js',d+'/parts.js',d+'/schematic.js'].map(read).join('\n')+';return{PARTS,NETS,LAYOUT,STEPS,CHIPS,GATE,logicSim,logicKit,readSchematic,drawSchematic,drawLogic,findItem,cols:boardCols(),CODE:typeof CODE==="undefined"?null:CODE}')({getElementById:()=>({})},undefined);
-
-// ── 배선도에서 연결을 뽑는다 ──
-const hole=h=>{const m=h.match(/^(T[+-]|B[+-]|[a-j])(\d+)$/);return m&&{r:m[1],c:+m[2]}},strip=h=>{const{r,c}=hole(h);return r.length>1?r:('abcde'.includes(r)?'위':'아래')+c};
-function boardNets(M){
-  const uf={},f=x=>uf[x]===undefined||uf[x]===x?x:uf[x]=f(uf[x]),u=(a,b)=>{uf[f(a)]=f(b)},used={},err=[],pins=[];
-  const take=(h,who)=>{const p=hole(h);if(!p||p.c<1||p.c>M.cols)return err.push('없는 구멍 '+h);if(used[h])err.push(`구멍 하나에 둘 ${h}: ${used[h]}, ${who}`);used[h]=who};
-  for(const c of M.LAYOUT){const e=Object.entries(c.p);for(const[k,h]of e){take(h,c.ref?c.ref+'.'+k:'점퍼선');if(c.ref)pins.push([c.ref+'.'+k,strip(h)])}
-    if(c.k==='wire')u(strip(c.p[0]),strip(c.p[1]));
-    // 택트 스위치는 홈을 걸친 두 다리가 안에서 이어져 있다. 대각선 두 개만 적혀 있으므로 나머지 두 구멍도 쓴 것으로 본다
-    if(c.k==='tact'){const a=hole(c.p[1]),b=hole(c.p[2]);take(b.r+a.c,c.ref);take(a.r+b.c,c.ref);u('위'+a.c,'아래'+a.c);u('위'+b.c,'아래'+b.c);if(a.r!=='e'||b.r!=='f')err.push(c.ref+'이 홈을 걸치지 않음')}
-    // IC는 홈을 걸치고 1번 핀이 왼쪽 아래다. 반대쪽 핀은 같은 열에 있다
-    if(c.k==='dip'){const n=e.length;for(let i=1;i<=n/2;i++){const a=hole(c.p[i]),b=hole(c.p[n+1-i]);if(a.r!=='f'||b.r!=='e'||a.c!==b.c||a.c!==hole(c.p[1]).c+i-1)err.push(`${c.ref} 핀 위치 ${i}`)}
-      const P=M.PARTS.find(p=>p.ref===c.ref);if(P.chip&&M.CHIPS[P.chip].n!==n)err.push(c.ref+' 핀 수')}}
-  const g={};for(const[p,s]of pins)(g[f(s)]??=[]).push(p);
-  return{groups:Object.values(g),err,strips:Object.fromEntries(pins)};
-}
-// 두 연결 정보의 차이. 핀 하나짜리 묶음은 연결이 없는 것이라 뺀다
-const key=g=>[...new Set(g)].sort().join(' '),diff=(A,B)=>{const a=new Set(A.filter(g=>g.length>1).map(key)),b=new Set(B.filter(g=>g.length>1).map(key));return[...a].filter(x=>!b.has(x)).map(x=>'− '+x).concat([...b].filter(x=>!a.has(x)).map(x=>'+ '+x))};
 
 function wiring(d,M,slow){
   const nets=Object.values(M.NETS),all=nets.flat(),B=boardNets(M);

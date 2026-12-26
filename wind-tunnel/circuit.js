@@ -74,7 +74,7 @@ function drawSchematic(all){
   s+=cell('CL',90,'HX 1','양력',[['VCC',90],['DT',120],['SCK',150],['GND',180]])+cell('CD',240,'HX 2','항력',[['VCC',250],['SCK',270],['DT',300],['GND',330]]);
   s+=g('Q1',w([990,478],[990,522])+w([1000,474],[1000,488])+w([1000,493],[1000,507])+w([1000,512],[1000,526])+w([1000,481],[1024,481],[1024,450])+w([1000,519],[1024,519],[1024,560])+w([1000,500],[1024,500],[1024,519])+`<path d="M1002 500l11-5v10z" fill="var(--ink)"/>`+lab(1036,512,'Q1','2N7000')+t(1016,464,'D','end','--soft',13)+t(1016,552,'S','end','--soft',13)+t(984,492,'G','end','--soft',13),976,450,120,110);
   s+=g('FN',box(1110,390,110,230)+t(1118,415,'2  12V')+t(1118,445,'4  PWM')+t(1118,485,'1  GND')+t(1118,605,'3  회전수')+`<circle cx="1166" cy="536" r="26" ${I}/>`+t(1166,542,'M','middle')+t(1165,380,'J2와 팬','middle'),1110,390,110,230);
-  SCH.w.forEach(l=>{s+=w(...l);l.forEach((q,i)=>N[q]=(N[q]||0)+(i&&i<l.length-1?2:1))});for(const n in SCH.pin)if(/^(R[134]|C1)\./.test(n)&&N[SCH.pin[n]]>1)N[SCH.pin[n]]=3;for(const q in N)if(N[q]>2)s+=dot(...q.split(','));
+  SCH.w.forEach(l=>{s+=w(...l);l.forEach((q,i)=>N[q]=(N[q]||0)+(i&&i<l.length-1?2:1))});for(const q of[...Object.values(SCH.pin),...SCH.net.map(n=>n[1])])N[q]=(N[q]||0)+1;for(const q in N)if(N[q]>2)s+=dot(...q.split(','));
   SCH.net.forEach(([n,[x,y]])=>s+=n==='GND'?gnd(x,y):up(x,y,n));
   return`<svg id="sch" viewBox="20 30 1220 630" style="min-width:980px;max-height:none" role="group" aria-label="풍동 제어 회로도">${s}</svg>`;
 }
