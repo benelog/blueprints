@@ -5,8 +5,9 @@
 //   --part 1/6                                 전체 점검을 나눈 조각. 여섯 조각을 동시에 실행하면 1분 안에 끝난다
 //   --lang en                                  영어 사이트(/en/)를 점검한다. 기본값은 ko. 번역이 빠졌거나 한글이 남았거나 그림 속 글자가 넘치면 실패다
 //   --shots DIR                                화면을 저장할 폴더 (기본값: 임시 폴더의 maker-check)
-import {spawn} from 'node:child_process';import fs from 'node:fs';import os from 'node:os';import path from 'node:path';
-import {build,serve,slot,BASE,LANGS} from './build.mjs';import {problems} from './i18n.mjs';
+//   임시 폴더의 위치와 응답 시간 제한을 바꾸는 환경 변수는 tools/chrome.mjs에 있다
+import fs from 'node:fs';import os from 'node:os';import path from 'node:path';
+import {build,serve,BASE,LANGS} from './build.mjs';import {workdir,cleanup,launch,reason,space} from './chrome.mjs';import {problems} from './i18n.mjs';
 const root=path.resolve(import.meta.dirname,'..'),args=process.argv.slice(2);
 const flag=n=>{const i=args.indexOf(n);return i>=0&&!!args.splice(i,1)},opt=n=>{const i=args.indexOf(n);return i>=0?args.splice(i,2)[1]:null};
 const only=flag('--page')?'page':flag('--practice')?'practice':'',[part,parts]=(opt('--part')||'1/1').split('/').map(Number),lang=opt('--lang')||'ko',shots=path.resolve(opt('--shots')||path.join(os.tmpdir(),'maker-check'),lang==='ko'?'':lang),want=args.map(a=>a.replace(/\/$/,'')),sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -46,18 +47,12 @@ for(const p of mine)if(p.endsWith('practice.html')){const f=dir(p)+'/lessons.js'
 if(lang==='en')for(const n of want.length?want:part===1?['home','assets']:[])for(const b of problems(n))fail(n,...b);
 
 // ── 빌드한 사이트를 여는 서버와 Chrome ──
-const site=fs.mkdtempSync(path.join(os.tmpdir(),'site-'));build(site);
-const srv=await serve(site),W=`http://127.0.0.1:${srv.address().port}/`,R=W+lang+'/';
-await slot();
-const prof=fs.mkdtempSync(path.join(os.tmpdir(),'check-')),chrome=spawn(process.env.CHROME||'google-chrome',['--headless=new','--remote-debugging-port=0','--user-data-dir='+prof,'--no-first-run','--hide-scrollbars','--mute-audio','--lang='+lang,'--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','about:blank'],{stdio:'ignore'});
+let srv;
 try{
-  const pf=path.join(prof,'DevToolsActivePort');for(let i=0;i<150&&!fs.existsSync(pf);i++)await sleep(100);await sleep(150);
-  const port=fs.readFileSync(pf,'utf8').split('\n')[0],t=(await(await fetch(`http://127.0.0.1:${port}/json`)).json()).find(x=>x.type==='page'),ws=new WebSocket(t.webSocketDebuggerUrl);await new Promise(r=>ws.onopen=r);
-  let id=0,errs=[];const wait=new Map();ws.onmessage=e=>{const d=JSON.parse(e.data);if(d.id){wait.get(d.id)?.(d.result);wait.delete(d.id)}
-    else if(d.method==='Runtime.exceptionThrown')errs.push(d.params.exceptionDetails.exception?.description||d.params.exceptionDetails.text);
-    else if(d.method==='Network.responseReceived'&&d.params.response.status>=400&&!d.params.response.url.endsWith('favicon.ico')&&d.params.response.url.startsWith(W))errs.push(d.params.response.status+' '+d.params.response.url)};
-  const send=(method,params={})=>new Promise(r=>{wait.set(++id,r);ws.send(JSON.stringify({id,method,params}))});
-  const ev=async x=>{const r=await send('Runtime.evaluate',{expression:x,awaitPromise:true,returnByValue:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||r.exceptionDetails.text);return r.result.value};
+  const site=path.join(workdir(),'site');build(site);srv=await serve(site);const W=`http://127.0.0.1:${srv.address().port}/`,R=W+lang+'/';
+  let errs=[];const {send,ev}=await launch(lang,d=>{
+    if(d.method==='Runtime.exceptionThrown')errs.push(d.params.exceptionDetails.exception?.description||d.params.exceptionDetails.text);
+    else if(d.method==='Network.responseReceived'&&d.params.response.status>=400&&!d.params.response.url.endsWith('favicon.ico')&&d.params.response.url.startsWith(W))errs.push(d.params.response.status+' '+d.params.response.url)});
   for(const d of ['Page','Runtime','Network'])await send(d+'.enable');
   const size=(w,h=900)=>send('Emulation.setDeviceMetricsOverride',{width:w,height:h,deviceScaleFactor:1,mobile:w<700});
   const go=async(p,ms=200)=>{errs=[];await send('Page.navigate',{url:'about:blank'});await send('Page.navigate',{url:R+p});for(let i=0;i<150;i++){await sleep(60);if(await ev(`document.readyState==='complete'&&location.href===${JSON.stringify(R+p)}`))break}await sleep(ms)};
@@ -109,6 +104,7 @@ try{
     await go(d+'/practice.html',400);await size(1280);await shot(d+'-practice-end');
     await ev(`localStorage.removeItem('${key}');Storage.prototype.setItem=()=>{}`);await go(d+'/practice.html',400);await ev(`document.querySelector('#tray .next')?.click()`);await sleep(300);await shot(d+'-practice');
     await size(390,800);await go(d+'/practice.html',400);await shot(d+'-practice-m');clean(d+'/practice.html')}
-  ws.close();
-}finally{chrome.kill();srv.close();srv.closeAllConnections();await sleep(300);for(const x of [prof,site])fs.rmSync(x,{recursive:true,force:true,maxRetries:5})}
+}catch(e){fail('점검을 끝내지 못함.',reason(e))}
+if(bad&&space())console.log(space());
+srv?.close();cleanup();
 if(want.length)console.log('화면',shots);console.log(bad?`실패 ${bad}건`:'모두 통과');process.exit(bad?1:0);

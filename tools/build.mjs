@@ -3,7 +3,7 @@
 //   node tools/build.mjs --out DIR       다른 폴더에 만든다
 //   node tools/build.mjs --serve 8000    만든 뒤 http://localhost:8000/ 에서 보여 준다. 원본을 고치면 다시 만든다
 //   node tools/build.mjs --strict        번역이 빠진 문구가 있으면 종료 코드가 1이다. 배포할 때 쓴다
-import fs from 'node:fs';import path from 'node:path';import http from 'node:http';import os from 'node:os';import {spawnSync} from 'node:child_process';import {root,files,convert,lookup,homeList,HAN} from './i18n.mjs';
+import fs from 'node:fs';import path from 'node:path';import http from 'node:http';import {spawnSync} from 'node:child_process';import {root,files,convert,lookup,homeList,HAN} from './i18n.mjs';
 export const BASE='https://blueprints.benelog.net/',LANGS=['ko','en'];
 export const TYPE={'.html':'text/html;charset=utf-8','.js':'text/javascript;charset=utf-8','.css':'text/css;charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.wasm':'application/wasm','.json':'application/json;charset=utf-8'};
 // 언어를 고르는 순서: 주소의 ?lang=, 전에 헤더에서 고른 언어, 브라우저의 언어 순서. 한국어와 영어가 모두 없으면 영어
@@ -36,13 +36,6 @@ export function build(out){
     if(p.endsWith('.html'))put(p,door(p))}
   put('404.html',door('').replace(pick,`/^\\/(ko|en)\\//.test(location.pathname)?location.replace(location.pathname.slice(0,4)):${pick}`));put('.nojekyll','');
   return missing}
-// 여러 작업자가 함께 점검할 때 느려지지 않도록, 컴퓨터 전체에서 Chrome을 CPU 코어 수의 절반까지만 동시에 띄운다. 차례가 될 때까지 기다린다
-export async function slot(max=Math.max(2,os.cpus().length>>1)){
-  const dir=path.join(os.tmpdir(),'blueprints-chrome');fs.mkdirSync(dir,{recursive:true});let told=false;
-  const alive=f=>{try{process.kill(+fs.readFileSync(f,'utf8'),0);return true}catch(e){return e.code==='EPERM'}};
-  for(;;){for(let i=0;i<max;i++){const f=path.join(dir,String(i));if(fs.existsSync(f)&&!alive(f))fs.rmSync(f,{force:true});
-      try{fs.writeFileSync(f,String(process.pid),{flag:'wx'});const free=()=>{try{if(+fs.readFileSync(f,'utf8')===process.pid)fs.rmSync(f)}catch{}};process.on('exit',free);return free}catch(e){if(e.code!=='EEXIST')throw e}}
-    if(!told){told=true;console.log('다른 점검이 끝나기를 기다림')}await new Promise(r=>setTimeout(r,500))}}
 export const serve=(out,port=0,onhit)=>new Promise(done=>{const srv=http.createServer((q,r)=>{onhit?.();const u=new URL(q.url,'http://x');let f=path.join(out,decodeURIComponent(u.pathname));
     if(f.startsWith(out)&&fs.existsSync(f)&&fs.statSync(f).isDirectory()){if(!u.pathname.endsWith('/')){r.writeHead(301,{location:u.pathname+'/'+u.search});return r.end()}f=path.join(f,'index.html')}
     const ok=f.startsWith(out)&&fs.existsSync(f);if(!ok)f=path.join(out,'404.html');r.writeHead(ok?200:404,{'content-type':TYPE[path.extname(f)]||'application/octet-stream','cache-control':'no-store'});fs.createReadStream(f).pipe(r)});

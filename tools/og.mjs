@@ -4,19 +4,14 @@
 //   --practice                   조립 실습의 이미지만
 //   --lang en                    영어 이미지(og.en.png, og-practice.en.jpg). 번역(i18n/)을 먼저 채운다
 // 제품은 계속 늘어나므로 이미지에 개수를 넣지 않는다.
-import {spawn} from 'node:child_process';import fs from 'node:fs';import os from 'node:os';import path from 'node:path';import {build,serve,slot} from './build.mjs';
+import fs from 'node:fs';import path from 'node:path';import {build,serve} from './build.mjs';import {workdir,cleanup,launch,reason,space} from './chrome.mjs';
 const root=path.resolve(import.meta.dirname,'..'),args=process.argv.slice(2),li=args.indexOf('--lang'),lang=li<0?'ko':args.splice(li,2)[1],pi=args.indexOf('--practice'),drill=pi>=0&&!!args.splice(pi,1),want=args,sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const out=fs.mkdtempSync(path.join(os.tmpdir(),'site-'));build(out);const srv=await serve(out),R=`http://127.0.0.1:${srv.address().port}/${lang}/`,site=path.join(out,lang);
 // 이미지에만 쓰는 글
 const T=lang==='ko'?{site:'공작 설계도',home:'직접 만들며 원리를 배우는<br>설계도 모음',basics:'직접 조작하며 익히기',design:'새 기기<br>설계 방법',design2:'요구 사양부터 검증까지,<br>계산기와 예제로 익히는 절차',housing:'하우징<br>제작 안내',housing2:'도면과 STL 준비부터<br>견적, 검사까지',books:'추천 자료',books2:'만들기와 원리를 함께<br>다루는 국내외 도서',circuit:'회로도 · 배선도',mech:'도면 · 조립도',asm:'3D 조립',practice:'3D 조립 실습',practice2:'부품을 순서대로 끼우며<br>단계마다 원리를 확인'}
   :{site:'Maker Blueprints',home:'Build it yourself and learn<br>how it works',basics:'Learn by experimenting',design:'Designing<br>a new device',design2:'From requirements to testing,<br>with calculators and examples',housing:'Enclosure<br>guide',housing2:'Drawings and STL files,<br>quotes and inspection',books:'Recommended<br>books',books2:'Books on building things<br>and how they work',circuit:'Schematic · Wiring',mech:'Drawings · Assembly',asm:'3D assembly',practice:'3D assembly practice',practice2:'Fit the parts in order and<br>see why at every step'};
-await slot();
-const prof=fs.mkdtempSync(path.join(os.tmpdir(),'og-')),chrome=spawn(process.env.CHROME||'google-chrome',['--headless=new','--remote-debugging-port=0','--user-data-dir='+prof,'--no-first-run','--hide-scrollbars','--lang='+lang,'--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','about:blank'],{stdio:'ignore'});
+let srv;
 try{
-  const pf=path.join(prof,'DevToolsActivePort');for(let i=0;i<100&&!fs.existsSync(pf);i++)await sleep(100);await sleep(100);
-  const port=fs.readFileSync(pf,'utf8').split('\n')[0],t=(await(await fetch(`http://127.0.0.1:${port}/json`)).json()).find(x=>x.type==='page'),ws=new WebSocket(t.webSocketDebuggerUrl);await new Promise(r=>ws.onopen=r);
-  let id=0;const wait=new Map();ws.onmessage=e=>{const d=JSON.parse(e.data);wait.get(d.id)?.(d.result);wait.delete(d.id)};
-  const send=(method,params={})=>new Promise(r=>{wait.set(++id,r);ws.send(JSON.stringify({id,method,params}))}),ev=async x=>{const r=await send('Runtime.evaluate',{expression:x,awaitPromise:true,returnByValue:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description);return r.result.value};
+  const out=path.join(workdir(),'site');build(out);srv=await serve(out);const R=`http://127.0.0.1:${srv.address().port}/${lang}/`,site=path.join(out,lang),{send,ev}=await launch(lang);
   await send('Emulation.setDeviceMetricsOverride',{width:1200,height:630,deviceScaleFactor:1,mobile:false});
   const go=async u=>{await send('Page.navigate',{url:u});for(let i=0;i<100;i++){await sleep(60);if(await ev(`document.readyState==='complete'&&location.href===${JSON.stringify(u)}`))break}};
   const svg=async(p,sel,pre='')=>{await go(R+p);await ev(pre+';0');await sleep(150);return ev(`(()=>{const s=document.querySelector('${sel}');s.removeAttribute('id');return s.outerHTML.replace(/var\\(--onsign\\)/g,'#17160f').replace(/var\\(--ink\\)/g,'#17160f')})()`)};
@@ -45,5 +40,5 @@ try{
     await make(`<div class="l"><i>${T.site}</i><h1>${x.title.replace('·','·<wbr>')}</h1><p>${x.category} · ${x.level.split('.')[0]}<br>${fs.readFileSync(path.join(root,x.path),'utf8').includes('id="schematic"')?T.circuit:T.mech} · ${T.asm}</p></div><img class="r" src="${x.cover}">`,d+'/og.png')}
   for(const x of data.BLUEPRINTS){const d=x.path.split('/')[0];if(!any(d)||!x.practice||!fs.existsSync(path.join(root,x.practice)))continue;
     const img=await scene(d);await make(`<div class="l"><i>${T.site}</i><b>${T.practice}</b><h1>${x.title.replace('·','·<wbr>')}</h1><p>${T.practice2}</p></div><img class="r" src="${img}">`,d+'/og-practice.jpg')}
-  ws.close();
-}finally{chrome.kill();srv.close();srv.closeAllConnections();await sleep(300);for(const x of [prof,out])fs.rmSync(x,{recursive:true,force:true})}
+}catch(e){console.log('FAIL 이미지를 만들지 못함.',reason(e));if(space())console.log(space());process.exitCode=1}
+srv?.close();cleanup();process.exit();

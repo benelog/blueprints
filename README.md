@@ -62,6 +62,15 @@ node tools/housing.mjs              # 하우징의 STL, DXF, 부품 간섭
 node tools/dxf.mjs                  # 기계 제품의 DXF: 닫힌 윤곽, 겹친 선, 도면의 치수와 대조
 ```
 
+`check.mjs`와 `og.mjs`는 임시 폴더(기본값 `/tmp`)의 `blueprints-tmp-<PID>-*`에 사이트 사본과 Chrome 프로필을 만들고, 끝날 때 지웁니다. 강제 종료되어 남은 폴더는 다음 실행이 지웁니다. 실행 하나에 200MB쯤 쓰므로 `/tmp`가 메모리 디스크이거나 용량이 부족하면 `TMPDIR`로 다른 폴더를 지정합니다.
+
+```sh
+mkdir -p ~/tmp && TMPDIR=~/tmp node tools/check.mjs --part 1/6
+```
+
+- 동시에 띄우는 Chrome은 컴퓨터 전체에서 CPU 코어 수의 절반까지입니다. 자리를 표시하는 폴더는 `TMPDIR`와 관계없이 `/tmp/blueprints-chrome`입니다.
+- Chrome이 120초 안에 응답하지 않으면 점검이 실패로 끝납니다. 느린 컴퓨터에서는 `CHROME_LIMIT=300`처럼 초 단위로 늘립니다.
+
 회로가 있는 제품을 추가하면 `tools/circuit-check.mjs`의 `PRODUCT`에 핀의 자리와 프로그램의 핀 상수를 정한 항목을 추가합니다. 항목이 없으면 점검이 실패합니다.
 
 ## 이슈로 작업하기
