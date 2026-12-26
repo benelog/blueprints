@@ -42,7 +42,7 @@
 "전해 커패시터와 LED는 긴 다리가 +입니다. 커패시터는 흰 줄이 있는 쪽, LED는 테두리가 깎인 쪽이 −입니다. 다리를 자른 뒤에는 이 표시로 구분합니다.":"On electrolytic capacitors and LEDs the long leg is +. The striped side of the capacitor and the flattened side of the LED are −. Use these marks once the legs are trimmed.",
 "깎인 쪽":"Flat side",
 "홈이 왼쪽을 향하게 놓으면 왼쪽 아래가 1번 핀입니다. 새 IC는 다리가 벌어져 있으니 책상에 대고 살짝 오므린 뒤, 가운데 홈을 걸치도록 수직으로 누릅니다.":"With the notch pointing left, pin 1 is at the bottom left. New ICs have splayed legs, so press them gently inward against a desk, then push the IC straight down across the center gap.",
-"홈":"Notch",
+"홈":"Home",
 "글자가 있는 평평한 면이 아래쪽(j열 방향)을 향하게 놓고 왼쪽부터 순서를 맞춥니다. 다리를 살짝 벌려 세 칸에 하나씩 꽂습니다.":"Turn the flat, printed face toward the bottom (row j side) and match the pins from the left. Spread the legs slightly and insert one per hole, three holes in a row.",
 "글자 면":"Printed face",
 "글자 면이 아래쪽(j열 방향)을 향하게 놓으면 왼쪽부터 순서가 맞습니다. 다리가 굵어 뻑뻑하니 수직으로 천천히 누릅니다. 뒷면 금속판은 가운데 다리와 이어져 있으므로 다른 부품에 닿지 않게 합니다.":"With the printed face toward the bottom (row j side), the pins are in order from the left. The legs are thick and tight, so push down slowly and straight. The metal tab on the back is connected to the middle leg, so keep it away from other parts.",
@@ -500,8 +500,6 @@
 "이 브라우저에서는 3D(WebGL)를 표시할 수 없습니다. 위의 배선도를 이용하세요.":"This browser cannot show 3D (WebGL). Use the wiring diagram above.",
 "앞판 열기":"Open the front panel",
 "앞판 각도":"Front panel angle",
-"practice3d.js::홈":"Home",
-"mechpractice.js::홈":"Home",
 "housing.js::부품":"Part",
 "housing.js::구멍":"Opening",
 "housing.js::배선":"wiring",
@@ -518,5 +516,6 @@
 "공통 기초":"Basics",
 "설계 방법":"Design guide",
 "추천 자료":"Recommended books",
-"더 읽을 책":"Further reading"
+"더 읽을 책":"Further reading",
+"figures.js::홈":"Notch"
 }
