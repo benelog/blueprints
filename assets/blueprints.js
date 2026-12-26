@@ -624,6 +624,22 @@ const BLUEPRINTS = [
       { k: "metal", what: "건반 8개, 열처리한 스프링강 1mm", send: "cut", note: "스프링강(SK85, 65Mn)과 폭 5mm를 취급하는지 먼저 문의합니다. 일반 강판이나 알루미늄으로 바꾸면 휜 채로 굳거나 음이 달라집니다." },
     ],
   },
+  {
+    path: "speaker-box/index.html",
+    practice: "speaker-box/practice.html",
+    cover: "speaker-box/cover.svg",
+    title: "스피커 상자",
+    fields: ["음향", "전자"],
+    category: "소리",
+    summary: "3.5인치 유닛을 넣는 3L 상자. 포트를 막으면 밀폐형, 열면 저음 반사형이 되어 용적과 공명 주파수가 저음을 어떻게 바꾸는지 비교합니다.",
+    level: "중급. 판재 접착과 드릴 가공, 납땜 필요. 앰프 별도",
+    power: "4Ω를 지원하는 앰프 (2.5W부터)",
+    chips: "ND91-4 유닛, MDF 상자, PVC 포트",
+    make: [
+      { k: "laser", what: "앞판 2장 140×200mm, 합판 6mm", send: "cut", note: "안쪽과 바깥쪽의 구멍 모양이 다르므로 도면 두 개의 DXF를 함께 보냅니다. 두께가 6mm보다 얇으면 나사가 박히는 깊이도 줄어드므로 실제 두께를 문의하세요." },
+      { k: "wood", what: "MDF 12mm: 옆판 146×200mm 2장, 위판과 아래판 146×116mm 2장, 뒤판 140×200mm", send: "size", note: "판이 작아 위드로우에서는 재단만 맡기고 뒤판의 지름 4.5mm 구멍은 직접 뚫습니다. 폭 116mm인 판을 재단할 수 있는지 먼저 문의합니다." },
+    ],
+  },
   // ── 환경·에너지 ──
   {
     path: "air-purifier/index.html",
