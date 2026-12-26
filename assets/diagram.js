@@ -62,7 +62,7 @@ for(const c of LAYOUT.filter(c=>c.k!='direct'&&state(c)!='hide').sort((a,b)=>ran
  if(c.k=='mod'){const x=q[0][0]-14,wd=q[q.length-1][0]-q[0][0]+28;o=`<rect x="${x}" y="${q[0][1]-12}" width="${wd}" height="150" rx="4" fill="#243a78" stroke="#0b1c4a"/>`+q.map((z,i)=>`<circle cx="${z[0]}" cy="${z[1]}" r="4" fill="#e9c400"/>`+tx(z[0],z[1]+20,Object.keys(c.p)[i],'#fff',10)).join('')+tx(x+wd/2,q[0][1]+72,c.l,'#fff',14)+`<rect x="${x+wd/2-34}" y="${q[0][1]+104}" width="68" height="30" rx="3" fill="#2e9e5b"/>`+tx(x+wd/2,q[0][1]+124,'+  −','#fff',16)}
  if(c.k=='tact'){o=`<rect x="${m[0]-36}" y="${m[1]-28}" width="72" height="56" rx="4" fill="#3a382f"/><circle cx="${m[0]}" cy="${m[1]}" r="17" fill="#c8201c"/>`+tx(m[0],m[1]+5,c.ref,'#fff',12)}
  if(c.k=='ext'){const[x,py,W]=extXY(c),col=P[c.ref].c?(c.p['-']?'#3a382f':P[c.ref].c):c.ref=='BT1'?(c.p['+']?'#d3271f':'#3a382f'):c.ref=='SP1'?'#7a4219':c.ref=='VR1'?'#6b3fa0':c.ref=='MIC1'?'#a3410f':'#0e6f6a';
-  o=`<path d="M${x} ${py}L${a}" stroke="${col}" stroke-width="3.5"/><circle cx="${a[0]}" cy="${a[1]}" r="5" fill="${col}"/><rect x="${x-W/2}" y="${py-13}" width="${W}" height="26" rx="13" fill="${col}"/>`+tx(x,py+5,c.l,'#fff',14)}
+  o=`<path d="M${x} ${py}L${a}" stroke="${col}" stroke-width="3.5"/><circle data-mark cx="${a[0]}" cy="${a[1]}" r="5" fill="${col}"/><rect data-mark x="${x-W/2}" y="${py-13}" width="${W}" height="26" rx="13" fill="${col}"/>`+tx(x,py+5,c.l,'#fff',14)}
  s+=`<g${dim} data-ref="${c.ref}" tabindex="0" role="button" aria-label="${c.ref} ${c.l||P[c.ref].n}">${o}</g>`;
 }
 return s;
@@ -91,12 +91,12 @@ function solderGroups(LAYOUT){
   return{at,groups:Object.values(gs).filter(g=>g.length>1)};
 }
 function drawSolder(LAYOUT){
-  const{at,groups}=solderGroups(LAYOUT),S=31,m=h=>h.match(/^(T[+-]|B[+-]|[a-j])(\d+)$/),xy=h=>{const[,r,c]=m(h);return[(31-c)*S+25,PERF.indexOf(r)*26+44]};
+  const{at,groups}=solderGroups(LAYOUT),wires=new Set(LAYOUT.filter(c=>c.k==='wire').flatMap(c=>Object.values(c.p))),S=31,m=h=>h.match(/^(T[+-]|B[+-]|[a-j])(\d+)$/),xy=h=>{const[,r,c]=m(h);return[(31-c)*S+25,PERF.indexOf(r)*26+44]};
   let s='<rect x="30" y="22" width="952" height="488" rx="6" fill="#d9b77a" stroke="#a5833f"/>';
   PERF.forEach((r,i)=>{const y=i*26+44;if(r)for(const x of[14,998])s+=`<text x="${x}" y="${y+5}" text-anchor="middle" font-size="15" fill="var(--soft)">${r.replace('T','위').replace('B','아래').replace('-','−')}</text>`;for(let c=1;c<=30;c++)s+=`<circle cx="${c*S+25}" cy="${y}" r="7" fill="#c98a4b"/><circle cx="${c*S+25}" cy="${y}" r="2.6" fill="#5b3a16"/>`});
   for(let c=1;c<=30;c++)s+=`<text x="${(31-c)*S+25}" y="${8.5*26+49}" text-anchor="middle" font-size="13" font-weight="700" fill="#4a3210">${c}</text>`;
   for(const g of groups){const p=g.map(xy),a=[Math.min(...p.map(q=>q[0])),Math.min(...p.map(q=>q[1]))],b=[Math.max(...p.map(q=>q[0])),Math.max(...p.map(q=>q[1]))],k=g[0].slice(0,2);s+=`<path d="M${a}L${b}" stroke="${/^[TB]\+/.test(k)?'#c8201c':/^[TB]-/.test(k)?'#1550a8':'#eef0f2'}" stroke-width="11" stroke-linecap="round"/><path d="M${a}L${b}" stroke="#00000055" stroke-width="1"/>`}
-  for(const h in at){const[x,y]=xy(h);s+=`<circle cx="${x}" cy="${y}" r="9.5" fill="#fff" stroke="#17160f" stroke-width="1.5"/><text x="${x}" y="${y+3.6}" text-anchor="middle" font-size="${at[h].length>3?7.5:at[h].length>2?8.5:10}" font-weight="700" fill="#17160f">${at[h]}</text>`}
+  for(const h in at){const[x,y]=xy(h);s+=`<g${wires.has(h)?'':` data-ref="${at[h]}"`}><circle cx="${x}" cy="${y}" r="9.5" fill="#fff" stroke="#17160f" stroke-width="1.5"/><text x="${x}" y="${y+3.6}" text-anchor="middle" font-size="${at[h].length>3?7.5:at[h].length>2?8.5:10}" font-weight="700" fill="#17160f">${at[h]}</text></g>`}
   $('sb').innerHTML=s;$('sn').textContent=groups.length;
 }
 
@@ -110,11 +110,21 @@ $('copy').onclick=async()=>{const s=PARTS.map(p=>`${p.ref}: ${p.n}, ${p.s}${p.m?
  $('copy').textContent='복사했습니다';setTimeout(()=>$('copy').textContent='구매 목록 복사',1800)};
 }
 
+// 고른 부품(.on)을 회로도, 배선도, 납땜도에서 빨간 둥근 사각형으로 둘러싼다. Safari는 SVG 안쪽 요소의 filter를 그리지 않고,
+// 선의 색은 전원과 신호를 구분하므로 바꾸지 않는다. 안에 data-mark가 있으면 그 부분만 둘러싼다. 인쇄 기판 그림의 rect는
+// 제품 페이지가 노란색으로 표시하므로 제외한다. 숨어 있던 그림은 크기를 알 수 없으므로 화면에 나올 때 다시 그린다
+const CIRCUITS=':is(#schematic,#wiring,#board) svg';
+const markSvg=s=>{s.querySelectorAll('.pickmark').forEach(e=>e.remove());const k=(s.viewBox.baseVal?.width||1000)/(s.getBoundingClientRect().width||1000);
+  for(const g of s.querySelectorAll('g[data-ref].on'))for(const e of g.querySelector('[data-mark]')?g.querySelectorAll('[data-mark]'):[g]){const b=e.getBBox(),d=5*k;if(!b.width&&!b.height)continue;
+    const m=document.createElementNS(s.namespaceURI,'rect');for(const[n,v]of Object.entries({class:'pickmark',x:b.x-d,y:b.y-d,width:b.width+2*d,height:b.height+2*d,rx:6*k,'aria-hidden':true}))m.setAttribute(n,v);g.parentNode.append(m)}};
+let markSize;
+const markPicked=()=>{const L=document.querySelectorAll(CIRCUITS);if(!markSize){markSize=new ResizeObserver(q=>q.forEach(e=>markSvg(e.target)));L.forEach(s=>markSize.observe(s))}L.forEach(markSvg)};
+
 // 회로도, 배선도, 3D, 부품 목록 중 어디서 골라도 같은 부품을 함께 표시한다
 function setupPick(PARTS,first){
 const P=byRef(PARTS);
-const pick=r=>{document.querySelectorAll('.on').forEach(e=>e.classList.remove('on'));document.querySelectorAll(`[data-ref="${r}"],[data-part="${r}"]`).forEach(e=>e.classList.add('on'));const p=P[r];if(!p)return;document.querySelectorAll('.pickbox').forEach(e=>e.innerHTML=`<h3>${r} ${p.n}, ${p.s}</h3><p>${p.d}</p>`);window.dispatchEvent(new CustomEvent('pickpart',{detail:r}))};
-for(const i of['sch','bb']){const f=e=>{const g=e.target.closest('[data-ref]');if(g){e.preventDefault();pick(g.dataset.ref)}};$(i).onclick=f;$(i).onkeydown=e=>{if(e.key=='Enter'||e.key==' ')f(e)}}
+const pick=r=>{document.querySelectorAll('.on').forEach(e=>e.classList.remove('on'));document.querySelectorAll(`[data-ref="${r}"],[data-part="${r}"]`).forEach(e=>e.classList.add('on'));markPicked();const p=P[r];if(!p)return;document.querySelectorAll('.pickbox').forEach(e=>e.innerHTML=`<h3>${r} ${p.n}, ${p.s}</h3><p>${p.d}</p>`);window.dispatchEvent(new CustomEvent('pickpart',{detail:r}))};
+for(const i of['sch','bb','sb']){if(!$(i)?.matches('svg'))continue;const f=e=>{const g=e.target.closest('[data-ref]');if(g){e.preventDefault();pick(g.dataset.ref)}};$(i).onclick=f;$(i).onkeydown=e=>{if(e.key=='Enter'||e.key==' ')f(e)}}
 if(first)pick(first);
 return pick;
 }

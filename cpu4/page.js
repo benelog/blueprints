@@ -87,7 +87,7 @@ $('plist').querySelectorAll('.part').forEach((e,i)=>{const p=PARTS[i],b=e.queryS
 {const nav=PARTS.map(p=>`${p.n}, ${p.s}: ${p.q}개`).join('\n');$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(nav)}catch{const a=document.createElement('textarea');a.value=nav;document.body.append(a);a.select();document.execCommand('copy');a.remove()}$('copy').textContent='복사했습니다';setTimeout(()=>$('copy').textContent='구매 목록 복사',1800)}}
 const INFO=Object.fromEntries(EACH.map(p=>[p.ref,p])),ITEM=Object.fromEntries(ITEMS.map(i=>[i.ref,i]));
 const choose=r=>{document.querySelectorAll('.on').forEach(e=>e.classList.remove('on'));const it=ITEM[r],refs=it?.on||[r];let p=INFO[r]||it;if(!p)return;const one=refs.length===1&&INFO[refs[0]];if(one)p=one;
-  const own=INFO[refs[0]]?.bom;for(const q of refs)document.querySelectorAll(`[data-ref="${q}"]`).forEach(e=>e.classList.add('on'));document.querySelector(`[data-part="${own||r}"]`)?.classList.add('on');
+  const own=INFO[refs[0]]?.bom;for(const q of refs)document.querySelectorAll(`[data-ref="${q}"]`).forEach(e=>e.classList.add('on'));document.querySelector(`[data-part="${own||r}"]`)?.classList.add('on');markPicked();
   document.querySelectorAll('.pickbox').forEach(e=>e.innerHTML=`<h3>${one?p.ref+' ':''}${p.n}, ${p.s}</h3><p>${p.d}</p>`);
   const h=ITEMS.find(i=>i.on?.includes(refs[0])&&!/^K/.test(i.ref))?.ref||r;dispatchEvent(new CustomEvent('pickpart',{detail:h}))};
 document.querySelectorAll('#schematic svg,#bb').forEach(s=>{const f=e=>{const g=e.target.closest('[data-ref]');if(g){e.preventDefault();const r=g.dataset.ref;choose(r)}};s.addEventListener('click',f);s.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')f(e)})});

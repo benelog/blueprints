@@ -133,7 +133,7 @@ function mechFigures(id,parts,steps,build,dir=[-.55,.35,1]){
 }
 // 도면, 3D, 부품 목록에서 고른 부품을 함께 표시한다
 function mechPick(parts,first){
-  const P=byRef(parts),pick=r=>{document.querySelectorAll('.on').forEach(e=>e.classList.remove('on'));document.querySelectorAll(`[data-ref="${r}"],[data-part="${r}"]`).forEach(e=>e.classList.add('on'));const p=P[r];if(!p)return;document.querySelectorAll('.pickbox').forEach(e=>e.innerHTML=`<h3>${r} ${p.n}, ${p.s}</h3><p>${p.d}</p>`);dispatchEvent(new CustomEvent('pickpart',{detail:r}))};
+  const P=byRef(parts),pick=r=>{document.querySelectorAll('.on').forEach(e=>e.classList.remove('on'));document.querySelectorAll(`[data-ref="${r}"],[data-part="${r}"]`).forEach(e=>e.classList.add('on'));markPicked();const p=P[r];if(!p)return;document.querySelectorAll('.pickbox').forEach(e=>e.innerHTML=`<h3>${r} ${p.n}, ${p.s}</h3><p>${p.d}</p>`);dispatchEvent(new CustomEvent('pickpart',{detail:r}))};
   document.querySelectorAll('.sheet svg,.asm svg').forEach(s=>{const f=e=>{const g=e.target.closest('[data-ref]');if(g){e.preventDefault();pick(g.dataset.ref)}};s.addEventListener('click',f);s.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')f(e)})});
   if(first)pick(first);return pick;
 }
