@@ -31,7 +31,7 @@ for(const p of mine){if(!has(p))continue;const s=read(p),u=BASE+(p.endsWith('pra
   if(s.includes('<!--META-->'))fail(p,'node tools/meta.mjs를 실행하지 않음');
   for(const m of p.endsWith('practice.html')?['<!--FOOTER-->']:['<!--HEADER-->','<!--FOOTER-->'])if(s.split(m).length!==2)fail(p,'공통 헤더나 푸터의 자리가 하나가 아님',m);if(/class="sitebar"|<footer/.test(s))fail(p,'헤더와 푸터는 assets/layout/에만 둠');
   for(const t of [`rel="canonical" href="${u}"`,`property="og:url" content="${u}"`,'property="og:title"','property="og:image"','name="description"'])if(!s.includes(t))fail(p,'메타 태그 없음',t);
-  if(p!=='index.html'&&!/^(design|housing)\//.test(p)&&!listed.includes(p))console.log('note',p,'blueprints.js 목록에 없는 페이지')}
+  if(p!=='index.html'&&!/^(design|housing|books)\//.test(p)&&!listed.includes(p))console.log('note',p,'blueprints.js 목록에 없는 페이지')}
 
 // ── 공유 이미지: 페이지마다 자기 내용의 이미지를 가리키고, 한국어와 영어 파일이 1200×630인지 ──
 const dim=f=>{const b=fs.readFileSync(path.join(root,f));if(f.endsWith('.png'))return b.readUInt32BE(16)+'x'+b.readUInt32BE(20);for(let i=2;i<b.length;i+=2+b.readUInt16BE(i+2))if(b[i]===255&&b[i+1]>=0xc0&&b[i+1]<=0xc2)return b.readUInt16BE(i+7)+'x'+b.readUInt16BE(i+5)};

@@ -43,7 +43,7 @@ const item=(b,i)=>`<li${i===cur?' class="cur"':''}><a class="go1" href="${url(b.
 document.querySelectorAll('a[data-menu]').forEach((a,n)=>{
   const id='bpmenu'+n,btn=toButton(a.innerHTML,id),panel=document.createElement('div'),basics=a.dataset.menu==='basics';
   panel.id=id;panel.className='menupanel '+(basics?'basmenu':'bpmenu');
-  panel.innerHTML=basics?'<ul>'+BASICS.map(b=>`<li><a href="${url(b.path)}"${at0(b.path)}><b>${b.title}</b><small>${b.small}</small></a></li>`).join('')+'</ul>'
+  panel.innerHTML=basics?'<ul>'+BASICS.map(b=>`<li><a href="${url(b.path)}"${at0(b.path)}><b>${b.title}</b><small>${b.small}</small></a></li>`).join('')+`</ul><p><a href="${url('books/index.html')}">추천 자료</a></p>`
     :'<div class="menutags" role="group" aria-label="분야로 고르기">'+['전체',...FIELDS.filter(has)].map((f,i)=>`<button type="button" aria-pressed="${!i}">${i?'#'+f:f}</button>`).join('')+`</div><ul class="cols3">${BLUEPRINTS.map(item).join('')}</ul><p><a href="${url('index.html#blueprints')}">설계도 목록 전체 보기</a></p>`;
   if(basics&&panel.querySelector('[aria-current]'))btn.setAttribute('aria-current','true');
   // 분야 단추를 누르면 그 해시태그가 붙은 제품만 보여 준다
@@ -87,7 +87,7 @@ bar?.addEventListener('focusin',()=>doc.classList.remove('barup'));spy();
 // ── 이전/다음: 제품은 목록 순서, 공통 기초는 그 분야를 대표로 하는 첫 제품 앞, 설계 방법은 끝 ──
 const foot=document.querySelector('footer .in'),left=[...BASICS],doc2=b=>({...b,kind:'시작하기 전에'});
 const seq=BLUEPRINTS.flatMap(b=>{const k=left.findIndex(x=>x.field===b.fields[0]);return k<0?[b]:[doc2(left.splice(k,1)[0]),b]});
-seq.push(...left.map(doc2),{path:'design/index.html',title:'새 기기 설계 방법',kind:'직접 설계하기'});
+seq.push(...left.map(doc2),{path:'design/index.html',title:'새 기기 설계 방법',kind:'직접 설계하기'},{path:'books/index.html',title:'추천 자료',kind:'더 읽을 책'});
 const at=seq.findIndex(b=>here===url(b.path));
 if(foot&&at>=0){
   const card=(b,k,t)=>b?`<a class="${k}" href="${url(b.path)}"><small>${b.kind||t}</small><b>${b.title}</b></a>`:'';
