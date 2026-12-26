@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>일조 실험대 만들기</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="건물 모형을 위도, 날짜, 시각에 맞춰 기울이고 돌리는 장치. 처마의 길이와 앞 건물의 거리를 바꾸며 그림자와 일조 시간을 계산과 비교합니다.">
+<link rel="canonical" href="https://blueprints.benelog.net/heliodon/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="공작 설계도">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="일조 실험대 만들기">
+<meta property="og:description" content="건물 모형을 위도, 날짜, 시각에 맞춰 기울이고 돌리는 장치. 처마의 길이와 앞 건물의 거리를 바꾸며 그림자와 일조 시간을 계산과 비교합니다.">
+<meta property="og:url" content="https://blueprints.benelog.net/heliodon/">
+<meta property="og:image" content="https://blueprints.benelog.net/heliodon/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="일조 실험대 그림">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>.knobs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px}.knobs b{float:right}.rec{border-collapse:collapse}.rec th,.rec td{padding:8px 14px 8px 0;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}.rec input{width:104px}.proc{padding-left:22px}.proc li{margin-bottom:8px;max-width:68ch}.calc.w3{max-width:760px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}#ps,#ms{display:block;width:100%;height:auto}#ps{min-width:520px}#ms{min-width:640px}.dialbox{max-width:560px;border:1px solid var(--line);border-radius:8px;background:var(--board)}.dialbox svg{display:block;width:100%;height:auto}</style>
+</head><body>
+<!--HEADER-->
+<div class="band sign top"><div class="in">
+<div class="hero"><div><h1>일조 실험대 만들기</h1>
+<p>건물 모형을 올린 판을 위도, 날짜, 시각에 맞춰 움직여 그림자와 창으로 들어오는 햇빛을 확인하는 장치입니다. 날짜와 시각, 처마의 길이, 앞 건물의 높이와 거리를 바꿔 그림자와 하루의 일조 시간을 비교해 보세요.</p>
+<div class="knobs"><label for="hN">날짜 <b></b><input type="range" id="hN" min="1" max="365" value="356"></label><label for="hT">태양시 <b></b><input type="range" id="hT" min="6" max="18" step=".25" value="12"></label><label for="hE">처마의 길이 <b></b><input type="range" id="hE" min="0" max="1" step=".05" value=".4"></label><label for="hL">위도 <b></b><input type="range" id="hL" min="33" max="60" step=".5" value="37.5"></label><label for="hH">앞 건물의 높이 <b></b><input type="range" id="hH" min="0" max="25" step="1" value="10"></label><label for="hD">앞 건물의 거리 <b></b><input type="range" id="hD" min="5" max="40" step="1" value="16"></label></div>
+<p class="big" id="hO" aria-live="polite" style="margin:6px 0"></p><p id="hS" class="note" style="color:inherit"></p></div>
+<svg id="hs" viewBox="0 0 700 500" role="img" aria-label="처마와 앞 건물이 창에 만드는 그늘과 하루의 일조 시간"></svg></div>
+</div></div>
+<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#before">시작 전 확인</a><a href="#drawing">부품 도면</a><a href="#assembly">조립도</a><a href="#view">3D 모습</a><a href="#parts">부품</a><a href="#order">제작 의뢰</a><a href="#build">조립</a><a href="#light">광원 맞추기</a><a href="#test">실험과 기록</a><a href="#fix">문제 해결</a><a href="#why">원리</a><a class="out" href="practice.html">3D 조립 실습</a></div></nav>
+<main id="main" tabindex="-1">
+<section class="band" id="before"><div class="in"><h2>눈과 손의 안전, 결과를 쓸 수 있는 범위</h2>
+<div class="two"><div><h3>태양과 밝은 LED</h3><p><strong>태양과 켜진 LED를 직접 보지 않습니다.</strong> 야외에서는 해시계의 그림자만 보고 방향을 맞춥니다. 선글라스를 써도 태양을 보면 안 됩니다. 실내에서는 LED를 켜기 전에 방향을 맞추고, 광원 쪽을 바라보지 않는 자리에서 모형을 관찰합니다.</p></div>
+<div><h3>광원의 열과 넘어짐</h3><p><strong>발열이 작은 LED 전등만 씁니다.</strong> 백열등과 할로겐등은 표면이 뜨거워 화상과 화재의 위험이 있습니다. 전등은 바닥에서 약 1.05m 높이에 놓이므로 스탠드의 받침을 테이프나 클램프로 고정하고, 전선은 벽을 따라 놓습니다.</p></div>
+<div><h3>기울인 판과 손 끼임</h3><p><strong>날짜 틀을 움직일 때는 한 손으로 틀을 잡고 멈춤 핀을 먼저 옮깁니다.</strong> 잠금 볼트가 풀리면 약 1.6kg의 틀과 모형이 내려옵니다. 멈춤 핀이 12° 안에서 막지만, 날짜 판과 바닥판 사이, 날짜 옆판과 옆기둥 사이에 손가락을 넣지 않습니다.</p></div>
+<div><h3>톱질과 사포질</h3><p>보안경과 방진 마스크(KF94나 1급)를 씁니다. 판은 클램프로 고정하고 톱날이 지나가는 방향에 손을 두지 않습니다. 드릴을 쓰는 동안에는 장갑을 벗습니다. 해시계의 핀 끝은 줄로 둥글게 다듬습니다.</p></div></div>
+<div class="facts"><div><b>33~60°</b>맞출 수 있는 위도 (북위)</div><div><b>2m, 25°</b>광원까지의 거리와 광원의 고도</div><div><b>1:200, 1:25</b>건물 모형과 창 모형의 축척</div><div><b>368×300×276mm</b>모형을 떼고 접은 크기, 약 3kg</div></div>
+<p class="note" style="margin-top:20px"><strong>이 제품은 학습용이며 건축 심의의 일조 분석을 대신할 수 없습니다.</strong> 지형, 주변의 다른 건물, 대기의 굴절, 구름을 넣지 않았습니다. 부품의 간섭, 그늘, 각도는 계산으로 검토했습니다. 실물을 제작해 시험하지는 않았습니다. 합판의 밀도 680kg/m³는 제조사 자료의 값이고, 각재의 밀도 500kg/m³, 나무 사이의 마찰 계수 0.3, 잠금 볼트의 조임력 300N은 가정한 값입니다.</p></div></section>
+
+<section class="band panel" id="drawing"><div class="in"><h2>부품 도면과 1:1 눈금</h2>
+<p>단위는 mm입니다. 파란 선은 치수, 빨간 일점쇄선은 중심선과 구멍의 위치, 검은 파선은 가려진 모서리입니다. 날짜, 시각, 위도, 해시계의 눈금은 계산으로 만들었습니다. 1:1 PDF를 배율 100%로 인쇄하고 종이의 50mm 선을 자로 확인한 뒤 붙이세요.</p>
+<div id="sheets"></div></div></section>
+
+<section class="band" id="assembly"><div class="in"><h2>조립도</h2>
+<p>왼쪽은 정면이고 광원은 오른쪽 위에 있습니다. 북위 37.57°, 춘·추분, 정오에 맞춘 자세이고, 안쪽이 보이도록 앞쪽 옆기둥과 날짜 옆판을 빼고 그렸습니다. 오른쪽은 광원 쪽에서 본 모습으로, 모든 판을 수평으로 놓고 그렸습니다. 빨간 십자가 세 축이 만나는 점입니다. 기호를 누르면 부품의 역할이 나옵니다.</p>
+<div class="asm scroll" id="asm" tabindex="0"></div><div class="pickbox" aria-live="polite"></div></div></section>
+
+<section class="band panel" id="view"><div class="in"><h2>3D로 보는 조립과 하루의 그림자</h2>
+<p>끌어서 돌려 보고, 분해 정도와 조립 단계를 바꿔 부품이 놓이는 자리를 확인하세요. 작동 시작을 누르면 서울의 춘·추분, 하지, 동지를 차례로 맞추고 날마다 해가 뜰 때부터 질 때까지 시각 원판을 돌립니다. 노란 선은 광원에서 오는 빛이고, 어두운 면은 계산한 앞 건물의 그림자입니다.</p>
+<div class="v3" id="v3" role="img" aria-label="일조 실험대의 3D 그림"></div>
+<div class="pickbox" aria-live="polite"></div></div></section>
+
+<section class="band" id="parts"><div class="in"><h2>부품 목록과 역할</h2>
+<p>준비한 부품에 표시하면 이 브라우저에 저장됩니다. 치수는 자른 뒤의 크기입니다.</p>
+<div class="ctl"><button id="copy">구매 목록 복사</button><span id="cnt"></span></div><div id="plist"></div>
+<h3 style="margin-top:32px">재료의 양과 재단</h3>
+<table class="stack"><thead><tr><th>재료</th><th>수량</th><th>재단</th></tr></thead><tbody>
+<tr><td>합판 18mm</td><td>368×300mm 1장</td><td>바닥판</td></tr>
+<tr><td>합판 9mm</td><td>600×600mm 1장</td><td>옆기둥 2장, 날짜 옆판 2장, 날짜 판, 위도 기둥 2장</td></tr>
+<tr><td>합판 6mm</td><td>450×450mm 1장</td><td>시각 원판, 모형 판, 위도 귀판 2장, 창 모형 바닥</td></tr>
+<tr><td>합판 3mm</td><td>300×300mm 1장</td><td>창 모형의 벽과 지붕, 해시계 판</td></tr>
+<tr><td>목재 20×20mm, 900mm</td><td>1개</td><td>240mm 2개, 124mm 2개</td></tr>
+<tr><td>목재 15×15mm, 400mm</td><td>1개</td><td>80mm 2개, 40mm 4개</td></tr>
+<tr><td>목재 10×10mm, 200mm</td><td>1개</td><td>72mm 2개. 창 모형의 지붕을 받칩니다.</td></tr>
+<tr><td>목재 50×50mm, 250mm</td><td>1개</td><td>건물 모형 110mm 2개</td></tr>
+<tr><td>접시머리 나사</td><td>3.5×35mm 6개, 3.5×25mm 14개, 3×20mm 4개, 3×16mm 20개</td><td>바닥판과 각재, 9mm 판과 각재, 위도 기둥과 각재, 6mm 판과 각재의 순서입니다.</td></tr>
+<tr><td>M3×10 손잡이 나사, M3 인서트 너트</td><td>2개씩</td><td>창 모형의 지붕 고정</td></tr>
+<tr><td>LED 전등</td><td>1개</td><td>빛이 나오는 면이 30mm보다 작고 렌즈로 빛을 모으지 않는 손전등이나 전구. 높이를 조절하는 스탠드나 삼각대에 고정합니다.</td></tr></tbody></table>
+<h3 style="margin-top:28px">필요한 공구와 보호구</h3><p>실톱, 드릴과 2mm·2.5mm·3.2mm·5.1mm·5.6mm·6mm·6.2mm·6.4mm·8.2mm 비트, 접시머리 비트, 클램프, 직각자, 줄자, 수평계, 줄, 목공 풀, 딱풀, 드라이버, 망치, 보안경, 방진 마스크.</p></div></section>
+
+<section class="band" id="order"><div class="in"><h2>제작을 맡길 곳</h2>
+<p>장비가 없거나 직접 가공하기 어려운 부품은 업체에 맡길 수 있습니다. 부품마다 보낼 자료와 업체를 정리했습니다. 눈금은 A3 인쇄가 되는 문구점이나 인쇄소에 PDF를 보내고 배율 100%로 요청합니다.</p>
+<div id="olist"></div></div></section>
+
+<section class="band panel" id="build"><div class="in"><h2>세 축을 한 점에 맞추는 조립 순서</h2>
+<p>날짜, 시각, 위도의 축이 한 점에서 만나야 판을 돌려도 모형이 제자리에 남고 광원까지의 거리가 일정합니다. 단계마다 축의 높이와 직각을 확인합니다.</p>
+<p><a class="cta" href="practice.html">3D로 먼저 조립해 보기</a></p>
+<ol class="steps">
+<li><div><h3>옆기둥 세우고 날짜 눈금 붙이기</h3><ul><li>옆기둥 두 장을 겹쳐 고정하고 축 구멍 8.2mm와 멈춤 핀 구멍 6.2mm를 함께 뚫습니다.</li><li>날짜 눈금을 기둥의 바깥면에 붙입니다. 뒤쪽 기둥에는 좌우가 바뀐 눈금을 씁니다.</li><li>각재를 바닥판의 양 끝에서 4mm 안쪽에 아래에서 나사로 고정합니다.</li><li>기둥을 각재의 안쪽 면에 대고 나사로 고정합니다. 두 기둥의 안쪽 면 사이는 302mm입니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 8mm 봉이나 곧은 막대를 두 축 구멍에 끼웁니다. 막대의 높이가 양쪽 모두 바닥판에서 180mm이고, 막대와 기둥이 직각이어야 합니다.</p></div><figure data-mstep="0"></figure></li>
+<li><div><h3>날짜 틀을 매달고 멈춤 핀 끼우기</h3><ul><li>날짜 판의 아래에 각재를 붙이고 양 끝에 옆판을 고정합니다. 옆판의 나사 머리는 접시머리 자리를 내어 묻습니다.</li><li>틀을 두 기둥 사이에 넣고 안쪽에서 M8 볼트를 끼웁니다. 옆판과 기둥 사이에 와셔를 넣습니다.</li><li>풀림 방지 너트는 틀이 부드럽게 회전할 만큼만 조입니다.</li><li>M6 볼트를 홈에 끼우고 손잡이 너트를 조인 뒤 멈춤 핀을 꽂습니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 틀을 한 손으로 잡고 손잡이 너트를 풀어 0°에서 70°까지 움직입니다. 옆판이 기둥에 닿지 않아야 합니다. 핀을 꽂고 손을 천천히 놓았을 때 틀이 핀에서 멈추는지 봅니다.</p></div><figure data-mstep="1"></figure></li>
+<li><div><h3>시각 원판과 위도 기둥 달기</h3><ul><li>원판에 시각 눈금을 붙이고 구멍 17개를 5.1mm로 뚫습니다.</li><li>각재와 위도 기둥을 원판에 고정합니다. 나사 머리가 원판의 아랫면보다 튀어나오지 않게 합니다.</li><li>날짜 판에 펠트를 붙이고 원판을 올린 뒤 중심 볼트와 손잡이 너트로 고정합니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 12시 구멍에 핀을 끼웠을 때 두 위도 기둥이 옆기둥과 나란해야 합니다. 위도 기둥의 축 구멍과 날짜 축의 높이 차이는 1mm보다 작아야 합니다.</p></div><figure data-mstep="2"></figure></li>
+<li><div><h3>모형 판 달고 위도 맞추기</h3><ul><li>모형 판의 아래에 각재 네 개와 귀판 두 장을 고정합니다.</li><li>귀판에 위도 눈금을, 모형 판에 격자를 붙입니다. 격자의 북쪽 표시가 위도 눈금의 반대편에 오게 합니다.</li><li>귀판을 위도 기둥의 바깥에 놓고 안쪽에서 볼트 네 개를 끼웁니다.</li><li>표시선을 지역의 위도에 맞추고 손잡이 너트를 조입니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 각도기로 모형 판과 시각 원판 사이를 측정합니다. 북위 37.57°에서는 52.4°여야 합니다. 휴대전화의 수평계로 두 판의 기울기를 따로 측정해 빼도 됩니다.</p></div><figure data-mstep="3"></figure></li>
+<li><div><h3>건물, 창 모형, 해시계 만들기</h3><ul><li>50×50mm 목재를 110mm로 두 개 자릅니다. 아랫면에 M4 인서트 너트 두 개를 40mm 간격으로 박습니다.</li><li>뒤 건물의 남쪽 면에 5mm 간격으로 선을 긋습니다. 한 칸이 1m입니다.</li><li>창 모형의 벽을 6mm 바닥에 풀로 붙이고, 지붕은 M3 나사로 고정합니다. 나사를 풀면 지붕이 앞뒤로 움직여 처마의 길이가 바뀝니다.</li><li>해시계의 눈금을 3mm 판에 붙이고 핀을 직각으로 세웁니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 해시계의 핀이 판 위로 15mm 나와야 합니다. 1mm가 길면 그림자도 7% 길어져 날짜를 잘못 읽습니다. 나사를 조인 뒤 판을 끝까지 기울여도 모형이 움직이지 않아야 합니다.</p></div><figure data-mstep="4"></figure></li>
+</ol></div></section>
+
+<section class="band" id="light"><div class="in"><h2>광원 두 가지: 실내의 LED와 야외의 햇빛</h2>
+<div class="two"><div><h3>실내: LED를 2m 거리, 고도 25°에 놓기</h3><ol class="proc"><li>기구를 바닥에 놓고 수평계로 바닥판을 맞춥니다.</li><li>날짜 축의 중심에서 광원 쪽으로 바닥을 따라 1.81m 떨어진 자리에 표시합니다. 바닥판의 긴 변과 직각인 방향입니다.</li><li>LED의 중심을 바닥에서 1.05m 높이에 고정합니다. 축의 중심보다 0.85m 높고, 직선거리는 2m입니다.</li><li>모형을 떼고 해시계를 모형 판의 가운데에 꽂습니다. 위도를 37.57°, 날짜를 춘·추분, 시각을 12시에 맞춥니다.</li><li>방을 어둡게 하고 LED를 켭니다. 핀 그림자의 끝이 춘·추분 선과 12시 선의 교점에 오도록 LED의 높이와 좌우 위치를 조절합니다.</li><li>9시와 15시, 하지와 동지에서도 눈금과 같은지 확인합니다.</li></ol></div>
+<div><h3>야외: 해시계로 날짜와 시각 맞추기</h3><ol class="proc"><li>위도를 먼저 맞추고 고정합니다. 해시계는 앞 건물이나 창 모형의 지붕에 꽂아 다른 모형의 그늘이 닿지 않게 합니다.</li><li>기구를 평평한 바닥에 놓고, 옆기둥의 둥근 가장자리가 태양 쪽을 향하게 돌립니다. 바닥에 생긴 기구의 그림자를 보고 방향을 맞춥니다.</li><li>시각 원판을 보고 싶은 시각에 맞춥니다.</li><li>날짜 틀의 기울기와 바닥판의 방향을 바꿔 핀 그림자의 끝을 원하는 날짜 선과 시각 선의 교점에 맞춥니다. <strong>이때는 날짜 눈금을 쓰지 않습니다.</strong></li><li>잠금 볼트를 조이고 멈춤 핀을 꽂은 뒤 관찰합니다. 태양은 4분에 약 1° 움직이므로 5분마다 다시 맞춥니다.</li></ol>
+<p>날짜 틀의 기울기는 <code>지금 태양의 고도 − 맞출 날짜의 적위</code>입니다. 범위가 0~70°이므로, 태양의 고도가 24°에서 46° 사이일 때 하지부터 동지까지 모두 맞출 수 있습니다.</p></div></div>
+<table class="stack" style="margin-top:20px"><thead><tr><th>항목</th><th>실내의 LED</th><th>야외의 햇빛</th></tr></thead><tbody>
+<tr><td>빛의 방향</td><td>한 점에서 퍼집니다. 판의 가운데에서 100mm 떨어진 곳은 약 2.9° 어긋납니다.</td><td>모든 곳에서 거의 나란합니다.</td></tr>
+<tr><td>그림자의 경계</td><td>광원이 30mm이면 길이 100mm인 빛의 경로 끝에서 약 1.5mm 흐려집니다.</td><td>태양의 겉보기 크기가 0.5°이므로 같은 경로에서 약 0.9mm 흐려집니다.</td></tr>
+<tr><td>날짜를 맞추는 방법</td><td>옆기둥의 날짜 눈금</td><td>해시계의 그림자</td></tr>
+<tr><td>알맞은 때</td><td>날씨와 관계없이 하루의 변화를 이어서 볼 때</td><td>그림자의 길이를 정확히 측정할 때</td></tr></tbody></table></div></section>
+
+<section class="band panel" id="test"><div class="in"><h2>동지, 춘·추분, 하지의 그림자 측정</h2>
+<p>계산한 길이와 모형의 그림자를 비교합니다. 광원이 2m 거리에 있으면 빛이 퍼져 태양의 그림자와 조금 달라지므로, 광원의 위치까지 넣은 예상값을 함께 표시했습니다. 실내에서는 LED의 값, 야외에서는 햇빛의 값과 비교하세요.</p>
+<h3>1. 앞 건물의 그림자와 처마의 그늘</h3>
+<ol class="proc"><li>위도를 37.57°, 시각을 12시에 맞추고 시각 핀을 꽂습니다.</li><li>뒤 건물을 떼고 앞 건물만 남쪽 끝에 고정합니다. 날짜 틀을 하지, 춘·추분, 동지에 차례로 맞춥니다.</li><li>건물의 북쪽 면에서 그림자의 끝까지 격자로 읽습니다. 경계가 흐리면 가장 어두운 부분과 밝은 부분의 중간을 읽습니다.</li><li>건물을 창 모형으로 바꾸고 처마를 15.1mm(실제 0.378m)로 맞춥니다. 세 날짜에서 창의 위쪽에 생긴 그늘의 높이를 측정합니다.</li></ol>
+<div class="ctl"><button id="recP">기록표 인쇄</button><button id="recC">기록 지우기</button><span class="note">입력한 값은 이 브라우저에 저장됩니다.</span></div>
+<div id="rec"><div class="scroll" tabindex="0"><table class="rec"><thead><tr><th>날짜와 항목</th><th>햇빛 (mm)</th><th>LED 2m (mm)</th><th>측정값 (mm)</th><th>LED 값과의 차이</th><th>실제 건물의 길이</th></tr></thead><tbody id="t1"></tbody></table></div>
+<h3 style="margin-top:28px">2. 동지의 일조 시간</h3>
+<p>두 건물을 모두 고정하고 날짜를 동지에 맞춥니다. 뒤 건물의 남쪽 면에서 바닥으로부터 8.3mm(1층 창의 가운데, 실제 1.65m) 높이의 가운데에 점을 표시합니다. 시각 원판을 7시부터 17시까지 돌리며 점에 햇빛이 닿는 시각을 기록합니다. 건물의 폭은 실제 22m에 해당합니다.</p>
+<div class="scroll" tabindex="0"><table class="rec"><thead><tr><th>건물 사이의 거리</th><th>계산한 일조 시간대</th><th>합계</th><th>9~15시에 이어진 시간</th><th>관찰한 합계 (시간)</th><th>차이</th></tr></thead><tbody id="t2"></tbody></table></div></div>
+<h3 style="margin-top:26px">3. 결과 해석</h3>
+<div class="two"><div><p><strong>차이가 5% 안쪽이면</strong> 각도와 광원이 잘 맞은 것입니다. 동지의 그림자는 태양의 고도가 1° 달라질 때 약 4mm 변하고, 하지에는 약 1mm 변합니다. 같은 각도 오차라도 동지에서 크게 나타납니다.</p></div>
+<div><p><strong>세 날짜의 그림자가 모두 길거나 짧으면</strong> LED의 높이나 위도가 어긋난 것입니다. 오전과 오후의 값이 다르면 LED가 옆으로 벗어났거나 바닥판이 기울었습니다. 해시계로 광원을 다시 맞춥니다.</p></div></div></div></section>
+
+<section class="band" id="fix"><div class="in"><h2>눈금과 그림자가 맞지 않을 때</h2>
+<table class="stack"><thead><tr><th>증상</th><th>원인</th><th>해결</th></tr></thead><tbody>
+<tr><td>해시계의 그림자가 모든 날짜에서 남북으로 어긋남</td><td>LED의 높이나 거리, 위도의 오차</td><td>바닥에서 LED까지 1.05m, 수평 거리 1.81m를 다시 측정합니다. 높이 35mm가 약 1°입니다.</td></tr>
+<tr><td>12시에 그림자가 옆으로 기울어짐</td><td>LED가 옆으로 벗어남, 바닥판이 기울어짐</td><td>바닥판의 수평을 맞추고 LED를 옆으로 옮깁니다.</td></tr>
+<tr><td>오전과 오후의 그림자 길이가 다름</td><td>시각 축이 기울어짐, 두 옆기둥의 높이 차이</td><td>원판과 옆기둥이 나란한지 확인하고 날짜 옆판의 나사를 다시 조입니다.</td></tr>
+<tr><td>날짜 틀이 천천히 내려옴</td><td>잠금 볼트의 마찰 부족</td><td>멈춤 핀을 꽂은 상태에서 손잡이 너트를 더 조입니다. 홈의 가장자리에 묻은 양초나 기름을 닦습니다.</td></tr>
+<tr><td>원판이 저절로 돌아감</td><td>중심 볼트가 헐거움, 시각 핀이 빠짐</td><td>날짜 판 아래의 손잡이 너트를 조입니다. 정시와 30분에는 시각 핀을 끼웁니다.</td></tr>
+<tr><td>그림자의 경계가 두 겹이거나 흐림</td><td>LED가 여러 개이거나 큼, 방 안의 다른 빛</td><td>LED 하나만 켜고 앞에 지름 20mm 구멍을 뚫은 검은 종이를 댑니다. 창과 천장등의 빛을 막습니다.</td></tr>
+<tr><td>해가 뜨고 질 무렵 판의 가장자리가 어두움</td><td>날짜 판이나 원판의 그늘</td><td>북위 33°, 태양의 고도 6° 아래에서만 생깁니다. 모형을 판의 가운데로 옮기거나 그 시각을 제외합니다.</td></tr>
+<tr><td>창 모형의 모든 틈으로 빛이 들어옴</td><td>벽의 이음매가 벌어짐</td><td>바깥쪽에서 검은 종이테이프로 막습니다.</td></tr>
+</tbody></table></div></section>
+
+<section class="band panel" id="why"><div class="in"><h2>태양의 위치와 그림자의 계산</h2>
+<p>건물에 닿는 햇빛의 방향은 위도 φ, 적위 δ, 시간각 H의 세 값으로 정해집니다. 적위는 태양이 하늘의 적도에서 벗어난 각도로, 하지에 +23.44°, 춘·추분에 0°, 동지에 −23.44°입니다. 시간각은 태양시 12시에 0°이고 한 시간에 15°씩 커집니다. 고도는 지평면에서 올라간 각도, 방위는 이 페이지에서 남쪽을 0°, 서쪽을 +로 표시하는 각도입니다.</p>
+<p><code>sin(고도) = sin φ × sin δ + cos φ × cos δ × cos H</code><br><code>tan(방위) = cos δ × sin H ÷ (sin φ × cos δ × cos H − cos φ × sin δ)</code></p>
+<h3 style="margin-top:28px">날짜와 시각으로 태양의 위치 계산하기</h3>
+<div class="lab"><div><div class="calc"><label for="cL">위도 (°)<input type="number" id="cL" min="-60" max="66" step=".01" value="37.57"></label><label for="cO">경도, 동경 (°)<input type="number" id="cO" min="-180" max="180" step=".01" value="126.98"></label><label for="cM">월<input type="number" id="cM" min="1" max="12" value="12"></label><label for="cD">일<input type="number" id="cD" min="1" max="31" value="22"></label><label for="cH">태양시 (시)<input type="number" id="cH" min="0" max="24" step=".25" value="9"></label><label for="cZ">표준시의 기준 경도 (°)<input type="number" id="cZ" min="-180" max="180" step="15" value="135"></label></div></div>
+<div><p class="big" id="cT" aria-live="polite"></p><p id="cR"></p><div class="scroll" tabindex="0"><svg id="ps" viewBox="0 0 640 340" role="img" aria-label="하지, 춘·추분, 동지의 태양 경로"></svg></div></div></div>
+<h3 style="margin-top:32px">표의 값과 비교한 검산</h3>
+<p>북위 37.57°의 태양 위치를 위의 식으로 구한 값과, 실험대의 세 회전을 행렬로 곱해 구한 값입니다. 두 방법의 차이는 세 날짜의 일출부터 일몰까지 1분 간격으로 확인했습니다.</p>
+<div class="scroll" tabindex="0"><table class="rec"><thead><tr><th>날짜</th><th>정오의 고도</th><th>9시와 15시의 고도</th><th>9시와 15시의 방위</th><th>낮의 길이</th><th>회전 행렬과의 최대 차이</th></tr></thead><tbody id="vB"></tbody></table></div>
+<div class="two" style="margin-top:32px"><div><h3>실험대의 세 축</h3><p>시각 축은 지구의 자전축에 해당합니다. 모형 판을 시각 축에 대해 <code>90° − 위도</code>만큼 기울이면 그 지역의 지평면이 되고, 시각 원판을 한 시간에 15° 돌리면 하루가 됩니다. 날짜 틀은 시각 축과 빛 사이의 각도를 <code>90° − 적위</code>로 맞춥니다. 광원의 고도를 25°로 정했으므로 날짜 틀의 기울기는 <code>25° − 적위</code>이고, 하지 1.6°, 춘·추분 25.0°, 동지 48.4°입니다.</p></div>
+<div><h3>광원의 고도를 25°로 정한 이유</h3><p>광원이 기구와 같은 높이에 있으면 날짜 틀을 양쪽으로 기울여야 하고, 하지 정오에 모형 판이 75.9°까지 섭니다. 광원을 25° 올리면 틀이 한쪽으로만 기울고, 낮 동안 판의 기울기는 최대 56.5°입니다. 동지 정오에는 4.0°로 거의 수평입니다. 나무 사이의 마찰 계수가 0.3이면 17°부터 모형이 미끄러지므로 나사로 고정합니다.</p></div></div>
+<h3 style="margin-top:32px">광원을 고정하고 모형을 움직이는 방식의 선택</h3>
+<table class="stack"><thead><tr><th>기준</th><th>광원 고정, 모형 판의 3축 회전 (이 설계)</th><th>모형 수평, 광원이 이동</th></tr></thead><tbody>
+<tr><td>위도·날짜·시각</td><td>축마다 눈금이 하나씩 있어 따로 맞춥니다.</td><td>고도와 방위로 바꿔 계산해야 합니다. 세 값을 따로 맞추려면 날짜마다 원형 궤도가 필요합니다.</td></tr>
+<tr><td>부품</td><td>판재 12장과 볼트 9개</td><td>회전판, 반지름 1m 이상인 원호 레일, 광원 이동 장치</td></tr>
+<tr><td>모형이 미끄러지지 않는 기울기</td><td>최대 56.5°이므로 나사가 필요합니다.</td><td>항상 수평이어서 고정하지 않아도 됩니다.</td></tr>
+<tr><td>보관할 때의 크기</td><td>368×300×276mm. 전등은 따로 보관합니다.</td><td>광원까지 1m만 띄워도 지름 2m의 공간이 필요합니다.</td></tr>
+<tr><td>야외의 햇빛</td><td>해시계로 맞춰 바로 씁니다.</td><td>태양을 움직일 수 없으므로 원하는 날짜를 만들 수 없습니다.</td></tr>
+<tr><td>이해하기 쉬운 정도</td><td>땅이 기울어 보여 처음에는 낯섭니다.</td><td>하늘에서 태양이 움직이는 모습과 같습니다.</td></tr></tbody></table>
+<h3 style="margin-top:36px">처마의 길이 계산하기</h3>
+<p>남향 벽에서 처마의 그늘은 <code>처마의 길이 × tan(고도) ÷ cos(방위)</code>만큼 내려옵니다. 처마가 창보다 충분히 넓다고 가정한 식입니다. 고도가 높은 여름에는 짧은 처마로도 창 전체에 그늘이 생기고, 겨울에는 햇빛이 처마 밑으로 들어옵니다.</p>
+<div class="calc w3"><label for="eL">위도 (°)<input type="number" id="eL" min="24" max="66" step=".01" value="37.57"></label><label for="eW">창의 높이 (m)<input type="number" id="eW" min=".1" max="5" step=".1" value="1.5"></label><label for="eG">창과 처마 사이의 높이 (m)<input type="number" id="eG" min="0" max="3" step=".05" value="0"></label><label for="eE">처마의 길이 (m)<input type="number" id="eE" min="0" max="5" step=".001" value=".378"></label></div>
+<p class="big" id="eO" style="margin-top:14px" aria-live="polite"></p><div class="scroll" tabindex="0"><table class="rec" id="eT"></table></div>
+<p class="note">춘·추분에는 그늘의 높이가 하루 종일 같습니다. 태양이 천구의 적도를 따라 움직여 <code>tan(고도) ÷ cos(방위)</code>가 언제나 <code>1 ÷ tan(위도)</code>이기 때문입니다.</p>
+<h3 style="margin-top:32px">건물 사이의 거리와 일조 시간 계산하기</h3>
+<p>높이와 폭이 정해진 앞 건물이 정남쪽에 있을 때, 창의 가운데 점에 햇빛이 닿는 시간을 1분 간격으로 더합니다. 두 건물은 나란하고 서로의 가운데가 마주 본다고 가정합니다.</p>
+<div class="calc w3"><label for="bL">위도 (°)<input type="number" id="bL" min="24" max="66" step=".01" value="37.57"></label><label for="bA">적위 (°)<input type="number" id="bA" min="-23.44" max="23.44" step=".01" value="-23.44"></label><label for="bH">앞 건물의 높이 (m)<input type="number" id="bH" min="0" max="200" value="10"></label><label for="bW">앞 건물의 폭 (m)<input type="number" id="bW" min="1" max="500" value="22"></label><label for="bC">창 가운데의 높이 (m)<input type="number" id="bC" min="0" max="100" step=".05" value="1.65"></label><label for="bD">건물 사이의 거리 (m)<input type="number" id="bD" min="1" max="400" value="15"></label></div>
+<p class="big" id="bO" style="margin-top:14px" aria-live="polite"></p><p id="bS"></p><div class="scroll" tabindex="0"><table class="rec" id="bT"></table></div>
+<h3 style="margin-top:28px">건축법 시행령의 일조 기준</h3>
+<p><a href="https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EA%B1%B4%EC%B6%95%EB%B2%95%EC%8B%9C%ED%96%89%EB%A0%B9/%EC%A0%9C86%EC%A1%B0">건축법 시행령 제86조 제3항 제2호</a>는 같은 대지에서 마주 보는 공동주택 건물 사이의 거리를 정합니다. 건물의 높이를 기준으로 한 거리를 두는 것이 원칙이고, 그 대지의 모든 세대가 동지의 9시부터 15시 사이에 2시간 이상을 계속하여 일조를 확보할 수 있는 거리로 할 수도 있습니다. 2026년 12월 26일에 국가법령정보센터에서 2026년 11월 12일에 시행된 조문을 확인했습니다. 이 페이지의 '이어진 시간'은 9시부터 15시까지의 값을 태양시로 계산한 참고값이며, 심의에 쓰는 일조 분석을 대신할 수 없습니다.</p>
+<div class="two" style="margin-top:32px"><div><h3>태양시와 표준시의 차이</h3><p>태양시 12시는 태양이 정남쪽에 오는 순간입니다. 한국 표준시는 동경 135°가 기준이고 서울은 동경 126.98°이므로, 경도 1°에 4분씩 약 32분 늦습니다. 여기에 균시차가 더해집니다. 균시차는 지구의 공전 궤도가 타원이고 자전축이 기울어 생기는 차이로, −14분에서 +16분까지 변합니다. 서울의 태양시 12시는 표준시로 2월 중순에 12시 46분, 11월 초에 12시 16분입니다.</p></div>
+<div><h3>균시차를 구한 방법</h3><p>미국 해군천문대가 공개한 근사식으로 2026년의 적위와 균시차를 구했습니다. 미국 해양대기청의 다른 근사식과 365일을 비교한 차이는 적위 0.3°, 균시차 0.7분보다 작습니다. 일출과 일몰은 태양의 중심이 지평선에 있는 순간으로 계산했습니다. 실제로는 대기의 굴절과 태양의 크기 때문에 해가 떠 있는 시간이 약 9분 더 깁니다.</p></div></div>
+<h3 style="margin-top:32px">광원의 거리에 따른 오차 계산하기</h3>
+<p>태양 빛은 거의 나란하지만 전등의 빛은 한 점에서 퍼집니다. 중심에서 r만큼 떨어진 곳의 빛은 <code>atan(r ÷ 거리)</code>만큼 어긋납니다. 광원이 크면 그림자의 경계가 <code>광원의 지름 × 빛의 경로 ÷ 광원의 거리</code>만큼 흐려집니다. 빛의 경로는 건물의 모서리에서 그림자의 끝까지의 거리입니다.</p>
+<div class="calc w3"><label for="aD">광원의 거리 (m)<input type="number" id="aD" min=".3" max="20" step=".1" value="2"></label><label for="aR">중심에서 떨어진 거리 (mm)<input type="number" id="aR" min="0" max="200" step="5" value="100"></label><label for="aS">광원의 지름 (mm)<input type="number" id="aS" min="1" max="300" value="30"></label><label for="aP">빛의 경로 (mm)<input type="number" id="aP" min="1" max="300" value="100"></label></div>
+<p class="big" id="aO" style="margin-top:14px" aria-live="polite"></p><div class="scroll" tabindex="0"><table class="rec" id="aT"></table></div>
+<p class="note">모형 판의 윗면은 세 축이 만나는 점보다 20mm 높습니다. 이 때문에 판의 가운데에서도 최대 0.6° 어긋나고, 판의 모든 자리와 시각을 조사한 최대 오차는 3.6°입니다.</p>
+<h3 style="margin-top:32px">다른 위도의 해시계 눈금 만들기</h3>
+<p>핀의 높이는 15mm입니다. 그림자의 끝은 핀에서 <code>15 ÷ tan(고도)</code>만큼 떨어지고 태양의 반대 방향에 놓입니다. 위도를 넣고 1:1 PDF로 인쇄해 해시계 판에 붙이세요. 판을 넘어가는 선은 그리지 않습니다.</p>
+<div class="ctl"><label for="dL">위도 (°)<input type="range" id="dL" min="33" max="60" step=".1" value="35.2"></label><output id="dO" for="dL"></output><button id="dP">1:1 PDF</button></div><div class="dialbox" id="dial"></div>
+<div class="two" style="margin-top:32px"><div><h3>날짜 틀을 붙잡는 힘</h3><p>모형까지 포함한 움직이는 부분은 약 1.6kg이고, 날짜 틀을 70°로 기울였을 때 축에 작용하는 토크는 최대 0.94N·m입니다. 잠금 볼트 두 개를 300N으로 조이면 마찰 토크는 <code>2 × 300 × 0.3 × 0.075</code> = 13.5N·m입니다. 여유가 14배이지만 볼트가 풀리면 0이 되므로 멈춤 핀을 함께 씁니다.</p></div>
+<div><h3>넘어지지 않는 조건</h3><p>날짜 틀을 끝까지 기울이면 전체 3.4kg의 무게 중심이 광원 쪽으로 최대 29mm 이동합니다. 고무 발은 중심에서 130mm 떨어져 있으므로 넘어지지 않습니다. 옆에서 미는 힘에는 약하므로 관찰하는 동안 기구에 기대지 않습니다.</p></div></div>
+<h3 style="margin-top:40px">참고 자료</h3><ul>
+<li><a href="https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EA%B1%B4%EC%B6%95%EB%B2%95%EC%8B%9C%ED%96%89%EB%A0%B9/%EC%A0%9C86%EC%A1%B0">국가법령정보센터, 건축법 시행령 제86조</a>: 동지의 일조 시간 기준 (2026년 11월 12일 시행)</li>
+<li><a href="https://aa.usno.navy.mil/faq/sun_approx">미국 해군천문대, Computing Approximate Solar Coordinates</a>: 적위와 균시차의 근사식</li>
+<li><a href="https://gml.noaa.gov/grad/solcalc/solareqns.PDF">미국 해양대기청, General Solar Position Calculations</a>: 고도와 방위, 균시차의 식 (PDF)</li>
+<li><a href="https://encykorea.aks.ac.kr/Article/E0032366">한국민족문화대백과사전, 표준시</a>: 동경 135° 기준과 서울의 32분 차이</li>
+<li><a href="https://webhome.auburn.edu/~lechnnm/heliodon/Table-top.html">오번대학교 N. Lechner, Table-top Heliodon</a>: 판을 위도만큼 기울이고 시각에 따라 돌리는 방식, 야외의 해시계 사용법</li>
+<li><a href="https://webhome.auburn.edu/~lechnnm/heliodon">오번대학교 N. Lechner, What is a Heliodon?</a>: 위도, 날짜, 시각을 맞추는 방식의 비교</li>
+<li><a href="https://www.wisaplywood.com/specifying-wisa/sizes-thicknesses-and-weights/">WISA Plywood, Sizes, thicknesses and weights</a>: 자작나무 합판의 밀도 680kg/m³와 두께의 허용 오차</li>
+<li><a href="https://www.fabory.com/en/carriage-bolt-din-603-steel-plain-8-8-m6x40/p/08310060040">Fabory, DIN 603 M6×40</a>: 둥근머리 사각목 볼트의 머리 지름 16.55mm와 높이 3.88mm</li>
+<li><a href="https://www.petzl.com/INT/en/Operators/Information-on-LED-lighting">Petzl, Information on LED lighting</a>: LED의 눈 안전 등급과 사용할 때의 주의점</li>
+<li><a href="../solar-cooker/index.html#why">태양열 조리기</a>: 같은 태양의 고도와 방위로 계산한 햇빛의 열</li>
+<li><a href="../environment/index.html#heat">환경·에너지 기초</a>: 창으로 들어온 햇빛의 열과 열 손실</li></ul></div></section>
+</main>
+<!--FOOTER-->
+<script src="../assets/vendor/three.min.js"></script><script src="../assets/vendor/OrbitControls.js"></script>
+<script src="../assets/diagram.js"></script><script src="../assets/viewer3d.js"></script><script src="../assets/mech3d.js"></script><script src="../assets/mechdraw.js"></script>
+<script src="data.js"></script><script src="sim.js"></script><script src="model.js"></script><script src="page.js"></script>
+<script src="../assets/blueprints.js"></script><script src="../assets/order.js"></script><script src="../assets/nav.js"></script>
+</body></html>

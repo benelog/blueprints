@@ -623,6 +623,24 @@ const BLUEPRINTS = [
       { k: "pcb", what: "제어 기판 (선택)", send: "sch", note: "한 대만 만들면 만능기판이 저렴합니다." },
     ],
   },
+  {
+    path: "heliodon/index.html",
+    practice: "heliodon/practice.html",
+    cover: "heliodon/cover.svg",
+    title: "일조 실험대",
+    fields: ["토목·건축", "환경·에너지"],
+    category: "건축 환경",
+    summary: "건물 모형을 위도, 날짜, 시각에 맞춰 기울이고 돌리는 장치. 처마의 길이와 앞 건물의 거리를 바꾸며 그림자와 일조 시간을 계산과 비교합니다.",
+    level: "입문. 합판 재단과 드릴 작업, 배선 없음",
+    power: "없음. 광원으로 LED 전등이나 햇빛 사용",
+    chips: "합판, 각도 눈금, 해시계",
+    make: [
+      { k: "laser", what: "옆기둥, 날짜 옆판, 날짜 판, 위도 기둥, 합판 9mm", send: "cut", note: "옆기둥, 날짜 옆판, 위도 기둥은 두 장씩입니다. 두께 9mm를 절단할 수 있는지 먼저 문의하고, 옆기둥의 축 구멍 높이를 실제 치수로 확인해 달라고 요청합니다." },
+      { k: "laser", what: "시각 원판, 모형 판, 위도 귀판, 창 모형 바닥, 합판 6mm", send: "cut", note: "위도 귀판은 두 장입니다. 시각 원판의 구멍 17개까지 함께 절단합니다." },
+      { k: "laser", what: "창 모형의 벽과 지붕, 해시계 판, 합판 3mm", send: "cut", note: "한 파일에 모두 들어 있습니다. 옆벽만 두 장입니다. 지름 2mm 구멍이 어려우면 빼고 요청한 뒤 직접 뚫습니다." },
+      { k: "wood", what: "바닥판 368×300mm, 합판 18mm", send: "size", note: "나사 구멍 6개와 접시머리 자리는 직접 가공해도 됩니다." },
+    ],
+  },
   // ── 항공우주 ──
   {
     path: "glider/index.html",
