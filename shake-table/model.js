@@ -91,14 +91,15 @@ function tableBuild(){
   // ── 건물 모형 ── 원점은 받침틀의 아랫면
   const F=D.frame,bm=D.beam,fl=D.floor,k0=k=>F.t+bm.h/2+D.pitch*k,bolts=[D.bolt[0],D.bolt[1],-D.bolt[1]],GR=mat('#7d8790',{metalness:.55,roughness:.4});
   const beams=y=>pm.map(s=>zy(box4(-bm.l/2,y-bm.h/2,bm.l/2,y+bm.h/2),bm.w,MDF,s*(bm.x+bm.w/2),bolts.map(z=>[z,y,2.25])));
-  // 밑판은 접시머리 자리의 깊이에서 두 층으로 나눈다. 나사못의 머리(지름 6mm, 90도)는 아랫면보다 안쪽에 있다
-  const fs=quad(bm.x+bm.w/2,F.screw[0],(x,z)=>[x,z]),sd=F.screw[1]/2,sk=F.sink/2-sd,fp=(y,t,r)=>flat(F.w,F.d,t,4,PLY,0,y,0,[...fh.map(([x,z])=>[x,z,2.75]),...fs.map(([x,z])=>[x,z,r])]),hr=3,hy=F.sink/2-hr;
-  const bf=group('',fp(0,sk,F.sink/2),fp(sk,F.t-sk,sd),...fs.map(([x,z])=>no(rod(hr,sk-hy,ST(),x,(hy+sk)/2,z,'y',sd))),...beams(k0(0)),bDir);parts.BF=group('',bf);
+  // 보에 나사못으로 고정하는 판(p는 D.frame이나 D.floor, y는 아랫면). 접시머리 자리의 깊이 sk에서 두 층으로 나눈다. 자리는 up이면 윗면, 아니면 아랫면에 있고, 나사못의 머리(90도)는 그 면보다 hy만큼 안쪽에 있다
+  const sunk=(p,r,y,up,holes)=>{const at=quad(bm.x+bm.w/2,p.screw[0],(x,z)=>[x,z]),sd=p.screw[1]/2,hr=p.head/2,sk=p.sink/2-sd,hy=p.sink/2-hr,m=(hy+sk)/2,lay=(a,t,q)=>flat(p.w,p.d,t,r,PLY,0,y+a,0,[...holes,...at.map(([x,z])=>[x,z,q])]);
+    return[lay(up?p.t-sk:0,sk,p.sink/2),lay(up?0:sk,p.t-sk,sd),...at.map(([x,z])=>no(rod(up?sd:hr,sk-hy,ST(),x,y+(up?p.t-m:m),z,'y',up?hr:sd)))]};
+  const bf=group('',...sunk(F,4,0,false,fh.map(([x,z])=>[x,z,2.75])),...beams(k0(0)),bDir);parts.BF=group('',bf);
   const lev=[[],[],[],[]],on=(k,o)=>{lev[k].push(o);return o};
   const bar=(k,first)=>{const g=on(k,new THREE.Group());for(const s of pm){const a=zy(box4(-D.bar.l/2,k0(k)-D.bar.h/2,D.bar.l/2,k0(k)+D.bar.h/2),D.bar.t,O,s*D.cord.x,[...bolts.map(z=>[z,k0(k),2.25]),...pm.map(q=>[q*D.bar.ear,k0(k),D.bar.hole/2])]);if(!first||s<0)no(a);g.add(a);const xo=D.cord.x+D.bar.t/2;bolts.forEach(z=>g.add(bx(4,30,s,s*xo,k0(k),z),nx(4,s*(bm.x-2.6),k0(k),z)))}return g};
   parts.KB=group('',...[0,1,2,3].map(k=>bar(k,!k)));
   const shim=(k,lo)=>on(k,group('',...pm.map(s=>block(D.col.t,D.end,bm.l,'#f4f1e2',s*(D.bx+D.col.t/2),k0(k)+(lo?-1:1)*(D.butt+D.end/2),0))));parts.SM=group('',shim(0,1),shim(3,0));
-  parts.FL=group('',...[1,2,3].map(k=>on(k,group('',flat(fl.w,fl.d,fl.t,2,PLY,0,k0(k)+bm.h/2,0,[...pm.map(s=>[0,s*D.plate.at,2.25]),...quad(bm.x+bm.w/2,fl.screw[0],(x,z)=>[x,z,fl.screw[1]/2])]),...quad(bm.x+bm.w/2,fl.screw[0],(x,z)=>screw(x,k0(k)+bm.h/2+fl.t,z,3)),...beams(k0(k))))));
+  parts.FL=group('',...[1,2,3].map(k=>on(k,group('',...sunk(fl,2,k0(k)+bm.h/2,true,pm.map(s=>[0,s*D.plate.at,2.25])),...beams(k0(k))))));
   parts.WT=group('',...[1,2,3].map(k=>on(k,group('',flat(D.plate.w,D.plate.d,D.plate.t,1,GR,0,k0(k)+bm.h/2+fl.t,0,pm.map(s=>[0,s*D.plate.at,2.25])),...pm.map(s=>by(4,k===3?30:20,1,0,k0(k)+bm.h/2+fl.t+D.plate.t,s*D.plate.at)),...pm.map(s=>ny(4,0,k0(k)+bm.h/2-(k===3?D.tmd.block[1]:0)-3.2,s*D.plate.at))))));
   // 기둥: 양 끝은 보에 고정되고 가운데 구간이 S자로 휜다
   const cols=[1,2,3].map(k=>{const y0=k0(k-1)+D.butt,g=new THREE.Group();pm.forEach(s=>pm.forEach(q=>{const geo=new THREE.BoxGeometry(D.col.t,D.col.l,D.col.b,1,28,1),o=mesh(geo,mat('#d9dde0',{metalness:.55,roughness:.3}),0,y0+D.col.l/2,q*D.col.z);o.userData.x=s*(D.bx+D.col.t/2);o.userData.p=geo.attributes.position.array.slice();o.position.x=o.userData.x;g.add(o)}));return g});parts.RU=group('',...cols);
