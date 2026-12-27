@@ -1,7 +1,6 @@
 {
 "기계 기초":"Mechanics Basics",
-"힘과 토크, 에너지, 기어와 베어링, 재료의 강도, 진동, 열과 유체, 도면과 공차를 직접 조작하며 익힙니다.":"Learn by direct interaction: force and torque, energy, gears and bearings, strength of materials, vibration, heat and fluids, drawings and tolerances.",
-"맞물린 기어와 힘의 화살표 그림":"Meshed gears with force arrows",
+"기계 기초 그림":"Mechanics Basics illustration",
 "움직이는 기계를 만들 때 필요한 역학, 기계요소, 재료, 도면, 가공의 기초를 모았습니다. 순서대로 읽어도 되고, 만들다가 막힌 부분만 찾아봐도 됩니다. 그림에 있는 기계의 입력 축부터 돌려 보세요.":"These are the basics of mechanics, machine elements, materials, drawings and fabrication that you need to build moving machines. Read them in order, or look up only the part where you are stuck. Start by turning the input shaft of the machine in the figure.",
 "회전 시작":"Start rotation",
 "입력 축의 회전":"Input shaft rotation",

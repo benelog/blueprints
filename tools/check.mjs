@@ -9,6 +9,7 @@
 //   임시 폴더의 위치와 응답 시간 제한을 바꾸는 환경 변수는 tools/chrome.mjs에 있다
 import fs from 'node:fs';import os from 'node:os';import path from 'node:path';
 import {build,serve,BASE,LANGS} from './build.mjs';import {workdir,cleanup,launch,reason,space} from './chrome.mjs';import {problems} from './i18n.mjs';import {BOOKS,chapters,relink} from './chapters.mjs';
+import {metaPages,withMeta} from './meta.mjs';
 const root=path.resolve(import.meta.dirname,'..'),args=process.argv.slice(2);
 const flag=n=>{const i=args.indexOf(n);return i>=0&&!!args.splice(i,1)},opt=n=>{const i=args.indexOf(n);return i>=0?args.splice(i,2)[1]:null};
 const only=flag('--page')?'page':flag('--practice')?'practice':'',[part,parts]=(opt('--part')||'1/1').split('/').map(Number),lang=opt('--lang')||'ko',shots=path.resolve(opt('--shots')||path.join(os.tmpdir(),'maker-check'),lang==='ko'?'':lang),want=args.map(a=>a.replace(/\/$/,'')),sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -41,8 +42,10 @@ for(const b of [...BASICS,...BLUEPRINTS]){if(want.length&&!want.includes(dir(b.p
     const bits=[...t.matchAll(/((?:\d+(?:\.\d+)?(?:mm)?[,·와과 ]*)+)(?:드릴 )?(?:날|비트)|드릴\(([^)]*)\)/g)].flatMap(m=>(m[1]||m[2]).match(/\d+(?:\.\d+)?/g)).map(Number).filter((v,i,l)=>l.indexOf(v)===i).sort((a,b)=>a-b).join();
     const a=text.filter(k=>!got.includes(k)),c=got.filter(k=>!text.includes(k));if(a.length||c.length||new Set(got).size!==got.length)fail(b.path,'공구 문단과 NEEDS가 다름',`문단에만 ${a.join()||'없음'}, NEEDS에만 ${c.join()||'없음'}`);
     if(bits!==[...x.d||[]].sort((a,b)=>a-b).join())fail(b.path,'드릴 날의 지름이 문단과 다름',`문단 ${bits||'없음'}, NEEDS ${x.d||'없음'}`)}}
+const metas=new Map(metaPages({BASICS,BLUEPRINTS}).map(x=>[x[0],x]));
 for(const p of mine){if(!has(p))continue;const s=read(p),u=BASE+(p.endsWith('practice.html')?p:p.replace(/index\.html$/,''));
   if(s.includes('<!--META-->'))fail(p,'node tools/meta.mjs를 실행하지 않음');
+  else{const x=metas.get(p),t=x?withMeta(s,x):s;if(t!==s){const was=s.split('\n');fail(p,`메타 태그가 assets/blueprints.js나 <title>과 다름. node tools/meta.mjs ${dir(p)}를 실행`,t.split('\n').find((l,i)=>l!==was[i]))}}
   for(const m of p.endsWith('practice.html')?['<!--FOOTER-->']:['<!--HEADER-->','<!--FOOTER-->'])if(s.split(m).length!==2)fail(p,'공통 헤더나 푸터의 자리가 하나가 아님',m);if(/class="sitebar"|<footer/.test(s))fail(p,'헤더와 푸터는 assets/layout/에만 둠');
   for(const t of [`rel="canonical" href="${u}"`,`property="og:url" content="${u}"`,'property="og:title"','property="og:image"','name="description"'])if(!s.includes(t))fail(p,'메타 태그 없음',t);
   if(p!=='index.html'&&!/^(design|housing|workshop|books)\//.test(p)&&!listed.includes(p))console.log('note',p,'blueprints.js 목록에 없는 페이지')}
