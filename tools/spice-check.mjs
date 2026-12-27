@@ -96,7 +96,15 @@ const PRODUCT={
       ['index.html','핀의 한계인 3.6V를 넘을 수',(n,R,all)=>all.some(x=>x.col_max>3.6)],['lessons.js','10Ω이면 약 2.2V',(n,R)=>near(R.coil10.col_max,2.2)],
       ['lessons.js','420µH에 1Ω이면 약 3.7V',(n,R)=>near(R.hfe110_l420_r1.col_max,3.7)&&near(R.hfe700_l420_r1.col_max,3.7)],['lessons.js','약 0.1V와 3.2V',n=>near(n.sig_min,.1)&&near(n.sig_max,3.2)],
       ['index.html','약 2V입니다',n=>near(n.col_avg,2)],['practice.js','약 2V입니다',n=>near(n.col_avg,2)],['parts.js','"약 2V"',n=>near(n.col_avg,2)],['lessons.js','직류 약 2V',n=>near(n.col_avg,2)],
-      ['parts.js','평균 약 1.3mA',n=>near(n.q1_mA,1.3)],['lessons.js','진폭 약 1.35V',n=>near((n.col_max-n.col_min)/2,1.35,.01)],['lessons.js','최대 약 135µA',(n,R,all,c,v)=>near((n.col_max-n.col_min)/2/v.R4*1e6,135,2)]],
+      ['parts.js','평균 약 1.3mA',n=>near(n.q1_mA,1.3)],['lessons.js','진폭 약 1.35V',n=>near((n.col_max-n.col_min)/2,1.35,.01)],['lessons.js','최대 약 135µA',(n,R,all,c,v)=>near((n.col_max-n.col_min)/2/v.R4*1e6,135,2)],
+      // 설계 방법 페이지의 시뮬레이션 절. 기준의 숫자는 판정이 바뀌는 곳과 맞는지 확인한다
+      ...[['주파수 40~80kHz','f',[],[39e3,81e3]],['평균 전압 1.2~2.3V','col_avg',[1.21,2.29],[1.19,2.31]],['HIGH는 전원 전압의 75% 이상','sig_max',[3.3*.76],[3.3*.74]],['LOW는 25% 이하','sig_min',[3.3*.24],[3.3*.26]],['역전압 6V 이하','veb',[5.9],[6.1]]]
+        .map(([t,k,good,bad])=>['../design/index.html',t,(n,R,all,c,v)=>good.every(x=>!c.judge({...n,[k]:x},v).length)&&bad.every(x=>c.judge({...n,[k]:x},v).length)]),
+      ...['L1 COL L1x 320u','RL1 L1x TANK 2','C2 COL 0 47n','Q1 COL BASE EM BC547B','.tran 0.1u 25m 0 0.1u','.meas tran col_avg AVG v(COL) FROM=20m TO=25m'].map(l=>['../design/index.html',`<code>${l}</code>`,()=>read('metal-detector/metal-detector.cir').split('\n').includes(l)]),
+      ['../design/index.html','발진 주파수는 58.1kHz이고 공진 식으로 계산한 값은 58.0kHz',(n,R,all,c,v)=>near(n.f/1e3,58.1)&&near(c.formula(v)/1e3,58)],['../design/index.html','정상 범위의 조건 22개',(n,R,all)=>all.length===22],['../design/design.js','정상 범위의 조건 22개'],
+      ['../design/index.html','증폭도 110~700, 코일 180~420µH와 1~3Ω, C1과 C2 ±10%, 저항 ±5%, 0~40°C, 전원 3.0~3.4V'],['../design/index.html','1.2~1.9V로 쓰여',n=>n.col_avg>1.9],['../design/index.html','평균이 약 2.0V',n=>near(n.col_avg,2)],
+      ['../design/index.html','발진하지 않을 때의 전압은 약 1.5V',(n,R)=>near(R.coil40.col_avg,1.5)],['../design/index.html','2Ω일 때 2.7V, 15Ω일 때 1.1V',(n,R)=>near(n.col_max-n.col_min,2.7)&&near(R.coil15.col_max-R.coil15.col_min,1.1)],
+      ['../design/index.html','15Ω에서는 발진하고 40Ω에서는 멈춥니다',(n,R)=>R.coil15.f>0&&!R.coil40.f],['../design/index.html','최댓값의 5배까지 발진',(n,R,all,c)=>R.coil15.f>0&&Math.max(...c.cases.filter(x=>!x[2]&&x[1].RL).map(x=>x[1].RL))*5===15]],
     alive:'col_avg',supply:'V33',show:x=>x.f?`${(x.f/1e3).toFixed(2)}kHz, 7열 ${x.col_min.toFixed(2)}~${x.col_max.toFixed(2)}V 평균 ${x.col_avg.toFixed(2)}V, 사각파 ${x.sig_min.toFixed(2)}~${x.sig_max.toFixed(2)}V, Q1 ${x.q1_mA.toFixed(2)}mA, 역전압 ${x.veb.toFixed(2)}V, 시작 ${x.start_ms.toFixed(1)}ms`:`발진하지 않음, 7열 ${x.col_avg?.toFixed(2)}V, Q1 ${x.q1_mA?.toFixed(2)}mA`,
     blind:[[/^C[56]/,'전원을 내부 저항이 없는 3.3V로 계산하므로 전원 커패시터의 효과가 나타나지 않음'],[/^R[78]/,'부저와 LED의 핀을 LOW로 두고 계산하므로 발진에 영향이 없음'],
       [/^C[12]\.2 → V33/,'3.3V와 GND는 교류로 같은 점이라 발진이 같음'],[/^(R2\.1|R6\.1|Q1\.E) →/,'기준 조건에서는 그대로 동작하고 부품 편차에 대한 여유만 달라짐']]},

@@ -49,6 +49,29 @@ const tol=()=>{const r=$('tr').value/100,c=$('tc').value/100,lo=440/((1+r)*(1+c)
  $('tout').textContent=`${Math.round(lo)}~${Math.round(hi)}Hz`;const up=12*Math.log2(hi/440),dn=12*Math.log2(440/lo);
  $('tsay').textContent=`설계값보다 최대 ${((1-lo/440)*100).toFixed(1)}% 낮거나 ${((hi/440-1)*100).toFixed(1)}% 높습니다. 음높이로는 반음의 ${Math.max(up,dn).toFixed(1)}배까지 벗어나므로 `+(Math.max(up,dn)>.1?'악기로 쓰려면 조율용 가변저항이 필요합니다.':'조율 없이도 차이가 작습니다.')};
 $('tr').onchange=$('tc').onchange=tol;tol();
+// ── 시뮬레이션 결과 ── 금속 탐지기의 spice.json을 읽는다. 결과와 합격 기준은 tools/spice-check.mjs에 있다
+const sim=J=>{const NOM={C1:47e-9,C2:47e-9,R1:1e3,R2:1e5,R3:100,R4:1e4,R5:4700,R6:220e3},rng=(k,m,d)=>spiceValue(J,`${k}@range ${m} ${d}`,document.documentElement.lang==='en'?'–':'~');
+ // 조건의 이름은 바꾼 값에서 만든다. 같은 비율로 바꾼 부품은 묶는다
+ const name=s=>{const l=[],by={};if(s.hFE)l.push(`증폭도 ${s.hFE}`);if(s.L1)l.push(`코일 ${Math.round(s.L1*1e6)}µH`);if(s.RL)l.push(`코일 저항 ${s.RL}Ω`);if('T'in s)l.push(`온도 ${s.T}°C`);if(s.V)l.push(`전원 ${s.V.toFixed(1)}V`);
+  for(const k in NOM)if(k in s){const p=Math.round((s[k]/NOM[k]-1)*100);(by[(p>0?'+':'−')+Math.abs(p)+'%']??=[]).push(k)}
+  for(const p in by)l.push(by[p].join('·')+' '+p);const t=l.join(', ');return t?t[0].toUpperCase()+t.slice(1):'기준 조건 (모든 부품이 표시값)'};
+ const opt=l=>l.map(c=>`<option value="${c.id}">${name(c.set)}</option>`).join('');
+ $('scase').innerHTML=`<optgroup label="정상 범위의 조건">${opt(J.cases.filter(c=>!c.limit))}</optgroup><optgroup label="한계를 찾는 조건">${opt(J.cases.filter(c=>c.limit))}</optgroup>`;
+ const show=()=>{const c=J.cases.find(c=>c.id===$('scase').value),x=c.x,V=c.set.V||3.3,hi=V*.75,lo=V*.25,
+   R=[['발진 주파수','40~80kHz',x.f?(x.f/1e3).toFixed(1)+'kHz':'발진하지 않음',x.f>4e4&&x.f<8e4,rng('f',1e-3,1)+'kHz'],
+   ['7열의 평균 전압','1.2~2.3V',x.col_avg.toFixed(2)+'V',x.col_avg>1.2&&x.col_avg<2.3,rng('col_avg',1,2)+'V'],
+   ['사각파의 HIGH',`${+hi.toFixed(3)}V 이상`,x.sig_max.toFixed(2)+'V',x.sig_max>hi,rng('sig_max',1,2)+'V'],
+   ['사각파의 LOW',`${+lo.toFixed(3)}V 이하`,x.sig_min.toFixed(2)+'V',x.sig_min<lo,rng('sig_min',1,2)+'V'],
+   ['베이스 역전압','6V 이하',x.veb.toFixed(2)+'V',x.veb<6,rng('veb',1,2)+'V']],bad=R.filter(r=>!r[3]).length;
+  $('srow').innerHTML=R.map(([n,k,v,ok,a])=>`<tr><td>${n}</td><td data-l="합격 기준">${k}</td><td data-l="고른 조건">${v}</td><td data-l="판정">${ok?'합격':'<strong style="color:var(--red)">불합격</strong>'}</td><td data-l="정상 범위의 조건 22개">${a}</td></tr>`).join('');
+  $('sout').textContent=bad?`불합격 ${bad}개`:'모든 기준 합격';
+  $('ssay').textContent=!x.f?'발진이 멈춰 사각파도 나오지 않습니다. 7열의 평균 전압은 기준 안에 있습니다.':`7열의 전압은 ${x.col_min.toFixed(2)}~${x.col_max.toFixed(2)}V 사이에서 변합니다.`};
+ $('scase').onchange=show;show();
+ // 코일의 저항에 따른 7열 전압의 범위
+ const X=v=>90+v/3.5*430,B=['nominal','coil10','coil15','coil40'].map(i=>J.cases.find(c=>c.id===i)),T=(x,y,a,t,b)=>`<text x="${x}" y="${y}" text-anchor="${a}" font-size="16" fill="var(--${b?'ink':'soft'})" stroke="var(--board)" stroke-width="6" paint-order="stroke"${b?' font-weight="700"':''}>${t}</text>`;
+ $('ssvg').innerHTML=T(16,26,'start','코일 저항과 7열의 전압',1)+[0,1,2,3].map(v=>`<path d="M${X(v)} 44V226" stroke="var(--line)" stroke-width="2"/>`+T(X(v),250,'middle',v+'V')).join('')
+  +B.map((c,i)=>{const x=c.x,y=52+i*44,a=X(x.col_min),w=X(x.col_max)-a;return T(76,y+21,'end',(c.set.RL||2)+'Ω',1)+`<rect x="${a}" y="${y}" width="${Math.max(w,4)}" height="30" fill="var(--red)"${x.f?' opacity=".35"':''}/>`+(x.f?`<path d="M${a} ${y}v30M${a+w} ${y}v30" stroke="var(--red)" stroke-width="3"/><path d="M${X(x.col_avg)} ${y}v30" stroke="var(--ink)" stroke-width="3"/>`:T(a+16,y+21,'start','발진하지 않음'))}).join('')};
+fetch('../metal-detector/spice.json').then(r=>{if(!r.ok)throw Error('spice.json '+r.status);return r.json()}).then(sim).catch(e=>{$('sout').textContent='계산 결과를 읽지 못했습니다.';throw e});
 // ── 회로도 검토 목록 ──
 const C=[['기구',['움직이는 범위 전체에서 부품끼리 부딪히지 않는다.','축과 구멍의 끼워맞춤을 용도에 맞게 정했다.','볼트와 렌치가 들어갈 공간이 있고 조립 순서대로 끼울 수 있다.','나사가 진동으로 풀리지 않게 너트 두 개나 풀림 방지 너트를 썼다.','최대 하중에서 응력과 처짐을 계산했고 안전율을 만족한다.','작동 하중과 자체 무게로 넘어지지 않는다.']],
 ['전원',['모든 IC의 전원 핀 옆에 100nF 바이패스 커패시터가 있다.','전류가 급변하는 부품(무선 모듈, 앰프, 모터) 근처에 100µF 이상의 커패시터가 있다.','모든 부품의 전원 전압이 권장 동작 조건 안에 있다.','전원 입구에 퓨즈나 전류 제한 장치가 있다.','서로 신호를 주고받는 블록의 GND가 연결되어 있다.']],
