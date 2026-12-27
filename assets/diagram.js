@@ -110,13 +110,13 @@ $('copy').onclick=async()=>{const s=PARTS.map(p=>`${p.ref}: ${p.n}, ${p.s}${p.m?
  $('copy').textContent='복사했습니다';setTimeout(()=>$('copy').textContent='구매 목록 복사',1800)};
 }
 
-// 고른 부품(.on)을 회로도, 배선도, 납땜도에서 빨간 둥근 사각형으로 둘러싼다. Safari는 SVG 안쪽 요소의 filter를 그리지 않고,
-// 선의 색은 전원과 신호를 구분하므로 바꾸지 않는다. 안에 data-mark가 있으면 그 부분만 둘러싼다. 인쇄 기판 그림의 rect는
+// 고른 부품(.on)을 회로도, 배선도, 납땜도, 조립 순서의 그림에서 빨간 둥근 사각형으로 둘러싼다. Safari는 SVG 안쪽 요소의 filter를 그리지 않고,
+// 선의 색은 전원과 신호를 구분하므로 바꾸지 않는다. 안에 data-mark가 있으면 그 부분만 둘러싸고, data-top이 있으면 그 아래에 그린다. 인쇄 기판 그림의 rect는
 // 제품 페이지가 노란색으로 표시하므로 제외한다. 숨어 있던 그림은 크기를 알 수 없으므로 화면에 나올 때 다시 그린다
-const CIRCUITS=':is(#schematic,#wiring,#board) svg';
+const CIRCUITS=':is(#schematic,#wiring,#board,[data-step]) svg';
 const markSvg=s=>{s.querySelectorAll('.pickmark').forEach(e=>e.remove());const k=(s.viewBox.baseVal?.width||1000)/(s.getBoundingClientRect().width||1000);
   for(const g of s.querySelectorAll('g[data-ref].on'))for(const e of g.querySelector('[data-mark]')?g.querySelectorAll('[data-mark]'):[g]){const b=e.getBBox(),d=5*k;if(!b.width&&!b.height)continue;
-    const m=document.createElementNS(s.namespaceURI,'rect');for(const[n,v]of Object.entries({class:'pickmark',x:b.x-d,y:b.y-d,width:b.width+2*d,height:b.height+2*d,rx:6*k,'aria-hidden':true}))m.setAttribute(n,v);g.parentNode.append(m)}};
+    const m=document.createElementNS(s.namespaceURI,'rect');for(const[n,v]of Object.entries({class:'pickmark',x:b.x-d,y:b.y-d,width:b.width+2*d,height:b.height+2*d,rx:6*k,'aria-hidden':true}))m.setAttribute(n,v);g.parentNode.insertBefore(m,g.parentNode.querySelector(':scope>[data-top]'))}};
 let markSize;
 const markPicked=()=>{const L=document.querySelectorAll(CIRCUITS);if(!markSize){markSize=new ResizeObserver(q=>q.forEach(e=>markSvg(e.target)));L.forEach(s=>markSize.observe(s))}L.forEach(markSvg)};
 
@@ -140,7 +140,7 @@ function drawSteps(PARTS,LAYOUT,STEPS){
   document.querySelectorAll('[data-step]').forEach(el=>{
     const n=+el.dataset.step,now=STEPS[n].add.map(i=>findItem(LAYOUT,i)),old=new Set(STEPS.slice(0,n).flatMap(s=>s.add).map(i=>findItem(LAYOUT,i).c)),cur=new Set(now.map(i=>i.c));
     let s=boardSvg(PARTS,LAYOUT,c=>cur.has(c)?'':old.has(c)?'dim':'hide').replace(/ tabindex="0" role="button"/g,'');
-    const box=[];
+    const box=[];s+='<g data-top>'; // 측정 막대, 꽂을 구멍, 번호는 고른 부품의 표시보다 위에 그린다
     const pr=STEPS[n].probe;if(pr){const[a,b]=[holeXY(pr[0]),holeXY(pr[1])],R=a[0]>=b[0]?1:-1,ym=Math.min(560,Math.max(a[1],b[1])+70);
       for(const[p,c,d]of[[a,'#c8201c',R],[b,'#17160f',-R]]){const X=p[0]+d*38,Y=p[1]+50;s+=`<path d="M${p}L${p[0]+d*12} ${p[1]+15}" stroke="#a9aaa6" stroke-width="3"/><path d="M${p[0]+d*12} ${p[1]+15}L${X} ${Y}" stroke="${c}" stroke-width="8" stroke-linecap="round"/>`;box.push([X+d*10,Y+10],p)}
       const W=pr[2].length*13+24,cx=(a[0]+b[0])/2,cy=Math.max(a[1],b[1])+92;s+=`<rect x="${cx-W/2}" y="${cy-20}" width="${W}" height="38" rx="6" fill="#17160f"/><rect x="${cx-W/2+5}" y="${cy-15}" width="${W-10}" height="28" rx="3" fill="#cfe0bd"/><text x="${cx}" y="${cy+6}" text-anchor="middle" font-size="18" font-weight="700" fill="#17160f">${pr[2]}</text>`;box.push([cx-W/2,cy-20],[cx+W/2,cy+22])}
@@ -149,7 +149,7 @@ function drawSteps(PARTS,LAYOUT,STEPS){
       let x,y;if(c.k==='ext'){const e=extXY(c);x=e[0]-e[2]/2;y=e[1]+(e[1]>300?15:-1);box.push([e[0]-e[2]/2-14,e[1]-14],[e[0]+e[2]/2,e[1]+20])}
       else{const a=q[0],b=q[q.length-1];x=(a[0]+b[0])/2;y=(a[1]+b[1])/2;const v=a[0]===b[0];if(c.k==='wire'&&Math.abs(a[1]-b[1])>300&&a[0]<200)x=a[0]*.25+34.5;else if(c.k==='mod')y+=48;else if(v)x-=20;else y-=c.k==='wire'?0:19}
       num+=`<g font-weight="700"><circle cx="${x}" cy="${y}" r="10" fill="#ffd21f" stroke="#17160f" stroke-width="1.5"/><text x="${x}" y="${y+4.5}" text-anchor="middle" font-size="12.5" fill="#17160f">${i+1}</text></g>`});
-    s+=num;
+    s+=num+'</g>';
     // 이번 단계에 필요한 부분만 확대한다
     let x0=Math.min(...box.map(p=>p[0]))-40,x1=Math.max(...box.map(p=>p[0]))+40,y0=Math.min(...box.map(p=>p[1]))-26,y1=Math.max(...box.map(p=>p[1]))+26;
     if(x1-x0<460){const c=(x0+x1)/2;x0=c-230;x1=c+230}x0=Math.max(0,x0);x1=Math.min(boardW(),x1);if(x1-x0<460)x0===0?x1=460:x0=x1-460;y0=Math.max(0,y0);y1=Math.min(560,Math.max(y1,y0+230));
