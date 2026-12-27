@@ -20,6 +20,9 @@ const cell=(x,y,w,h,v,{f='var(--bg)',c='--ink',s='var(--ink)',z=16,k=1.6}={})=>r
 const looper=(el,btn,names,step,ms)=>{let on=false,vis=true,id=0,last=0;const tick=t=>{id=0;if(!on||!vis)return;if(t-last>=ms()){last=t;if(step()===false){set(false);return}}id=requestAnimationFrame(tick)},go=()=>{if(on&&vis&&!id)id=requestAnimationFrame(tick)},set=v=>{on=v;$(btn).textContent=v?names[1]:names[0];$(btn).setAttribute('aria-pressed',v);go()};
   new IntersectionObserver(e=>{vis=e[e.length-1].isIntersecting;go()}).observe($(el));$(btn).onclick=()=>set(!on);return{set,on:()=>on}};
 
+// 10의 L제곱 초를 읽기 쉬운 단위로 바꾼다. CPU와 알고리즘에서 쓴다
+function durL(L){const v=10**L;return L<-6?`${f1(v*1e9)}ns`:L<-3?`${f1(v*1e6)}µs`:L<0?`${f1(v*1e3)}ms`:v<60?`${f1(v)}초`:v<3600?`${f1(v/60)}분`:v<86400?`${f1(v/3600)}시간`:v<3.156e7?`${f1(v/86400)}일`:L<11?`${nf(+(v/3.156e7).toPrecision(2))}년`:`10${sup(Math.round(L-7.5))}년`}
+inPage('hs',()=>{
 // ── 첫 화면: 화소 64개와 메모리 8바이트 ──
 {const PIC={heart:[0x66,0xFF,0xFF,0xFF,0x7E,0x3C,0x18,0],a:[0x18,0x3C,0x66,0x66,0x7E,0x66,0x66,0],arrow:[0x08,0x0C,0xFE,0xFF,0xFE,0x0C,0x08,0],face:[0x3C,0x42,0xA5,0x81,0xA5,0x99,0x42,0x3C]};
  let m=[...PIC.heart],say='';const ink='#17160f',draw=()=>{let s=re(14,34,292,292,'#22211a','none',10),n=0;
@@ -30,7 +33,9 @@ const looper=(el,btn,names,step,ms)=>{let on=false,vis=true,id=0,last=0;const ti
  const own=()=>$('hm').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',false));modes('hm',k=>{m=[...PIC[k]];say='';draw()});press($('hs'),k=>{m[k>>3]^=128>>(k&7);say='';own();draw()});
  $('hl').onclick=()=>{own();m=m.map(v=>(v<<1|v>>7)&255);say='바이트마다 비트를 왼쪽으로 한 칸씩 옮기고, 밀려난 비트를 오른쪽 끝에 넣었습니다. ';draw()};
  $('hn').onclick=()=>{own();m=m.map(v=>~v&255);say='모든 비트를 NOT으로 뒤집었습니다. ';draw()};draw()}
+});
 
+inPage('info',()=>{
 // ── 정보의 표현: 문자 ──
 {let sel=1;const el=$('uv'),draw=()=>{const L=[...$('uT').value].slice(0,8),all=[...$('uT').value],P=c=>c.codePointAt(0);if(sel>=L.length)sel=Math.max(0,L.length-1);
   if(!L.length){el.innerHTML=tx(280,130,'글자를 입력하세요','middle',17,'--soft');$('ut').textContent='0바이트';$('ud').textContent='';return}
@@ -62,7 +67,9 @@ bind('gW gB',()=>{const w=[6,12,24,48][+$('gW').value],h=w*2/3,b=[1,2,4,8][+$('g
   $('gt').textContent=`${nf(by)}바이트`;$('gd').textContent=`${w} × ${h} × ${b} ÷ 8 = ${nf(by)}입니다. 화소마다 밝기를 ${lv}단계로 구분합니다. ${b<4?'단계가 적으면 밝기가 변하는 자리에 경계선이 보입니다.':'단계가 많아 밝기가 부드럽게 이어집니다.'}`});
 bind('iW iH iB iF iX iY',()=>{const w=Math.round(N('iW',1)),h=Math.round(N('iH',1)),b=+$('iB').value,f=N('iF'),x=Math.min(w-1,Math.round(N('iX'))),y=Math.min(h-1,Math.round(N('iY'))),by=CP.image(w,h,b),row=Math.ceil(w*b/8),at=y*row+Math.floor(x*b/8);
   $('it').textContent=`한 장 ${nf(by)}바이트, 1초에 ${f1(by*8*f/1e6)}Mbit`;$('id1').textContent=`한 줄은 ${nf(row)}바이트입니다. 화소 (${x}, ${y})의 자료는 시작 주소에 ${y} × ${row} + ${Math.floor(x*b/8)} = ${nf(at)}만큼 더한 주소에 있습니다.${b<8?` 그 바이트에서 왼쪽부터 ${x%8+1}번째 비트입니다.`:''}`});
+});
 
+inPage('cpu',()=>{
 // ── CPU ──
 {const NAME={add:'두 수의 덧셈',down:'5부터 0까지 세기',mul:'반복 덧셈으로 곱셈',carry:'자리올림 검사'};let base=CP.asm(CP.PROGS.add),s=CP.boot(base),last=-1,old=0;const el=$('cv');
  $('cP').innerHTML=Object.entries(NAME).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');$('cA').innerHTML=base.map((_,i)=>`<option>${i}</option>`).join('');
@@ -97,8 +104,9 @@ bind('eI eP eC eT eL eS',()=>{const I=N('eI'),p=N('eP',1),c=N('eC',1),T=N('eT')+
   $('et').textContent=`실행 시간 ${dur(s)}`;$('ed').textContent=`${nf(I)} × ${f1(p)} ÷ ${f1(c)}MHz입니다. 클록 한 주기는 ${f1(1000/c)}ns입니다.`;$('ec').textContent=T>0?`최대 클록 ${f1(1000/T)}MHz`:'−';$('ef').textContent=`한 주기에 필요한 시간은 ${f1(N('eT'))} + ${f1(N('eL'))} + ${f1(N('eS'))} = ${f1(T,4)}ns입니다. ${c>1000/T?`왼쪽에 넣은 ${f1(c)}MHz는 이 회로에서 쓸 수 없습니다.`:`왼쪽에 넣은 ${f1(c)}MHz는 이 한계 안에 있습니다.`}`});
 // 초 단위의 시간을 알맞은 단위로 쓴다. 매우 긴 시간은 10의 거듭제곱으로 나타낸다
 function dur(s){return durL(Math.log10(Math.max(1e-30,s)))}
-function durL(L){const v=10**L;return L<-6?`${f1(v*1e9)}ns`:L<-3?`${f1(v*1e6)}µs`:L<0?`${f1(v*1e3)}ms`:v<60?`${f1(v)}초`:v<3600?`${f1(v/60)}분`:v<86400?`${f1(v/3600)}시간`:v<3.156e7?`${f1(v/86400)}일`:L<11?`${nf(+(v/3.156e7).toPrecision(2))}년`:`10${sup(Math.round(L-7.5))}년`}
+});
 
+inPage('memory',()=>{
 // ── 메모리: 주소 해독기와 읽기, 쓰기 ──
 {let M=[0x48,0x69,0,0,0x2A,0xFF,0,0x80],A=2,D=0x5A,out=null,mode='';const el=$('av'),X=c=>262+c*30,Y=r=>52+r*30,draw=()=>{
   el.innerHTML=[2,1,0].map((b,i)=>{const v=A>>b&1;return pa(`M56 ${98+i*58}H100`,v?RED:'var(--ink)',v?4:2.4)+key('a'+b,'A'+b,ci(38,98+i*58,18,v?RED:'#fff','#17160f',1.6)+tx(38,104+i*58,v,'middle',18,v?'#fff':'#17160f',700),v)+tx(38,72+i*58,'A'+b,'middle',14,'--ink',700)}).join('')+re(100,52,84,236,'var(--bg)','var(--ink)',4)+tx(142,166,'주소','middle',15,'--ink',700)+tx(142,185,'해독기','middle',15,'--ink',700)
@@ -122,7 +130,9 @@ bind('sA sD',()=>{const a=R('sA'),d=+$('sD').value,B=2**a*d/8,k=Math.min(3,Math.
  bind('mT mM mH',()=>{const th=N('mT'),tm=N('mM'),h=N('mH')/100,v=CP.amat(h,th,tm),top=Math.max(1e-9,CP.amat(.8,th,tm)),X=q=>60+(q-.8)/.2*470,Y=q=>206-q/top*160;
    $('mv').innerHTML=[0,.5,1].map(k=>pa(`M60 ${Y(top*k)}H530`,'var(--line)',1)+tx(53,Y(top*k)+5,f1(top*k),'end',13,'--soft')).join('')+[80,85,90,95,100].map(p=>tx(X(p/100),226,p,'middle',13,'--soft')).join('')+pa('M60 40V206H530')+tx(60,28,'평균 접근 시간 (ns)','start',14)+tx(530,246,'적중률 (%)','end',13,'--soft')+pa(`M${X(.8)} ${Y(top)}L${X(1)} ${Y(th)}`,'var(--red)',3.5)+(h>=.8?pa(`M${X(h)} 206V${Y(v)}`,'var(--ink)',1.5,'stroke-dasharray="4 4"')+ci(X(h),Y(v),6,'var(--ink)'):'');
    $('mt').textContent=`평균 ${f1(v)}ns`;$('md').textContent=`${f1(th)} + (1 − ${f1(h,4)}) × ${f1(tm)} = ${f1(v)}ns입니다. ${tm+th>0?`캐시 없이 매번 ${f1(tm)}ns가 걸릴 때보다 ${f1(tm/Math.max(1e-9,v))}배 빠릅니다.`:''}`;draw()})}
+});
 
+inPage('algorithm',()=>{
 // ── 알고리즘: 입력 크기와 연산 횟수 ──
 bind('oN oS',()=>{const k=+$('oN').value,n=2**k,sp=+$('oS').value,l2=Math.log10(2),L=k*l2,row=[['log₂ n',Math.log10(k)],['n',L],['n log₂ n',L+Math.log10(k)],['n²',2*L],['2ⁿ',n*l2]];$('oN').parentNode.querySelector('b').textContent=nf(n);
   $('ov').innerHTML=tx(20,26,'식','start',14,'--soft')+tx(230,26,'연산 횟수','end',14,'--soft')+tx(245,26,'걸리는 시간','start',14,'--soft')+row.map(([t,g],i)=>{const y=42+i*46,w=Math.min(300,Math.max(3,g/20*300)),T=g-Math.log10(sp);return tx(20,y+22,t,'start',17,'--ink',700)+tx(230,y+22,g<9?nf(10**g):`${(10**(g%1)).toFixed(1)}×10${sup(Math.floor(g))}`,'end',16)+re(245,y+5,w,24,T>Math.log10(3600)?RED:T>0?ORG:GRN,'none',3)+(g>20?pa(`M518 ${y+1}l8 8l-8 8l8 8l-8 8`,'var(--board)',5):'')+tx(245,y+43,durL(T),'start',13.5,'--soft')}).join('');
@@ -143,7 +153,9 @@ bind('oN oS',()=>{const k=+$('oN').value,n=2**k,sp=+$('oS').value,l2=Math.log10(
  const make=()=>{const n=R('qN');a0=CP.order($('qO').value,n,seed);$('qb').innerHTML=Object.keys(NM).map(q=>{const x=CP.sort(q,a0),b=CP.sortBound(q,n);return`<tr><td>${NM[q]}</td><td><b>${x.c}</b></td><td>${x.w}</td><td>${b[0]} / ${f1(b[1],4)} / ${b[2]}</td></tr>`}).join('');reset()};
  const run=looper('qv','qR',['정렬 시작','멈춤'],step,()=>45);const st=$('qR').onclick;$('qR').onclick=()=>{if(i>=r.log.length)reset();st()};
  modes('qM',m=>{k=m;reset()});$('q1').onclick=()=>{run.set(false);step()};$('qE').onclick=()=>{run.set(false);while(step());};$('qO').onchange=make;$('qN').oninput=make;$('qX').onclick=()=>{seed++;$('qO').value='rand';make()};make()}
+});
 
+inPage('comm',()=>{
 // ── 통신: UART ──
 {const SAY={65:"'A'",85:"'U'",53:"'5'"};bind('rB rP rR rE',()=>{const v=+$('rB').value,par=$('rP').value,bd=+$('rR').value,e=R('rE')/100,b=CP.uart(v,par),n=b.length,q=CP.receive(b,e,par),z=506/(n+1.1),X=t=>28+t*z,Y=d=>d?62:112;
   let d=`M10 62H${X(0)}V112`;b.forEach((x,i)=>{d+=`${i&&x!==b[i-1]?`V${Y(x)}`:''}H${X(i+1)}`});d+=`V112H552`;
@@ -184,7 +196,9 @@ bind('xB',()=>{const v=Math.round(N('xB')),o=CP.divide(v),sp=t=>t.slice(0,8)+' '
    +tx(20,230,'프레임 12개의 전송: 초록은 성공, 빨강은 실패','start',14)+g+(k>48?tx(540,316,'…','end',16):'');
   $('wt').textContent=`실제 속도 ${f1(q.eff)}bit/s (${f1(q.eff/r*100)}%)`;$('wd').textContent=`프레임은 ${nf(q.L)}비트이고, 오류 없이 도착할 확률은 (1 − ${f1(p,2)})${sup(q.L)} = ${f1(q.ok*100)}%입니다. 평균 ${f1(q.tries)}번 시도합니다. 프레임 2,000개의 모의 전송에서는 평균 ${f1(avg)}번입니다. 한 번 시도에 ${f1(q.t*1000)}ms가 걸립니다.`};
  bind('wP wD wO wR wW',go);$('wX').onclick=()=>{seed++;go()}}
+});
 
+inPage('neural',()=>{
 // ── 신경망: 뉴런 하나 ──
 {const D=[[-1.5,-.4,0],[-.8,-1.2,0],[-.3,.2,0],[.4,-1.5,0],[1.4,.3,1],[.5,1.1,1],[1.6,1.5,1],[-.6,1.7,1]];let act='sig',sel=6;const el=$('nvw'),F={step:z=>+(z>=0),sig:CP.sig,relu:z=>Math.max(0,z)},X=v=>412+v*62,Y=v=>158-v*62;
  const draw=()=>{const w=['w1','w2','w0'].map(i=>+$(i).value);for(const i of['w1','w2','w0'])$(i).parentNode.querySelector('b').textContent=mi((+$(i).value).toFixed(2));const f=F[act],z=(a,b)=>w[0]*a+w[1]*b+w[2],q=D[sel],zs=z(q[0],q[1]),ys=f(zs);let s='';
@@ -215,4 +229,5 @@ bind('xB',()=>{const v=Math.round(N('xB')),o=CP.divide(v),sp=t=>t.slice(0,8)+' '
  const run=looper('tvw','tR',['학습 시작','멈춤'],()=>many(10),()=>50);$('t1').onclick=()=>{run.set(false);many(1)};$('tZ').onclick=()=>{seed++;reset()};
  modes('tM',m=>{kind=m;reset()});$('tA').onchange=()=>{act=$('tA').value;reset()};$('tH').oninput=reset;$('tL').oninput=show;show();reset()}
 bind('lA lB lC',()=>{const s=['lA','lB','lC'].map(i=>Math.round(N(i,1))),p=CP.params(s),m=CP.macs(s);$('lt').textContent=`가중치와 편향 ${nf(p)}개, 곱셈 ${nf(m)}번`;$('ld').textContent=`${nf(s[1])} × (${nf(s[0])} + 1) + ${nf(s[2])} × (${nf(s[1])} + 1) = ${nf(p)}입니다. 32비트 부동소수점으로 ${nf(p*4)}바이트, 8비트 정수로 ${nf(p)}바이트가 필요합니다.`});
+});
 }

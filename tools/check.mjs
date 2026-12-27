@@ -8,7 +8,7 @@
 //   --shots DIR                                화면을 저장할 폴더 (기본값: 임시 폴더의 maker-check)
 //   임시 폴더의 위치와 응답 시간 제한을 바꾸는 환경 변수는 tools/chrome.mjs에 있다
 import fs from 'node:fs';import os from 'node:os';import path from 'node:path';
-import {build,serve,BASE,LANGS} from './build.mjs';import {workdir,cleanup,launch,reason,space} from './chrome.mjs';import {problems} from './i18n.mjs';
+import {build,serve,BASE,LANGS} from './build.mjs';import {workdir,cleanup,launch,reason,space} from './chrome.mjs';import {problems} from './i18n.mjs';import {BOOKS,chapters,relink} from './chapters.mjs';
 const root=path.resolve(import.meta.dirname,'..'),args=process.argv.slice(2);
 const flag=n=>{const i=args.indexOf(n);return i>=0&&!!args.splice(i,1)},opt=n=>{const i=args.indexOf(n);return i>=0?args.splice(i,2)[1]:null};
 const only=flag('--page')?'page':flag('--practice')?'practice':'',[part,parts]=(opt('--part')||'1/1').split('/').map(Number),lang=opt('--lang')||'ko',shots=path.resolve(opt('--shots')||path.join(os.tmpdir(),'maker-check'),lang==='ko'?'':lang),want=args.map(a=>a.replace(/\/$/,'')),sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -20,7 +20,7 @@ const {MAKERS,SENDS}=new Function('document',read('assets/order.js')+';return {M
 // ── 목록 데이터와 파일 ──
 const pages=['index.html',...BASICS.map(b=>b.path),...BLUEPRINTS.flatMap(b=>[b.path,b.practice].filter(Boolean)),...fs.readdirSync(root,{withFileTypes:true}).filter(d=>d.isDirectory()&&!/^[._]/.test(d.name)&&has(d.name+'/index.html')).map(d=>d.name+'/index.html')].filter((p,i,a)=>a.indexOf(p)===i);
 for(const n of want)if(!pages.some(p=>dir(p)===n))fail('폴더에 index.html이 없음',n);
-const mine=want.length?pages.filter(p=>want.includes(dir(p))&&(!only||(only==='practice')===p.endsWith('practice.html'))):pages.filter((p,i)=>i%parts===part-1),home=read('index.html'),listed=[...BASICS,...BLUEPRINTS].flatMap(b=>[b.path,b.practice]);
+const mine=want.length?pages.filter(p=>want.includes(dir(p))&&(!only||(only==='practice')===p.endsWith('practice.html'))):pages.filter((p,i)=>i%parts===part-1),all=want.length?mine.flatMap(p=>[p,...chapters(p)]):pages.flatMap(p=>[p,...chapters(p)]).filter((p,i)=>i%parts===part-1),home=read('index.html'),listed=[...BASICS,...BLUEPRINTS].flatMap(b=>[b.path,b.practice]);
 for(const b of [...BASICS,...BLUEPRINTS]){if(want.length&&!want.includes(dir(b.path)))continue;
   const fs_=b.fields||[b.field];if(!fs_.length||fs_.some(f=>!FIELDS.includes(f))||new Set(fs_).size!==fs_.length)fail(b.path,'분야가 비었거나 겹치거나 FIELDS에 없음',fs_.join());
   if(BLUEPRINTS.includes(b)){if(!b.make?.length)fail(b.path,'제작을 맡길 부품(make)이 없음');for(const m of b.make||[])if(!MAKERS[m.k]||!SENDS[m.send]||!m.what)fail(b.path,'make의 k, send, what 오류',JSON.stringify(m));
@@ -30,9 +30,9 @@ for(const b of [...BASICS,...BLUEPRINTS]){if(want.length&&!want.includes(dir(b.p
   for(const f of [b.path,b.practice,b.cover])if(f&&!has(f))fail(b.path,'파일 없음',f);
   if(!home.includes(`href="${b.path}"`))fail(b.path,'index.html의 noscript 목록에 없음')}
 // ── 공구 안내의 데이터 ── 제품 페이지의 "필요한 공구" 문단과 workshop/tools.js의 NEEDS를 대조한다. 공구의 이름은 NAMES의 정규식으로, 드릴 날은 지름으로 찾는다
-{const {KITS,TOOLS,NEEDS}=new Function(read('workshop/tools.js')+';return {KITS,TOOLS,NEEDS}')(),W='workshop/tools.js',list=s=>s?s.split(' '):[],
+{const {KITS,TOOLS,NEEDS}=new Function(read('workshop/tools.js')+';return {KITS,TOOLS,NEEDS}')(),W='workshop/tools.js',MODELS=read('workshop/tools3d.js'),list=s=>s?s.split(' '):[],
   NAMES={meter:/멀티미터/,cutter:/니퍼/,strip:/스트리퍼|피복 제거기/,tweezer:/핀셋/,driver:/드라이버/,iron:/인두|납땜하면/,knife:/칼(?!림바)|(?<!볼트 )커터,/,saw:/(?<!쇠|원형 |금속용 실)톱(?!대)/,drill:/드릴/,hole:/홀쏘|목공 비트|목공용 날|홀 커터|원형 톱/,sink:/카운터싱크|접시머리 비트/,paper:/사포/,file:/(?<![가-힣])줄(?=[,과이.]|$)/,clamp:/클램프/,square:/직각자/,caliper:/캘리퍼스/,hex:/육각 렌치/,spanner:/스패너|몽키 렌치|소켓 렌치/,scale:/저울/,hacksaw:/쇠톱|파이프 커터/,vise:/(?<!핀)바이스/,tap:/M\d 탭/,snips:/금속판용 가위/,eye:/보안경|보호 안경|방진 마스크/};
-  for(const t of TOOLS)if(!NAMES[t.id]||list(t.k).some(k=>!KITS[k]))fail(W,'NAMES에 없는 공구이거나 없는 묶음',t.id);
+  for(const t of TOOLS)if(!NAMES[t.id]||list(t.k).some(k=>!KITS[k]))fail(W,'NAMES에 없는 공구이거나 없는 묶음',t.id);else if(!new RegExp(`^    ${t.id}(\\(\\)\\{|:)`,'m').test(MODELS))fail('workshop/tools3d.js','3D 모형이 없는 공구',t.id);
   for(const n of Object.keys(NEEDS))if(!BLUEPRINTS.some(b=>dir(b.path)===n))fail(W,'제품 목록에 없는 이름',n);
   for(const b of BLUEPRINTS){const n=dir(b.path),x=NEEDS[n];if(want.length&&!want.includes(n)&&!want.includes('workshop'))continue;if(!x){fail(b.path,'workshop/tools.js의 NEEDS에 제품이 없음');continue}
     const s=read(b.path),h=s.match(/<h3[^>]*>[^<]*공구[^<]*<\/h3>([\s\S]*?)(?=<h3|<\/section>)/)?.[1];if(!h){fail(b.path,'필요한 공구 문단이 없음');continue}
@@ -68,7 +68,7 @@ if(lang==='en')for(const n of want.length?want:part===1?['home','assets']:[])for
 // ── 빌드한 사이트를 여는 서버와 Chrome ──
 let srv;
 try{
-  const site=path.join(workdir(),'site');build(site);srv=await serve(site);const W=`http://127.0.0.1:${srv.address().port}/`,R=W+lang+'/';
+  const site=path.join(workdir(),'site');build(site);srv=await serve(site);const made=p=>fs.existsSync(path.join(site,lang,p)),W=`http://127.0.0.1:${srv.address().port}/`,R=W+lang+'/';
   let errs=[];const {send,ev}=await launch(lang,d=>{
     if(d.method==='Runtime.exceptionThrown')errs.push(d.params.exceptionDetails.exception?.description||d.params.exceptionDetails.text);
     else if(d.method==='Network.responseReceived'&&d.params.response.status>=400&&!d.params.response.url.endsWith('favicon.ico')&&d.params.response.url.startsWith(W))errs.push(d.params.response.status+' '+d.params.response.url)});
@@ -103,16 +103,16 @@ try{
     for(const w of ${JSON.stringify(WIDTHS)}){f.style.width=w+'px';const e=[...d.querySelectorAll('a,button,h1,.lang')].filter(x=>!x.closest('.menupanel,.lang a')&&x.checkVisibility()).map(x=>{r.selectNodeContents(x);return x.matches('.lang')?['언어 선택',x.getBoundingClientRect()]:[x.innerText.trim(),r.getBoundingClientRect()]}).filter(([,b])=>b.width),o=e.length<4?['글자를 찾지 못함']:[];
       e.forEach(([n,a],i)=>{if(a.left<0||a.right>w)o.push(n+' 화면 밖');for(const [m,b] of e.slice(i+1))if(Math.min(a.right,b.right)-Math.max(a.left,b.left)>.5&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1)o.push(n+' / '+m)});if(o.length)out.push(w+'px: '+o.join(', '))}
     f.remove();return out})()`;
-  for(const p0 of mine){if(!has(p0))continue;for(const c of picks(dir(p0))){const p=of(p0,c);let n=bad;
+  for(const p0 of all){if(!made(p0))continue;for(const c of picks(dir(p0))){const p=of(p0,c);let n=bad;
     for(const w of [1280,390,320]){await size(w);if(w===320||(w===390&&p0.endsWith('practice.html')))await sleep(300);else await open(p0,c);const v=await look();
       if(v.over>0)fail(p,w+'px에서 가로 넘침',v.over+'px');
-      if(w===1280){ids[p0]=[...ids[p0]||[],...v.ids];links.push(...v.links.map(l=>[p,l]));const dup=v.ids.filter((x,i)=>v.ids.indexOf(x)!==i);if(dup.length)fail(p,'중복 id',dup.join());if(v.h1!==1&&!p0.endsWith('practice.html'))fail(p,'h1 개수',v.h1);if(!v.menu)fail(p,'메뉴 없음');if(v.lang.join()!==LANGS.map(l=>W+l+'/'+p0+query(p0,c)).join())fail(p,'언어 선택 링크 오류',v.lang.join());if(!v.pager&&listed.includes(p0)&&!p0.endsWith('practice.html'))fail(p,'이전/다음 없음');if(v.imgs.length)fail(p,'읽지 못한 그림',v.imgs.join())}
+      if(w===1280){ids[p0]=[...ids[p0]||[],...v.ids];links.push(...v.links.map(l=>[p,l]));const dup=v.ids.filter((x,i)=>v.ids.indexOf(x)!==i);if(dup.length)fail(p,'중복 id',dup.join());if(v.h1!==1&&!p0.endsWith('practice.html'))fail(p,'h1 개수',v.h1);if(!v.menu)fail(p,'메뉴 없음');if(v.lang.join()!==LANGS.map(l=>W+l+'/'+p0+query(p0,c)).join())fail(p,'언어 선택 링크 오류',v.lang.join());if(!v.pager&&(listed.includes(p0)||BOOKS[dir(p0)])&&!p0.endsWith('practice.html'))fail(p,'이전/다음 없음');if(v.imgs.length)fail(p,'읽지 못한 그림',v.imgs.join())}
       if(lang==='en'&&w===1280)for(const x of await ev(left))fail(p,...x);
       clean(p)}
     for(const x of await ev(headText))fail(p,'헤더의 글자가 겹침',x);
     if(n===bad)console.log('ok  ',p)}}
   for(const [p,l] of links){if(!l.startsWith(R))continue;const [u,h]=l.slice(R.length).split('#'),k=(u.split('?')[0]||'index.html').replace(/\/$/,'/index.html');
-    if(!seen.has(k)){seen.set(k,has(k));if(!has(k))fail(p,'없는 파일로 가는 링크',k)}
+    if(!seen.has(k)){seen.set(k,made(k));if(!made(k))fail(p,'없는 파일로 가는 링크',k)}
     if(h&&seen.get(k)&&k.endsWith('.html')){if(!ids[k]){await size(1280);await go(k);ids[k]=(await look()).ids}if(!ids[k].includes(decodeURIComponent(h)))fail(p,'없는 앵커',k+'#'+h)}}
 
   // ── 이름을 준 폴더: 화면 저장, 3D, 조립 실습 ──
@@ -121,6 +121,11 @@ try{
       await size(390);await go(d+'/index.html',500);await shot(d+'-hero-m');await size(1280);await go(d+'/index.html',500);await shot(d+'-hero-d');
       for(const s of await ev(`[...document.querySelectorAll('main section[id]')].map(s=>s.id)`)){const [y,h]=await ev(`(()=>{const e=document.getElementById('${s}');e.scrollIntoView();return [scrollY,e.offsetHeight]})()`);
         for(let k=0;k*760<h&&k<12;k++){await ev(`scrollTo(0,${y+k*760})`);await sleep(350);await shot(`${d}-${s}${k?'-'+(k+1):''}`)}}
+      // 공통 기초: 절마다 나눈 페이지. 절에 있던 예전 주소로 들어오면 그 페이지로 이동하는지도 본다
+      for(const p of chapters(d+'/index.html')){const s=path.basename(p,'.html');await go(p,400);const h=await ev(`document.documentElement.scrollHeight`);
+        for(let k=0;k*760<h&&k<12;k++){await ev(`scrollTo(0,${k*760})`);await sleep(350);await shot(`${d}-${s}${k?'-'+(k+1):''}`)}
+        clean(p);await send('Page.navigate',{url:'about:blank'});await send('Page.navigate',{url:R+d+'/index.html#'+s});await sleep(500);const at=await ev('location.href');if(at!==R+p)fail(p,'예전 주소에서 이동하지 않음',at)}
+      if(BOOKS[d]){await size(1280);await go(d+'/index.html')}
       // 공구 안내: 표시한 공구마다 찾은 제품을 NEEDS로 따로 계산한 결과와 비교하고, 다시 열어도 표시가 남는지 본다
       if(d==='workshop'){const {TOOLS,NEEDS}=new Function(read('workshop/tools.js')+';return {TOOLS,NEEDS}')(),all=TOOLS.map(t=>t.id),p=d+'/index.html',kit=k=>TOOLS.filter(t=>t.k.split(' ').includes(k)).map(t=>t.id);
         const got=`(()=>{const n=s=>[...document.querySelectorAll(s)].map(a=>a.getAttribute('href').split('/')[1]).sort().join();return [n('#ready a'),n('#near td:last-child a'),n('#far td:first-child a')].join(' | ')})()`;
@@ -151,7 +156,7 @@ try{
         const n=document.querySelector('#tray .next');if($('put').hidden&&n)n.click();if(!$('put').hidden)$('put').click();await w(25)}
       return $('final').hidden?$('stname').textContent+' '+$('count').textContent:true})()`);ok(n+' 조립 실습 완주',done===true,done);
     const stages=+(await ev(`$('stname').textContent`)).match(/\d+\D+(\d+)/)?.[1];ok(n+' 단계 해설의 개수',stages===L.length,`단계 ${stages}, 해설 ${L.length}`);
-    for(const [u] of L.flatMap(l=>l.more||[]))if(!/^https?:/.test(u)){const [f,h]=u.split('#'),k=path.posix.join(d,f||'practice.html');if(!has(k))fail(n,'단계 해설의 링크에 파일이 없음',u);else if(h){if(!ids[k]){await size(1280);await go(k);ids[k]=(await look()).ids}if(!ids[k].includes(h))fail(n,'단계 해설의 링크에 앵커가 없음',u)}}
+    for(const [u] of L.flatMap(l=>l.more||[]))if(!/^https?:/.test(u)){const [f,h]=relink(u).split('#'),k=path.posix.join(d,f||'practice.html');if(!made(k))fail(n,'단계 해설의 링크에 파일이 없음',u);else if(h){if(!ids[k]){await size(1280);await go(k);ids[k]=(await look()).ids}if(!ids[k].includes(h))fail(n,'단계 해설의 링크에 앵커가 없음',u)}}
     await open(p,c,400);await size(1280);await shot(pic+'-practice-end');
     await ev(`localStorage.removeItem('${key}');Storage.prototype.setItem=()=>{}`);await open(p,c,400);await ev(`document.querySelector('#tray .next')?.click()`);await sleep(300);await shot(pic+'-practice');
     await size(390,800);await open(p,c,400);await shot(pic+'-practice-m');clean(of(p,c))}}

@@ -35,6 +35,7 @@ const plot=(log,k,X,Y,lo,hi,step=1)=>{let s='';for(let i=0;i<log.length;i+=step)
 const axes=(x0,x1,y0,y1,xs,ys,X,Y,xl,yl)=>ys.map(v=>pa(`M${x0} ${Y(v)}H${x1}`,'var(--line)',1)+tx(x0-7,Y(v)+5,mi(v),'end',13,'--soft')).join('')+xs.map((v,i)=>tx(X(v),y1+19,f1(v),i===xs.length-1?'end':'middle',13,'--soft')).join('')+pa(`M${x0} ${y0}V${y1}H${x1}`)+tx(x0,y0-9,yl,'start',14)+tx(x1,y1+37,xl,'end',13,'--soft');
 const box=(x,y,w,s,c='var(--panel)')=>re(x,y,w,36,c,'var(--ink)',4)+tx(x+w/2,y+23,s,'middle',14.5);
 
+inPage('hs',()=>{
 // ── 첫 화면: 팔의 각도 제어 ──
 {let t=1.2,on=false,vis=false,id=0,last=0,log=[];const ink='#17160f',T=2.4;
 const draw=()=>{const q=log[Math.min(log.length-1,Math.round(t/.001))],A=q[1],O=[160,250],a=(180-A-45)*Math.PI/180,g=(180-90-45)*Math.PI/180,P=(r,b)=>[O[0]+Math.cos(b)*r,O[1]-Math.sin(b)*r].map(v=>v.toFixed(1)).join(' '),X=v=>345+v/T*280,Y=v=>300-v*1.55,tk=[0,30,60,90].map(d=>{const b=(135-d)*Math.PI/180;return`<path d="M${P(122,b)}L${P(134,b)}" stroke="var(--onsign)" stroke-width="2"/><text x="${(O[0]+Math.cos(b)*150).toFixed(1)}" y="${(O[1]-Math.sin(b)*150+5).toFixed(1)}" text-anchor="middle" font-size="15" fill="var(--onsign)">${d}°</text>`}).join('');
@@ -46,7 +47,9 @@ const draw=()=>{const q=log[Math.min(log.length-1,Math.round(t/.001))],A=q[1],O=
 const tick=n=>{id=0;if(!on||!vis)return;t+=Math.min(.05,(n-last)/1000);if(t>T+.5)t=0;last=n;draw();id=requestAnimationFrame(tick)},go=()=>{if(on&&vis&&!id){last=performance.now();id=requestAnimationFrame(tick)}},set=v=>{on=v;$('hb').textContent=v?'멈춤':'반복 시작';$('hb').setAttribute('aria-pressed',v);go()};
 bind('hP hD',()=>{log=CT.arm({kp:R('hP'),kd:R('hD'),T});const m=CT.mark(log);$('hsay').textContent=`목표는 90°입니다. ${m.over>1?`${m.over.toFixed(0)}% 지나친 뒤 돌아옵니다.`:'지나치지 않고 멈춥니다.'} ${m.set===null?'2.4초 안에 목표의 ±2% 안에 머물지 못합니다.':`${m.set.toFixed(2)}초 뒤부터 목표의 ±2% 안에 머뭅니다.`} Kd를 올리면 지나침이 줄어듭니다.`;draw()});
 new IntersectionObserver(e=>{vis=e[e.length-1].isIntersecting;go()}).observe($('hs'));$('hb').onclick=()=>set(!on);if(!calm)set(true)}
+});
 
+inPage('feedback',()=>{
 // ── 개루프와 피드백 ──
 bind('fD fG fK',()=>{const d=R('fD'),G=R('fG'),k=R('fK'),T=300,tau=.2,h=.002,o=[],V=(w,fb)=>T/100+(fb?k*(T-w):0);let a=0,b=0;for(let i=0;i<=1000;i++){const t=i*h,l=t>=1?d:0;o.push([t,a,b]);a+=(G*(V(a,0)-l)-a)/tau*h;b+=(G*(V(b,1)-l)-b)/tau*h}
   const wo=G*(3-d),wf=G*(3+k*T-d)/(1+G*k),X=t=>56+t/2*484,Y=v=>366-v/420*150;
@@ -54,18 +57,24 @@ bind('fD fG fK',()=>{const d=R('fD'),G=R('fG'),k=R('fK'),T=300,tau=.2,h=.002,o=[
    +tx(14,104,'피드백','start',15,'--red',700)+ci(66,132,13,'var(--panel)','var(--ink)')+tx(66,137,'−','middle',17)+arr(20,132,52,132,'var(--red)')+box(120,114,104,'앞먹임 + Kp')+arr(79,132,118,132,'var(--red)')+tx(98,124,'오차','middle',12.5)+arr(224,132,296,132,'var(--red)')+tx(260,124,'전압','middle',12.5)+box(298,114,80,'모터')+arr(378,132,470,132,'var(--red)')+tx(500,137,'속도')+arr(338,88,338,113,'var(--blue)')+tx(348,102,'부하','start',14,'--blue')+pa('M430 132V172H66','var(--red)',2.4)+arr(66,172,66,146,'var(--red)')+tx(248,166,'측정값','middle',13)
    +axes(56,540,216,366,[0,.5,1,1.5,2],[0,100,200,300,400],X,Y,'시간 (초)','회전 속도 (rpm). 1초에 부하가 걸림')+pa(`M56 ${Y(300)}H540`,'var(--blue)',1.6,'stroke-dasharray="7 5"')+pa(plot(o,1,X,Y,0,420,4),'var(--soft)',3)+pa(plot(o,2,X,Y,0,420,4),'var(--red)',3);
   $('ft').textContent=`남은 오차: 개루프 ${mi(T-wo)}rpm, 피드백 ${mi(T-wf,1)}rpm`;$('fd').textContent=`루프 이득은 ${G} × ${k} = ${f1(G*k)}입니다. 피드백의 오차는 ${mi(T-wo)} ÷ (1 + ${f1(G*k)}) = ${mi(T-wf,1)}rpm입니다. ${k?'':'이득이 0이면 두 방법이 같습니다. '}${G!==100?'모터의 특성이 기준과 달라 부하가 없을 때에도 개루프에는 오차가 있습니다.':'이득을 올리면 오차가 줄고 응답도 빨라집니다.'}`});
+});
 
+inPage('motor',()=>{
 // ── 모터의 응답 ──
 bind('mV mJ mT',()=>{const V=R('mV'),J=R('mJ')*1e-4,T=R('mT'),{ks,kd}=CT.tt,net=ks*V-T,w=Math.max(0,net/kd),rpm=w*60/(2*Math.PI),tau=J/(kd*1e-3),end=1.6,X=t=>60+t/end*480,Y=v=>276-v/300*226,o=[];for(let i=0;i<=320;i++){const t=i*end/320;o.push([t,rpm*(1-Math.exp(-t/tau))])}
   $('mv').innerHTML=axes(60,540,50,276,[0,.4,.8,1.2,1.6],[0,50,100,150,200,250,300],X,Y,'시간 (초)','회전 속도 (rpm)')+(rpm?pa(`M60 ${Y(rpm)}H540`,'var(--blue)',1.6,'stroke-dasharray="7 5"')+pa(plot(o,1,X,Y,0,300),'var(--red)',3.5)+(tau<end?pa(`M${X(tau)} 276V${Y(rpm*.632)}H60`,'var(--ink)',1.5,'stroke-dasharray="4 4"')+ci(X(tau),Y(rpm*.632),6,'var(--ink)')+tx(X(tau)+10,Y(rpm*.632)+20,`τ = ${tau.toFixed(2)}초, ${(rpm*.632).toFixed(0)}rpm`,'start',15,'--ink',700):''):tx(300,160,'토크가 부족해 회전하지 못합니다','middle',17,'--red',700));
   $('mt').textContent=rpm?`최종 속도 ${rpm.toFixed(0)}rpm, 시정수 ${tau.toFixed(2)}초`:'회전하지 않습니다';$('md').textContent=`정지 상태의 토크는 13.1 × ${V} = ${f1(ks*V)}N·mm이고, 부하를 빼면 ${mi(net,1)}N·mm가 남습니다. ${rpm?`최종 속도는 ${net.toFixed(1)} ÷ 2.88 = ${w.toFixed(1)}rad/s, 시정수는 ${f1(J*1e4)}×10⁻⁴ ÷ 2.88×10⁻³ = ${tau.toFixed(2)}초입니다.`:'전압을 올리거나 부하를 줄여야 합니다.'}`});
+});
 
+inPage('pid',()=>{
 // ── PID ──
 bind('pP pI pD pL',()=>{const g={kp:R('pP'),ki:R('pI'),kd:R('pD'),load:R('pL'),T:4},o=CT.arm(g),m=CT.mark(o),X=t=>56+t/4*484,Y=v=>214-v*1.2,Z=v=>334-v*10.5,big=o.some(q=>q[1]>146||q[1]<-10);
   $('pv').innerHTML=axes(56,540,34,214,[0,1,2,3,4],[0,30,60,90,120],X,Y,'','팔의 각도 (°)')+pa(`M56 ${Y(90)}H540`,'var(--blue)',1.6,'stroke-dasharray="7 5"')+pa(plot(o,1,X,Y,-10,148,8),'var(--ink)',3.5)
    +axes(56,540,268,400,[],[-6,-3,0,3,6],X,Z,'','모터에 주는 전압 (V)과 세 항')+pa(plot(o,3,X,Z,-6.3,6.3,8),'var(--red)',2.4)+pa(plot(o,4,X,Z,-6.3,6.3,8),'#d98a00',2.4)+pa(plot(o,5,X,Z,-6.3,6.3,8),'var(--blue)',2.4)+pa(plot(o,2,X,Z,-6.3,6.3,8),'var(--ink)',1.4,'stroke-dasharray="5 4"')+tx(536,284,'P','end',15,'--red',700)+`<text x="516" y="284" text-anchor="end" font-size="15" font-weight="700" fill="#d98a00">I</text>`+tx(504,284,'D','end',15,'--blue',700)+tx(486,284,'합계(파선)','end',14);
   $('pt').textContent=`오버슈트 ${m.over.toFixed(0)}%, 4초 뒤의 오차 ${mi(m.err,1)}°`;$('pd').textContent=(g.kp===0&&g.ki===0?'이득이 모두 0이면 부하에 밀려 움직입니다. ':g.ki===0?`적분 항이 없으면 ${f1(g.load)} ÷ ${g.kp||'0'} = ${g.kp?f1(g.load/g.kp):'∞'}°의 오차가 남습니다. `:'적분 항이 부하만큼의 전압을 맡아 오차가 0에 가까워집니다. ')+(m.set===null?'4초 안에 목표의 ±2% 안에 머물지 못합니다.':`${m.set.toFixed(2)}초 뒤부터 목표의 ±2% 안에 머뭅니다.`)+(big?' 각도가 그래프의 범위를 벗어났습니다.':'')});
+});
 
+inPage('tuning',()=>{
 // ── 이득 조정 ──
 {let mode='p';const L=.03,lim=CT.limit(L),draw=()=>{const k=R('tK'),z=CT.zn(lim.Ku,lim.Tu),g=mode==='p'?{kp:k}:mode==='zn'?{kp:z[2][1],ki:z[2][2],kd:z[2][3]}:mode==='soft'?{kp:z[3][1],ki:z[3][2],kd:z[3][3]}:{kp:.3,ki:.05,kd:.04},o=CT.arm({...g,delay:L,dt:.002,T:4,target:10,load:0,lim:6}),X=t=>56+t/4*484,Y=v=>276-(v+5)*7.8,m=CT.mark(o,10);
   $('tK').disabled=mode!=='p';document.querySelectorAll('#tuning [data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mode));
@@ -77,7 +86,9 @@ bind('pP pI pD pL',()=>{const g={kp:R('pP'),ki:R('pI'),kd:R('pD'),load:R('pL'),T
   else{$('tt').textContent=`오버슈트 ${m.over.toFixed(0)}%, ${m.set===null?'4초 안에 정착하지 않음':m.set.toFixed(2)+'초에 정착'}`;$('td').textContent=`Kp ${f1(g.kp)}, Ki ${f1(g.ki)}, Kd ${f1(g.kd)}입니다. ${mode==='hand'?'표의 값에서 Ki를 크게 내리고 Kd를 올렸습니다. 목표를 바꿀 때의 지나침이 가장 작고, 외란을 없애는 데에는 시간이 더 걸립니다.':`한계 이득 ${f1(lim.Ku)}, 한계 주기 ${f1(lim.Tu)}초에서 계산한 값입니다. ${mode==='zn'?'외란을 빨리 없애지만 목표를 바꾸면 크게 지나칩니다.':'이득을 낮춰 지나침을 줄였습니다.'}`}`}};
 document.querySelectorAll('#tuning [data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;draw()});$('tK').oninput=draw;draw();
 const tab=()=>{const K=Math.max(1e-6,+$('uK').value||0),T=Math.max(1e-6,+$('uT').value||0);$('ut').innerHTML=CT.zn(K,T).map(([n,p,i,d])=>`<tr><td>${n}</td>${[p,i,d].map(v=>`<td>${v?f1(v):'−'}</td>`).join('')}</tr>`).join('')};$('uK').oninput=$('uT').oninput=tab;tab()}
+});
 
+inPage('stability',()=>{
 // ── 안정성 ──
 bind('sK sL sT',()=>{const k=R('sK'),d=R('sL')/1000,ts=R('sT')/1000,L=d+ts/2,{w,pm}=CT.margin(k,L),lim=CT.limit(L),X=v=>60+(Math.log10(v))/2*480,G=v=>20*Math.log10(k*CT.K/(v*Math.hypot(1,v*CT.tau))),Ph=v=>-90-(Math.atan(v*CT.tau)+v*L)*180/Math.PI,Y=g=>92-g*1.6,Z=p=>150+(-90-p)*.62,line=(f,lo,hi)=>{let s='';for(let i=0;i<=160;i++){const v=10**(i/80),y=f(v);if(y>=lo&&y<=hi)s+=(s?'L':'M')+X(v).toFixed(1)+' '+y.toFixed(1)}return s};
   const o=CT.arm({kp:k,delay:d,dt:ts,T:4,target:10,lim:1e9}),Xt=t=>60+t/4*480,Yt=v=>420-(v+5)*3.6,wc=Math.max(1,Math.min(100,w));
@@ -86,9 +97,12 @@ bind('sK sL sT',()=>{const k=R('sK'),d=R('sL')/1000,ts=R('sT')/1000,L=d+ts/2,{w,
    +pa(`M${X(wc)} ${Y(0)}V${Math.min(262,Z(Ph(wc)))}`,'var(--ink)',1.4,'stroke-dasharray="4 4"')+ci(X(wc),Y(0),5,'var(--red)')+pa(`M${X(wc)} ${Math.min(262,Z(Ph(wc)))}V${Z(-180)}`,pm>0?'#2e8b3d':'var(--red)',6)
    +axes(60,540,316,420,[0,1,2,3,4],[-5,5,15,25].slice(1,3).concat(-5,25),Xt,Yt,'시간 (초)','각도의 응답 (°). 목표는 10°')+pa(`M60 ${Yt(10)}H540`,'var(--blue)',1.6,'stroke-dasharray="7 5"')+pa(plot(o,1,Xt,Yt,-5,25,4),'var(--red)',2.6);
   $('st').textContent=`위상 여유 ${mi(pm)}°${pm<=0?': 불안정':pm<30?': 진동이 오래 남음':pm<45?': 여유가 작음':': 안정'}`;$('sd').textContent=`이득이 1이 되는 진동수는 ${w.toFixed(1)}rad/s입니다. 전체 지연은 ${f1(d*1000)} + ${f1(ts*1000)} ÷ 2 = ${f1(L*1000)}ms이고, 여기서 위상이 ${(w*L*180/Math.PI).toFixed(0)}° 늦어집니다. 이 지연에서 한계 이득은 ${L>1e-4?f1(lim.Ku):'매우 큰 값'}입니다.`});
+});
 
+inPage('fusion',()=>{
 // ── 센서 융합 ──
 bind('uA uB uN',()=>{const tc=10**+$('uA').value,b=R('uB'),n=R('uN'),q=CT.fuse({tc,bias:b,shake:n}),X=t=>52+t/20*490,Y=v=>170-v*3.7;$('uA').parentNode.querySelector('b').textContent=f1(tc,2)+'초';
   $('uv').innerHTML=axes(52,542,34,318,[0,5,10,15,20],[-30,-20,-10,0,10,20,30],X,Y,'시간 (초)','기울기 (°)')+pa(plot(q.o,2,X,Y,-39,36,3),'light-dark(#9bb6d8,#4d6a92)',1.2)+pa(plot(q.o,3,X,Y,-39,36,8),'#d98a00',2.6)+pa(plot(q.o,1,X,Y,-39,36,8),'var(--ink)',3)+pa(plot(q.o,4,X,Y,-39,36,4),'var(--red)',2.2);
   $('uo').textContent=`융합한 기울기의 오차 ${q.mix.toFixed(1)}°`;$('ud').textContent=`20초 동안의 제곱평균제곱근 오차입니다. 가속도 센서만 쓰면 ${q.acc.toFixed(1)}°, 자이로만 쓰면 ${q.gyro.toFixed(1)}°입니다. a = ${q.a.toFixed(4)}이고, 영점 오차가 만드는 오차의 최종값은 ${b} × ${f1(tc,2)} = ${f1(b*tc,2)}°입니다. ${tc>3?'시정수가 길어 영점 오차가 크게 남습니다.':tc<.1?'시정수가 짧아 가속도 센서의 진동이 그대로 나타납니다.':'두 센서의 오차가 모두 줄어드는 범위입니다.'}`});
+});
 }

@@ -14,7 +14,7 @@ const LOGIC={
   fullAdder:(a,b,c)=>{const x=LOGIC.nandXor(a,b),y=LOGIC.nandXor(x.y,c);return{x,y,s:y.y,co:GATE.nand([x.n,y.n])}},
   signed:(x,n)=>x>>(n-1)&1?x-2**n:x,negate:(x,n)=>(~x+1)&(2**n-1),
 };
-if(typeof document!=='undefined'&&document){
+if(typeof document!=='undefined'&&document?.getElementById('logic')){
 const RED='#d3271f',S=(d,v,w)=>`<path d="${d}" fill="none" stroke="${v?'var(--red)':'var(--ink)'}" stroke-width="${w||(v?4:2.4)}" stroke-linejoin="round"/>`,dot=(x,y,v)=>`<circle cx="${x}" cy="${y}" r="4.5" fill="${v?'var(--red)':'var(--ink)'}"/>`;
 const T=(x,y,s,a='middle',z=16,c='--ink',w=400)=>`<text x="${x}" y="${y}" text-anchor="${a}" font-size="${z}" font-weight="${w}" fill="var(${c})">${s}</text>`;
 const bit=(x,y,v,r=13)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${v?RED:'#fff'}" stroke="#17160f" stroke-width="1.6"/><text x="${x}" y="${y+6.5}" text-anchor="middle" font-size="18" font-weight="700" fill="${v?'#fff':'#17160f'}">${v}</text>`;

@@ -52,7 +52,7 @@
 <p class="used">쓰인 곳: <a href="../line-tracer/index.html#why">라인 트레이서의 운동 모형</a>, <a href="../basics/index.html#motor">전자 기초의 모터 구동과 PWM</a>, <a href="../mechanics/index.html#motion">기계 기초의 관성 모멘트</a></p></div></section>
 
 <section class="band" id="pid"><div class="in"><h2>PID 제어: 비례, 적분, 미분 항의 역할</h2>
-<p>PID 제어는 오차에서 세 값을 만들어 더합니다. 비례(P)는 지금의 오차, 적분(I)은 지금까지 쌓인 오차, 미분(D)은 오차가 변하는 속도에 이득을 곱한 값입니다. 첫 화면의 팔을 0°에서 90°로 돌리고, 한쪽으로 당기는 일정한 부하를 걸어 보세요.</p>
+<p>PID 제어는 오차에서 세 값을 만들어 더합니다. 비례(P)는 지금의 오차, 적분(I)은 지금까지 쌓인 오차, 미분(D)은 오차가 변하는 속도에 이득을 곱한 값입니다. <a href="index.html">제어 기초 첫 화면</a>의 팔을 0°에서 90°로 돌리고, 한쪽으로 당기는 일정한 부하를 걸어 보세요.</p>
 <div class="lab"><svg id="pv" viewBox="0 0 560 420" role="img" aria-label="각도의 응답 곡선과 비례, 적분, 미분 항의 전압"></svg><div><label for="pP">Kp <b></b><input type="range" id="pP" min="0" max="1" step=".02" value=".2" data-u="V/°"></label><label for="pI">Ki <b></b><input type="range" id="pI" min="0" max="1" step=".02" value="0" data-u="V/(°·s)"></label><label for="pD">Kd <b></b><input type="range" id="pD" min="0" max=".1" step=".005" value="0" data-u="V·s/°"></label><label for="pL">부하가 빼앗는 전압 <b></b><input type="range" id="pL" min="0" max="3" step=".1" value="1" data-u="V"></label><p class="big" id="pt" aria-live="polite"></p><p id="pd"></p></div></div>
 <div class="cols"><div><h3>비례 항</h3><p>오차에 비례하는 전압을 줍니다. 이득이 크면 빠르게 움직이지만 목표를 지나칩니다. 일정한 부하가 있으면 부하 전압 ÷ Kp만큼의 오차가 남아야 부하와 같은 전압이 나옵니다. 이 오차를 정상 상태 오차라고 합니다.</p></div>
 <div><h3>적분 항</h3><p>오차가 남아 있는 동안 계속 커지므로 부하를 이기는 전압까지 올라가고 오차가 0이 됩니다. 늦게 변하는 값이어서 이득이 크면 지나침과 진동이 커집니다.</p></div>
@@ -70,7 +70,7 @@ output = constrain(output, -LIMIT, LIMIT);</code></pre>
 <p class="used">쓰인 곳: <a href="../line-tracer/index.html#why">라인 트레이서의 PID 한 주기</a>, <a href="../line-tracer/index.html#code">라인 트레이서의 프로그램</a>, <a href="../balancing-robot/index.html#why">밸런싱 로봇의 기울기 제어</a>, <a href="../thermostat/index.html#why">온도 조절기의 비례 항과 적분 항</a></p></div></section>
 
 <section class="band panel" id="tuning"><div class="in"><h2>이득 조정: 한계 이득과 지글러-니콜스 표</h2>
-<p>비례 이득만 올리면 어느 값에서 진폭이 일정한 진동이 계속됩니다. 이 이득을 한계 이득 Ku, 진동의 주기를 한계 주기 Tu라고 합니다. 지글러-니콜스 방법은 이 두 값에서 PID 이득의 출발점을 정합니다. 아래의 장치는 첫 화면의 팔에 측정과 구동의 지연 0.03초를 더한 것입니다. 이득을 올리며 진동이 계속되는 값을 찾아보세요.</p>
+<p>비례 이득만 올리면 어느 값에서 진폭이 일정한 진동이 계속됩니다. 이 이득을 한계 이득 Ku, 진동의 주기를 한계 주기 Tu라고 합니다. 지글러-니콜스 방법은 이 두 값에서 PID 이득의 출발점을 정합니다. 아래의 장치는 <a href="index.html">제어 기초 첫 화면</a>의 팔에 측정과 구동의 지연 0.03초를 더한 것입니다. 이득을 올리며 진동이 계속되는 값을 찾아보세요.</p>
 <div class="lab"><svg id="tv" viewBox="0 0 560 330" role="img" aria-label="이득에 따른 각도의 응답"></svg><div><div class="modes" role="group" aria-label="이득 고르기"><button data-m="p" aria-pressed="true">P만 사용</button><button data-m="zn" aria-pressed="false">표의 PID</button><button data-m="soft" aria-pressed="false">완화한 PID</button><button data-m="hand" aria-pressed="false">손으로 조정한 PID</button></div><label for="tK">Kp <b></b><input type="range" id="tK" min=".05" max=".8" step=".01" value=".25" data-u="V/°"></label><p class="big" id="tt" aria-live="polite"></p><p id="td"></p></div></div>
 <h3>측정한 Ku와 Tu로 계산하기</h3>
 <div class="lab"><div class="calc"><label for="uK">한계 이득 Ku<input type="number" id="uK" min="0.001" step=".01" value="0.57"></label><label for="uT">한계 주기 Tu (초)<input type="number" id="uT" min="0.001" step=".01" value="0.5"></label></div><div style="overflow-x:auto"><table class="nums"><thead><tr><th>방식</th><th>Kp</th><th>Ki</th><th>Kd</th></tr></thead><tbody id="ut"></tbody></table></div></div>

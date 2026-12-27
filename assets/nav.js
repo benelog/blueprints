@@ -38,12 +38,14 @@ if(site&&head){
 const toButton=(html,id)=>{const b=document.createElement('button');b.type='button';b.className='menubtn';b.innerHTML=html;b.setAttribute('aria-controls',id);return b};
 
 // ── 설계도 전환 메뉴, 공통 기초 메뉴 ──
+// 공통 기초는 절마다 페이지가 있으므로 폴더로 비교한다
+const inBook=b=>here.startsWith(url(b.path.replace('index.html','')));
 const at0=p=>here===url(p)?' aria-current="page"':'',has=f=>BLUEPRINTS.some(b=>b.fields.includes(f));
 const item=(b,i)=>`<li${i===cur?' class="cur"':''}><a class="go1" href="${url(b.path)}"${at0(b.path)}><img src="${url(b.cover)}" alt="" width="64" height="40" loading="lazy"><span><b>${b.title}</b><small>${b.fields.map(f=>'#'+f).join(' ')} · ${b.level.split('.')[0]}</small></span></a>${b.practice?`<a class="go2" href="${url(b.practice)}"${at0(b.practice)} aria-label="${b.title} 조립 실습">실습</a>`:''}</li>`;
 document.querySelectorAll('a[data-menu]').forEach((a,n)=>{
   const id='bpmenu'+n,btn=toButton(a.innerHTML,id),panel=document.createElement('div'),basics=a.dataset.menu==='basics';
   panel.id=id;panel.className='menupanel '+(basics?'basmenu':'bpmenu');
-  panel.innerHTML=basics?'<ul>'+BASICS.map(b=>`<li><a href="${url(b.path)}"${at0(b.path)}><b>${b.title}</b><small>${b.small}</small></a></li>`).join('')+`</ul><p><a href="${url('workshop/index.html')}"${at0('workshop/index.html')}>공구 안내</a></p>`
+  panel.innerHTML=basics?'<ul>'+BASICS.map(b=>`<li><a href="${url(b.path)}"${at0(b.path)||(inBook(b)?' aria-current="true"':'')}><b>${b.title}</b><small>${b.small}</small></a></li>`).join('')+'</ul>'
     :'<div class="menutags" role="group" aria-label="분야로 고르기">'+['전체',...FIELDS.filter(has)].map((f,i)=>`<button type="button" aria-pressed="${!i}">${i?'#'+f:f}</button>`).join('')+`</div><ul class="cols3">${BLUEPRINTS.map(item).join('')}</ul><p><a href="${url('index.html#blueprints')}">설계도 목록 전체 보기</a></p>`;
   if(basics&&panel.querySelector('[aria-current]'))btn.setAttribute('aria-current','true');
   // 분야 단추를 누르면 그 해시태그가 붙은 제품만 보여 준다
@@ -74,6 +76,16 @@ if(toc){
   row.addEventListener('scroll',edges,{passive:true});addEventListener('resize',fit);document.fonts?.ready.then(fit);fit();
 }
 
+// ── 공통 기초의 왼쪽 목차: 넓은 화면에서는 늘 보이고, 좁은 화면에서는 단추로 펼친다 ──
+const side=document.querySelector('.side');
+if(side){
+  const list=side.querySelector('.sidein'),now=list.querySelector('ol [aria-current]'),btn=toButton('목차','sidemenu');list.id='sidemenu';list.classList.add('menupanel');
+  if(now)btn.insertAdjacentHTML('beforeend',`<b>${now.textContent}</b>`);
+  side.prepend(btn);menu(btn,list);
+  // 긴 목차에서도 지금 읽는 항목이 보이게 한다
+  if(now&&now.offsetTop+now.offsetHeight>list.clientHeight)list.scrollTop=now.offsetTop-list.clientHeight/2;
+}
+
 // ── 좁은 화면에서는 내려 읽는 동안 상단 바를 접고, 올리면 다시 보여준다 ──
 const bar=document.querySelector('.sitebar'),small=matchMedia('(max-width:760px),(max-height:560px)');let last=scrollY,wait=false;
 const onScroll=()=>{wait=false;const y=scrollY,d=y-last;
@@ -84,12 +96,12 @@ const queue=()=>{if(!wait){wait=true;requestAnimationFrame(onScroll)}};
 addEventListener('scroll',queue,{passive:true});addEventListener('resize',queue);addEventListener('load',queue);
 bar?.addEventListener('focusin',()=>doc.classList.remove('barup'));spy();
 
-// ── 이전/다음: 제품은 목록 순서, 공통 기초는 그 분야를 대표로 하는 첫 제품 앞, 공구 안내와 설계 방법은 끝 ──
+// ── 이전/다음: 공통 기초의 페이지에는 빌드가 넣은 링크가 있다. 제품은 목록 순서, 공통 기초는 그 분야를 대표로 하는 첫 제품 앞, 공구 안내와 설계 방법은 끝 ──
 const foot=document.querySelector('footer .in'),left=[...BASICS],doc2=b=>({...b,kind:'시작하기 전에'});
 const seq=BLUEPRINTS.flatMap(b=>{const k=left.findIndex(x=>x.field===b.fields[0]);return k<0?[b]:[doc2(left.splice(k,1)[0]),b]});
 seq.push(...left.map(doc2),{path:'workshop/index.html',title:'공구 안내',kind:'만들 준비'},{path:'design/index.html',title:'새 기기 설계 방법',kind:'직접 설계하기'},{path:'books/index.html',title:'추천 도서',kind:'더 읽을 책'});
 const at=seq.findIndex(b=>here===url(b.path));
-if(foot&&at>=0){
+if(foot&&at>=0&&!side){
   const card=(b,k,t)=>b?`<a class="${k}" href="${url(b.path)}"><small>${b.kind||t}</small><b>${b.title}</b></a>`:'';
   foot.insertAdjacentHTML('afterbegin',`<nav class="pager" aria-label="이전 다음 문서">${card(seq[at-1],'prev','이전 설계도')}${card(seq[at+1],'next','다음 설계도')}</nav>`);
 }

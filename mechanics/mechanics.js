@@ -21,6 +21,7 @@ const loop=(svg,btn,names,step,auto=!calm)=>{let on=false,vis=false,id=0,last=0;
   const set=v=>{on=v;btn.textContent=names[+v];btn.setAttribute('aria-pressed',v);go()};
   new IntersectionObserver(e=>{vis=e[e.length-1].isIntersecting;go()}).observe(svg);btn.onclick=()=>set(!on);set(auto);return set};
 
+inPage('hs',()=>{
 // ── 첫 화면: 기어, 크랭크, 슬라이더 ──
 {const s=7,A=[72,190],B=[219,190],cr=60,rod=200,ink='#17160f';
 const draw=()=>{const t=+$('hT').value,a=-t*TAU,b=meshAngle(12,30,0,a),px=B[0]+Math.cos(b)*cr,py=B[1]-Math.sin(b)*cr,x=px+Math.sqrt(rod*rod-(py-B[1])**2),T=(z,c,r,f)=>`<g transform="translate(${c}) rotate(${(-r/D2R).toFixed(2)})"><path d="${gearPath(1,z,s)}" fill="${f}"/>${z>20?[0,1,2,3,4].map(i=>ci((Math.cos(i*TAU/5+.63)*58).toFixed(1),(Math.sin(i*TAU/5+.63)*58).toFixed(1),17,'#a9701c')).join(''):''}</g>`;
@@ -33,7 +34,9 @@ const draw=()=>{const t=+$('hT').value,a=-t*TAU,b=meshAngle(12,30,0,a),px=B[0]+M
   const pos=(x-B[0]-(rod-cr))/2;$('hTo').textContent=t.toFixed(1)+'바퀴';$('hsay').textContent=`작은 기어(12T)가 ${t.toFixed(1)}바퀴 돌면 큰 기어(30T)는 ${(t*.4).toFixed(2)}바퀴 돕니다. 슬라이더는 왼쪽 끝에서 ${pos.toFixed(0)}mm 위치에 있습니다.`};
 $('hT').oninput=()=>{run(false);draw()};draw();
 const run=loop($('hs'),$('hb'),['회전 시작','회전 멈추기'],dt=>{$('hT').value=(+$('hT').value+dt*.35)%5;draw()})}
+});
 
+inPage('force',()=>{
 // ── 지레 ──
 bind('fM fA fB',()=>{const m=R('fM'),a=R('fA'),b=R('fB'),W=m*g0,F=W*a/b,k=5.2,X=205,y=130,q=88/Math.max(W,F),xa=X-a*k,xb=X+b*k,s=24+m*3.4;
   $('fv').innerHTML=poly([[X,y+8],[X-15,y+44],[X+15,y+44]],'var(--sign)')+pa(`M${X-60} ${y+44}H${X+60}`,'var(--ink)',3)+re(X-31*k,y-6,(31+61)*k,13,'light-dark(#d9b57c,#7d6136)')
@@ -42,7 +45,9 @@ bind('fM fA fB',()=>{const m=R('fM'),a=R('fA'),b=R('fB'),W=m*g0,F=W*a/b,k=5.2,X=
     +pa(`M${xa} 246V262M${X} 246V262M${xb} 246V262M${xa} 254H${xb}`,'var(--soft)',1.5)+tx((xa+X)/2,280,a+'cm','middle',15)+tx((xb+X)/2,280,b+'cm','middle',15);
   $('ft').textContent=`손의 힘 ${f1(W)}N × ${a} ÷ ${b} = ${f1(F)}N`;
   $('fd').textContent=`양쪽 토크는 각각 ${f1(W*a/100)}N·m로 같습니다. 짐을 1cm 올리려면 손은 ${f1(b/a)}cm 내려야 합니다. 받침점은 ${f1(W+F)}N을 받칩니다. 지레의 무게는 무시했습니다.`});
+});
 
+inPage('energy',()=>{
 // ── 스프링 에너지 ──
 bind('eK eX eM eE',()=>{const k=R('eK'),x=R('eX')/100,m=R('eM')/1000,e=R('eE')/100,E=k*x*x/2,K=E*e,v=Math.sqrt(2*K/m),h=K/(m*g0),F=k*x,x0=150,x1=x0+x*100*13,n=9;
   let z=`M30 62H46`;for(let i=0;i<n*2;i++)z+=`L${(46+(x1-20-46)*(i+.5)/(n*2)).toFixed(1)} ${i%2?80:44}`;z+=`L${x1-20} 62H${x1}`;
@@ -53,7 +58,9 @@ bind('eK eX eM eE',()=>{const k=R('eK'),x=R('eX')/100,m=R('eM')/1000,e=R('eE')/1
     +[['저장',E,'var(--red)'],['운동',K,'light-dark(#1f7a86,#3fa3b0)'],['손실',E-K,'var(--soft)']].map(([s,q,c],i)=>re(340+i*70,gy-Math.max(1,q*Y*.86),46,Math.max(1,q*Y*.86),c,'none')+tx(363+i*70,gy+20,s,'middle',15)+tx(363+i*70,gy-q*Y*.86-7,f1(q,2)+'J','middle',14)).join('')+pa(`M330 ${gy}H540`);
   $('et').textContent=`½ × ${k} × ${f1(x)}² = ${f1(E)}J`;
   $('ed').textContent=`운동 에너지 ${f1(K)}J이 되어 속도는 ${f1(v)}m/s입니다. 같은 에너지로 수레를 ${f1(h*100)}cm 높이까지 올릴 수 있습니다. 당긴 길이를 2배로 하면 저장되는 에너지는 4배입니다.`});
+});
 
+inPage('motion',()=>{
 // ── 포물선 ──
 bind('pV pA pH',()=>{const v=R('pV'),A=R('pA')*D2R,h=R('pH'),vx=v*Math.cos(A),vy=v*Math.sin(A),T=(vy+Math.sqrt(vy*vy+2*g0*h))/g0,L=vx*T,H=h+vy*vy/(2*g0),k=Math.min(470/L,205/H),X=x=>50+x*k,Y=y=>254-y*k,P=t=>[X(vx*t),Y(h+vy*t-g0*t*t/2)];
   const sx=nice(490/k/5),sy=nice(225/k/3);let s='';
@@ -64,7 +71,9 @@ bind('pV pA pH',()=>{const v=R('pV'),A=R('pA')*D2R,h=R('pH'),vx=v*Math.cos(A),vy
   $('pv').innerHTML=s;$('pt').textContent=`도달 거리 ${L.toFixed(2)}m`;
   const best=Math.atan(v/Math.sqrt(v*v+2*g0*h)),Lb=v*Math.sqrt(v*v+2*g0*h)/g0;
   $('pd').textContent=`${T.toFixed(2)}초 동안 날아가고 가장 높은 곳은 ${H.toFixed(2)}m입니다. 이 속도와 높이에서는 ${Math.round(best/D2R)}°로 던질 때 ${Lb.toFixed(2)}m로 가장 멀리 갑니다. 공기 저항은 무시했습니다.`});
+});
 
+inPage('friction',()=>{
 // ── 마찰각 ──
 bind('rA rU',()=>{const A=R('rA')*D2R,u=R('rU'),S=g0*Math.sin(A),N=g0*Math.cos(A),M=u*N,slip=S>M+1e-9,uk=.8*u,a=slip?g0*(Math.sin(A)-uk*Math.cos(A)):0,fr=slip?uk*N:S,c=Math.cos(A),s=Math.sin(A),k=8.6,O=[90,268],P=(l,n)=>[O[0]+l*c-n*s,O[1]-l*s-n*c],Q=P(190,30),B=l=>[P(190+l,0),P(190+l,60)];
   const [b0,b1]=B(-40),[b2,b3]=B(40),V=(l,n)=>[Q[0]+l*c-n*s,Q[1]-l*s-n*c],n1=V(0,N*k),w1=[Q[0],Q[1]+g0*k],f=V(fr*k+0,-30),f0=V(0,-30),s1=V(-S*k,0);
@@ -74,7 +83,9 @@ bind('rA rU',()=>{const A=R('rA')*D2R,u=R('rU'),S=g0*Math.sin(A),N=g0*Math.cos(A
     +tx(16,26,'빨강: 경사면 아래로 당기는 힘','start',15,'--red')+tx(16,47,'파랑: 마찰력','start',15,'--blue')+tx(w1[0]+10,w1[1],'무게','start',15)+tx(n1[0]-10,n1[1]+4,'수직 항력','end',15,'--soft');
   $('rt').textContent=slip?`미끄러집니다. 가속도 ${f1(a)}m/s²`:'정지해 있습니다.';
   $('rd').textContent=`아래로 당기는 힘은 ${S.toFixed(2)}N이고, 정지 마찰력의 최댓값은 ${M.toFixed(2)}N입니다. 이 마찰 계수의 마찰각은 ${(Math.atan(u)/D2R).toFixed(1)}°입니다.`});
+});
 
+inPage('gear',()=>{
 // ── 기어 ──
 {let a=0;const s=6.4,C=()=>{const z1=+$('g1').value,z2=+$('g2').value,d=(z1+z2)*s/2,x=280-(z1+z2+2)*s/2+(z1+2)*s/2-s/2;return[z1,z2,x,x+d]};
 const turn=()=>{const[z1,z2,x1,x2]=C();$('gA').setAttribute('transform',`translate(${x1} 150) rotate(${-a/D2R})`);$('gB').setAttribute('transform',`translate(${x2} 150) rotate(${-meshAngle(z1,z2,0,a)/D2R})`)};
@@ -82,7 +93,9 @@ bind('g1 g2',()=>{R('g1');R('g2');const[z1,z2,x1,x2]=C(),i=z2/z1,one=(id,z,f)=>{
   $('gv').innerHTML=one('gA',z1,'light-dark(#7fc0c8,#2a6a73)')+one('gB',z2,'light-dark(#f0c069,#80581a)')+tx(12,24,'입력 '+z1+'T','start',16,'--ink',700)+tx(548,24,'출력 '+z2+'T','end',16,'--ink',700);turn();
   $('gt').textContent=`감속비 ${z2} ÷ ${z1} = ${f1(i)}`;$('gd').textContent=`출력은 ${f1(60/i)}rpm, ${f1(.1*i)}N·m입니다. ${i>1?'속도가 줄고 토크가 늘어납니다.':i<1?'속도가 늘고 토크가 줄어듭니다.':'속도와 토크가 그대로이고 방향만 반대입니다.'} 모듈이 2이면 축 간격은 ${z1+z2}mm입니다.`});
 loop($('gv'),$('gb'),['회전 시작','회전 멈추기'],dt=>{a+=dt*TAU/5;turn()})}
+});
 
+inPage('linkage',()=>{
 // ── 캠 ──
 const CAM=[['단현 운동 캠',u=>(1-Math.cos(u*TAU))/2,'한 바퀴에 한 번 부드럽게 올라갔다 내려옵니다. 속도가 갑자기 변하지 않아 충격이 작습니다.'],
   ['정지 구간이 있는 캠',u=>u<1/3?(1-Math.cos(u*3*Math.PI))/2:u<1/2?1:u<5/6?(1+Math.cos((u-.5)*3*Math.PI))/2:0,'120° 동안 올라가고, 60° 동안 위에서 머물고, 120° 동안 내려와 60° 동안 아래에서 머뭅니다.'],
@@ -110,7 +123,9 @@ bind('kA kB kC kT',()=>{const a=R('kA'),b=R('kB'),c=R('kC'),t=R('kT')*D2R,d=100,
   s+=[A,B,D].map(p=>ci(...p,6,'var(--board)','var(--ink)')).join('')+tx(14,24,'빨강 크랭크, 노랑 커플러, 청록 로커','start',15)+tx(14,45,'파란 파선: 커플러 가운데 점의 궤적','start',15,'--blue')+tx((A[0]+D[0])/2,A[1]+46,'고정 링크 100mm','middle',15,'--soft');$('kv').innerHTML=s;
   $('kt').textContent=full?`크랭크가 한 바퀴 회전합니다. 로커의 흔들림 ${((hi-lo)/D2R).toFixed(0)}°`:ok?'크랭크가 한 바퀴를 돌지 못합니다.':'이 길이로는 링크를 연결할 수 없습니다.';
   $('kd').textContent=(q.C?'':'지금 각도에서는 커플러와 로커가 서로 닿지 않습니다. ')+`가장 짧은 막대와 가장 긴 막대의 합은 ${l[0]+l[3]}mm, 나머지 두 막대의 합은 ${l[1]+l[2]}mm입니다. ${l[0]+l[3]>l[1]+l[2]?'그라스호프 조건을 만족하지 않습니다.':a===l[0]?'그라스호프 조건을 만족하고 크랭크가 가장 짧습니다.':'그라스호프 조건은 만족하지만 크랭크가 가장 짧은 막대는 아닙니다.'}`});
+});
 
+inPage('bearing',()=>{
 // ── 베어링 ──
 const BR=[['합판 구멍',.3],['황동 부싱',.1],['PTFE 부싱',.08],['볼 베어링',.0015]];
 bind('bT bF bD bN',()=>{const i=+$('bT').value,F=R('bF'),d=R('bD'),n=R('bN'),T=q=>q*F*d/2,t=T(BR[i][1]),P=t/1000*n*TAU/60,O=[125,160],r=d*4.6,X=v=>268+(Math.log10(v)+3)/6*262;let s=re(20,55,210,210,'light-dark(#e6d3ad,#4d4128)');
@@ -120,7 +135,9 @@ bind('bT bF bD bN',()=>{const i=+$('bT').value,F=R('bF'),d=R('bD'),n=R('bN'),T=q
     +tx(268,34,'마찰 토크 (N·mm, 로그 눈금)','start',15)+[-3,-2,-1,0,1,2,3].map(e=>pa(`M${X(10**e)} 48V262`,'var(--line)',1)+tx(X(10**e),280,f1(10**e),'middle',13,'--soft')).join('')
     +BR.map(([nm,q],j)=>{const y=62+j*50,v=T(q);return tx(272,y+10,`${nm} ${f1(v)}`,'start',15,'--ink',j===i?700:400)+re(268,y+16,X(v)-268,16,j===i?'var(--red)':'var(--soft)','none')}).join('');
   $('bv').innerHTML=s;$('bt').textContent=`${BR[i][1]} × ${F}N × ${d/2}mm = ${f1(t)}N·mm`;$('bd').textContent=`${n}rpm으로 회전하면 마찰로 ${P>=.1?f1(P)+'W':f1(P*1000)+'mW'}가 열로 바뀝니다. 같은 조건에서 볼 베어링의 마찰 토크는 합판 구멍의 200분의 1입니다.`});
+});
 
+inPage('fastener',()=>{
 // ── 볼트 ──
 const BO={3:[.5,5.03,3.4,2.5],4:[.7,8.78,4.5,3.3],5:[.8,14.2,5.5,4.2],6:[1,20.1,6.6,5]};
 bind('nD nT',()=>{const d=+$('nD').value,T=R('nT'),[p,As,hole,tap]=BO[d],F=T/(.2*d/1000),S=F/As,q=S/580,k=8,x=165,w=d*k,hh=w*.7,hw=w*.85,nh=w*.8,y0=100,y1=190,end=y1+nh+22,H=hole*k/2,Y=v=>262-v*170;
@@ -132,7 +149,9 @@ bind('nD nT',()=>{const d=+$('nD').value,T=R('nT'),[p,As,hole,tap]=BO[d],F=T/(.2
     +re(400,Y(1.25),44,1.25*170,'var(--bg)')+re(401.5,Y(lv),41,262-Y(lv),col,'none')+[[0,'0%'],[.75,'75% 조임 목표'],[1,'100% 보증 응력']].map(([v,s])=>pa(`M394 ${Y(v)}H450`,'var(--ink)',1.6)+tx(455,Y(v)+5,s,'start',v?13:14)).join('')+tx(422,30,'볼트의 응력','middle',16);
   $('nt').textContent=`죄는 힘 ${F>=1000?f1(F/1000)+'kN':f1(F)+'N'} (약 ${Math.round(F/g0)}kg의 무게)`;
   $('nd').textContent=`볼트의 인장 응력은 ${Math.round(S)}MPa로 보증 응력의 ${Math.round(q*100)}%입니다. `+(q>1?'볼트가 영구히 늘어나거나 끊어집니다.':q>.75?'조임 목표인 75%를 넘었습니다.':'볼트는 견딥니다. 나무와 플라스틱 부품은 이보다 먼저 눌릴 수 있습니다.')});
+});
 
+inPage('stress',()=>{
 // ── 보의 처짐 ──
 const MT=[['PLA (3D 출력물)',3500,50,'인장 강도'],['합판 (결 방향)',7000,30,'굽힘 강도'],['알루미늄 6061-T6',69000,276,'항복 강도'],['일반 구조용 강',205000,245,'항복 강도']];
 $('sM').innerHTML=MT.map(([n,E,s],i)=>`<option value="${i}">${n}: 탄성 계수 ${E/1000}GPa</option>`).join('');
@@ -146,7 +165,9 @@ bind('sM sF sL sB sH',()=>{const[n,E,S,kind]=MT[$('sM').value],m=R('sF'),L=R('sL
     +re(sx,sy,b*3,h*3,'light-dark(#e6d3ad,#4d4128)')+tx(sx+b*3+12,290,`단면 ${b} × ${h}mm`,'start',15)+(c<1?tx(546,310,'처짐을 줄여서 그렸습니다','end',14,'--soft'):'');
   $('st').textContent=bad?'부러지거나 영구 변형됩니다.':`처짐 ${f1(d)}mm, 안전율 ${f1(sf,2)}`;$('st').style.color=bad?'var(--red)':'';
   $('sd').textContent=`고정한 곳의 굽힘 응력은 ${f1(s)}MPa이고, 재료의 ${kind}는 ${S}MPa입니다. `+(bad?'두께를 늘리거나 길이를 줄입니다.':d>L/10?'처짐이 길이의 10분의 1을 넘어 실제 값과 차이가 납니다. 이만큼 휘면 두께를 늘립니다.':sf<4&&+$('sM').value<2?'나무와 3D 출력물은 안전율을 4 이상으로 둡니다.':sf<2?'금속도 안전율을 2 이상으로 둡니다.':'강도에 여유가 있습니다. 처짐이 허용 범위인지 확인합니다.')});
+});
 
+inPage('vibration',()=>{
 // ── 진자 ──
 {const agm=(a,b)=>{for(let i=0;i<8;i++)[a,b]=[(a+b)/2,Math.sqrt(a*b)];return a};let t=0,T=1,T0=1;
 const swing=()=>{const L=+$('vL').value*2.1,A=+$('vA').value*D2R,O=[280,26],q=A*Math.cos(TAU*t/T),P=a=>[O[0]+Math.sin(a)*L,O[1]+Math.cos(a)*L],[x,y]=P(q),e=P(A),w=P(-A);
@@ -161,7 +182,9 @@ bind('wK wM wZ wF',()=>{const k=R('wK'),m=R('wM')/1000,z=R('wZ'),f=R('wF'),fn=Ma
   $('wv').innerHTML=re(X(fn*.7),36,Math.min(540,X(fn*1.4))-X(fn*.7),206,'light-dark(#fbe3e0,#3f2421)','none')+[2,4,6,8,10].map(v=>pa(`M50 ${Y(v)}H540`,'var(--line)',1)+tx(43,Y(v)+5,v,'end',14,'--soft')).join('')+pa('M50 36V242H540')+[5,10,15,20,25,30].map(v=>tx(X(v),261,v,'middle',14)).join('')+tx(540,281,'가하는 힘의 진동수 (Hz)','end',14)+tx(50,24,'진폭의 배율','start',15)
     +pa(line(u=>Y(G(u*30)),600,50,540),'var(--red)',3)+pa(`M${X(f)} 242V${Y(g)}`,'var(--blue)',1.8,'stroke-dasharray="4 4"')+ci(X(f),Y(g),7,'var(--blue)');
   $('wt').textContent=`고유 진동수 ${f1(fn)}Hz, 배율 ${g.toFixed(1)}배`;$('wd').textContent=`${f}Hz는 ${f*60}rpm으로 회전하는 물체의 불균형이 만드는 진동수입니다. `+(r>.7&&r<1.4?'고유 진동수에 가까워 진폭이 커지는 범위입니다. 받침을 보강하거나 회전 속도를 바꿉니다.':r<=.7?'고유 진동수보다 충분히 낮습니다.':'고유 진동수보다 충분히 높습니다. 시동할 때는 공진 범위를 빠르게 지나가야 합니다.')+' 배율 1은 같은 힘을 천천히 가했을 때의 변형입니다.'});
+});
 
+inPage('thermal',()=>{
 // ── 기체 ──
 {const rnd=(()=>{let s=7;return()=>(s=s*16807%2147483647)/2147483647})(),dots=Array.from({length:46},()=>[rnd(),rnd()]);
 bind('tT tV',()=>{const T=R('tT'),V=R('tV'),Pq=(t,v)=>101.325*(t+273.15)/293.15*100/v,P=Pq(T,V),dP=P-101.325,A=Math.PI*100,F=dP*1000*A*1e-6,h=V*1.4,y=272-h,mix=Math.round((T+20)/170*100),X=v=>300+(v-50)/100*240,Y=p=>252-p/260*212;
@@ -180,7 +203,9 @@ bind('hH hC',()=>{const H=R('hH'),C=R('hC');if(H<=C){$('hv').innerHTML=tx(280,14
     +re(440,y+w+34,100,158-w,'light-dark(#2f66a8,#2f5b92)','none',6)+`<text x="490" y="${y+w+42+(150-w)/2-4}" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">차가운 쪽</text><text x="490" y="${y+w+42+(150-w)/2+17}" text-anchor="middle" font-size="16" fill="#fff">${C}°C</text>`
     +tx(330,y-12,`일 ${f1(e*100)}J`,'middle',17,'--red',700)+tx(190,y+w+(150-w)/2+6,'열 100J','middle',16)+tx(385,y+w+42+(150-w)/2+6,`열 ${f1(100-e*100)}J`,'middle',16);
   $('ht').textContent=`최대 효율 1 − ${(C+273.15).toFixed(2)} ÷ ${(H+273.15).toFixed(2)} = ${(e*100).toFixed(1)}%`;$('hd').textContent='열 100J을 받을 때의 이론적인 상한입니다. 모형 엔진의 실제 효율은 열 손실, 공기 누설, 마찰 때문에 이보다 훨씬 낮습니다. 온도 차이를 키우면 상한이 높아집니다.'});
+});
 
+inPage('fluid',()=>{
 // ── 파스칼의 원리 ──
 bind('u1 u2 uF uS',()=>{const a=R('u1'),b=R('u2'),F=R('uF'),s=R('uS'),A1=Math.PI*a*a/4,A2=Math.PI*b*b/4,P=F/A1,F2=P*A2,want=s*A1/A2,s2=Math.min(70,want),lim=want>70,s1=lim?70*A2/A1:s,k=3.8,yb=286,x1=150,x2=400,water='light-dark(#9cc8ee,#2b5f8f)';
   const syr=(x,d,h,col)=>{const w=d*k,y=yb-h*2;return re(x-w/2,y,w,h*2,water,'none')+re(x-w/2+1,y-14,w-2,14,'var(--ink)','none')+re(x-7,y-74,14,60,'var(--soft)','none')+re(x-24,y-80,48,8,'var(--soft)','none',3)+pa(`M${x-w/2-8} ${yb-160}H${x-w/2}V${yb}H${x+w/2}V${yb-160}H${x+w/2+8}`,'var(--ink)',3)+tx(x-w/2-10,yb-60,'Ø'+d,'end',16)};
@@ -196,7 +221,9 @@ bind('yD yV yC',()=>{const D=R('yD')/100,v=R('yV'),c=R('yC')/100,A=Math.PI*D*D/4
   g+=re(O[0]-3,O[1],6,239-O[1],'var(--soft)','none');for(let i=0;i<3;i++)g+=`<path d="M0 0C${rr*.2} ${-rr*.22} ${rr*.16} ${-rr*.7} 0 ${-rr}C${-rr*.06} ${-rr*.6} ${-rr*.08} ${-rr*.3} 0 0z" transform="translate(${O}) rotate(${i*120+10})" fill="light-dark(#7fc0c8,#2a6a73)" stroke="var(--ink)" stroke-width="1.5"/>`;
   $('yv').innerHTML=g+ci(...O,5,'var(--ink)')+pa(`M62 36V240H540`)+[2,4,6,8,10,12].map(q=>tx(X(q),259,q,'middle',14)).join('')+tx(540,280,'풍속 (m/s)','end',14)+tx(62,24,'축의 출력 (W)','start',15)+pa(line(u=>Y(W(u*12)*c),120,62,540),'var(--red)',3)+pa(`M${X(v)} 240V${Y(P)}`,'var(--blue)',1.8,'stroke-dasharray="4 4"')+ci(X(v),Y(P),7,'var(--blue)');
   $('yt').textContent=`축의 출력 ${f1(P)}W`;$('yd').textContent=`바람의 일률 ${f1(W(v))}W 가운데 ${Math.round(c*100)}%를 회전으로 바꿉니다. 날개 끝의 속도가 풍속의 4배라면 회전수는 약 ${f1(n,2)}rpm입니다. 발전기와 배선의 손실을 빼면 전기 출력은 더 작습니다. 소형 날개의 출력 계수는 보통 20~35%로 어림합니다.`});
+});
 
+inPage('drawing',()=>{
 // ── 투상도 ──
 {let mode=0;const VW=[['정면도','가로와 높이가 나타납니다. 구멍은 받침 속에 있으므로 숨은선으로 그립니다.'],['평면도','위에서 본 그림이며 가로와 세로가 나타납니다. 구멍의 둥근 모양과 위치를 여기서 표기합니다.'],['우측면도','오른쪽에서 본 그림이며 세로와 높이가 나타납니다. 가운데 선은 받침의 윗면 모서리입니다.']];
 const draw=()=>{const W=R('dW'),Dp=R('dD'),H=R('dH'),t=14,u=18,r=6,hx=u+(W-u)/2,hy=Dp/2,Yb=50,yt=Yb-H,ty=yt-18-Dp,rx=W+22,c=i=>mode===i?'var(--sign)':'none',ci2=i=>mode===i?'light-dark(#ffd21f,#a8860f)':['light-dark(#efece0,#3a372b)','light-dark(#fbfaf5,#4a4638)','light-dark(#d9d5c4,#2c2a20)'][i];
@@ -223,7 +250,9 @@ bind('xD xF',()=>{const i=+$('xD').value,d=[6,8,12][i],f=$('xF').value,td=f==='3
   $('xv').innerHTML=pa(`M100 ${Y(0)}H545`,'var(--red)',1.6,'stroke-dasharray="12 5 3 5"')+bx(130,ho,'구멍','light-dark(#f0c069,#80581a)')+bx(350,sh,'축','light-dark(#7fc0c8,#2a6a73)')+tx(94,Y(0)+5,`기준 ${d}mm`,'end',15,'--red')+tx(546,299,'단위 µm (1000분의 1mm)','end',14,'--soft');
   const um=v=>(v/1000).toFixed(3)+'mm';$('xt').textContent=mn>=0?`틈 ${um(mn)}~${um(mx)}, 죔새 없음`:mx<=0?`죔새 ${um(-mx)}~${um(-mn)}, 틈 없음`:`틈 최대 ${um(mx)}, 죔새 최대 ${um(-mn)}`;
   $('xd').textContent=`구멍은 ${(d+ho[1]/1000).toFixed(3)}~${(d+ho[0]/1000).toFixed(3)}mm, 축은 ${(d+sh[1]/1000).toFixed(3)}~${(d+sh[0]/1000).toFixed(3)}mm입니다. `+{g6:'윤활한 축이 회전하거나 미끄러지는 곳에 씁니다.',h6:'손으로 끼우고 뺄 수 있습니다. 위치를 맞춘 뒤 나사로 고정합니다.',k6:'나무망치로 가볍게 두드려 끼웁니다. 베어링의 안쪽 고리와 축에 씁니다.',p6:'프레스로 눌러 끼우고 분해하지 않는 곳에 씁니다.','3d':'일반적인 출력물에 회전하는 축을 끼울 때 쓰는 여유입니다. 정밀한 위치 결정이 필요하면 구멍을 작게 출력한 뒤 드릴이나 리머로 넓힙니다.'}[f]});
+});
 
+inPage('making',()=>{
 // ── 버니어 캘리퍼스 ──
 {let show=false;const draw=()=>{const n=Math.round(+$('mX').value/.05),v=n*.05,w=Math.floor(n/20),fr=n%20,k=11.6,X0=62,X=m=>X0+(m-v)*k,yl=226,mxp=74+v*3.4;let s='';
   const st='light-dark(#d5d8da,#5d6368)';s+=re(40,34,506,22,st)+poly([[40,34],[74,34],[74,112],[62,118],[40,64]],st)+poly([[mxp,28],[mxp+112,28],[mxp+112,66],[mxp+30,66],[mxp+12,118],[mxp,112]],'light-dark(#b9bec2,#7b8186)')+(v>.3?re(74,74,mxp-74,34,'light-dark(#f0c069,#80581a)'):'')+tx(12,142,'눈금 확대','start',15,'--soft');
@@ -234,4 +263,5 @@ bind('xD xF',()=>{const i=+$('xD').value,d=[6,8,12][i],f=$('xF').value,td=f==='3
   $('ma').setAttribute('aria-pressed',show);$('ma').textContent=show?'정답 숨기기':'정답 보기';$('mt').textContent=show?`${w} + ${(fr*.05).toFixed(2)} = ${v.toFixed(2)}mm`:'몇 mm일까요?';
   $('md').textContent=show?`아들자의 0은 어미자의 ${w}mm ${fr?'눈금을 지난 곳에':'눈금에 정확히'} 있습니다. 아들자의 ${(fr/2).toFixed(1)} 눈금이 어미자와 일직선이므로 ${(fr*.05).toFixed(2)}mm를 더합니다.`:'아들자의 0이 지나온 어미자의 눈금을 먼저 읽고, 위아래 선이 일직선인 곳을 찾으세요.'};
 $('ma').onclick=()=>{show=!show;draw()};$('mn').onclick=()=>{show=false;$('mX').value=(Math.round(Math.random()*1600+60)*.05).toFixed(2);draw()};bind('mX',draw)}
+});
 }

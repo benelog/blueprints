@@ -3,7 +3,7 @@
 //   node tools/build.mjs --out DIR       다른 폴더에 만든다
 //   node tools/build.mjs --serve 8000    만든 뒤 http://localhost:8000/ 에서 보여 준다. 원본을 고치면 다시 만든다
 //   node tools/build.mjs --strict        번역이 빠진 문구가 있으면 종료 코드가 1이다. 배포할 때 쓴다
-import fs from 'node:fs';import path from 'node:path';import http from 'node:http';import {spawnSync} from 'node:child_process';import {root,files,convert,lookup,homeList,HAN} from './i18n.mjs';
+import fs from 'node:fs';import path from 'node:path';import http from 'node:http';import {spawnSync} from 'node:child_process';import {root,files,convert,lookup,homeList,HAN} from './i18n.mjs';import {chapters,split,relink} from './chapters.mjs';
 export const BASE='https://blueprints.benelog.net/',LANGS=['ko','en'];
 export const TYPE={'.html':'text/html;charset=utf-8','.js':'text/javascript;charset=utf-8','.css':'text/css;charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.wasm':'application/wasm','.json':'application/json;charset=utf-8'};
 // 언어를 고르는 순서: 주소의 ?lang=, 전에 헤더에서 고른 언어, 브라우저의 언어 순서. 한국어와 영어가 모두 없으면 영어
@@ -25,15 +25,19 @@ export function build(out){
     if(/og(-practice)?\.en\.(png|jpg)$/.test(p)||p.startsWith(LAYOUT))continue;
     for(const l of LANGS){const text=/\.(html|js|svg|ino|h|css)$/.test(p)&&!p.includes('/vendor/');
       if(!text){const e=p.replace(/(og(-practice)?)\.(png|jpg)$/,'$1.en.$3'),src=l==='en'&&fs.existsSync(path.join(root,e))?e:p;put(l+'/'+p,fs.readFileSync(path.join(root,src)));continue}
-      let s=fs.readFileSync(path.join(root,p),'utf8');if(p.endsWith('.html'))s=layout(p,s,l);
+      let s=fs.readFileSync(path.join(root,p),'utf8');const book=chapters(p).length>0;if(p.endsWith('.html')&&!book)s=layout(p,s,l);
       if(l==='en'&&HAN.test(s)){const f=lookup(p),tr=k=>{const v=f(k);if(v==null){if(!missing.has(p))missing.set(p,new Set());missing.get(p).add(k)}return v};
         if(p==='index.html')s=homeList(s,tr);s=convert(p,s,tr)}
       if(l==='en'&&!p.endsWith('.css'))s=s.replace(/(\d[a-zA-Z°%µΩ]{0,3})~(?=[\d.±−-])/g,'$1–'); // 한글이 없어 번역 대상이 아닌 범위 표시
-      if(p.endsWith('.html')){
+      const finish=s=>{
         s=s.replaceAll(BASE,BASE+l+'/').replace(/(<link rel="canonical" href="[^"]*?)\/(ko|en)\/([^"]*">)/,(m,a,_,z)=>m+['ko','en'].map(x=>`\n<link rel="alternate" hreflang="${x}" href="${BASE}${x}/${z.slice(0,-2)}">`).join(''));
-        if(l==='en')s=s.replace('<html lang="ko"','<html lang="en"').replace('content="ko_KR"','content="en_US"')}
-      put(l+'/'+p,s)}
-    if(p.endsWith('.html'))put(p,door(p))}
+        if(l==='en')s=s.replace('<html lang="ko"','<html lang="en"').replace('content="ko_KR"','content="en_US"');return s};
+      if(/\.(html|js)$/.test(p))s=relink(s);
+      // 공통 기초는 절마다 페이지로 나눈다
+      if(book){const part=n=>{const f=LAYOUT+n+'.html',t=fs.readFileSync(path.join(root,f),'utf8').trim();return l==='en'?convert(f,t,lookup(f)):t},title=b=>l==='en'?lookup(b.path)(b.title)??b.title:b.title;
+        for(const [q,h] of split(p,s,part,title))put(l+'/'+q,finish(layout(q,h,l)));continue}
+      put(l+'/'+p,p.endsWith('.html')?finish(s):s)}
+    for(const q of p.endsWith('.html')?[p,...chapters(p)]:[])put(q,door(q))}
   put('404.html',door('').replace(pick,`/^\\/(ko|en)\\//.test(location.pathname)?location.replace(location.pathname.slice(0,4)):${pick}`));put('.nojekyll','');
   return missing}
 export const serve=(out,port=0,onhit)=>new Promise(done=>{const srv=http.createServer((q,r)=>{onhit?.();const u=new URL(q.url,'http://x');let f=path.join(out,decodeURIComponent(u.pathname));

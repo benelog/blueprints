@@ -1,5 +1,7 @@
 // 회로도, 배선도, 부품 목록을 그리는 공용 코드
 const $=i=>document.getElementById(i);
+// 공통 기초의 스크립트는 절마다 나눈 페이지가 함께 읽는다. 이 페이지에 그 id가 있을 때만 실행한다
+const inPage=(id,f)=>{if($(id))f()};
 const byRef=PARTS=>Object.fromEntries(PARTS.map(p=>[p.ref,p]));
 
 function schematicKit(PARTS){

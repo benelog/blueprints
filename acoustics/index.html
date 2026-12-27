@@ -19,7 +19,7 @@
 <link rel="stylesheet" href="../assets/style.css">
 <style>
 .used{color:var(--soft);margin-top:22px}.lab label b{float:right}.lab .modes{margin-bottom:12px}.hero .ctl{margin:0}.hero .ctl output{min-width:4.6em}
-.snd{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:6px 0}.hero .snd label{flex:1 1 120px}.snd output{font-weight:700;min-width:3.2em}
+.snd{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:6px 0}.snd label{flex:1 1 120px}.lab .snd label{flex:1 1 150px;margin:0}.snd output{font-weight:700;min-width:3.2em}
 .warn{border:3px solid var(--red);border-radius:8px;padding:16px 20px;background:light-dark(#fdecea,#3a1613);margin-bottom:28px}.warn h3{color:var(--red);font-size:22px;margin:0}.warn p{margin:8px 0 0;max-width:none}
 button:disabled{opacity:.45;cursor:default}
 </style></head><body>
@@ -34,7 +34,7 @@ button:disabled{opacity:.45;cursor:default}
 <nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#safety">소리 크기와 안전</a><a href="#wave">진동과 정재파</a><a href="#string">줄의 공명</a><a href="#pipe">관의 공명</a><a href="#helmholtz">헬름홀츠 공명기</a><a href="#pitch">음높이와 맥놀이</a><a href="#absorb">흡음과 잔향</a><a href="#insulate">차음</a></div></nav>
 <main id="main" tabindex="-1">
 
-<section class="band" id="safety"><div class="in"><h2>소리 크기와 안전한 청취 시간</h2>
+<section class="band" id="safety" data-warn="주의: 음량을 낮추고 시작하세요"><div class="in"><h2>소리 크기와 안전한 청취 시간</h2>
 <div class="warn" role="note"><h3>주의: 음량을 낮추고 시작하세요</h3><p>큰 소리에 오래 노출되어 손상된 청력은 회복되지 않습니다. 이 페이지의 소리는 단추를 누를 때만 나고 20초 뒤에 꺼집니다. 처음 음량은 25%이고, 100%로 올려도 진폭은 기기 최대 출력의 20%를 넘지 않습니다. 이어폰은 귀에서 뺀 채로 음량을 확인한 뒤 착용하세요. 귀가 울리거나 먹먹하면 바로 멈춥니다.</p></div>
 <p>소리의 크기는 음압 레벨 L = 20 × log₁₀(음압 ÷ 20µPa)로 표시하고 단위는 dB입니다. 20µPa는 젊은 사람이 들을 수 있는 가장 작은 소리에 가까운 값입니다. 벽이 없는 넓은 곳에서는 거리가 2배가 될 때마다 6dB 줄어듭니다. 스피커의 1m 거리 음압 레벨과 듣는 거리를 바꿔 권장 청취 시간을 확인해 보세요.</p>
 <div class="lab"><svg id="gv" viewBox="0 0 560 300" role="img" aria-label="스피커와 듣는 사람의 거리, 음압 레벨 막대"></svg><div><label for="gL">1m 거리의 음압 레벨 <b></b><input type="range" id="gL" min="60" max="110" value="88" data-u="dB"></label><label for="gR">듣는 거리 <b></b><input type="range" id="gR" min=".25" max="8" step=".25" value="1" data-u="m"></label><label for="gN">같은 크기의 음원 수 <b></b><input type="range" id="gN" min="1" max="8" value="1" data-u="개"></label><p class="big" id="gt" aria-live="polite"></p><p id="gd"></p></div></div>

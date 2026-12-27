@@ -18,6 +18,7 @@ const nBK7=sell([1.03961212,.231792344,1.01046945],[.00600069867,.0200179144,103
 const bend=(d,N,mu)=>{let c=-(d[0]*N[0]+d[1]*N[1]);if(c<0){N=[-N[0],-N[1]];c=-c}const k=1-mu*mu*(1-c*c);return k<0?null:[mu*d[0]+(mu*c-Math.sqrt(k))*N[0],mu*d[1]+(mu*c-Math.sqrt(k))*N[1]]};
 const mirror=(d,N)=>{const c=d[0]*N[0]+d[1]*N[1];return[d[0]-2*c*N[0],d[1]-2*c*N[1]]};
 
+inPage('hs',()=>{
 // ── 첫 화면: 프리즘 ── N-SF11 정삼각형 프리즘. 각도를 과장하지 않는다
 bind('hA',()=>{const i=+$('hA').value*D2R,S=210,A=[268,78],h=S*Math.sqrt(3)/2,B=[A[0]-S/2,A[1]+h],C=[A[0]+S/2,A[1]+h],NL=[-Math.cos(30*D2R),-.5],NR=[Math.cos(30*D2R),-.5],p0=[A[0]-S*.27,A[1]+h*.54];
   // 왼쪽 면의 바깥 법선에서 아래쪽으로 i만큼 기운 방향에서 들어온다
@@ -29,7 +30,9 @@ bind('hA',()=>{const i=+$('hA').value*D2R,S=210,A=[268,78],h=S*Math.sqrt(3)/2,B=
    +[[24,206,'흰빛','start'],[616,196,out[700]===undefined&&out[400]===undefined?'':'나뉜 빛','end'],[268,248,'프리즘 60°','middle']].map(([x,y,t,an])=>`<text x="${x}" y="${y}" text-anchor="${an}" font-size="19" font-weight="700" fill="#f4f1e2">${t}</text>`).join('');
   $('hAo').textContent=(+$('hA').value).toFixed(1)+'°';
   $('hsay').textContent=(all?`붉은빛(700nm)은 ${L(700)}, 보랏빛(400nm)은 ${L(400)} 꺾여 ${(out[400]-out[700]).toFixed(1)}° 벌어집니다.`:Object.keys(out).length?'일부 색은 오른쪽 면에서 전반사되어 프리즘의 바닥 쪽으로 갑니다.':'모든 색이 오른쪽 면에서 전반사됩니다. 입사각을 늘려 보세요.')+' 분산이 큰 N-SF11 유리의 굴절률로 계산한 실제 각도입니다.'});
+});
 
+inPage('refraction',()=>{
 // ── 반사와 굴절 ──
 bind('rM rA',()=>{const [a,b]=$('rM').value.split(',').map(Number),t=R('rA'),i=t*D2R,s=a/b*Math.sin(i),tir=s>1,r=tir?0:Math.asin(s),X=280,Y=170,L=150,c1=Math.cos(i),c2=Math.cos(r),rs=tir?1:((a*c1-b*c2)/(a*c1+b*c2))**2,rp=tir?1:((a*c2-b*c1)/(a*c2+b*c1))**2,F=(rs+rp)/2,nm=v=>v===1?'공기':v>1.4?'유리':'물';
   const S=[X-L*Math.sin(i),Y-L*Math.cos(i)],M=[X+L*Math.sin(i),Y-L*Math.cos(i)],T=[X+L*Math.sin(r),Y+L*Math.cos(r)],arc=(q,a0,a1,c)=>pa('M'+Array.from({length:17},(_,k)=>{const u=a0+(a1-a0)*k/16;return n1(X+q*Math.sin(u))+' '+n1(Y-q*Math.cos(u))}).join('L'),c,2),w=v=>1.2+6*Math.sqrt(v),lab=(q,sx,sy,s)=>{const u=q>38*D2R?q/2:q+26*D2R,e=q>38*D2R?74:88;return tx(X+sx*e*Math.sin(u),Y+sy*e*Math.cos(u)+(sy>0?10:2),s,'middle',16,'--ink',700)};
@@ -39,7 +42,9 @@ bind('rM rA',()=>{const [a,b]=$('rM').value.split(',').map(Number),t=R('rA'),i=t
    +tx(14,28,`${nm(a)} n₁ = ${a}`,'start',16,'--ink',700)+tx(14,326,`${nm(b)} n₂ = ${b}`,'start',16,'--ink',700)+tx(546,28,`반사 ${f1(F*100,2)}%`,'end',16,'--red',700)+tx(546,326,tir?'굴절 없음':`굴절 ${f1(100-F*100,3)}%`,'end',16,'--blue',700);
   $('rt').textContent=tir?'전반사: 모든 빛이 반사됩니다':`굴절각 θ₂ = ${n1(r/D2R)}°`;
   $('rd').textContent=(tir?`sin θ₂ = ${a} × sin ${t}° ÷ ${b} = ${s.toFixed(3)}으로 1보다 크므로 굴절각이 없습니다.`:`sin θ₂ = ${a} × sin ${t}° ÷ ${b} = ${s.toFixed(3)}입니다. ${t===0?'수직으로 들어간 빛은 꺾이지 않습니다.':b>a?'굴절률이 큰 쪽으로 들어가 법선에 가까워집니다.':'굴절률이 작은 쪽으로 나가 법선에서 멀어집니다.'}`)+(a>b?` 임계각은 ${n1(Math.asin(b/a)/D2R)}°입니다.`:'')+' 선의 굵기는 빛의 양을 나타냅니다.'});
+});
 
+inPage('lens',()=>{
 // ── 렌즈의 상 ── 가로와 세로의 축척은 다르다
 {let sg=1;const draw=()=>{const f=R('lF')*sg,a=R('lA'),X=280,Y=150,par=Math.abs(a-f)<1e-6,b=par?Infinity:1/(1/f-1/a),m=par?Infinity:-b/a,span=Math.max(a,Math.min(Math.abs(b),Math.max(a,300)),Math.abs(f)*1.15),k=250/span,h=Math.min(52,110/Math.max(1,Math.min(2.6,Math.abs(m)))),xo=X-a*k,xe=560,hi=m*h;
   const ray=(y,u)=>pa(P([xo,Y-h],[X,Y-y],[xe,Y-y-u*(xe-X)]),RED,2.2)+(b<0?pa(P([X,Y-y],[Math.max(-300,X+b*k),Y-y-u*(Math.max(-300,X+b*k)-X)]),RED,1.4,'stroke-dasharray="6 5"'):''),u=y=>(par?-h/(a*k):(hi-y)/(b*k));
@@ -50,14 +55,18 @@ bind('rM rA',()=>{const [a,b]=$('rM').value.split(',').map(Number),t=R('rA'),i=t
   $('lt').textContent=par?'상이 맺히지 않습니다':`상까지의 거리 b = ${f1(b)}mm`;
   $('ld').textContent=par?'물체가 초점에 있으면 광선이 평행하게 나갑니다. 돋보기와 접안렌즈를 이 위치에서 씁니다.':`1/${a} + 1/b = 1/${f1(f)}에서 구했습니다. 상의 크기는 물체의 ${f1(Math.abs(m))}배이고 ${m<0?'상하좌우가 뒤집힌 실상':'똑바로 선 허상'}입니다.${b>0?'':' b가 음수이면 물체와 같은 쪽에 있는 상입니다.'}`};
 pickOne('lT',v=>{sg=v;draw()});bind('lF lA',draw)}
+});
 
+inPage('magnify',()=>{
 // ── 각배율 ──
 bind('mF mH',()=>{const f=R('mF'),h=R('mH'),k=1.5,E=470,row=(y,d,lens)=>{const x=E-d*k,q=h*4,V=lens?E+30:E,z=lens?y+q*30/(d*k):y;return pa(`M40 ${y}H${E}`,'var(--soft)',1.3)+pa(P([x,y-q],[E,y],[V,z]),RED,2)+pa(P([x,y],[V,y]),RED,2)+pa(`M${x} ${y}V${y-q}`,BLUE,5)+(lens?`<path d="M${E} ${y-32}q12 32 0 64q-12-32 0-64z" fill="${GLASS}" stroke="var(--ink)" stroke-width="2"/>`:'')+`<circle cx="${V+17}" cy="${y}" r="17" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/><path d="M${V+3} ${y-9}a11 11 0 0 1 0 18z" fill="var(--ink)"/>`+pa(`M${x} ${y+12}v10M${E} ${y+22}v10M${x} ${y+17}H${E}`,'var(--soft)',1.3)+tx((x+E)/2,y+38,`${d}mm`,'middle',15)};
   const a=Math.atan(h/250)/D2R,b=Math.atan(h/f)/D2R,s=250/f;
   $('mv').innerHTML=tx(16,24,'맨눈: 250mm에서 봅니다','start',16,'--ink',700)+row(72,250)+tx(16,140,'돋보기: 물체를 초점에 둡니다','start',16,'--ink',700)+row(190,f,1)
    +`<clipPath id="mc"><rect x="300" y="242" width="244" height="98" rx="8"/></clipPath>`+re(16,242,264,98,'var(--panel)','var(--ink)',8)+re(300,242,244,98,'var(--panel)','var(--ink)',8)+tx(28,262,'맨눈','start',14)+`<g clip-path="url(#mc)"><text x="422" y="${n1(291+h*4*s*.36/.73*.73)}" text-anchor="middle" font-size="${n1(h*4*s/.73*.75)}" font-weight="700" fill="var(--ink)">가</text></g><text x="148" y="${n1(291+h*4*.36)}" text-anchor="middle" font-size="${n1(h*4/.73*.75)}" font-weight="700" fill="var(--ink)">가</text>`+tx(312,262,'돋보기','start',14);
   $('mt').textContent=`각배율 250 ÷ ${f} = ${f1(s)}배`;$('md').textContent=`시각은 맨눈에서 ${a.toFixed(2)}°, 돋보기로 ${b.toFixed(2)}°입니다. 렌즈에 눈을 가까이 대고 물체를 초점에 둔 경우입니다. 물체의 세로 크기는 과장했습니다.`});
+});
 
+inPage('aberration',()=>{
 // ── 수차 ── 초점 거리 100mm, N-BK7. 자오면의 광선을 두 곡면에서 굴절시킨다
 {let col=0;const nd=nBK7(546.1),F0=100,T=9,shape={1:[F0*(nd-1),Infinity],'-1':[Infinity,-F0*(nd-1)]};
   // 양면 볼록은 두께를 포함한 렌즈 제작자 공식으로 R을 구한다
@@ -78,7 +87,9 @@ bind('mF mH',()=>{const f=R('mF'),h=R('mH'),k=1.5,E=470,row=(y,d,lens)=>{const x
     $('at').textContent=`F${f1(F0/D,2)}, 번짐의 지름 ${f1(B.d,2)}mm`;
     $('ad').textContent=`가장자리의 초록 광선은 가운데 광선보다 ${f1(edge,2)}mm 앞에서 축과 만납니다. ${col?`가운데를 지난 파란빛과 붉은빛의 초점은 ${f1(cz,2)}mm 떨어져 있습니다. 구면 수차만 있으면 번짐은 ${f1(sp,2)}mm입니다.`:'이 차이가 구면 수차입니다. 조리개를 줄이거나 렌즈의 방향을 바꿔 보세요.'}`};
   pickOne('aC',v=>{col=v;draw()});bind('aS aD',draw)}
+});
 
+inPage('diffraction',()=>{
 // ── 회절 ──
 {const J1=x=>{let s=0;const n=60;for(let i=0;i<=n;i++){const t=Math.PI*i/n;s+=(i%n?1:.5)*Math.cos(t-x*Math.sin(t))}return s/n},airy=x=>Math.abs(x)<1e-4?1:(2*J1(x)/x)**2;
 bind('dD dL dS',()=>{const D=R('dD'),l=R('dL'),s=R('dS'),as=Math.PI/180/3600,x=t=>Math.PI*D*1e-3*t*as/(l*1e-9),res=1.22*l*1e-9/(D*1e-3)/as,W=30,k=544/(2*W),X=t=>280+t*k,y0=300,H=118,c=hue(l),n=400,p=[],q=[],o=[];let bar='',mx=0;
@@ -90,7 +101,9 @@ bind('dD dL dS',()=>{const D=R('dD'),l=R('dL'),s=R('dS'),as=Math.PI/180/3600,x=t
   $('dv').innerHTML=re(8,20,544,128,'#0c0b07')+bar+pa(`M8 ${y0}H552`,'var(--ink)',2)+pa(P(...p),'var(--soft)',1.5,'stroke-dasharray="5 4"')+pa(P(...q),'var(--soft)',1.5,'stroke-dasharray="5 4"')+pa(P(...o),RED,3)+[-20,-10,0,10,20].map(t=>pa(`M${X(t)} ${y0}v6`,'var(--ink)',2)+tx(X(t),y0+22,t===0?'0':Math.abs(t)+'″','middle',14)).join('')+tx(552,y0+22,'각도','end',14)+tx(14,174,'밝기','start',14);
   $('dt').textContent=`분해능 ${f1(res)}초각: ${eq?'겨우 구분됩니다':ok?'두 별이 구분됩니다':'하나로 보입니다'}`;
   $('dd').textContent=`1.22 × ${l}nm ÷ ${D}mm로 계산했습니다. 두 별 사이의 밝기는 가장 밝은 곳의 ${Math.round(mid*100)}%입니다. 레일리 기준에서는 약 74%입니다. 구경을 2배로 하면 분해능의 각도는 절반이 됩니다.`})}
+});
 
+inPage('spectrum',()=>{
 // ── 분광 ──
 {const SRC={hg:{l:[404.7,435.8,546.1,577,579.1],k:546.1,n:'수은의 초록 선'},na:{l:[589,589.6],k:589,n:'나트륨의 노란 선'},h:{l:[410.2,434,486.1,656.3],k:656.3,n:'수소의 붉은 선'},led:{c:l=>Math.max(Math.exp(-(((l-450)/11)**2)),.75*Math.exp(-(((l-565)/62)**2))),k:550,n:'초록빛'}};
 bind('sS sN sW',()=>{const S=SRC[$('sS').value],N=+$('sN').value,w=R('sW'),d=1e6/N,ang=(l,m)=>{const s=m*l/d;return Math.abs(s)<1?Math.asin(s):null},G=[250,120],L=150,Q=230,W=S.l?S.l.map(l=>[l,1]):Array.from({length:61},(_,i)=>400+i*5).map(l=>[l,S.c(l)]);
@@ -104,7 +117,9 @@ bind('sS sN sW',()=>{const S=SRC[$('sS').value],N=+$('sN').value,w=R('sW'),d=1e6
    +re(8,276,544,78,'#0c0b07')+`<g clip-path="url(#sc2)">${bar}</g>`+[400,450,500,550,600,650,700].map(v=>pa(`M${x(v)} 354v6`,'var(--ink)',2)+tx(x(v),377,v,'middle',14)).join('')+tx(10,266,'눈에 보이는 1차 스펙트럼 (눈금은 파장, nm)','start',14);
   $('st').textContent=`${S.n}의 1차 각도 ${n1(a1/D2R)}°`;
   $('sd').textContent=`sin θ = ${S.k}nm ÷ ${Math.round(d)}nm = ${(S.k/d).toFixed(3)}입니다. 이 슬릿으로 구분할 수 있는 파장 차이는 약 ${f1(dl,2)}nm입니다.${$('sS').value==='hg'?dl<2.1?' 577.0nm와 579.1nm의 두 노란 선이 나뉩니다.':' 577.0nm와 579.1nm의 두 노란 선이 하나로 겹칩니다.':''}`})}
+});
 
+inPage('measure',()=>{
 // ── 초점 거리 측정 ──
 {let f=100,show=false;const draw=()=>{const a=R('fA'),b=R('fB'),b0=a*f/(a-f),k=.43,X=20+a*k,sx=X+b*k,blur=25*Math.abs(b-b0)/b0,m=b/a,sh=Math.abs(b-b0)<b0*.012,sc=Math.min(3,m*2.2);
   const letter=(x,y,s,fl,bl)=>`<g transform="translate(${x} ${y}) scale(${fl?-s:s},${fl?-s:s})"${bl?' filter="url(#fb)"':''}><path d="M-9 14V-14H10V-8H-2V-3H7V3H-2V14z" fill="${bl===undefined?BLUE:'#1550a8'}"/></g>`;
@@ -116,4 +131,5 @@ bind('sS sN sW',()=>{const S=SRC[$('sS').value],N=+$('sN').value,w=R('sW'),d=1e6
   $('ft').textContent=sh?`f = ${a} × ${b} ÷ ${a+b} = ${n1(v)}mm`:'상이 가장 선명한 위치를 찾으세요';
   $('fd').textContent=(sh?'상이 선명하므로 이 값이 렌즈의 초점 거리입니다. a를 바꿔 다시 측정하고 평균을 구하면 오차가 줄어듭니다.':'흐린 상태에서 계산한 값은 초점 거리와 다릅니다. b를 천천히 바꾸면서 글자의 가장자리를 보세요.')+(show?` 이 렌즈의 초점 거리는 ${f}mm입니다.`:'')};
 $('fs').onclick=()=>{show=!show;draw()};$('fn').onclick=()=>{show=false;f=70+5*Math.floor(Math.random()*15);draw()};bind('fA fB',draw)}
+});
 }

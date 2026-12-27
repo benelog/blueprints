@@ -16,6 +16,7 @@ const WOODC='light-dark(#d9b57c,#7d6136)',line=(f,n,x0,x1)=>'M'+Array.from({leng
 const loop=(svg,step)=>{let on=false,vis=true,id=0,last=0;const tick=t=>{id=0;if(!on||!vis)return;const go=step(Math.min(.05,(t-last)/1000));last=t;if(go===false){on=false;return}id=requestAnimationFrame(tick)},kick=()=>{if(on&&vis&&!id){last=performance.now();id=requestAnimationFrame(tick)}};
   new IntersectionObserver(e=>{vis=e[e.length-1].isIntersecting;kick()}).observe(svg);return v=>{on=v;kick()}};
 
+inPage('hs',()=>{
 // ── 첫 화면: 물탱크 → 보 → 기둥 → 기초 ── 층마다 바닥 무게 1,000kg을 두 기둥이 절반씩 받는다
 {const ko=v=>Math.round(v).toLocaleString('ko-KR'),draw=()=>{const u=+$('hX').value/100,m=+$('hM').value,F=1000,L=[m*(1-u)+F/2,m*(1-u)+F],Q=[m*u+F/2,m*u+F],x0=130,x1=510,x=x0+(x1-x0)*u,ink='#17160f',on='var(--onsign)',w=v=>10+v/100;
   const col=(X,y,h,v)=>`<rect x="${X-w(v)/2}" y="${y}" width="${w(v)}" height="${h}" fill="#1f5fae"/>`,T=(X,y,s,c=on,z=18,a='middle')=>`<text x="${X}" y="${y}" text-anchor="${a}" font-size="${z}" font-weight="700" fill="${c}">${s}</text>`,s=m?34+m*.022:0;
@@ -25,7 +26,9 @@ const loop=(svg,step)=>{let on=false,vis=true,id=0,last=0;const tick=t=>{id=0;if
     +T(x0+40,172,ko(L[0])+'kg',on,18,'start')+T(x1-40,172,ko(Q[0])+'kg',on,18,'end')+T(x0+40,286,ko(L[1])+'kg',on,18,'start')+T(x1-40,286,ko(Q[1])+'kg',on,18,'end')+T(x0,380,'기초 '+f1(L[1]*g0/1000)+'kN','#fff',19)+T(x1,380,'기초 '+f1(Q[1]*g0/1000)+'kN','#fff',19);
   $('hXo').textContent=Math.round(u*100)+'%';$('hMo').textContent=m.toLocaleString('ko-KR')+'kg';$('hsay').textContent=`기둥 옆의 숫자는 그 기둥이 받치는 질량입니다. 물탱크의 ${Math.round((1-u)*100)}%는 왼쪽 기둥, ${Math.round(u*100)}%는 오른쪽 기둥으로 전달됩니다. 층마다 바닥의 질량 1,000kg이 더해지므로 아래층 기둥의 압축력이 더 큽니다.`};
 $('hX').oninput=$('hM').oninput=draw;draw()}
+});
 
+inPage('load',()=>{
 // ── 보의 반력과 휨 모멘트 ──
 bind('lX lM lB',()=>{const x=R('lX'),m=R('lM'),b=R('lB'),W=m*g0,B=W*x/b,A=W-B,k=4.6,X=v=>50+v*k,y=112,q=62/(40*g0),M=v=>(A*v-W*Math.max(0,v-x)+B*Math.max(0,v-b))/100,mx=x<=b?M(x):M(b),y2=mx<-1e-9?352:278,mk=66/Math.max(Math.abs(mx),1e-6);
   const s=26+m*1.5,re2=(v,p)=>v>=0?arr(X(p),y+56+v*q,X(p),y+30,'var(--blue)'):arr(X(p),y+30,X(p),y+56-v*q,'var(--red)');
@@ -34,7 +37,9 @@ bind('lX lM lB',()=>{const x=R('lX'),m=R('lM'),b=R('lB'),W=m*g0,B=W*x/b,A=W-B,k=
     +pa(`M${X(0)} ${y2}H${X(100)}`,'var(--ink)',2)+`<path d="M${X(0)} ${y2}`+Array.from({length:101},(_,i)=>`L${X(i).toFixed(1)} ${(y2+M(i)*mk).toFixed(1)}`).join('')+`L${X(100)} ${y2}z" fill="light-dark(#f3b8b2,#6e2b26)" stroke="var(--red)" stroke-width="2.5"/>`+tx(X(0),y2+(mx<-1e-9?20:-14),'휨 모멘트','start',15)+tx(Math.max(90,Math.min(470,X(x<=b?x:b))),mx>=0?y2+90:y2-74,f1(mx)+'N·m','middle',16,'--red',700);
   $('lt').textContent=`왼쪽 ${f1(A)}N + 오른쪽 ${f1(B)}N = ${f1(W)}N`;
   $('ld').textContent=(A<-.01?'하중이 오른쪽 받침점 밖에 있어 왼쪽 끝이 들립니다. 왼쪽 받침점은 보를 아래로 당겨야 하므로 볼트로 고정하거나 무거운 추를 얹어야 합니다. ':`오른쪽 반력은 ${f1(W)}N × ${x} ÷ ${b}이고, 나머지를 왼쪽이 받칩니다. `)+`휨 모멘트가 가장 큰 곳은 ${x<=b?'하중의 위치':'오른쪽 받침점'}이고 크기는 ${f1(Math.abs(mx))}N·m입니다.`});
+});
 
+inPage('truss',()=>{
 // ── 트러스 세 종류 ── 절점 0~4는 아래
 const TR=(k,h)=>{const p=100,B=[0,1,2,3,4].map(i=>[i*p,0]);
   if(k===2)return{nodes:[...B,...[0,1,2,3].map(i=>[(i+.5)*p,h])],members:[[0,1],[1,2],[2,3],[3,4],[5,6],[6,7],[7,8],...[0,1,2,3].flatMap(i=>[[i,5+i],[5+i,i+1]])],top:[4,5,6]};
@@ -56,7 +61,9 @@ bind('qF qB',()=>{const F=R('qF'),b=$('qB').checked,w=180,h=140,a=!b&&F?.42:0,x=
     +(F?arr(P[1][0]-24-F*1.2,P[1][1],P[1][0]-12,P[1][1],'var(--ink)',5)+tx(P[1][0]-26-F*.6,P[1][1]-14,F+'N','middle',17,'--ink',700):'')+(b&&F?halo(x+w/2+24,y-h/2+28,'+'+f1(N)+'N','var(--red)',17)+halo(x+w/2,y-h-14,'−'+F+'N','var(--blue)',17)+halo(x+w+44,y-h/2,'−'+f1(F*h/w)+'N','var(--blue)',17):'');
   $('qt').textContent=!F?'힘이 없어 모양이 유지됩니다.':b?`가새의 인장력 ${f1(N)}N`:'옆으로 기울어 무너집니다.';
   $('qd').textContent=b?'왼쪽 위 절점을 오른쪽으로 밀면 대각선이 늘어나려고 하므로 가새에 인장력이 생깁니다. 인장력의 가로 성분이 미는 힘과 같습니다. 반대쪽으로 밀면 같은 크기의 압축력이 되므로 좌굴도 확인합니다.':'핀으로 이은 사각형은 부재가 4개이고 필요한 수(2 × 4 − 3 = 5)보다 하나 적습니다. 아주 작은 힘으로도 기울기 시작합니다.'});
+});
 
+inPage('buckling',()=>{
 // ── 좌굴 ── E(MPa), 압축 강도나 항복 강도(MPa)
 const MT=[['바스우드',10100,32.6,'압축 강도'],['황자작나무',13900,56.3,'압축 강도'],['발사',3400,14.9,'압축 강도'],['연강',205000,245,'항복 강도'],['알루미늄 6061-T6',69000,276,'항복 강도']];
 $('bM').innerHTML=MT.map((m,i)=>`<option value="${i}">${m[0]}</option>`).join('');
@@ -68,7 +75,9 @@ bind('bM bK bB bT bL',()=>{const[n,E,fc,kind]=MT[$('bM').value],K=+$('bK').value
     +pa(`M${gx} ${Y(Pc)}H${gx+gw}`,'var(--soft)',2,'stroke-dasharray="7 5"')+tx(gx+gw,Y(Pc)-8,`압축 파괴 ${big(Pc)}N`,'end',15,'--soft')+pa(line(u=>Y(Pe(1+u*499)),400,X(1),X(500)),'var(--blue)',2,'stroke-dasharray="4 4"')+pa(line(u=>Y(Math.min(Pc,Pe(1+u*499))),400,X(1),X(500)),'var(--red)',3.5)+ci(X(L),Y(P),8,'var(--red)')+(lc<500?pa(`M${X(lc)} ${gy}V${Y(Pc)}`,'var(--line)',1.5):'');
   $('bt').textContent=buck?`좌굴 하중 ${big(P)}N (${big(P/g0)}kg)`:`압축 파괴 하중 ${big(P)}N (${big(P/g0)}kg)`;
   $('bd').textContent=(buck?`${n}의 ${kind}로 계산한 하중 ${big(Pc)}N보다 먼저 옆으로 휩니다. `:`좌굴 하중 ${big(Pe(L))}N보다 ${kind}로 정해지는 하중이 작습니다. `)+`단면 2차 모멘트는 ${f1(I)}mm⁴, 세장비는 ${Math.round(sl)}입니다. 두 하중이 같아지는 길이는 ${Math.round(lc)}mm입니다.`});
+});
 
+inPage('vibration',()=>{
 // ── 건물 모형의 자유 진동 ──
 {let t=9,fn=1,run;const draw=()=>{const m=+$('nM').value/1000,h=+$('nH').value,th=+$('nT').value,I=10*th**3/12,k=4*12*10100*I/h**3*1000;fn=Math.sqrt(k/m)/2/Math.PI;const slow=Math.max(1,Math.ceil(fn/2.5)),w=2*Math.PI*fn/slow,d=t>8?0:34*Math.exp(-.03*w*t)*Math.cos(w*t),H=60+h*.45,y=284,x=[190,370],s=34+m*18,S=u=>d*u*u*(3-2*u);
   $('nv').innerHTML=pa('M60 284H500','var(--ink)',4)+re(120,y-10,320,10,'var(--soft)')+x.map(X=>pa('M'+Array.from({length:21},(_,i)=>`${(X+S(i/20)).toFixed(1)} ${(y-10-H*i/20).toFixed(1)}`).join('L'),WOODC,th*3.2)).join('')+re(150+d,y-10-H-s,260,s,'light-dark(#1f7a86,#3fa3b0)','var(--ink)',4)+`<text x="${280+d}" y="${y-4-H-s/2}" text-anchor="middle" font-size="17" font-weight="700" fill="#fff">${$('nM').value}g</text>`
@@ -89,9 +98,12 @@ const plot=()=>{const[k,n,f,T,Q]=par(),gx=56,gw=480,gy=362,gh=120,X=v=>gx+gw*v/8
 run=loop($('ev'),dt=>{ph=(ph+dt*2*Math.PI*Math.min(3,+$('eF').value))%(2*Math.PI);draw()});
 $('eb').onclick=()=>{on=!on;$('eb').textContent=on?'흔들기 멈추기':'흔들기 시작';$('eb').setAttribute('aria-pressed',on);run(on)};
 bind('eK eN eF',()=>{R('eN');R('eF');plot()})}
+});
 
+inPage('test',()=>{
 // ── 시험값과 허용 하중 ──
 bind('s1 s2 s3 sF',()=>{const v=['s1','s2','s3'].map(i=>Math.max(0,+$(i).value||0)),F=Math.max(1,+$('sF').value||1),mn=Math.min(...v),av=(v[0]+v[1]+v[2])/3,sd=Math.sqrt(v.reduce((s,x)=>s+(x-av)**2,0)/2),mx=Math.max(...v,1),Y=x=>246-x/mx*196,al=mn/F;
   $('sv').innerHTML=pa('M50 34V246H540')+pa(`M50 ${Y(av)}H400`,'var(--ink)',1.8,'stroke-dasharray="6 5"')+v.map((x,i)=>re(90+i*100,Y(x),62,246-Y(x),x===mn?'var(--red)':'var(--soft)')+halo(121+i*100,Y(x)-8,f1(x)+'kg','var(--ink)')+tx(121+i*100,268,'시험 '+(i+1),'middle',15)).join('')+tx(408,Y(av)+5,`평균 ${f1(av)}kg`,'start',15)+re(426,Y(al),62,246-Y(al),'var(--blue)')+tx(457,Y(al)-8,f1(al)+'kg','middle',16,'--blue',700)+tx(457,268,'허용 하중','middle',15);
   $('st').textContent=`허용 하중 ${f1(mn)} ÷ ${F} = ${f1(al)}kg`;$('sd').textContent=`평균은 ${f1(av)}kg, 표준 편차는 ${f1(sd,2)}kg으로 평균의 ${av?Math.round(sd/av*100):0}%입니다. `+(av&&sd/av>.15?'편차가 큽니다. 제작 방법과 재료의 차이를 줄이고 시험 횟수를 늘립니다.':'편차가 작은 편입니다. 세 번의 시험으로는 더 약한 경우가 빠질 수 있으므로 안전율을 충분히 둡니다.')});
+});
 }

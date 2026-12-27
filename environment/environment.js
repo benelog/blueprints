@@ -12,6 +12,8 @@ const poly=(P,X,Y)=>'M'+P.map(([a,b])=>`${X(a).toFixed(1)} ${Y(b).toFixed(1)}`).
 // 축과 눈금. xs, ys는 눈금 값
 const axes=(X,Y,xs,ys,xl,yl,fx=f1,fy=f1)=>{const x0=X(xs[0]),x1=X(xs[xs.length-1]),y0=Y(ys[0]);return ys.map(v=>pa(`M${x0} ${Y(v)}H${x1}`,'var(--line)',1)+tx(x0-8,Y(v)+5,fy(v),'end',14)).join('')+xs.map(v=>pa(`M${X(v)} ${y0}v5`,INK,1.5)+tx(X(v),y0+21,fx(v),'middle',14)).join('')+pa(`M${x0} ${y0}H${x1}`,INK,1.5)+tx(x1,y0+41,xl,'end',14)+tx(x0-34,Y(ys[ys.length-1])-13,yl,'start',14)};
 
+const tickAt=(x,y,s)=>tx(Math.min(x,560-3.9*String(s).length),y,s,'middle',13);
+inPage('hs',()=>{
 // ── 첫 화면: 집의 에너지 ── 바닥 면적과 배터리의 크기는 예로 정한 값
 {const NEED=24,k='#17160f',on='var(--onsign)',T=(x,y,s,z=17,a='middle',c=k,w=700)=>`<text x="${x}" y="${y}" text-anchor="${a}" font-size="${z}" font-weight="${w}" fill="${c}">${s}</text>`;
 const draw=()=>{const h=+$('hH').value,n=+$('hN').value/100,t=+$('hI').value/1000,s=sun(h,n),P=100*s.G/1000*.8,out=7+5*Math.cos((h-15)*PI/12)*(1-.4*n),U=1/(.6+t/.035),Q=U*60*(20-out);
@@ -34,7 +36,9 @@ const draw=()=>{const h=+$('hH').value,n=+$('hN').value/100,t=+$('hI').value/100
   $('hs').innerHTML=o;$('hHo').textContent=`${Math.floor(h)}:${h%1?'30':'00'}`;$('hNo').textContent=Math.round(n*100)+'%';$('hIo').textContent=Math.round(t*1000)+'mm';
   $('hsay').textContent=`정격 100W인 패널이 ${f1(P,2)}W를 만들고, 넓이 60m²인 벽과 지붕으로 ${f1(Q)}W의 열이 빠져나갑니다. ${t<.1?'단열재를 두껍게 하면 난방에 쓰는 에너지를 크게 줄일 수 있습니다.':'단열재가 두꺼워 열 손실이 작습니다.'} 봄과 가을의 하루를 가정했습니다.`};
 ['hH','hN','hI'].forEach(i=>$(i).oninput=draw);draw()}
+});
 
+inPage('filter',()=>{
 // ── 섬유 여과지 ──
 const media=()=>({df:+$('fD').value*1e-6,t:+$('fT').value*1e-3});
 const eff=v=>v>.9999?'99.99% 이상':(v*100).toFixed(v>.99?2:v>.1?1:2)+'%';
@@ -48,7 +52,9 @@ const lab2=()=>{const S=R('aS'),o=areaAt(S),c=o.Q*o.e,X=v=>62+v/200*478,Y=p=>280
   $('av').innerHTML=axes(X,Y,[0,50,100,150,200],[0,20,40,60],'풍량 (m³/h)','압력 (Pa)')+pa(poly(F,X,Y),BLU,3.5)+pa(poly(L,X,Y),RED,3.5)+pa(`M${X(o.Q)} 280V${Y(o.P)}`,INK,1.4,'stroke-dasharray="3 4"')+ci(X(o.Q),Y(o.P),7,INK)+tx(538,34,'파랑: 팬, 빨강: 여과지','end',15);
   $('at').textContent=`풍량 ${f1(o.Q)}m³/h, 청정화 능력 ${f1(c)}m³/h`;$('ad').textContent=`면속도는 ${f1(o.U*100)}cm/s, 압력 손실은 ${f1(o.P)}Pa, 최저 효율은 ${eff(o.e)}입니다. 청정화 능력은 풍량 × 최저 효율로 계산했습니다. 넓이를 2배로 하면 풍량은 ${f1(areaAt(2*S).Q)}m³/h가 됩니다.`};
 $('aS').oninput=lab2;bind('fD fT fU',lab1);
+});
 
+inPage('solar',()=>{
 // ── 태양전지 ──
 bind('sG sT sV',()=>{const G=R('sG'),Ta=R('sT'),V=R('sV'),p=pv(G,Ta),I=p.I(V),P=V*I,X=v=>62+v/25*440,Y=a=>306-a/.8*250,Z=w=>306-w/12*250,A=[],B=[];for(let i=0;i<=150;i++){const v=p.voc*i/150,c=p.I(v);A.push([v,c]);B.push([v,v*c])}
   $('sv').innerHTML=[0,.2,.4,.6,.8].map(v=>pa(`M62 ${Y(v)}H502`,'var(--line)',1)+tx(54,Y(v)+5,v,'end',14,BLU)+tx(510,Y(v)+5,f1(v*15),'start',14,RED)).join('')+[0,5,10,15,20,25].map(v=>pa(`M${X(v)} 306v5`)+tx(X(v),327,v,'middle',14)).join('')+pa('M62 306H502')+tx(502,349,'전압 (V)','end',14)+tx(20,30,'전류 (A)','start',14,BLU)+tx(544,30,'출력 (W)','end',14,RED)
@@ -65,7 +71,8 @@ bind('bP bC bL',()=>{const P=R('bP'),C=R('bC'),L=R('bL');let b=C,lost=0,short=0,
   $('bt').textContent=short>.01?`${f1(short)}Wh 부족`:`최저 잔량 ${Math.round(m)}%`;$('bd').textContent=`하루 평균 ${f1(gen)}Wh를 만들고 ${L}Wh를 씁니다. `+(short>.01?(gen<L?'발전량이 사용량보다 적어 배터리를 늘려도 결국 방전됩니다. 패널을 키우거나 사용량을 줄여야 합니다.':'흐린 날이 이어질 때 배터리가 비어 장치가 멈춥니다. 용량을 늘려 보세요.'):m<20?'장치는 계속 작동하지만 잔량이 20% 아래로 내려가 배터리의 수명이 짧아집니다.':'흐린 날에도 잔량이 20%보다 많습니다.')+(lost>1?` 배터리가 가득 차서 쓰지 못한 전기는 ${f1(lost)}Wh입니다.`:'')});
 
 // 가로축의 눈금 글자. 단위가 긴 언어에서 그림(폭 560) 밖으로 나가지 않게 한다
-const tickAt=(x,y,s)=>tx(Math.min(x,560-3.9*String(s).length),y,s,'middle',13);
+});
+inPage('heat',()=>{
 // ── 열 손실 ──
 bind('kT kV kA kE',()=>{const t=R('kT')/1000,v=R('kV'),Ta=R('kA'),eps=+$('kE').value,o={t,v,eps},a=heat(90,Ta,o),C=cool(90,Ta,o,120),ref=cool(90,Ta,{t:0,v:0,eps:.9},120),s=560,ow=100+2*t*s*1.2,cx=132,top=60,W=Math.min(190,ow),y0=196;
   const w1=Math.max(2,a.qc*.34),w2=Math.max(2,a.qr*.34),X=m=>70+m/120*470,Y=q=>370-(q+10)/100*128;
@@ -75,7 +82,9 @@ bind('kT kV kA kE',()=>{const t=R('kT')/1000,v=R('kV'),Ta=R('kA'),eps=+$('kE').v
   g+=[0,30,60,90].map(q=>pa(`M70 ${Y(q)}H540`,'var(--line)',1)+tx(62,Y(q)+5,q+'℃','end',13)).join('')+[0,30,60,90,120].map(m=>tickAt(X(m),388,m+(m===120?'분':''))).join('')+pa(poly(ref.map((q,i)=>[i,q]),X,Y),SOFT,2,'stroke-dasharray="5 5"')+pa(poly(C.map((q,i)=>[i,q]),X,Y),RED,3.5)+tx(540,Y(90)-6,'점선: 단열재와 바람이 없고 방사율 0.9일 때','end',13,SOFT);
   $('kv').innerHTML=g;$('kt').textContent=`열 손실 ${f1(a.q)}W, 1시간 뒤 ${Math.round(C[60])}℃`;
   $('kd').textContent=`대류가 ${Math.round(a.qc/a.q*100)}%, 복사가 ${Math.round(a.qr/a.q*100)}%입니다. 대류 열전달 계수는 ${f1(a.h)}W/(m²·K)입니다. ${t?`단열재를 지난 ${f1(a.q)}W가 바깥 면에서 대류와 복사로 나뉩니다. 이 단열재에 의한 온도 차이는 ${Math.round(90-a.Ts)}℃입니다.`:'단열재가 없어 바깥 면이 물과 같은 90℃입니다.'}`});
+});
 
+inPage('water',()=>{
 // ── 관의 흐름 ──
 bind('wH wD wL',()=>{const H=R('wH'),D=R('wD')/1000,L=R('wL'),p=pipe(H,D,L),q=p.Q*6e4,yo=296,ys=yo-H*78,pw=5+D*1000*.8,x1=126,x2=400,reach=Math.min(120,p.v*Math.sqrt(2*.4/G0)*78);
   let g=re(26,ys-24,100,yo-ys+24+pw/2+6,'none',INK,3,3)+re(28,ys,96,yo-ys+pw/2+4,'light-dark(#a9d3f2,#23577d)')+re(x1-3,yo-pw/2,x2-x1,pw,'light-dark(#a9d3f2,#23577d)',INK,0,2)+pa(`M${x1-3} ${yo-pw/2+1}v${pw-2}`,'light-dark(#a9d3f2,#23577d)',4)+pa(`M${x2-3} ${yo}q${reach*.5} 2 ${reach} 32`,'light-dark(#4b9fd8,#5bb0ea)',Math.max(2,pw*.7),'stroke-linecap="round"')+pa(`M10 340H550`,SOFT,2);
@@ -90,4 +99,5 @@ bind('lM lG lP lU lF',()=>{const M=R('lM'),d=R('lG'),P=R('lP'),U=R('lU'),fail=$(
   const ok=P>U;$('lt').textContent=r.over>.1?`${f1(r.over)}L가 넘침`:r.dry>.1?'물통이 빔':`2시간에 ${r.starts}번 켜짐`;
   $('ld').textContent=fail?(ok?'펌프가 꺼지지 않아 물이 넘칩니다. 위쪽 센서를 하나 더 달거나, 계산한 채우는 시간보다 오래 켜져 있으면 펌프를 끄고 경보를 내도록 합니다.':'펌프의 유량이 사용량보다 크지 않아 넘치지는 않지만, 펌프가 계속 켜져 있습니다.'):ok?`채우는 데 ${f1(gap/(P-U))}분, 비는 데 ${f1(gap/U)}분이 걸려 ${f1(cycle(gap,P,U))}분마다 한 번 켜집니다. ${cycle(gap,P,U)<2?'너무 자주 켜져 펌프와 릴레이의 수명이 짧아집니다.':''}`:'펌프의 유량이 사용량보다 크지 않아 끄는 수위까지 채우지 못합니다. 펌프가 계속 켜져 있습니다.'});
 $('lF').onchange=$('lM').oninput;
+});
 }

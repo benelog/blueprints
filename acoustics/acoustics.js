@@ -13,6 +13,9 @@ const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const animate=(el,draw,run=()=>true)=>{let on=false,id=0;const f=n=>{id=0;if(!on||!run())return;draw(n/1000);id=requestAnimationFrame(f)},go=()=>{if(on&&!id&&!still&&run())id=requestAnimationFrame(f)};new IntersectionObserver(l=>{on=l[0].isIntersecting;go()}).observe(el);return go};
 const limit=(b,f)=>{b.disabled=f>SND.FMAX||f<40;return f>SND.FMAX?' 4,000Hz를 넘는 소리는 재생하지 않습니다.':f<150?' 작은 스피커에서는 이 낮은 소리가 거의 들리지 않습니다.':''};
 
+// 음량은 첫 화면에 있다. 소리를 내는 절의 페이지에는 듣기 단추가 있는 줄에 넣는다
+if(!$('hV'))document.querySelectorAll('.snd').forEach(e=>{e.insertAdjacentHTML('beforeend','<label for="hV">이 페이지의 음량<input type="range" id="hV"></label><output id="hVo" for="hV"></output>');SND.volume($('hV'),$('hVo'))});
+inPage('hs',()=>{
 // ── 첫 화면: 스피커에서 나온 파동 ── 가로 520px이 1.5m다
 SND.volume($('hV'),$('hVo'));
 {let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647,dots=Array.from({length:900},()=>[rnd(),rnd()]),X0=96,W=524,M=1.5;let ph=.18;
@@ -26,7 +29,9 @@ SND.volume($('hV'),$('hVo'));
       +(w<=W?`<path d="M${x} 340v18M${x+w} 340v18M${x} 349H${x+w}" stroke="#f4f1e2" stroke-width="2.5"/>`:'')+T(w<150?Math.min(x+w+12,430):X0+W/2,w<150?356:341,`파장 ${(la*100).toFixed(1)}cm`,w<150?'start':'middle',20)+T(616,22,'가로 폭 1.5m','end',15,'#b9b5a0');
     $('hFo').textContent=f+'Hz';$('hTo').textContent=(t<0?'−':'')+Math.abs(t)+'°C';$('hsay').textContent=`음속 ${n1(c)}m/s ÷ ${f}Hz = 파장 ${(la*100).toFixed(1)}cm입니다. 점이 빽빽한 곳은 압력이 높고 성긴 곳은 낮습니다. 실제 공기의 움직임은 훨씬 작고 빠릅니다.`;move()});
   animate($('hs'),t=>{ph=t/1.6%1;move()});SND.toggle($('hS'),()=>[{f:+$('hF').value}])}
+});
 
+inPage('safety',()=>{
 // ── 소리 크기 ──
 bind('gL gR gN',()=>{const L=R('gL'),r=R('gR'),n=R('gN'),p=L-20*Math.log10(r)+10*Math.log10(n),h=40*2**((80-p)/3),k=r/8,X=70+k*430,y=112,w=v=>Math.max(0,Math.min(1,(v-30)/90))*500;
   const mark=[[40,'도서관'],[60,'대화'],[80,'초인종'],[100,'헤어드라이어']],ti=h>=168?'제한 없음':h>=1?`한 주에 ${h>=10?Math.round(h):h.toFixed(1)}시간`:h*60>=1?`한 주에 ${Math.round(h*60)}분`:`한 주에 ${Math.max(1,Math.round(h*3600))}초`;
@@ -34,7 +39,9 @@ bind('gL gR gN',()=>{const L=R('gL'),r=R('gR'),n=R('gN'),p=L-20*Math.log10(r)+10
    +`<circle cx="${X+12}" cy="${y-14}" r="17" fill="${WOOD}" stroke="var(--ink)" stroke-width="2"/><path d="M${X-8} ${y+44}q0-40 20-40t20 40z" fill="var(--ink)"/>`+pa(`M68 ${y+58}v12M${X} ${y+58}v12M68 ${y+64}H${X}`,'var(--ink)',1.6)+tx(Math.max(94,(68+X)/2),y+88,`${r}m`,'middle',16,'--ink',700)
    +re(30,232,500,22,'var(--panel)','var(--ink)',4,1.5)+re(30,232,w(p),22,p>=80?RED:BLUE,'none',4)+mark.map(([v,s])=>pa(`M${30+w(v)} 226v34`,'var(--ink)',1.6)+tx(30+w(v),278,s+' '+v,'middle',13)).join('')+tx(30,222,`음압 레벨 ${p.toFixed(0)}dB`,'start',17,p>=80?'--red':'--blue',700);
   $('gt').textContent=`듣는 자리에서 ${p.toFixed(1)}dB`;$('gd').textContent=`${L}dB − 20 × log₁₀(${r}) ${n>1?`+ 10 × log₁₀(${n}) `:''}= ${p.toFixed(1)}dB입니다. 권장 청취 시간은 ${ti}${h>=168?'입니다':' 이하입니다'}. 80dB에서 40시간, 3dB마다 절반으로 계산했습니다.`});
+});
 
+inPage('wave',()=>{
 // ── 정재파 ── 벽은 오른쪽. 가로 480px이 1.2m다. 압력의 반사에서는 벽이 배다
 {let ph=.12,run=true;const X=24,W=490,M=1.2;const v=()=>({r:+$('wR').value/100,k:2*Math.PI*+$('wF').value/SND.c(20)});
   const move=()=>{const{r,k}=v(),w=2*Math.PI*ph,i=d=>Math.cos(k*d+w),b=d=>r*Math.cos(k*d-w),g=(y,a,f)=>curve(140,u=>[X+u*W,y-a*f((1-u)*M)]);$('w1')?.setAttribute('d',g(56,26,i));$('w2')?.setAttribute('d',g(128,26,b));$('w3')?.setAttribute('d',g(240,32,d=>i(d)+b(d)))};
@@ -44,7 +51,9 @@ bind('gL gR gN',()=>{const L=R('gL'),r=R('gR'),n=R('gN'),p=L-20*Math.log10(r)+10
     $('wt').textContent=r===0?'반사파가 없어 정재파가 생기지 않습니다':r===1?`마디의 간격 ${(la/2*100).toFixed(1)}cm`:`배와 마디의 압력 비 ${((1+r)/(1-r)).toFixed(1)} : 1`;
     $('wd').textContent=`파장은 ${(la*100).toFixed(1)}cm이고 압력의 마디는 벽에서 ${(la/4*100).toFixed(1)}cm, 그 뒤로 ${(la/2*100).toFixed(1)}cm마다 생깁니다. 이 벽의 흡음률은 1 − ${r.toFixed(2)}² = ${(1-r*r).toFixed(2)}입니다.${r<1&&r>0?' 마디에서도 압력이 0이 되지 않습니다.':''}`});
   const go=animate($('wv'),t=>{ph=t/2.2%1;move()},()=>run);$('wP').onclick=()=>{run=!run;$('wP').setAttribute('aria-pressed',!run);$('wP').textContent=run?'움직임 멈추기':'다시 움직이기';go()};if(still)$('wP').hidden=true}
+});
 
+inPage('string',()=>{
 // ── 줄 ──
 {let n=1,ph=.25;const val=()=>{const L=+$('sL').value/1000,T=+$('sT').value,m=+$('sM').value/1000,v=Math.sqrt(T/m);return{L,T,m,v,f:n*v/2/L}},X=40,S=.68;
   const move=()=>{const L=+$('sL').value*S,a=62/Math.sqrt(n);$('s1')?.setAttribute('d',curve(120,u=>[X+u*L,130-a*Math.sin(n*Math.PI*u)*Math.sin(2*Math.PI*ph)]))};
@@ -52,7 +61,9 @@ bind('gL gR gN',()=>{const L=R('gL'),r=R('gR'),n=R('gN'),p=L-20*Math.log10(r)+10
     $('sv').innerHTML=re(X-24,40,18,180,WOOD,'var(--ink)',3)+re(X+w+6,40,18,180,WOOD,'var(--ink)',3)+pa(`M${X} 130H${X+w}`,'var(--line)',1.5)+pa(e(1)+e(-1),RED,1.5,'stroke-dasharray="6 5"')+pa('',RED,1.5+Math.sqrt(mu)*1.6,'id="s1"')+q+pa(`M${X} 236v14M${X+w} 236v14M${X} 243H${X+w}`,'var(--ink)',1.6)+tx(X+w/2,268,`${L}mm = 반 파장 × ${n}`,'middle',16,'--ink',700)+tx(X+w/2,30,n>1?`${n}배 진동, 마디 ${n+1}개`:'기본 진동','middle',16,'--ink',700);move();
     $('st').textContent=`${n1(o.f)}Hz, ${name(o.f)}`;$('sd').textContent=`파동의 속도 √(${T} ÷ ${(o.m).toFixed(5)}) = ${o.v.toFixed(0)}m/s이고, ${n} × ${o.v.toFixed(0)} ÷ (2 × ${o.L.toFixed(3)}) = ${n1(o.f)}Hz입니다. 이 줄의 질량은 ${(o.m*o.L*1000).toFixed(2)}g입니다.`+limit($('sS'),o.f)};
   bind('sL sT sM',draw);pickOne('sN',v=>{n=v;draw()});animate($('sv'),t=>{ph=t/1.4%1;move()});SND.toggle($('sS'),()=>[{f:val().f,w:n===1?'string':'sine'}])}
+});
 
+inPage('pipe',()=>{
 // ── 관 ──
 {let stop=1,m=1,ph=.25;const val=()=>{const L=+$('pL').value,r=+$('pD').value/2,T=+$('pC').value,n=stop?2*m-1:m,ex=SND.END*r;return{L,r,T,n,ex,Le:L+(stop?1:2)*ex,f:stop?SND.stopped(L,r,T,n):SND.open(L,r,T,n)}},X=56,W=430;
   // d는 왼쪽 열린 끝에서의 거리(mm)
@@ -64,7 +75,9 @@ bind('gL gR gN',()=>{const L=R('gL'),r=R('gR'),n=R('gN'),p=L-20*Math.log10(r)+10
      +pa(`M${X} 282v14M${X+W} 282v14M${X} 289H${X+W}`,'var(--ink)',1.6)+tx(X+W/2,312,`${L}mm + 개구단 보정 ${stop?'':'2 × '}${n1(o.ex)}mm`,'middle',15,'--ink',700);move();
     $('pt').textContent=`${n1(o.f)}Hz, ${name(o.f)}`;$('pd').textContent=`유효 길이 ${n1(o.Le)}mm, 음속 ${n1(SND.c(o.T))}m/s에서 ${o.n>1?o.n+' × ':''}음속 ÷ (${stop?4:2} × 유효 길이)로 계산했습니다. ${m>1?`이 관의 ${o.n}배 진동입니다. `:''}`+(343/o.f*1000<D*6?'파장이 안지름의 6배보다 짧아 개구단 보정의 오차가 큽니다.':'')+limit($('pS'),o.f)};
   bind('pL pD pC',draw);pickOne('pT',v=>{stop=v;draw()});pickOne('pN',v=>{m=v;draw()});animate($('pv'),t=>{ph=t/1.6%1;move()});SND.toggle($('pS'),()=>[{f:val().f,w:m>1?'sine':stop?'pipe':'open'}])}
+});
 
+inPage('helmholtz',()=>{
 // ── 헬름홀츠 공명기 ── 목의 유효 길이 = 길이 + 0.6r(바깥) + 1r(안)
 {let ph=.2;const val=()=>{const V=+$('bV').value*1e-6,r=+$('bD').value/2000,l=+$('bL').value/1000,S=Math.PI*r*r,Le=l+1.6*r;return{V,r,l,S,Le,f:SND.c(20)/2/Math.PI*Math.sqrt(S/V/Le)}};
   const geo=()=>{const o=val(),k=1.05,rb=Math.cbrt(o.V*1e9/(2*Math.PI)),B=rb*k,H=2*rb*k,nr=Math.min(o.r*1000*k,B-3),nl=Math.max(3,o.l*1000*k);return{o,B,H,nr,nl,cx:150,yb:318}};
@@ -75,14 +88,18 @@ bind('gL gR gN',()=>{const L=R('gL'),r=R('gR'),n=R('gN'),p=L-20*Math.log10(r)+10
     $('bt').textContent=`${n1(o.f)}Hz, ${name(o.f)}`;
     $('bd').textContent=`목의 단면적 ${(o.S*1e6).toFixed(0)}mm², 유효 길이 ${n1(o.Le*1000)}mm입니다. 파장은 ${w.toFixed(2)}m로 공명기 높이의 ${(w/size).toFixed(1)}배입니다. ${w/size<6?'파장이 충분히 길지 않아 계산의 오차가 큽니다.':'파장이 훨씬 길어 식을 쓸 수 있습니다.'}`+limit($('bS'),o.f)};
   bind('bV bD bL',draw);animate($('bv'),t=>{ph=t/1.5%1;move()});SND.toggle($('bS'),()=>[{f:val().f}])}
+});
 
+inPage('pitch',()=>{
 // ── 맥놀이 ──
 {const v=()=>{const a=+$('tA').value,b=a*2**(+$('tB').value/1200);return[a,b]};bind('tA tB',()=>{const c=R('tB');R('tA');$('tB').parentNode.querySelector('b').textContent=sg(c)+'센트';const[a,b]=v(),d=Math.abs(a-b),X=20,W=520,T=1,e=t=>2*Math.abs(Math.cos(Math.PI*d*t));
    $('tv').innerHTML=tx(X,24,'처음 0.02초: 두 음의 압력','start',15,'--ink',700)+pa(`M${X} 78H${X+W}M${X} 222H${X+W}`,'var(--line)',1.5)+pa(curve(300,u=>[X+u*W,78-34*Math.sin(2*Math.PI*a*u*.02)]),BLUE,2.6)+pa(curve(300,u=>[X+u*W,78-34*Math.sin(2*Math.PI*b*u*.02)]),RED,2.6,'stroke-dasharray="8 5"')
     +tx(X,146,'1초 동안: 합친 소리의 크기','start',15,'--ink',700)+`<path d="${curve(400,u=>[X+u*W,222-30*e(u*T)])}${curve(400,u=>[X+(1-u)*W,222+30*e((1-u)*T)]).replace('M','L')}z" fill="${RED}" fill-opacity=".45" stroke="${RED}" stroke-width="2"/>`+[0,.25,.5,.75,1].map(t=>pa(`M${X+t*W} 288v8`,'var(--ink)',1.6)+tx(X+t*W,312,t+(t===1?'초':''),t===0?'start':t===1?'end':'middle',14)).join('');
    $('tt').textContent=d<.05?'맥놀이가 없습니다':`1초에 ${d.toFixed(1)}번 커졌다 작아집니다`;$('td').textContent=`첫째 음 ${a}Hz(${name(a)}), 둘째 음 ${b.toFixed(1)}Hz입니다. 같은 ${Math.abs(c)}센트라도 음이 높을수록 맥놀이가 빨라집니다.${d>15?' 1초에 약 15번을 넘으면 크기의 변화보다 거친 소리로 들립니다.':''}`});
 SND.toggle($('tS'),()=>v().map(f=>({f})))}
+});
 
+inPage('absorb',()=>{
 // ── 흡음과 잔향 ── 125, 250, 500, 1k, 2k, 4k Hz의 흡음률 (HyperPhysics, Hall)
 {const MAT={'콘크리트':[.01,.01,.02,.02,.02,.03],'벽돌':[.03,.03,.03,.04,.05,.07],'석고 보드 12.7mm':[.3,.1,.05,.04,.07,.1],'합판 6mm':[.6,.3,.1,.1,.1,.1],'흡음 타일':[.2,.4,.7,.8,.6,.4],'나무 마루':[.4,.3,.2,.2,.15,.1],'콘크리트 위 비닐 타일':[.02,.03,.03,.03,.03,.02],'두꺼운 카펫과 펠트':[.1,.3,.4,.5,.6,.7]},CUR=[.07,.3,.5,.7,.7,.6],opt=(l,s)=>l.map(k=>`<option${k===s?' selected':''}>${k}</option>`).join('');
   $('aW').innerHTML=opt(['콘크리트','벽돌','석고 보드 12.7mm','합판 6mm','흡음 타일'],'콘크리트');$('aF').innerHTML=opt(['콘크리트 위 비닐 타일','나무 마루','두꺼운 카펫과 펠트'],'나무 마루');$('aC').innerHTML=opt(['콘크리트','석고 보드 12.7mm','흡음 타일'],'석고 보드 12.7mm');
@@ -92,11 +109,14 @@ SND.toggle($('tS'),()=>v().map(f=>({f})))}
      +tx(X,26,'소리 크기의 변화 (dB)','start',15,'--ink',700)+re(X,Y,W,h,'var(--panel)','var(--ink)',0,1.6)+[20,40,60].map(d=>pa(`M${X} ${Y+d/70*h}h${W}`,'var(--line)',1.3)+tx(X-6,Y+d/70*h+5,'−'+d,'end',13)).join('')+[0,.5,1].map(q=>tx(X+q*W,Y+h+20,(TM*q)+(q===1?'초':''),q===1?'end':'middle',14)).join('')
      +pa(`M${X} ${Y}L${px(Math.min(TM,o.t*70/60)).toFixed(1)} ${(Y+Math.min(h,TM/o.t*60/70*h)).toFixed(1)}`,RED,4)+(o.t<=TM?`<circle cx="${px(o.t).toFixed(1)}" cy="${Y+60/70*h}" r="7" fill="${RED}" stroke="var(--board)" stroke-width="2"/>`+pa(`M${px(o.t).toFixed(1)} ${Y+60/70*h}V${Y+h}`,RED,1.6,'stroke-dasharray="4 4"'):'');
     $('at').textContent=`잔향 시간 ${o.t.toFixed(2)}초`;$('ad').textContent=`0.161 × 50 ÷ ${o.A.toFixed(2)} = ${o.t.toFixed(2)}초입니다. ${o.t>1.2?'말소리가 겹쳐 알아듣기 어렵습니다.':o.t>.7?'대화는 가능하지만 울림이 느껴집니다.':'말소리가 또렷한 방입니다.'}${o.al>.2?' 평균 흡음률이 0.2보다 커서 실제 잔향은 이보다 짧습니다.':''} 손뼉 소리는 모든 주파수가 같은 시간에 줄어든다고 가정해 만듭니다.`});SND.clap($('aS'),()=>calc().t)}
+});
 
+inPage('insulate',()=>{
 // ── 차음 ── NRC Canada CBD-239의 질량 법칙과 면밀도. 틈새는 투과율을 넓이로 평균한다
 bind('iM iT iF iG',()=>{const[ms,A]=$('iM').value.split(',').map(Number),t=R('iT'),f=62.5*2**(+$('iF').value/10),g=+$('iG').value,m=ms*t,FQ=v=>v>=1000?(v/1000).toFixed(v%1000?1:0)+'kHz':Math.round(v)+'Hz',tl=f=>Math.max(0,20*Math.log10(m*f)-48),tot=f=>-10*Math.log10((1-g)*10**(-tl(f)/10)+g),X=52,W=490,Y=34,H=244,px=f=>X+Math.log2(f/62.5)/6*W,py=v=>Y+H-Math.min(80,v)/80*H,fc=A/t;
   $('iF').parentNode.querySelector('b').textContent=FQ(f);const cv=fn=>curve(90,u=>{const q=62.5*2**(u*6);return[px(q),py(fn(q))]});
   $('iv').innerHTML=re(X,Y,W,H,'var(--panel)','var(--ink)',0,1.6)+[20,40,60].map(v=>pa(`M${X} ${py(v)}h${W}`,'var(--line)',1.3)+tx(X-6,py(v)+5,v,'end',14)).join('')+[125,250,500,1000,2000].map(q=>pa(`M${px(q)} ${Y}v${H}`,'var(--line)',1.3)+tx(px(q),Y+H+20,q>=1000?q/1000+'k':q,'middle',14)).join('')+tx(X,22,'투과 손실 (dB)','start',15,'--ink',700)+tx(X+W,Y+H+42,'주파수 (Hz)','end',15)
    +(fc>62.5&&fc<4000?pa(`M${px(fc).toFixed(1)} ${Y}v${H}`,'var(--ink)',2,'stroke-dasharray="7 5"')+tx(Math.max(X+90,Math.min(X+W-10,px(fc)-8)),Y+20,`임계 주파수 ${FQ(Math.round(fc/10)*10)}`,'end',14):'')+(g?pa(cv(tl),'var(--soft)',2.4,'stroke-dasharray="7 5"'):'')+pa(cv(tot),RED,4)+`<circle cx="${px(f).toFixed(1)}" cy="${py(tot(f)).toFixed(1)}" r="8" fill="${RED}" stroke="var(--board)" stroke-width="2.5"/>`+(g?tx(X+8,Y+H+42,'회색 파선: 틈이 없을 때','start',14,'--soft'):'');
   const v=tot(f);$('it').textContent=`${FQ(f)}에서 ${v.toFixed(1)}dB 줄어듭니다`;$('id').textContent=`면밀도 ${ms} × ${t} = ${m.toFixed(1)}kg/m²입니다. 80dB의 소리가 벽 너머에서 ${(80-v).toFixed(0)}dB가 됩니다. ${g?`틈이 없으면 ${tl(f).toFixed(1)}dB이고, 이 틈새로는 ${(-10*Math.log10(g)).toFixed(0)}dB를 넘을 수 없습니다.`:'틈새의 비율을 0.1%로 바꿔 비교해 보세요.'}${f>fc*.8&&f<fc*2?' 임계 주파수 근처라 실제 값은 이보다 작습니다.':''}`});
+});
 }

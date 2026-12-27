@@ -6,7 +6,7 @@ https://blueprints.benelog.net/
 
 - 설계도와 공통 기초: 분야마다 이론 페이지와 제품이 있습니다. 전체 목록은 사이트의 첫 페이지와 `assets/blueprints.js`에 있습니다.
 - 설계 방법: 요구 사양부터 검증까지 새 기기를 설계하는 절차, 계산기, 예제(`design/`)
-- 공구 안내: 작업별로 먼저 살 공구, 규격, 대신 쓸 것, 드릴 날과 볼트의 치수, 가진 공구로 만들 수 있는 제품 찾기(`workshop/`). 공구와 제품의 관계는 `workshop/tools.js`에 있습니다.
+- 공구 안내: 작업별로 먼저 살 공구, 규격, 대신 쓸 것, 드릴 날과 볼트의 치수, 가진 공구로 만들 수 있는 제품 찾기(`workshop/`). 공구와 제품의 관계는 `workshop/tools.js`에, 공구의 3D 모형은 `workshop/tools3d.js`에 있습니다. 공구를 추가하면 두 파일에 같은 `id`로 넣습니다.
 - 추천 도서: 분야별 국내외 도서(`books/`). 영어 화면에는 영어 원서만 나옵니다. 책 정보는 `books/books.json`에 있고, 추가하기 전에 출판사나 서점 페이지에서 서지 정보를 확인합니다.
 - 3D 조립 실습: 부품을 순서대로 끼우며 단계마다 의미와 이론을 읽는 연습
 - 한국어와 영어: `/ko/`와 `/en/`에 같은 구조로 있습니다. 언어가 없는 주소는 `?lang=ko`, `?lang=en`, 헤더에서 고른 언어, 브라우저 언어 순서로 정해 이동합니다.
@@ -40,6 +40,16 @@ node tools/build.mjs --serve 8000    # 만들고 보여 준다. 원본을 고치
 - 번역은 `i18n/assets.json`에 넣습니다.
 - 조립 실습의 헤더는 `assets/diagram.js`의 `practiceHead`가 만듭니다.
 - 이전/다음 링크와 언어 선택은 `assets/nav.js`가 추가합니다.
+
+## 공통 기초의 페이지
+
+공통 기초의 원본은 폴더마다 `index.html` 하나이고, 빌드(`tools/chapters.mjs`)가 `<section id="…">`마다 페이지로 나눕니다. `basics/index.html`의 `<section id="ohm">`은 `basics/ohm.html`이 되고, 첫 화면과 목차는 `basics/index.html`에 남습니다. 왼쪽 목차와 이전/다음 링크도 빌드가 넣으며, 모양은 `assets/layout/`의 `side.html`, `chapters.html`, `turn.html`에 있습니다.
+
+- 절을 추가하면 `<nav class="toc">`에도 같은 순서로 링크를 넣습니다. 이 링크의 글자가 왼쪽 목차의 이름이 됩니다. 순서가 다르면 빌드가 실패합니다.
+- 절로 가는 링크는 원본에서 `../basics/index.html#ohm`으로 씁니다. 빌드가 `../basics/ohm.html`로 바꿉니다. 예전 주소로 들어와도 나눈 페이지로 이동합니다.
+- 그림과 실험의 코드는 절마다 `inPage('ohm',()=>{…})` 안에 넣습니다. 그 절이 있는 페이지에서만 실행됩니다. 첫 화면은 `inPage('hs',…)`입니다. 여러 절이 쓰는 함수는 그 앞에 둡니다.
+- 일부 절에서만 쓰는 스크립트에는 `<script data-for="symbol" src="…">`처럼 절의 `id`를 씁니다.
+- 첫 화면에 남길 절에는 `data-overview`를, 같은 기초의 모든 페이지에 알릴 주의 사항에는 `data-warn="문구"`를 붙입니다.
 
 ## 단계 해설
 
