@@ -9,8 +9,9 @@ function spiceValue(J,spec,dash='~'){
   const all=J.cases.filter(c=>!c.limit).map(c=>c.x[key]),lo=n(Math.min(...all)),hi=n(Math.max(...all));
   return how==='min'?lo:how==='max'?hi:lo===hi?lo:lo+dash+hi;
 }
+// 페이지의 값을 채우고 결과를 돌려준다. 읽지 못했거나 빠진 값이 있으면 undefined다
 async function spiceTable(url='spice.json'){
   const el=[...document.querySelectorAll('[data-spice]')],dash=document.documentElement.lang==='en'?'–':'~';
-  try{const r=await fetch(url);if(!r.ok)throw Error(url+' '+r.status);const J=await r.json();for(const e of el)e.textContent=spiceValue(J,e.dataset.spice,dash)}
+  try{const r=await fetch(url);if(!r.ok)throw Error(url+' '+r.status);const J=await r.json();for(const e of el)e.textContent=spiceValue(J,e.dataset.spice,dash);return J}
   catch(e){for(const x of el)x.textContent='?';console.error(e)}
 }
