@@ -57,10 +57,10 @@ RVRA P1 TH {100k*0.5+1}
 RVRB TH P3 {100k*0.5+1}
 D1 DIS P1 D1N4148
 D2 P3 DIS D1N4148
-C1 TH 0 470p
+C1 TH 0 330p
 C2 CV 0 10n
 R1 V5 DIS 1k
-R2 OUT GATE 220
+R2 OUT GATE 100
 R3 GATE 0 10k
 * USB supply
 VUSB VIN 0 PWL(0 0 100u 5)
@@ -84,4 +84,8 @@ C5 V5 0 100n
 .meas tran q1_w AVG v(PQ1) FROM=2.5m TO=4m
 .meas tran q1_pk MAX i(VSQ1) FROM=2.5m TO=4m
 .meas tran motor AVG i(LM1) FROM=2.5m TO=4m
+* voltage across R2: divided by R2 it is the output current of the NE555
+BVR2 VR2 0 V=V(OUT)-V(GATE)
+.meas tran r2_max MAX v(VR2) FROM=2.5m TO=4m
+.meas tran r2_min MIN v(VR2) FROM=2.5m TO=4m
 .end

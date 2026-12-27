@@ -257,53 +257,66 @@ const PRODUCT={
       '* 10 periods of the timing capacitor','.meas tran t_c1 TRIG v(TH) VAL=2.5 TD=2.5m RISE=1 TARG v(TH) VAL=2.5 TD=2.5m RISE=11',
       '* internal state of the NE555: first rising and falling edge after 2.5 ms','.meas tran q_on WHEN v(xu1.q)=0.5 TD=2.5m RISE=1','.meas tran q_off WHEN v(xu1.q)=0.5 TD=2.5m FALL=1',
       '.meas tran out_avg AVG v(OUT) FROM=2.5m TO=4m','.meas tran gate_max MAX v(GATE) FROM=2.5m TO=4m','.meas tran gate_min MIN v(GATE) FROM=2.5m TO=4m',
-      '.meas tran drain_max MAX v(DRAIN) FROM=0 TO=4m','.meas tran drain_min MIN v(DRAIN) FROM=2.5m TO=4m','* loss and peak current of Q1, average motor current','.meas tran q1_w AVG v(PQ1) FROM=2.5m TO=4m','.meas tran q1_pk MAX i(VSQ1) FROM=2.5m TO=4m','.meas tran motor AVG i(LM1) FROM=2.5m TO=4m'],
-    result:m=>{const T=m.t_c1/10;return{f:1/T,duty:((m.q_off-m.q_on)%T+T)%T/T,out_avg:m.out_avg,gate_max:m.gate_max,gate_min:m.gate_min,drain_max:m.drain_max,drain_min:m.drain_min,q1_mW:(m.q1_w??0)*1e3,q1_pk:m.q1_pk??0,motor:m.motor}},
-    brief:{cards:['.options method=gear','.tran 20n 0.4m 0 20n','.meas tran t_brief TRIG v(TH) VAL=2.5 TD=0.3m RISE=1 TARG v(TH) VAL=2.5 TD=0.3m RISE=11'],lo:19e3,hi:24e3},
+      '.meas tran drain_max MAX v(DRAIN) FROM=0 TO=4m','.meas tran drain_min MIN v(DRAIN) FROM=2.5m TO=4m','* loss and peak current of Q1, average motor current','.meas tran q1_w AVG v(PQ1) FROM=2.5m TO=4m','.meas tran q1_pk MAX i(VSQ1) FROM=2.5m TO=4m','.meas tran motor AVG i(LM1) FROM=2.5m TO=4m',
+      '* voltage across R2: divided by R2 it is the output current of the NE555','BVR2 VR2 0 V=V(OUT)-V(GATE)','.meas tran r2_max MAX v(VR2) FROM=2.5m TO=4m','.meas tran r2_min MIN v(VR2) FROM=2.5m TO=4m'],
+    result:(m,v)=>{const T=m.t_c1/10;return{f:1/T,duty:((m.q_off-m.q_on)%T+T)%T/T,out_avg:m.out_avg,gate_max:m.gate_max,gate_min:m.gate_min,drain_max:m.drain_max,drain_min:m.drain_min,q1_mW:(m.q1_w??0)*1e3,q1_pk:m.q1_pk??0,motor:m.motor,out_mA:Math.max(m.r2_max,-m.r2_min)/v.R2*1e3}},
+    brief:{cards:['.options method=gear','.tran 20n 0.4m 0 20n','.meas tran t_brief TRIG v(TH) VAL=2.5 TD=0.3m RISE=1 TARG v(TH) VAL=2.5 TD=0.3m RISE=11'],lo:26e3,hi:34e3},
     // 페이지에 쓴 식: 다이오드의 전압을 0.6V로 보고, NE555의 응답 시간은 넣지 않는다
     formula:v=>1/(Math.log((v.V*2/3-.6)/(v.V/3-.6))*(v.R1+v.VR1)*v.C1),
     // 시뮬레이션과 따로 계산한 값: 다이오드의 전압을 실제 전류에서 구하고, 판정 뒤에도 응답 시간만큼 충전과 방전이 이어진다고 본다
     expect(v){const n=1.93*8.617e-5*(v.T+273.15),IS=4.9e-9*Math.exp((v.T-25)*.072/1.93),td=v.td+.03e-6,V=v.V,hi=V*1e4/(v.RA+1e4),lo=hi/2,mid=(hi+lo)/2;
+      // 켜지거나 꺼진 시간 t가 응답 시간과 비슷하게 짧으면 지연 회로(RD, CQ)가 끝까지 충전되지 않아 다음 응답이 빨라진다.
+      const wait=t=>(td-.03e-6)/Math.LN2*Math.log(Math.max(1,2*(1-Math.exp(-(t+td)*Math.LN2/(td-.03e-6)))))+.03e-6;
       const vf=(R,U)=>{let x=.45;for(let i=0;i<60;i++)x=(x+n*Math.log(Math.max(U-x,1e-3)/R/IS+1))/2;return x},Rc=v.R1+v.VR1*v.P+1,Rd=v.VR1*(1-v.P)+16,Vc=V-vf(Rc,V-mid),Vd=vf(Rd,mid-.05)+.05;
-      const top=Vc-(Vc-hi)*Math.exp(-td/Rc/v.C1),bot=Vd+(lo-Vd)*Math.exp(-td/Rd/v.C1),on=Rc*v.C1*Math.log((Vc-bot)/(Vc-hi))+td,off=Rd*v.C1*Math.log((top-Vd)/(lo-Vd))+td;return{f:1/(on+off),duty:on/(on+off)}},
+      let top=hi,bot=lo,on,off;for(let i=0;i<20;i++){const a=Rc*v.C1*Math.log((Vc-bot)/(Vc-hi)),b=Rd*v.C1*Math.log((top-Vd)/(lo-Vd)),p=wait(a),q=wait(b);on=a+p;off=b+q;top=Vc-(Vc-hi)*Math.exp(-p/Rc/v.C1);bot=Vd+(lo-Vd)*Math.exp(-q/Rd/v.C1)}return{f:1/(on+off),duty:on/(on+off)}},
     cases:[
       ['nominal',{}],...[10,25,75,90].map(p=>['p'+p,{P:p/100}]),
       // 부품 편차: C1 ±10%, 볼륨 저항 ±20%. 저항 ±5%, 온도, 전원 전압, NE555의 응답 시간, 모터
-      ...[['fast',.9,.8],['slow',1.1,1.2]].flatMap(([n,c,r])=>[.1,.5,.9].map(P=>[`${n}_p${P*100}`,{C1:+(470e-12*c).toPrecision(4),VR1:1e5*r,P}])),
-      ['r_low',{R1:950,R2:209,R3:9500}],['r_high',{R1:1050,R2:231,R3:10500}],['t0',{T:0,td:.36e-6}],['t40',{T:40,td:.48e-6}],['v4.75',{V:4.75}],['v5.25',{V:5.25}],['td0.2',{td:.2e-6}],['td1',{td:1e-6}],
+      ...[['fast',.9,.8],['slow',1.1,1.2]].flatMap(([n,c,r])=>[.1,.5,.9].map(P=>[`${n}_p${P*100}`,{C1:+(330e-12*c).toPrecision(4),VR1:1e5*r,P}])),
+      ['r_low',{R1:950,R2:95,R3:9500}],['r_high',{R1:1050,R2:105,R3:10500}],['t0',{T:0,td:.36e-6}],['t40',{T:40,td:.48e-6}],['v4.75',{V:4.75}],['v5.25',{V:5.25}],['td0.2',{td:.2e-6}],['td1',{td:1e-6}],
       // 모터: 페이지에서 허용한 가장 큰 구속 전류 1A(5Ω), 도는 상태(역기전력 2V), 인덕턴스가 큰 것
       ['m5',{RM:5}],['m5_p90',{RM:5,P:.9}],['run',{EMF:2}],['lm3',{LM:3e-3}],
+      // 편차가 겹친 조건: 게이트 전압이 가장 낮은 것, 주파수가 가장 낮은 것, Q1의 발열이 가장 큰 것
+      ['gate_low',{C1:297e-12,VR1:8e4,P:.1,R2:105,V:4.75,T:0,td:.36e-6}],['f_low',{C1:363e-12,VR1:1.2e5,P:.1,V:4.75,T:0,td:1e-6}],['q1_hot',{C1:297e-12,VR1:8e4,P:.9,RM:5}],
       // 볼륨의 양 끝: 555의 출력 폭이 너무 짧아 Q1이 거의 꺼져 있거나 계속 켜져 있다
-      ['p0',{P:0},'limit'],['p100',{P:1},'limit'],
-      // C1을 330pF로 바꾸고 편차가 겹쳤을 때, D3이 없을 때, NE555의 판정 전압이 데이터시트의 한계(5V에서 2.6V와 4V)일 때
-      ['c330_slow',{C1:363e-12,VR1:1.2e5,P:.1},'limit'],['no_d3',{},'limit',{drop:'D3'}],['no_d3_c3',{},'limit',{drop:['D3','C3']}],['cont_low',{RA:9231},'limit'],['cont_high',{RA:2500},'limit']],
+      ['p0',{P:0},'limit'],['p100',{P:1},'limit'],['slow_p0',{C1:363e-12,VR1:1.2e5,P:0},'limit'],['slow_p100',{C1:363e-12,VR1:1.2e5,P:1},'limit'],
+      // D3이 없을 때, NE555의 판정 전압이 데이터시트의 한계(5V에서 2.6V와 4V)일 때
+      ['no_d3',{},'limit',{drop:'D3'}],['no_d3_c3',{},'limit',{drop:['D3','C3']}],['cont_low',{RA:9231},'limit'],['cont_high',{RA:2500},'limit'],['cont_slow',{RA:2500,C1:363e-12,VR1:1.2e5,P:.9},'limit']],
     judge(x,v){const e=[],is=(ok,t)=>ok||e.push(t),E=this.expect(v);
       if(!(x.f>0))return['발진하지 않음'];
       is(ratio(x.f,E.f)<.05,`주파수 ${x.f.toFixed(0)}Hz와 따로 계산한 값 ${E.f.toFixed(0)}Hz의 차이가 5%를 넘음`);is(near(x.duty,E.duty,.02),`켜진 시간의 비율 ${x.duty.toFixed(3)}과 따로 계산한 값 ${E.duty.toFixed(3)}의 차이가 0.02를 넘음`);
-      // 페이지에 쓴 범위. 귀에 들리지 않게 20kHz보다 높게 설계했지만 부품 편차가 겹치면 17kHz까지 낮아진다
-      const[lo,hi]=v.C1===470e-12&&v.VR1===1e5&&v.RA===5e3?[19e3,24e3]:[17e3,32e3];is(x.f>lo&&x.f<hi,`주파수 ${x.f.toFixed(0)}Hz가 ${lo}~${hi}Hz를 벗어남`);
+      // 귀에 들리지 않게 부품 편차가 겹쳐도 20kHz 이상이어야 한다. NE555의 판정 전압이 데이터시트의 한계인 조건만 예외다
+      const[lo,hi]=v.RA!==5e3?[15e3,40e3]:v.C1===330e-12&&v.VR1===1e5?[26e3,34e3]:[20e3,46e3];is(x.f>lo&&x.f<hi,`주파수 ${x.f.toFixed(0)}Hz가 ${lo}~${hi}Hz를 벗어남`);
       // IRLZ44N은 게이트가 3V이면 18A까지 흘린다(데이터시트 그림 1). 정격은 게이트 16V, 드레인 55V
       if(v.P>=.1){is(x.gate_max>3,`게이트의 HIGH ${x.gate_max.toFixed(2)}V가 3V보다 낮음`);is(x.drain_min<.1,`Q1이 켜졌을 때의 전압 ${x.drain_min.toFixed(2)}V가 0.1V를 넘음`)}
       is(v.P>.9||x.gate_min<1,`게이트의 LOW ${x.gate_min.toFixed(2)}V가 1V를 넘음`);is(x.gate_max<16,'게이트의 전압 한계를 넘음');
+      // NE555의 출력 전류는 권장 동작 조건에서 200mA까지다(데이터시트 5.3절). LOW 모델은 40mA까지 맞으므로 그보다 크면 계산값을 믿을 수 없다
+      is(x.out_mA<40,`NE555의 출력 전류 ${x.out_mA.toFixed(0)}mA가 모델의 범위 40mA를 넘음(정격 200mA)`);
       // 1N5819의 순방향 전압은 1A에서 최대 0.6V
       is(x.drain_max<v.V+.6,`드레인 전압 ${x.drain_max.toFixed(1)}V가 D3이 제한하는 ${v.V+.6}V를 넘음`);
       // 방열판이 없을 때 62°C/W이므로 0.3W에서 약 19°C 오른다
       is(x.q1_mW<300,`Q1의 발열 ${x.q1_mW.toFixed(0)}mW가 0.3W를 넘음`);is(x.motor>1e-3,'모터에 전류가 흐르지 않음');
       is(v.P>.9||x.drain_max>v.V,'Q1이 꺼지지 않음');
       return e},
-    says:[['index.html','약 22kHz'],['parts.js','1초에 약 2만 2천 번'],['index.html','약 22~23kHz입니다',(n,R)=>[R.p10,R.p25,n,R.p75,R.p90].every(x=>x.f>22e3&&x.f<23.5e3)],
-      ['index.html','22.4kHz이고, 시뮬레이션의 기준 조건은 23.2kHz',function(n,R,all,c,v){return near(c.formula(v)/1e3,22.4)&&near(n.f/1e3,23.2)}],
+    says:[...[['index.html','약 32kHz'],['parts.js','1초에 약 3만 2천 번'],['lessons.js','32kHz의 변화']].map(l=>[...l,(n,R,all,c,v)=>near(c.formula(v)/1e3,32,.5)]),['index.html','약 32~33kHz입니다',(n,R)=>[R.p10,R.p25,n,R.p75,R.p90].every(x=>x.f>31.5e3&&x.f<33.5e3)],
+      ['index.html','31.9kHz이고, 시뮬레이션의 기준 조건은 32.7kHz',(n,R,all,c,v)=>near(c.formula(v)/1e3,31.9)&&near(n.f/1e3,32.7)],
       ['index.html','약 25~55µA로 작아 1N4148의 전압이 약 0.45V',(n,R,all,c,v)=>{const i=u=>(v.V-.45-u)/(v.R1+v.VR1/2)*1e6;return near(i(v.V/3),55,3)&&near(i(v.V*2/3),25,3)&&near(1.93*.0257*Math.log(40e-6/4.9e-9),.45,.01)}],
-      ['index.html','식의 결과는 24.5kHz',(n,R,all,c,v)=>near(1e-3/(Math.log((v.V*2/3-.447)/(v.V/3-.447))*(v.R1+v.VR1)*v.C1),24.5)],['index.html','한 주기가 약 2.2µs 길어집니다',n=>near(1e6/n.f-1e3/24.455,2.2,.1)],
-      ['index.html','주파수가 19~20kHz로',(n,R)=>near(R.p0.f/1e3,20,.5)&&near(R.p100.f/1e3,19,.5)],['index.html','0%에서는 모터에 거의 전류가 흐르지 않고 100%에서는 계속',(n,R)=>R.p0.motor<.02&&R.p100.gate_min>3],
+      ['index.html','식의 결과는 34.8kHz',(n,R,all,c,v)=>near(1e-3/(Math.log((v.V*2/3-.447)/(v.V/3-.447))*(v.R1+v.VR1)*v.C1),34.8)],['index.html','한 주기가 약 1.9µs 길어집니다',n=>near(1e6/n.f-1e3/34.83,1.9,.1)],
+      ['index.html','주파수가 27~28kHz로',(n,R)=>near(R.p0.f/1e3,28,.5)&&near(R.p100.f/1e3,27,.5)],['index.html','0%에서는 모터에 약 0.03A만 흐르고 100%에서는 계속',(n,R)=>near(R.p0.motor,.03,.005)&&R.p100.gate_min>3],
       ['index.html','볼륨 50%, 날개가 막혀 멈춘 모터(10Ω, 1mH), 25°C, 전원 5V',(n,R,all,c)=>c.set.P===.5&&c.set.EMF===0&&c.set.RM===10&&c.set.LM===1e-3&&c.set.T===25&&c.set.V===5],
       ['index.html','볼륨 10~90%, C1 ±10%와 볼륨 저항 ±20%, 저항 ±5%, 0~40°C, 전원 4.75~5.25V, NE555의 응답 시간 0.2~1µs, 5Ω 모터, 도는 모터, 3mH 모터',(n,R,all,c,v)=>swept(c,[['P',.1,.9],['C1',v.C1*.9,v.C1*1.1],['VR1',v.VR1*.8,v.VR1*1.2],['R1',950,1050],['R3',9500,10500],['T',0,40],['V',4.75,5.25],['td',.2e-6,1e-6],['RM',5,5],['EMF',2,2],['LM',3e-3,3e-3]])],
-      ...['약 17kHz까지 낮아져','17kHz 근처까지','약 17kHz까지 낮아질'].map(t=>['index.html',t,(n,R,all)=>near(Math.min(...all.map(x=>x.f))/1e3,17,.5)]),['index.html','같은 편차에서도 24kHz 이상',(n,R)=>R.c330_slow.f>24e3],
-      ['index.html','드레인 전압이 약 14V까지 오르고, C3까지 빼면 Q1의 정격인 55V',(n,R)=>near(R.no_d3.drain_max,14,.5)&&near(R.no_d3_c3.drain_max,55,1)],['index.html','주파수가 17~27kHz로',(n,R)=>near(R.cont_high.f/1e3,17,.5)&&near(R.cont_low.f/1e3,27,.5)],
+      ['index.html','가장 낮은 조건에서도 약 22kHz입니다',(n,R,all)=>near(R.f_low.f/1e3,22,.3)&&all.every(x=>x.f>=R.f_low.f)],['index.html','볼륨을 100%로 돌리면 약 20.7kHz입니다',(n,R)=>near(Math.min(R.slow_p0.f,R.slow_p100.f)/1e3,20.7)],
+      // 응답 시간이 항상 같으면 C1이 D2의 전압 가까이까지 방전된 뒤 다시 충전된다. D2의 전압은 전류 C1 × dV/dt에서 구한다. 꺼진 시간에 1mH의 전류가 줄어드는 양을 모터 전류와 비교한다
+      ['index.html','이때도 0.5µs로 가정하면 약 19kHz이지만, Q1이 꺼지는 시간이 짧아 모터 전류는 1%도',(n,R,all,c,v)=>{const C=363e-12,t=c.set.td+.03e-6,w=1.93*.0257,bot=.04+w*Math.log(C*w/t/4.9e-9),on=(v.R1+1.2e5)*C*Math.log((v.V-.45-bot)/(v.V/3-.45))+t;return near(1e-3/(on+t),19,.5)&&5.3*t/c.set.LM/R.slow_p100.motor<.01}],
+      // 겹친 조건 셋이 각각 정상 조건의 최솟값과 최댓값인지. 설명에 쓴 부품의 편차와도 맞춘다
+      ['index.html','게이트 전압이 가장 낮은 조건(작은 C1과 볼륨 저항, 큰 R2, 4.75V, 0°C), 주파수가 가장 낮은 조건(큰 C1과 볼륨 저항, 4.75V, 0°C, 응답 시간 1µs), Q1의 발열이 가장 큰 조건(작은 C1과 볼륨 저항, 5Ω 모터, 볼륨 90%)',(n,R,all,c,v)=>{const s=k=>JSON.stringify(c.cases.find(x=>x[0]===k)[1]),eq=(k,o)=>s(k)===JSON.stringify(o);return all.every(x=>x.gate_max>=R.gate_low.gate_max&&x.q1_mW<=R.q1_hot.q1_mW)&&eq('gate_low',{C1:297e-12,VR1:8e4,P:.1,R2:105,V:4.75,T:0,td:.36e-6})&&eq('f_low',{C1:363e-12,VR1:1.2e5,P:.1,V:4.75,T:0,td:1e-6})&&eq('q1_hot',{C1:297e-12,VR1:8e4,P:.9,RM:5})}],
+      ['index.html','한 번에 약 0.031ms',n=>near(1e3/n.f,.031,.001)],['index.html','C1의 표시가 331인지'],['index.html','<code>100Ω × 5.5nF</code> = 0.55µs',(n,R,all,c,v)=>near(v.R2*5.5e-3,.55,.001)],
+      ['index.html','약 2.9~4.6µs이고',(n,R)=>near(R.fast_p10.duty/R.fast_p10.f*1e6,2.9)&&near(R.slow_p10.duty/R.slow_p10.f*1e6,4.6)],['index.html','<code>(5 − 1.3) ÷ 100</code> = 37mA 이하이고',(n,R,all,c,v)=>near((v.V-1.3)/v.R2*1e3,37)&&all.every(x=>x.out_mA<37)],
+      ['index.html','드레인 전압이 약 14V까지 오르고, C3까지 빼면 Q1의 정격인 55V',(n,R)=>near(R.no_d3.drain_max,14,.5)&&near(R.no_d3_c3.drain_max,55,1)],['index.html','주파수가 25~38kHz로 달라집니다. C1과 볼륨 저항의 오차까지 겹치면 약 16kHz까지',(n,R)=>near(R.cont_high.f/1e3,25,.5)&&near(R.cont_low.f/1e3,38,.5)&&near(R.cont_slow.f/1e3,16,.5)],
       ['index.html','F1의 저항 0.2Ω',(n,R,all,c)=>c.set.RF===.2],['index.html','0.1V 근처에서 3.7V 근처',(n,R)=>R.p0.out_avg<.15&&near(R.p100.out_avg,3.7)],['parts.js','"0.1~3.7V"'],['practice.js','약 0.1V에서 3.7V까지'],
-      ['lessons.js','23.2kHz가 나옵니다',n=>near(n.f/1e3,23.2)],['lessons.js','약 1.3V 낮은 3.7V이므로 비율이 50%이면 약 1.8V',n=>near(n.gate_max,3.7)&&near(n.out_avg,1.8)],
-      ['lessons.js','× 23.2kHz</code> = 약 33mW',(n,R,all,c,v)=>near(.5*v.C3*5.3**2*23.2e3*1e3,33,.5)&&near(n.drain_max,5.3)],['lessons.js','전체 발열은 약 0.05W이고 전류가 가장 큰 조건에서도 약 0.14W',(n,R,all)=>near(n.q1_mW,50,5)&&near(Math.max(...all.map(x=>x.q1_mW)),140,5)],['lessons.js','약 0.3V를 더한 5.3V',n=>near(n.drain_max,5.3)]],
-    alive:'out_avg',supply:'V5',show:x=>`${(x.f/1e3).toFixed(2)}kHz, 켜진 비율 ${(x.duty*100).toFixed(1)}%, 출력 평균 ${x.out_avg.toFixed(2)}V, 게이트 ${x.gate_min.toFixed(2)}~${x.gate_max.toFixed(2)}V, 드레인 ${x.drain_min.toFixed(3)}~${x.drain_max.toFixed(2)}V, Q1 ${x.q1_mW.toFixed(0)}mW 최대 ${x.q1_pk.toFixed(2)}A, 모터 ${(x.motor*1e3).toFixed(0)}mA`,
+      ['lessons.js','32.7kHz가 나옵니다',n=>near(n.f/1e3,32.7)],['lessons.js','330pF</code> = 31.4µs, 주파수는 약 31.9kHz',(n,R,all,c,v)=>near(1e6/c.formula(v),31.4)&&near(c.formula(v)/1e3,31.9)],['lessons.js','무시하면 43kHz로',(n,R,all,c,v)=>near(1e-3/(Math.LN2*(v.R1+v.VR1)*v.C1),43,.5)],['lessons.js','0.3 × 16µs ÷ 220µF</code> = 0.02V',(n,R,all,c,v)=>near(5e5/c.formula(v),16,.5)&&near(.3*16e-6/v.C4,.02,.005)],['lessons.js','약 1.3V 낮은 3.7V이므로 비율이 50%이면 약 1.8V',n=>near(n.gate_max,3.7)&&near(n.out_avg,1.8)],
+      ['lessons.js','× 32.7kHz</code> = 약 46mW',(n,R,all,c,v)=>near(.5*v.C3*5.3**2*32.7e3*1e3,46,.5)&&near(n.drain_max,5.3)],['lessons.js','전체 발열은 약 0.06W이고 발열이 가장 큰 조건에서도 약 0.15W',(n,R,all)=>near(n.q1_mW,60,5)&&near(Math.max(...all.map(x=>x.q1_mW)),150,5)],['lessons.js','약 0.3V를 더한 5.3V',n=>near(n.drain_max,5.3)]],
+    alive:'out_avg',supply:'V5',show:x=>`${(x.f/1e3).toFixed(2)}kHz, 켜진 비율 ${(x.duty*100).toFixed(1)}%, 출력 평균 ${x.out_avg.toFixed(2)}V, 게이트 ${x.gate_min.toFixed(2)}~${x.gate_max.toFixed(2)}V, 드레인 ${x.drain_min.toFixed(3)}~${x.drain_max.toFixed(2)}V, Q1 ${x.q1_mW.toFixed(0)}mW 최대 ${x.q1_pk.toFixed(2)}A, 모터 ${(x.motor*1e3).toFixed(0)}mA, 555 출력 ${x.out_mA.toFixed(0)}mA`,
     blind:[[/^C[45]/,'USB 전원과 케이블의 인덕턴스를 넣지 않으므로 전원 커패시터의 효과가 나타나지 않음'],[/^C3/,'모터의 브러시에서 생기는 잡음을 넣지 않으므로 잡음을 줄이는 효과가 나타나지 않음'],[/^R3/,'555의 신호가 있는 동안에는 영향이 없고, 신호가 빠졌을 때 게이트를 0V로 내리는 역할이라 이 조건에서는 나타나지 않음'],
       [/^C1\.2 → V5/,'5V와 GND는 교류로 같은 점이라 발진이 같음'],[/^C2/,'기준 전압에 섞이는 잡음을 넣지 않으므로 효과가 나타나지 않음']],
   },
