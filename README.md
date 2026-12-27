@@ -57,6 +57,7 @@ node tools/check.mjs --part 1/6     # 전체 페이지를 나눠서: 링크, 넘
 node tools/i18n.mjs check           # 빠졌거나 자리표시가 다른 번역
 node tools/logic-check.mjs          # 논리 회로 제품: 회로도와 배선도 대조, 진리표와 누르는 순서 전체 시뮬레이션
 node tools/circuit-check.mjs        # 나머지 전자 제품: 회로도, 연결 정보, 배선도, 프로그램의 핀 대조 (점검이 잘못을 찾는지 확인: --mutate)
+node tools/spice-check.mjs          # 아날로그 회로: ngspice로 발진, 전압, 부품 오차의 영향 계산 (점검이 잘못을 찾는지 확인: --mutate)
 node tools/pcb.mjs <폴더 이름>      # 인쇄 기판 제품: 거버 파일에서 뽑은 연결과 회로도 대조, 간격 (배선 다시 만들기: route <폴더 이름>)
 node tools/housing.mjs              # 하우징의 STL, DXF, 부품 간섭
 node tools/dxf.mjs                  # 기계 제품의 DXF: 닫힌 윤곽, 겹친 선, 도면의 치수와 대조
@@ -72,6 +73,20 @@ mkdir -p ~/tmp && TMPDIR=~/tmp node tools/check.mjs --part 1/6
 - Chrome이 120초 안에 응답하지 않으면 점검이 실패로 끝납니다. 느린 컴퓨터에서는 `CHROME_LIMIT=300`처럼 초 단위로 늘립니다.
 
 회로가 있는 제품을 추가하면 `tools/circuit-check.mjs`의 `PRODUCT`에 핀의 자리와 프로그램의 핀 상수를 정한 항목을 추가합니다. 항목이 없으면 점검이 실패합니다.
+
+### 아날로그 회로의 시뮬레이션
+
+`tools/spice-check.mjs`는 제품의 `NETS`와 `PARTS`에서 SPICE 넷리스트를 만들고 ngspice로 실행해 페이지에 쓴 값과 비교합니다. 지금은 `metal-detector/`를 점검합니다. ngspice는 이 점검에만 필요하고 사이트를 만들고 배포할 때는 쓰지 않습니다.
+
+```sh
+sudo apt install ngspice                        # 다른 곳에 있으면 NGSPICE=경로
+node tools/spice-check.mjs --write              # 넷리스트와 결과를 제품 폴더에 다시 저장
+```
+
+- `<폴더>/<폴더>.cir`과 `<폴더>/spice.json`은 도구가 만드는 파일입니다. 고치지 말고, 회로나 부품값을 바꾸면 `--write`로 다시 만듭니다. 저장한 파일이 지금의 회로와 다르면 점검이 실패합니다.
+- 제품을 추가할 때는 `PRODUCT`에 부품 모델, 조건, 합격 기준을 넣습니다. 합격 기준은 페이지에 쓴 값과 데이터시트의 한계에서 정합니다.
+- 제조사의 SPICE 모델은 재배포를 제한하는 경우가 많습니다. 데이터시트의 값에 맞춘 모델을 만들고, 모델이 데이터시트와 맞는지도 점검에 넣습니다.
+- 시뮬레이션은 GND 대신 3.3V에 연결한 커패시터처럼 동작이 같은 배선 오류를 찾지 못합니다. 연결은 `circuit-check.mjs`로 확인합니다.
 
 ## 이슈로 작업하기
 

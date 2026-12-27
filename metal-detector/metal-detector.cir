@@ -1,0 +1,53 @@
+* metal-detector: generated from the wiring data by tools/spice-check.mjs, do not edit
+* run: ngspice -b metal-detector.cir
+.model BC547B NPN(IS=1.65e-14 BF=338 IKF=0.115 ISE=5.7e-14 NE=1.5 VAF=70 BR=1.5 RB=10 RC=1 RE=0.1 CJE=11.9p VJE=0.7 MJE=0.33 CJC=4.4p VJC=0.6 MJC=0.33 TF=0.45n TR=50n XTB=1.5)
+.model RED D(IS=1e-18 N=1.9 RS=5)
+L1 COL L1x 320u
+RL1 L1x TANK 2
+Q1 COL BASE EM BC547B
+C1 TANK 0 47n
+C2 COL 0 47n
+C3 BASE TANK 100n
+R1 V33 COL 1k
+R2 COL BASE 100k
+R3 EM 0 100
+Q2 SIG B2 0 BC547B
+R4 COL M 10k
+C4 M B2 10n
+R5 V33 SIG 4.7k
+R6 SIG B2 220k
+* ESP32 board: 3.3 V supply, buzzer and LED pins low, button pin with its internal pull-up, input pin 27
+V33 V33 0 PWL(0 0 100u 3.3)
+VBZ BZ 0 0
+VLD LD 0 0
+RPU V33 BTN 45k
+RIN SIG 0 1G
+CBZ1 BZP 0 20n
+R7 BZ BZP 330
+DLED1 LDA 0 RED
+R8 LD LDA 330
+RSW1 BTN 0 1G
+C5 V33 0 47u
+C6 V33 0 100n
+.temp 25
+.tran 0.1u 25m 0 0.1u
+* 200 periods of the square wave at the ESP32 pin and of the oscillator
+.meas tran t_sig TRIG v(SIG) VAL=1.65 TD=20m RISE=1 TARG v(SIG) VAL=1.65 TD=20m RISE=201
+.meas tran t_col TRIG v(COL) VAL=1.5 TD=20m RISE=1 TARG v(COL) VAL=1.5 TD=20m RISE=201
+* 100th edge after power-on
+.meas tran start WHEN v(SIG)=1.65 RISE=100
+.meas tran col_min MIN v(COL) FROM=20m TO=25m
+.meas tran col_max MAX v(COL) FROM=20m TO=25m
+.meas tran col_avg AVG v(COL) FROM=20m TO=25m
+.meas tran sig_min MIN v(SIG) FROM=20m TO=25m
+.meas tran sig_max MAX v(SIG) FROM=20m TO=25m
+.meas tran sig_avg AVG v(SIG) FROM=20m TO=25m
+.meas tran early PP v(COL) FROM=16m TO=18m
+.meas tran late PP v(COL) FROM=23m TO=25m
+* emitter current = voltage across R3
+.meas tran em_avg AVG v(EM) FROM=20m TO=25m
+* reverse voltage of the base-emitter junctions (limit 6 V)
+BVEB1 VEB1 0 V=V(EM)-V(BASE)
+.meas tran veb1 MAX v(VEB1) FROM=0 TO=25m
+.meas tran veb2 MIN v(B2) FROM=0 TO=25m
+.end
