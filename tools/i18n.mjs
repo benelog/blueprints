@@ -92,7 +92,7 @@ export const lookup=p=>{const g=group(p),base=path.basename(p),list=[g,'assets',
   return k=>{for(const n of list){const d=dict(n);if(Object.hasOwn(d,base+'::'+k))return d[base+'::'+k];if(Object.hasOwn(d,k))return d[k]}return null}};
 // 번역할 파일: 외부 라이브러리와 개발 도구는 제외한다
 const SKIP=/^(\.|_site|i18n|tools|node_modules)|\/vendor\//;
-export const files=()=>fs.readdirSync(root,{recursive:true,withFileTypes:true}).filter(f=>f.isFile()).map(f=>path.relative(root,path.join(f.parentPath,f.name)).split(path.sep).join('/')).filter(p=>!SKIP.test(p)&&!/^(README|CLAUDE)/.test(p)).sort();
+export const files=()=>fs.readdirSync(root,{recursive:true,withFileTypes:true}).filter(f=>f.isFile()).map(f=>path.relative(root,path.join(f.parentPath,f.name)).split(path.sep).join('/')).filter(p=>!SKIP.test(p)&&!/^(README|CLAUDE|LICENSE)/.test(p)).sort();
 // 첫 페이지의 noscript 목록은 제목만 번역하면 되므로 따로 처리한다
 const homeLine=/^<li>([^<:]+): (<a href="[^"]+">.*)<\/li>/gm;
 export const homeList=(s,tr)=>s.replace(homeLine,(all,f,l)=>`<li>${tr(f)??f}: ${l.replace(/>([^<>]+)<\/a>/g,(m,t)=>`>${tr(t)??t}</a>`)}</li>`);

@@ -43,6 +43,10 @@ for(const b of [...BASICS,...BLUEPRINTS]){if(want.length&&!want.includes(dir(b.p
     const a=text.filter(k=>!got.includes(k)),c=got.filter(k=>!text.includes(k));if(a.length||c.length||new Set(got).size!==got.length)fail(b.path,'공구 문단과 NEEDS가 다름',`문단에만 ${a.join()||'없음'}, NEEDS에만 ${c.join()||'없음'}`);
     if(bits!==[...x.d||[]].sort((a,b)=>a-b).join())fail(b.path,'드릴 날의 지름이 문단과 다름',`문단 ${bits||'없음'}, NEEDS ${x.d||'없음'}`)}}
 const metas=new Map(metaPages({BASICS,BLUEPRINTS}).map(x=>[x[0],x]));
+// ── 절마다 나눈 페이지의 스크립트: inPage가 찾는 id가 원본에 없으면 오류 없이 빈 그림이 된다 ──
+for(const p of mine){const d=dir(p);if(!BOOKS[d]||!has(p))continue;const s=read(p),ids=[...s.matchAll(/\sid="([^"]+)"/g)].map(m=>m[1]);
+  for(const f of fs.readdirSync(path.join(root,d)).filter(f=>f.endsWith('.js')))for(const m of read(d+'/'+f).matchAll(/^inPage\('([^']+)'/gm))if(!ids.includes(m[1]))fail(d+'/'+f,'inPage의 id가 페이지에 없음',m[1]);
+  for(const m of s.matchAll(/data-for="([^"]*)"/g))for(const x of m[1].split(' '))if(!BOOKS[d].at[x])fail(p,'data-for의 id가 절에 없음',x)}
 for(const p of mine){if(!has(p))continue;const s=read(p),u=BASE+(p.endsWith('practice.html')?p:p.replace(/index\.html$/,''));
   if(s.includes('<!--META-->'))fail(p,'node tools/meta.mjs를 실행하지 않음');
   else{const x=metas.get(p),t=x?withMeta(s,x):s;if(t!==s){const was=s.split('\n');fail(p,`메타 태그가 assets/blueprints.js나 <title>과 다름. node tools/meta.mjs ${dir(p)}를 실행`,t.split('\n').find((l,i)=>l!==was[i]))}}
@@ -124,7 +128,7 @@ try{
       await size(390);await go(d+'/index.html',500);await shot(d+'-hero-m');await size(1280);await go(d+'/index.html',500);await shot(d+'-hero-d');
       for(const s of await ev(`[...document.querySelectorAll('main section[id]')].map(s=>s.id)`)){const [y,h]=await ev(`(()=>{const e=document.getElementById('${s}');e.scrollIntoView();return [scrollY,e.offsetHeight]})()`);
         for(let k=0;k*760<h&&k<12;k++){await ev(`scrollTo(0,${y+k*760})`);await sleep(350);await shot(`${d}-${s}${k?'-'+(k+1):''}`)}}
-      // 공통 기초: 절마다 나눈 페이지. 절에 있던 예전 주소로 들어오면 그 페이지로 이동하는지도 본다
+      // 공통 기초와 설계 방법: 절마다 나눈 페이지. 절에 있던 예전 주소로 들어오면 그 페이지로 이동하는지도 본다
       for(const p of chapters(d+'/index.html')){const s=path.basename(p,'.html');await go(p,400);const h=await ev(`document.documentElement.scrollHeight`);
         for(let k=0;k*760<h&&k<12;k++){await ev(`scrollTo(0,${k*760})`);await sleep(350);await shot(`${d}-${s}${k?'-'+(k+1):''}`)}
         clean(p);await send('Page.navigate',{url:'about:blank'});await send('Page.navigate',{url:R+d+'/index.html#'+s});await sleep(500);const at=await ev('location.href');if(at!==R+p)fail(p,'예전 주소에서 이동하지 않음',at)}

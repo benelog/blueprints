@@ -116,6 +116,8 @@ $('mixes').innerHTML=[...mix].map(([k,l])=>`<tr><td>${ids(k).map(q=>KITS[q].n).j
 $('tlist').innerHTML=Object.entries(KITS).map(([k,K])=>`<h3 class="gh">${K.n}</h3><div class="tools">${TOOLS.filter(t=>ids(t.k)[0]===k).map(t=>{const use=items.filter(x=>ids(x.need).includes(t.id)),may=items.filter(x=>ids(x.opt).includes(t.id));
   return `<article id="t-${t.id}"><canvas class="pic" data-pic="${t.id}" width="640" height="360" tabindex="0" role="img" aria-label="${t.n} 3D 그림"></canvas><h4>${t.n}</h4><p>${t.use}</p><dl><dt>규격</dt><dd>${t.spec}</dd><dt>대신 쓸 것</dt><dd>${t.alt}</dd><dt>흔한 실수</dt><dd>${t.bad}</dd></dl>${t.more?`<p><a href="${t.more[0]}">${t.more[1]}</a></p>`:''}<details><summary>쓰는 제품</summary><p>${use.map(link).join(', ')}</p>${may.length?`<p><strong>만드는 방법에 따라 쓰는 제품</strong> ${may.map(link).join(', ')}</p>`:''}</details></article>`}).join('')}</div>`).join('');
 partPictures(toolStudio(),$('tlist'));
+// 왼쪽 목차: 공구별 안내를 읽는 동안 공구의 이름을 펼친다
+document.querySelector('.side ol a[href="#tools"]')?.insertAdjacentHTML('afterend',`<ul class="sub">${Object.keys(KITS).flatMap(k=>TOOLS.filter(t=>ids(t.k)[0]===k)).map(t=>`<li><a href="#t-${t.id}">${t.n}</a></li>`).join('')}</ul>`);
 // ── 가진 공구로 제품 찾기 ── 반드시 쓰는 공구(need)에서 가진 공구를 빼고 남은 수로 나눈다. 가진 공구는 id의 배열로 저장한다
 {const KEY='my-tools',kit=k=>TOOLS.filter(t=>ids(t.k).includes(k)).map(t=>t.id),tool=t=>`<a href="#t-${t}">${T[t].n}</a>`;
 let own=new Set();try{own=new Set(JSON.parse(localStorage.getItem(KEY)).filter(t=>T[t]))}catch{}

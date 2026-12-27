@@ -1,11 +1,15 @@
 // 설계 방법 페이지의 블록도, 계산기, 검토 목록
 {
-const $=i=>document.getElementById(i),num=i=>Math.max(0,+$(i).value||0);
+const $=i=>document.getElementById(i),inPage=(id,f)=>{if($(id))f()}, // 빌드가 나눈 페이지마다 그 절의 코드만 실행한다. tools/chapters.mjs 참고
+  num=i=>Math.max(0,+$(i).value||0);
+inPage('flow',()=>{
 // ── 첫 화면의 설계 흐름 ──
 const F=[['요구 사양',20,40],['블록도',230,40],['부품 선정',440,40],['상세 설계',440,220],['시제품',230,220],['검증',20,220]];
 $('flow').innerHTML='<g fill="none" stroke="#17160f" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M200 90h22m-11-11l11 11-11 11M410 90h22m-11-11l11 11-11 11M530 148v62m-13-13l13 13 13-13M440 270h-22m11-11l-11 11 11 11M230 270h-22m11-11l-11 11 11 11"/><path stroke="#c8201c" stroke-dasharray="4 14" d="M110 212v-56"/><path stroke="#c8201c" d="M97 165l13-13 13 13"/></g>'
  +F.map(([t,x,y],i)=>`<rect x="${x}" y="${y}" width="180" height="100" rx="12" fill="${i===5?'#c8201c':'#17160f'}"/><text x="${x+90}" y="${y+40}" text-anchor="middle" font-size="22" font-weight="700" fill="#ffd21f">${i+1}</text><text x="${x+90}" y="${y+74}" text-anchor="middle" font-size="${t.length>7?21:26}" font-weight="700" fill="#fff">${t}</text>`).join('')
  +'<text x="128" y="190" font-size="20" font-weight="700" fill="var(--onsign)">사양 미달이면 수정</text>';
+});
+inPage('block',()=>{
 // ── 블록도 ──
 const B={
 'AM 라디오':['페라이트 안테나, 바리콘','AM 고주파','TA7642 검파, LM386 증폭','소리 신호','스피커','AA 4개 6V, LED로 만든 1.8V 기준 전압'],
@@ -23,6 +27,8 @@ const show=n=>{const [i,s1,p,s2,o,v]=B[n];$('bsel').querySelectorAll('button').f
  $('bview').innerHTML=box(N[0],i)+ar(s1)+box(N[1],p)+ar(s2)+box(N[2],o)+`<div class="bx pw"><b>${N[3]}</b><span>${v}</span></div>`};
 $('bsel').innerHTML=Object.keys(B).map(k=>`<button>${k}</button>`).join('');
 $('bsel').onclick=e=>{if(e.target.tagName==='BUTTON')show(e.target.textContent)};show('CO₂·온습도 측정기');
+});
+inPage('power',()=>{
 // ── 전류 합계 ──
 const L=[['ESP32 (무선 사용)',379,100,1],['CO₂ 센서 SCD41',205,15,1],['OLED 화면',25,15,1],['LED',5,5,3],['D급 앰프와 스피커',500,80,0],['소형 DC 모터',800,300,0]];
 const tb=$('ptab').querySelector('tbody');
@@ -42,6 +48,8 @@ const bat=()=>{const per=Math.max(num('bp'),.01),t=Math.min(num('bt'),per),s=num
  $('bout').textContent=avg?`평균 ${avg<1?+(avg*1000).toPrecision(3)+'µA':+avg.toPrecision(3)+'mA'}, 약 ${d<2?Math.round(h)+'시간':d<730?Math.round(d)+'일':(d/365).toFixed(1)+'년'}`:'전류를 입력하세요.';
  $('bsay').textContent=!avg?'':(w>s?`동작 구간이 평균 전류의 ${Math.round(w/avg*100)}%입니다. 동작 시간을 줄이거나 반복 주기를 늘리는 방법이 효과적입니다.`:`대기 전류가 평균 전류의 ${Math.round(s/avg*100)}%입니다. 대기 전류가 작은 부품을 고르거나 쓰지 않는 부품의 전원을 차단하는 방법이 효과적입니다.`)+(d>1825?' 5년을 넘으면 자기 방전의 영향이 커서 계산대로 유지되기 어렵습니다.':'')};
 ['bc','bs','ba','bt','bp'].forEach(i=>$(i).oninput=bat);bat();
+});
+inPage('tolerance',()=>{
 // ── 공차 ──
 const tol=()=>{const r=$('tr').value/100,c=$('tc').value/100,lo=440/((1+r)*(1+c)),hi=440/((1-r)*(1-c)),X=f=>40+(f-320)/(600-320)*480;
  $('tsvg').innerHTML=`<path d="M40 120H520" stroke="var(--line)" stroke-width="3"/>`+[350,400,450,500,550].map(f=>`<path d="M${X(f)} 113v14" stroke="var(--soft)" stroke-width="2"/><text x="${X(f)}" y="150" text-anchor="middle" font-size="15" fill="var(--soft)">${f}Hz</text>`).join('')
@@ -49,6 +57,8 @@ const tol=()=>{const r=$('tr').value/100,c=$('tc').value/100,lo=440/((1+r)*(1+c)
  $('tout').textContent=`${Math.round(lo)}~${Math.round(hi)}Hz`;const up=12*Math.log2(hi/440),dn=12*Math.log2(440/lo);
  $('tsay').textContent=`설계값보다 최대 ${((1-lo/440)*100).toFixed(1)}% 낮거나 ${((hi/440-1)*100).toFixed(1)}% 높습니다. 음높이로는 반음의 ${Math.max(up,dn).toFixed(1)}배까지 벗어나므로 `+(Math.max(up,dn)>.1?'악기로 쓰려면 조율용 가변저항이 필요합니다.':'조율 없이도 차이가 작습니다.')};
 $('tr').onchange=$('tc').onchange=tol;tol();
+});
+inPage('simulation',()=>{
 // ── 시뮬레이션 결과 ── 금속 탐지기의 spice.json을 읽는다. 결과와 합격 기준은 tools/spice-check.mjs에 있다
 const sim=J=>{const NOM={C1:47e-9,C2:47e-9,R1:1e3,R2:1e5,R3:100,R4:1e4,R5:4700,R6:220e3},rng=(k,m,d)=>spiceValue(J,`${k}@range ${m} ${d}`,document.documentElement.lang==='en'?'–':'~');
  // 조건의 이름은 바꾼 값에서 만든다. 같은 비율로 바꾼 부품은 묶는다
@@ -72,6 +82,8 @@ const sim=J=>{const NOM={C1:47e-9,C2:47e-9,R1:1e3,R2:1e5,R3:100,R4:1e4,R5:4700,R
  $('ssvg').innerHTML=T(16,26,'start','코일 저항과 7열의 전압',1)+[0,1,2,3].map(v=>`<path d="M${X(v)} 44V226" stroke="var(--line)" stroke-width="2"/>`+T(X(v),250,'middle',v+'V')).join('')
   +B.map((c,i)=>{const x=c.x,y=52+i*44,a=X(x.col_min),w=X(x.col_max)-a;return T(76,y+21,'end',(c.set.RL||2)+'Ω',1)+`<rect x="${a}" y="${y}" width="${Math.max(w,4)}" height="30" fill="var(--red)"${x.f?' opacity=".35"':''}/>`+(x.f?`<path d="M${a} ${y}v30M${a+w} ${y}v30" stroke="var(--red)" stroke-width="3"/><path d="M${X(x.col_avg)} ${y}v30" stroke="var(--ink)" stroke-width="3"/>`:T(a+16,y+21,'start','발진하지 않음'))}).join('')};
 fetch('../metal-detector/spice.json').then(r=>{if(!r.ok)throw Error('spice.json '+r.status);return r.json()}).then(sim).catch(e=>{$('sout').textContent='계산 결과를 읽지 못했습니다.';throw e});
+});
+inPage('review',()=>{
 // ── 회로도 검토 목록 ──
 const C=[['기구',['움직이는 범위 전체에서 부품끼리 부딪히지 않는다.','축과 구멍의 끼워맞춤을 용도에 맞게 정했다.','볼트와 렌치가 들어갈 공간이 있고 조립 순서대로 끼울 수 있다.','나사가 진동으로 풀리지 않게 너트 두 개나 풀림 방지 너트를 썼다.','최대 하중에서 응력과 처짐을 계산했고 안전율을 만족한다.','작동 하중과 자체 무게로 넘어지지 않는다.']],
 ['전원',['모든 IC의 전원 핀 옆에 100nF 바이패스 커패시터가 있다.','전류가 급변하는 부품(무선 모듈, 앰프, 모터) 근처에 100µF 이상의 커패시터가 있다.','모든 부품의 전원 전압이 권장 동작 조건 안에 있다.','전원 입구에 퓨즈나 전류 제한 장치가 있다.','서로 신호를 주고받는 블록의 GND가 연결되어 있다.']],
@@ -83,6 +95,8 @@ const all=C.flatMap(([,l])=>l);
 $('chk').innerHTML='<div class="cols">'+C.map(([h,l])=>`<fieldset><legend>${h}</legend>${l.map(t=>`<label><input type="checkbox" data-t="${t}" ${done[t]?'checked':''}><span>${t}</span></label>`).join('')}</fieldset>`).join('')+'</div>';
 const cnt=()=>$('chkn').textContent=`${all.length}개 항목 중 ${all.filter(t=>done[t]).length}개 확인`;cnt();
 $('chk').onchange=e=>{done[e.target.dataset.t]=e.target.checked;try{localStorage.setItem(KEY,JSON.stringify(done))}catch{}cnt()};
+});
+inPage('strength',()=>{
 // ── 구동 토크, 외팔보 ──
 const drive=()=>{const F=num('tm')*9.81,r=num('tq')/1000,i=Math.max(1,num('ti')),e=Math.max(.05,num('te')/100),sf=Math.max(1,num('ts')),T=F*r/(i*e)*sf,n=r?num('tv')/1000/r/(2*Math.PI)*60*i:0,P=F*num('tv')/1000/e;
  $('tr1').textContent=`토크 ${(T*100).toFixed(1)}N·cm, ${Math.round(n)}rpm`;$('tr2').textContent=`출력축에는 ${(F*r*100).toFixed(1)}N·cm가 걸립니다. 모터가 내는 기계적 출력은 약 ${P.toFixed(2)}W입니다(안전율 제외). 모터의 특성표에서 이 회전수일 때의 토크가 계산값보다 큰 제품을 고릅니다.`};
@@ -92,4 +106,5 @@ $('bm').innerHTML=MT.map((m,i)=>`<option value="${i}">${m[0]}: E ${m[1]/1000}GPa
 const beam=()=>{const L=num('bl'),b=Math.max(.1,num('bw')),h=Math.max(.1,num('bh')),F=num('bf'),[,E,S]=MT[$('bm').value],s=6*F*L/(b*h*h),d=4*F*L**3/(E*b*h**3),k=s?S/s:Infinity;
  $('br1').textContent=`응력 ${s.toFixed(1)}MPa, 처짐 ${d<.1?d.toFixed(3):d.toFixed(2)}mm`;$('br2').textContent=!s?'힘을 입력하세요.':`안전율은 ${k.toFixed(1)}입니다. `+(k<1?'파손됩니다. 두께를 늘리거나 길이를 줄이세요.':k<3?'여유가 작습니다. 충격이나 반복 하중이 있으면 두께를 늘리세요.':'강도에는 여유가 있습니다.')+(d>L/100?` 처짐이 길이의 ${(d/L*100).toFixed(1)}%로 커서 위치 정밀도가 필요한 부품에는 맞지 않습니다.`:'')};
 ['bl','bw','bh','bf','bm'].forEach(i=>$(i).oninput=beam);beam();
+});
 }

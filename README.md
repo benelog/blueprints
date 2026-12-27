@@ -33,7 +33,7 @@ node tools/build.mjs --serve 8000    # 만들고 보여 준다. 원본을 고치
 
 ## 헤더와 푸터
 
-모든 페이지의 헤더와 푸터는 `assets/layout/header.html`과 `footer.html`에 한 벌만 있고, 빌드가 페이지의 `<!--HEADER-->`와 `<!--FOOTER-->` 자리에 넣습니다. 기획자, Claude 사용 표시, 문의 링크는 `footer.html`에서 고칩니다.
+모든 페이지의 헤더와 푸터는 `assets/layout/header.html`과 `footer.html`에 한 벌만 있고, 빌드가 페이지의 `<!--HEADER-->`와 `<!--FOOTER-->` 자리에 넣습니다. 기획자, Claude 사용 표시, 문의 링크, 라이선스는 `footer.html`에서 고칩니다. 푸터에는 헤더에 없는 링크만 둡니다.
 
 - `{root}`는 첫 페이지까지의 경로, `{repo}`는 저장소 주소, `{topic}`은 새 이슈의 제목에 들어갈 페이지 이름입니다. 저장소 주소는 `tools/build.mjs`의 `REPO`에 있습니다.
 - 지금 보는 페이지로 가는 링크에는 빌드가 `aria-current`를 붙입니다.
@@ -41,15 +41,21 @@ node tools/build.mjs --serve 8000    # 만들고 보여 준다. 원본을 고치
 - 조립 실습의 헤더는 `assets/diagram.js`의 `practiceHead`가 만듭니다.
 - 이전/다음 링크와 언어 선택은 `assets/nav.js`가 추가합니다.
 
-## 공통 기초의 페이지
+## 목차의 자리와 문서의 페이지
 
-공통 기초의 원본은 폴더마다 `index.html` 하나이고, 빌드(`tools/chapters.mjs`)가 `<section id="…">`마다 페이지로 나눕니다. `basics/index.html`의 `<section id="ohm">`은 `basics/ohm.html`이 되고, 첫 화면과 목차는 `basics/index.html`에 남습니다. 왼쪽 목차와 이전/다음 링크도 빌드가 넣으며, 모양은 `assets/layout/`의 `side.html`, `chapters.html`, `turn.html`에 있습니다.
+- 공통 기초, 설계 방법, 공구 안내, 하우징 제작 안내, 추천 도서는 목차가 왼쪽에 있습니다. 왼쪽 영역은 어느 문서에서나 그 문서의 목차, 공통 기초, 안내 순서입니다.
+- 제품 페이지는 배선도와 도면이 넓어(최소 폭 940px) 목차가 위쪽에 있습니다.
+- 원본은 모두 `<nav class="toc">`로 쓰고, 왼쪽으로 옮기는 일은 빌드(`tools/chapters.mjs`)가 합니다. 자리가 부족한 화면에서는 두 목차 모두 헤더 아래의 단추 하나로 접힙니다(`assets/nav.js`).
+
+### 절마다 나누는 페이지
+
+공통 기초와 설계 방법의 원본은 폴더마다 `index.html` 하나이고, 빌드가 `<section id="…">`마다 페이지로 나눕니다. `basics/index.html`의 `<section id="ohm">`은 `basics/ohm.html`이 되고, 첫 화면과 목차는 `basics/index.html`에 남습니다. 이전/다음 링크도 빌드가 넣으며, 모양은 `assets/layout/`의 `side.html`, `chapters.html`, `turn.html`에 있습니다.
 
 - 절을 추가하면 `<nav class="toc">`에도 같은 순서로 링크를 넣습니다. 이 링크의 글자가 왼쪽 목차의 이름이 됩니다. 순서가 다르면 빌드가 실패합니다.
 - 절로 가는 링크는 원본에서 `../basics/index.html#ohm`으로 씁니다. 빌드가 `../basics/ohm.html`로 바꿉니다. 예전 주소로 들어와도 나눈 페이지로 이동합니다.
-- 그림과 실험의 코드는 절마다 `inPage('ohm',()=>{…})` 안에 넣습니다. 그 절이 있는 페이지에서만 실행됩니다. 첫 화면은 `inPage('hs',…)`입니다. 여러 절이 쓰는 함수는 그 앞에 둡니다.
+- 그림과 실험의 코드는 절마다 `inPage('ohm',()=>{…})` 안에 넣습니다. 그 절이 있는 페이지에서만 실행됩니다. 첫 화면은 그림의 `id`를 씁니다(`inPage('hs',…)`). 여러 절이 쓰는 함수는 그 앞에 둡니다.
 - 일부 절에서만 쓰는 스크립트에는 `<script data-for="symbol" src="…">`처럼 절의 `id`를 씁니다.
-- 첫 화면에 남길 절에는 `data-overview`를, 같은 기초의 모든 페이지에 알릴 주의 사항에는 `data-warn="문구"`를 붙입니다.
+- 첫 화면에 남길 절에는 `data-overview`를, 같은 문서의 모든 페이지에 알릴 주의 사항에는 `data-warn="문구"`를 붙입니다.
 
 ## 단계 해설
 
@@ -153,3 +159,12 @@ const HOUSINGS=[HOUSING,HOUSING_SLIM]; // {id:'game-console',case:'wide',…}, {
 - `tools/housing.mjs`는 `HOUSINGS`의 모든 하우징을 같은 항목으로 검사합니다. `tools/check.mjs`는 하우징마다 넘침, 스크립트 오류, 영어 화면의 글자 겹침을 확인하고 조립 실습을 완주합니다. 처음에 보이지 않는 하우징의 화면은 `<폴더>-<case>-…png`로 저장합니다.
 
 `main` 브랜치에 push하면 GitHub Actions(`.github/workflows/deploy.yml`)가 사이트를 만들어 GitHub Pages로 배포합니다.
+
+## 라이선스
+
+설계도, 글, 그림, 프로그램은 [MIT 라이선스](LICENSE)로 공개합니다. 다음은 각자의 라이선스와 저작권을 따릅니다.
+
+- `assets/vendor/three.min.js`, `assets/vendor/OrbitControls.js`: [three.js](https://threejs.org/), MIT
+- `assets/vendor/manifold/`: [Manifold](https://github.com/elalish/manifold), Apache-2.0
+- `books/rockets.jpg`와 추천 도서에서 불러오는 책 표지: 각 출판사와 저자
+- `digit-reader/model.js`의 학습 자료: MNIST(CC BY-SA 3.0), Pen-Based Recognition of Handwritten Digits(CC BY 4.0)

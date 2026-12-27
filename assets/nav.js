@@ -54,36 +54,27 @@ document.querySelectorAll('a[data-menu]').forEach((a,n)=>{
   a.replaceWith(btn);btn.after(panel);menu(btn,panel);
 });
 
-// ── 목차: 지금 읽는 부분을 표시하고, 넘치면 전체 목차 단추를 보여준다 ──
-const toc=document.querySelector('nav.toc');let spy=()=>{};
+// ── 목차: 문서는 왼쪽(.side), 제품은 위쪽(nav.toc)에 있다. 자리가 부족하면 둘 다 헤더 아래의 단추 하나로 접고, 단추에 지금 읽는 부분을 보여 준다 ──
+const side=document.querySelector('.side'),toc=side||document.querySelector('nav.toc');let spy=()=>{};
 if(toc){
-  const row=toc.querySelector('.in'),links=[...row.querySelectorAll('a[href^="#"]')],secs=links.map(a=>document.getElementById(a.hash.slice(1)));
-  const btn=toButton('목차','tocmenu'),panel=document.createElement('div');panel.id='tocmenu';panel.className='menupanel tocmenu';
-  panel.innerHTML='<ol>'+links.map((a,i)=>{const h=secs[i].querySelector('h2').textContent;return `<li><a href="${a.hash}"><b>${a.textContent}</b>${h===a.textContent?'':`<small>${h}</small>`}</a></li>`}).join('')+'</ol>'
-    +[...row.querySelectorAll('.out')].map(a=>`<p><a href="${a.href}">${a.textContent}</a></p>`).join('');
-  toc.prepend(btn,panel);menu(btn,panel);
-  const plinks=[...panel.querySelectorAll('li a')];let now=-1;
-  const edges=()=>{row.classList.toggle('more-l',row.scrollLeft>4);row.classList.toggle('more-r',row.scrollLeft+row.clientWidth<row.scrollWidth-4)};
-  const fit=()=>{btn.hidden=true;btn.hidden=row.scrollWidth<=row.clientWidth+1;edges()};
-  spy=()=>{
-    const line=toc.offsetHeight*2+innerHeight*.2,end=scrollY>0&&scrollY+innerHeight>=doc.scrollHeight-4;
+  const row=toc.querySelector('.in'),links=[...toc.querySelectorAll(side?'ol>li>a[href^="#"]':'.in a[href^="#"]')],secs=links.map(a=>document.getElementById(a.hash.slice(1)));
+  const btn=toButton('<span>목차</span><b></b>','tocmenu'),name=btn.querySelector('b');let panel,plinks=[],now=-1;
+  if(side){panel=side.querySelector('.sidein');panel.classList.add('menupanel')}
+  else{panel=document.createElement('div');panel.className='menupanel tocmenu';
+    panel.innerHTML='<ol>'+links.map((a,i)=>{const h=secs[i].querySelector('h2').textContent;return `<li><a href="${a.hash}"><b>${a.textContent}</b>${h===a.textContent?'':`<small>${h}</small>`}</a></li>`}).join('')+'</ol>'
+      +[...row.querySelectorAll('.out')].map(a=>`<p><a href="${a.href}">${a.textContent}</a></p>`).join('');plinks=[...panel.querySelectorAll('li a')]}
+  panel.id='tocmenu';toc.prepend(btn);if(!side)btn.after(panel);menu(btn,panel);
+  // 왼쪽 목차가 화면보다 길면 지금 읽는 항목이 보이게 민다
+  const reveal=a=>{if(!a||!side||btn.offsetParent)return;const y=a.offsetTop,h=a.offsetHeight;if(y<panel.scrollTop+20||y+h>panel.scrollTop+panel.clientHeight-20)panel.scrollTop=y-panel.clientHeight/2};
+  const page=side?.querySelector('ol [aria-current]');if(page){name.textContent=page.textContent;reveal(page)}
+  if(!side){const fit=()=>{toc.classList.remove('fold');toc.classList.toggle('fold',row.scrollWidth>row.clientWidth+1)};addEventListener('resize',fit);document.fonts?.ready.then(fit);fit()}
+  if(links.length)spy=()=>{
+    const line=110+innerHeight*.2,end=scrollY>0&&scrollY+innerHeight>=doc.scrollHeight-4;
     let i=-1;secs.forEach((s,k)=>{if(s.getBoundingClientRect().top<=line)i=k});if(end)i=secs.length-1;
     // 첫 부분이 아직 화면 아래에 있으면 아무것도 표시하지 않는다
-    if(i===now)return;now=i;
-    [links,plinks].forEach(l=>l.forEach((a,k)=>k===i?a.setAttribute('aria-current','location'):a.removeAttribute('aria-current')));
-    const a=links[i];row.scrollLeft=a?a.offsetLeft-row.offsetLeft-(row.clientWidth-a.offsetWidth)/2:0;
+    if(i===now)return;now=i;name.textContent=links[i]?.textContent||'';
+    [links,plinks].forEach(l=>l.forEach((a,k)=>k===i?a.setAttribute('aria-current','location'):a.removeAttribute('aria-current')));reveal(links[i]);
   };
-  row.addEventListener('scroll',edges,{passive:true});addEventListener('resize',fit);document.fonts?.ready.then(fit);fit();
-}
-
-// ── 공통 기초의 왼쪽 목차: 넓은 화면에서는 늘 보이고, 좁은 화면에서는 단추로 펼친다 ──
-const side=document.querySelector('.side');
-if(side){
-  const list=side.querySelector('.sidein'),now=list.querySelector('ol [aria-current]'),btn=toButton('목차','sidemenu');list.id='sidemenu';list.classList.add('menupanel');
-  if(now)btn.insertAdjacentHTML('beforeend',`<b>${now.textContent}</b>`);
-  side.prepend(btn);menu(btn,list);
-  // 긴 목차에서도 지금 읽는 항목이 보이게 한다
-  if(now&&now.offsetTop+now.offsetHeight>list.clientHeight)list.scrollTop=now.offsetTop-list.clientHeight/2;
 }
 
 // ── 좁은 화면에서는 내려 읽는 동안 상단 바를 접고, 올리면 다시 보여준다 ──
@@ -96,13 +87,13 @@ const queue=()=>{if(!wait){wait=true;requestAnimationFrame(onScroll)}};
 addEventListener('scroll',queue,{passive:true});addEventListener('resize',queue);addEventListener('load',queue);
 bar?.addEventListener('focusin',()=>doc.classList.remove('barup'));spy();
 
-// ── 이전/다음: 공통 기초의 페이지에는 빌드가 넣은 링크가 있다. 제품은 목록 순서, 공통 기초는 그 분야를 대표로 하는 첫 제품 앞, 공구 안내와 설계 방법은 끝 ──
+// ── 이전/다음: 절마다 나눈 페이지에는 빌드가 넣은 링크가 있다. 왼쪽 목차가 있는 문서는 본문의 끝에, 제품은 푸터의 위쪽에 둔다. 제품은 목록 순서, 공통 기초는 그 분야를 대표로 하는 첫 제품 앞, 공구 안내와 설계 방법은 끝 ──
 const foot=document.querySelector('footer .in'),left=[...BASICS],doc2=b=>({...b,kind:'시작하기 전에'});
 const seq=BLUEPRINTS.flatMap(b=>{const k=left.findIndex(x=>x.field===b.fields[0]);return k<0?[b]:[doc2(left.splice(k,1)[0]),b]});
-seq.push(...left.map(doc2),{path:'workshop/index.html',title:'공구 안내',kind:'만들 준비'},{path:'design/index.html',title:'새 기기 설계 방법',kind:'직접 설계하기'},{path:'books/index.html',title:'추천 도서',kind:'더 읽을 책'});
+seq.push(...left.map(doc2),{path:'workshop/index.html',title:'공구 안내',kind:'만들 준비'},{path:'housing/index.html',title:'하우징 제작 안내',kind:'만들 준비'},{path:'design/index.html',title:'새 기기 설계 방법',kind:'직접 설계하기'},{path:'books/index.html',title:'추천 도서',kind:'더 읽을 책'});
 const at=seq.findIndex(b=>here===url(b.path));
-if(foot&&at>=0&&!side){
+if(foot&&at>=0&&!document.querySelector('.pager')){
   const card=(b,k,t)=>b?`<a class="${k}" href="${url(b.path)}"><small>${b.kind||t}</small><b>${b.title}</b></a>`:'';
-  foot.insertAdjacentHTML('afterbegin',`<nav class="pager" aria-label="이전 다음 문서">${card(seq[at-1],'prev','이전 설계도')}${card(seq[at+1],'next','다음 설계도')}</nav>`);
+  const body=document.querySelector('.docbody');(body||foot).insertAdjacentHTML(body?'beforeend':'afterbegin',`<nav class="pager" aria-label="이전 다음 문서">${card(seq[at-1],'prev','이전 설계도')}${card(seq[at+1],'next','다음 설계도')}</nav>`);
 }
 }
