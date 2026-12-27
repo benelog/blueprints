@@ -15,7 +15,7 @@ const flag=n=>{const i=args.indexOf(n);return i>=0&&!!args.splice(i,1)},opt=n=>{
 const only=flag('--page')?'page':flag('--practice')?'practice':'',[part,parts]=(opt('--part')||'1/1').split('/').map(Number),lang=opt('--lang')||'ko',shots=path.resolve(opt('--shots')||path.join(os.tmpdir(),'maker-check'),lang==='ko'?'':lang),want=args.map(a=>a.replace(/\/$/,'')),sleep=ms=>new Promise(r=>setTimeout(r,ms));
 let bad=0;const fail=(...m)=>{bad++;console.log('FAIL',...m)},ok=(n,v,x='')=>v?console.log('ok  ',n):fail(n,x);
 const read=p=>fs.readFileSync(path.join(root,p),'utf8'),has=p=>fs.existsSync(path.join(root,p)),dir=p=>p.split('/')[0];
-const {FIELDS,BASICS,BLUEPRINTS}=new Function(read('assets/blueprints.js')+';return {FIELDS,BASICS,BLUEPRINTS}')();
+const {FIELDS,BASICS,BLUEPRINTS,LEVELS}=new Function(read('assets/blueprints.js')+';return {FIELDS,BASICS,BLUEPRINTS,LEVELS}')();
 const {MAKERS,SENDS}=new Function('document',read('assets/order.js')+';return {MAKERS,SENDS}')({getElementById:()=>null});
 
 // ── 목록 데이터와 파일 ──
@@ -29,6 +29,7 @@ for(const b of [...BASICS,...BLUEPRINTS]){if(want.length&&!want.includes(dir(b.p
     for(const f of b.fields)if(!home.split('\n').some(l=>l.startsWith(`<li>${f}: `)&&l.includes(`href="${b.path}"`)))fail(b.path,'noscript 목록의 분야에 없음',f)}
   for(const k of BLUEPRINTS.includes(b)?['title','category','summary','level','power','chips','cover']:['title','small','desc'])if(!b[k])fail(b.path,'빈 항목',k);
   for(const f of [b.path,b.practice,b.cover])if(f&&!has(f))fail(b.path,'파일 없음',f);
+  if(b.level&&!b.level.split('.')[0].split('~').every(x=>LEVELS.some(l=>l.name===x)))fail(b.path,'난이도(level)가 LEVELS의 이름으로 시작하지 않음',b.level);
   if(!home.includes(`href="${b.path}"`))fail(b.path,'index.html의 noscript 목록에 없음')}
 // ── 공구 안내의 데이터 ── 제품 페이지의 "필요한 공구" 문단과 workshop/tools.js의 NEEDS를 대조한다. 공구의 이름은 NAMES의 정규식으로, 드릴 날은 지름으로 찾는다
 {const {KITS,TOOLS,NEEDS}=new Function(read('workshop/tools.js')+';return {KITS,TOOLS,NEEDS}')(),W='workshop/tools.js',MODELS=read('workshop/tools3d.js'),list=s=>s?s.split(' '):[],
@@ -118,6 +119,22 @@ try{
       clean(p)}
     for(const x of await ev(headText))fail(p,'헤더의 글자가 겹침',x);
     if(n===bad)console.log('ok  ',p)}}
+  // ── 첫 페이지와 메뉴의 검색: 화면에 남은 제품을 목록 데이터에서 따로 계산한 결과와 비교한다 ──
+  if(all.includes('index.html')){const p='index.html',EN=lang==='en',levels=b=>b.level.split('.')[0].split('~');await size(1280);
+    const type=(s,v)=>`{const e=document.querySelector('${s}');e.value=${JSON.stringify(v)};e.dispatchEvent(new Event('input'));e.dispatchEvent(new Event('change'))}`,shown=s=>ev(`[...document.querySelectorAll('${s}')].filter(e=>e.checkVisibility()).map(e=>new URL(e.href).pathname.split('/').at(-2)).join()`),names=f=>BLUEPRINTS.filter(f).map(b=>dir(b.path)).join();
+    const cards='#list h3 a',rows='.bpmenu .go1';
+    await go(p);ok('첫 페이지 전체 목록',await shown(cards)===names(()=>1));
+    // 핵심 부품의 이름은 번역하지 않으므로 두 언어에서 결과가 같다
+    for(const q of ['esp32','  LM386 ']){const w=names(b=>b.chips.toLowerCase().includes(q.trim().toLowerCase()));await ev(type('#q',q));const v=await shown(cards);ok(`첫 페이지 검색 "${q.trim()}"`,w&&v===w,`화면 ${v}, 계산 ${w}`);
+      await ev(`document.querySelector('.bpmenu').hidden=false;${type('.bpmenu .search',q)}`);const m=await shown(rows);ok(`메뉴 검색 "${q.trim()}"`,m===w,`화면 ${m}, 계산 ${w}`)}
+    await ev(type('#q',''));
+    for(const [i,l] of LEVELS.entries()){await ev(`document.querySelectorAll('#levels button')[${i+1}].click()`);const v=await shown(cards),w=names(b=>levels(b).includes(l.name));ok('난이도 '+l.id,v===w,`화면 ${v}, 계산 ${w}`)}
+    // 세 조건을 함께 고르고, 주소에 남은 조건으로 다시 열어도 같은지 본다
+    await ev(`document.querySelectorAll('#levels button')[2].click();document.querySelectorAll('#fields button')[1].click();${type('#q','ESP32')}`);const w=names(b=>b.fields.includes(FIELDS[0])&&levels(b).includes(LEVELS[1].name)&&b.chips.includes('ESP32')),v=await shown(cards),at=await ev('location.search');ok('분야, 난이도, 검색어를 함께 적용',w&&v===w,`화면 ${v}, 계산 ${w}`);
+    await go(p+at);ok('주소에 남긴 조건으로 다시 열기',await shown(cards)===w,at);
+    await ev(type('#q','zzz'));ok('결과가 없을 때의 안내',!await shown(cards)&&await ev(`document.querySelector('#found').innerText.length>10`));await ev(`document.querySelector('#found button').click()`);ok('조건 지우기',await shown(cards)===names(()=>1)&&await ev('location.search')==='');
+    if(!EN){await ev(type('#q','블루투스 스피커'));ok('띄어 쓴 이름으로 검색',(await shown(cards)).split(',').includes('bt-speaker'));await ev(type('#q','블루투스스피커'));ok('붙여 쓴 이름으로 검색',(await shown(cards)).split(',').includes('bt-speaker'))}
+    await go(BLUEPRINTS[0].path);ok('제품 페이지의 헤더에 현재 위치 표시',await ev(`[...document.querySelectorAll('.sitebar nav>[aria-current]')].map(e=>e.className).join()`)==='menubtn');clean(p)}
   for(const [p,l] of links){if(!l.startsWith(R))continue;const [u,h]=l.slice(R.length).split('#'),k=(u.split('?')[0]||'index.html').replace(/\/$/,'/index.html');
     if(!seen.has(k)){seen.set(k,made(k));if(!made(k))fail(p,'없는 파일로 가는 링크',k)}
     if(h&&seen.get(k)&&k.endsWith('.html')){if(!ids[k]){await size(1280);await go(k);ids[k]=(await look()).ids}if(!ids[k].includes(decodeURIComponent(h)))fail(p,'없는 앵커',k+'#'+h)}}

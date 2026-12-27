@@ -818,3 +818,22 @@ const BLUEPRINTS = [
     ],
   },
 ];
+
+// 난이도. level의 첫 마침표 앞에 이 이름을 쓰고, "입문~초급"처럼 둘을 쓰면 두 난이도에 모두 나온다. id는 첫 페이지의 주소에 쓴다.
+const LEVELS = [
+  { id: "starter", name: "입문" },
+  { id: "beginner", name: "초급" },
+  { id: "intermediate", name: "중급" },
+  { id: "advanced", name: "고급" },
+];
+const levelsOf = (b) => LEVELS.filter((l) => b.level.split(".")[0].includes(l.name));
+
+// 메뉴와 첫 페이지의 검색. 띄어 쓴 낱말이 모두 들어 있는 제품을 찾는다. 제품 쪽의 띄어쓰기와 대소문자는 구분하지 않는다.
+const plainText = (s) => s.normalize("NFKC").toLowerCase();
+const findBlueprints = (query) => {
+  const words = plainText(query).split(/\s+/).filter(Boolean);
+  return BLUEPRINTS.filter((b) => {
+    const text = plainText([b.title, b.summary, b.chips, b.category, ...b.fields].join("|")).replace(/\s+/g, "");
+    return words.every((w) => text.includes(w));
+  });
+};

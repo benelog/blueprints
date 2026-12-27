@@ -17,7 +17,7 @@ const menus=[];
 const menu=(btn,panel)=>{
   const set=on=>{panel.hidden=!on;btn.setAttribute('aria-expanded',on);if(on){menus.forEach(m=>m.panel!==panel&&m.set(false));
     panel.style.maxHeight=Math.max(200,innerHeight-panel.getBoundingClientRect().top-16)+'px';panel.scrollTop=0;
-    const c=panel.querySelector('[aria-current]');if(c)panel.scrollTop=c.getBoundingClientRect().top-panel.getBoundingClientRect().top-60}};
+    const c=panel.querySelector('[aria-current]');if(c)panel.scrollTop=c.getBoundingClientRect().top-panel.getBoundingClientRect().top-80}};
   menus.push({btn,panel,set});set(false);
   btn.addEventListener('click',()=>set(panel.hidden));
   const out=e=>{if(e.relatedTarget&&!panel.contains(e.relatedTarget)&&!btn.contains(e.relatedTarget))set(false)};
@@ -46,11 +46,13 @@ document.querySelectorAll('a[data-menu]').forEach((a,n)=>{
   const id='bpmenu'+n,btn=toButton(a.innerHTML,id),panel=document.createElement('div'),basics=a.dataset.menu==='basics';
   panel.id=id;panel.className='menupanel '+(basics?'basmenu':'bpmenu');
   panel.innerHTML=basics?'<ul>'+BASICS.map(b=>`<li><a href="${url(b.path)}"${at0(b.path)||(inBook(b)?' aria-current="true"':'')}><b>${b.title}</b><small>${b.small}</small></a></li>`).join('')+'</ul>'
-    :'<div class="menutags" role="group" aria-label="분야로 고르기">'+['전체',...FIELDS.filter(has)].map((f,i)=>`<button type="button" aria-pressed="${!i}">${i?'#'+f:f}</button>`).join('')+`</div><ul class="cols3">${BLUEPRINTS.map(item).join('')}</ul><p><a href="${url('index.html#blueprints')}">설계도 목록 전체 보기</a></p>`;
-  if(basics&&panel.querySelector('[aria-current]'))btn.setAttribute('aria-current','true');
-  // 분야 단추를 누르면 그 해시태그가 붙은 제품만 보여 준다
-  const tags=[...panel.querySelectorAll('.menutags button')],rows=[...panel.querySelectorAll('.cols3 li')];
-  tags.forEach((t,k)=>t.onclick=()=>{tags.forEach(x=>x.setAttribute('aria-pressed',x===t));rows.forEach((li,i)=>li.hidden=k>0&&!BLUEPRINTS[i].fields.includes(t.textContent.slice(1)))});
+    :'<div class="menufind"><input class="search" type="search" aria-label="설계도 검색" placeholder="이름이나 부품으로 찾기" autocomplete="off" enterkeyhint="search"></div><div class="menutags" role="group" aria-label="분야로 고르기">'+['전체',...FIELDS.filter(has)].map((f,i)=>`<button type="button" aria-pressed="${!i}">${i?'#'+f:f}</button>`).join('')+`</div><ul class="cols3">${BLUEPRINTS.map(item).join('')}</ul><p class="none" role="status"></p><p><a href="${url('index.html#blueprints')}">설계도 목록 전체 보기</a></p>`;
+  // 헤더에 지금 있는 자리를 표시한다. 조립 실습의 메뉴 이름은 "다른 제품"이므로 표시하지 않는다
+  if(basics?panel.querySelector('[aria-current]'):cur>=0&&a.closest('.sitebar'))btn.setAttribute('aria-current','true');
+  // 고른 분야의 해시태그가 붙고 검색어가 들어 있는 제품만 보여 준다
+  const tags=[...panel.querySelectorAll('.menutags button')],rows=[...panel.querySelectorAll('.cols3 li')],input=panel.querySelector('.search'),none=panel.querySelector('.none');let tag='';
+  const sift=()=>{const list=findBlueprints(input.value).filter(b=>!tag||b.fields.includes(tag));rows.forEach((li,i)=>li.hidden=!list.includes(BLUEPRINTS[i]));none.textContent=list.length?'':'조건에 맞는 설계도가 없습니다.'};if(input)input.oninput=()=>{sift();panel.scrollTop=0};
+  tags.forEach((t,k)=>t.onclick=()=>{tags.forEach(x=>x.setAttribute('aria-pressed',x===t));tag=k?t.textContent.slice(1):'';sift()});
   a.replaceWith(btn);btn.after(panel);menu(btn,panel);
 });
 

@@ -103,11 +103,11 @@ export function keys(name,all=false){
     return new Map([...n].filter(([k,l])=>l.length>2&&!Object.hasOwn(dict('assets'),k)).map(([k,l])=>[k,l[0]]))}
   const found=new Map(),rec=(f,shared)=>(k,vals)=>{if(shared?.(k)!=null)return null;if(!found.has(k))found.set(k,{f,vals:vals||[]});return null};
   const common=name==='assets'||all?null:k=>['assets','common'].some(n=>Object.hasOwn(dict(n),k))&&!Object.hasOwn(dict(name),k)?1:null;
-  const data=()=>new Function(fs.readFileSync(path.join(root,'assets/blueprints.js'),'utf8')+';return {FIELDS,BASICS,BLUEPRINTS}')();
+  const data=()=>new Function(fs.readFileSync(path.join(root,'assets/blueprints.js'),'utf8')+';return {FIELDS,BASICS,BLUEPRINTS,LEVELS}')();
   const strings=(o,f)=>{if(typeof o==='string'){if(HAN.test(o))text(o,f)}else if(o&&typeof o==='object')Object.values(o).forEach(v=>strings(v,f))};
   const D=data(),fields=new Set(D.FIELDS);
   for(const p of files())if(group(p)===name){let s=fs.readFileSync(path.join(root,p),'utf8');if(!/\.(html|svg|ino|h|js)$/.test(p))continue;
-    if(p==='assets/blueprints.js'){for(const f of D.FIELDS)rec(p)(f);continue}
+    if(p==='assets/blueprints.js'){for(const f of [...D.FIELDS,...D.LEVELS.map(l=>l.name)])rec(p)(f);continue}
     if(p==='index.html')s=s.replace(homeLine,'');
     convert(p,s,rec(p,common))}
   // blueprints.js에 있는 이 폴더의 항목
