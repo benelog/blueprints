@@ -1,6 +1,6 @@
 # 영어 번역
 
-원본은 한국어 파일입니다. 폴더마다 `i18n/<폴더>.json`에 `{"한국어 문구":"English"}`를 두고, 빌드가 원본의 문구를 바꿔 `/en/`을 만듭니다.
+원본은 `src/`의 한국어 파일입니다. 폴더마다 `i18n/<폴더>.json`에 `{"한국어 문구":"English"}`를 두고, 빌드가 원본의 문구를 바꿔 `/en/`을 만듭니다.
 `common.json`은 여러 폴더가 함께 쓰는 문구, `assets.json`은 공용 코드의 문구, `home.json`은 첫 페이지의 문구입니다.
 
 ## 절차
@@ -53,4 +53,4 @@ node tools/check.mjs gear-winch --lang en           # 영어 화면 점검
 node tools/i18n.mjs names           # 폴더 | 한국어 이름 | 영어 이름
 ```
 
-새 제품의 이름은 폴더의 JSON에서 `assets/blueprints.js`의 `title`과 같은 문구에 붙인 번역입니다. `check`는 이 이름이 없거나, 페이지 제목이나 다른 JSON의 이름과 다르면 실패합니다.
+새 제품의 이름은 폴더의 JSON에서 `src/assets/blueprints.js`의 `title`과 같은 문구에 붙인 번역입니다. `check`는 이 이름이 없거나, 페이지 제목이나 다른 JSON의 이름과 다르면 실패합니다.

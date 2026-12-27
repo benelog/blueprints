@@ -4,8 +4,7 @@
 //   <section data-overview>       나누지 않고 첫 화면에 남긴다
 //   <section data-warn="문구">    같은 기초의 다른 페이지 위쪽에 이 절로 가는 주의 문구를 넣는다
 //   <script data-for="ohm wave">  그 절의 페이지에서만 읽는다
-import fs from 'node:fs';import path from 'node:path';
-const root=path.resolve(import.meta.dirname,'..'),read=p=>fs.readFileSync(path.join(root,p),'utf8');
+import {read} from './paths.mjs';
 const {BASICS,BLUEPRINTS}=new Function(read('assets/blueprints.js')+';return {BASICS,BLUEPRINTS}')();
 const DESIGN={path:'design/index.html',title:'새 기기 설계 방법',next:{path:'books/index.html',title:'추천 도서'}},SINGLE=['workshop/index.html','housing/index.html','books/index.html'];
 const SECTION=/<section\b[^>]*\bid="([\w-]+)"[^>]*>[\s\S]*?<\/section>/g,TOC=/<nav class="toc"[\s\S]*?<\/nav>\s*/,plain=t=>t.replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim();

@@ -7,8 +7,7 @@
 // 번호는 원본이 바뀌면 달라진다. todo를 출력한 뒤 원본을 고쳤으면 todo부터 다시 한다.
 // 문구 안의 ${0}, ${1}은 코드가 넣는 값이다. 번역에서 순서를 바꿀 수 있지만 빠뜨리면 안 된다.
 // 같은 문구를 파일마다 다르게 번역하려면 i18n/<폴더>.json에 "파일이름::문구"를 직접 추가한다.
-import fs from 'node:fs';import path from 'node:path';
-export const root=path.resolve(import.meta.dirname,'..');
+import fs from 'node:fs';import path from 'node:path';import {root,i18n,read} from './lib/paths.mjs';
 export const HAN=/[가-힣ㄱ-ㅎㅏ-ㅣ]/;
 const PH=/\$\{\d+\}/g,INLINE=new Set('a b strong em i span code small sub sup br wbr kbd mark u s abbr var tspan q cite time'.split(' ')),VOID=new Set(['br','wbr']);
 
@@ -83,16 +82,16 @@ const listing=(t,tr)=>{const d=t.replace(/&lt;/g,'<').replace(/&gt;/g,'>').repla
 export const convert=(file,s,tr)=>/\.(html|svg)$/.test(file)?html(s,tr):/\.(ino|h)$/.test(file)?code(s,tr,{ino:true}):/\.js$/.test(file)?code(s,tr):s;
 
 // ── 번역 파일 ──
-export const load=n=>{const f=path.join(root,'i18n',n+'.json');return fs.existsSync(f)?JSON.parse(fs.readFileSync(f,'utf8')):{}};
-export const names=()=>fs.existsSync(path.join(root,'i18n'))?fs.readdirSync(path.join(root,'i18n')).filter(f=>f.endsWith('.json')).map(f=>f.slice(0,-5)).sort():[];
+export const load=n=>{const f=path.join(i18n,n+'.json');return fs.existsSync(f)?JSON.parse(fs.readFileSync(f,'utf8')):{}};
+export const names=()=>fs.readdirSync(i18n).filter(f=>f.endsWith('.json')).map(f=>f.slice(0,-5)).sort();
 export const group=p=>p.includes('/')?p.split('/')[0]:'home';
 // 파일에 맞는 번역 함수: 그 폴더 → 공용 → (첫 페이지와 공용 파일만) 모든 폴더
 const cache={};const dict=n=>cache[n]??=load(n);
 export const lookup=p=>{const g=group(p),base=path.basename(p),list=[g,'assets','common',...(g==='home'||g==='assets'?names():[])];
   return k=>{for(const n of list){const d=dict(n);if(Object.hasOwn(d,base+'::'+k))return d[base+'::'+k];if(Object.hasOwn(d,k))return d[k]}return null}};
-// 번역할 파일: 외부 라이브러리와 개발 도구는 제외한다
-const SKIP=/^(\.|_site|i18n|tools|node_modules)|\/vendor\//;
-export const files=()=>fs.readdirSync(root,{recursive:true,withFileTypes:true}).filter(f=>f.isFile()).map(f=>path.relative(root,path.join(f.parentPath,f.name)).split(path.sep).join('/')).filter(p=>!SKIP.test(p)&&!/^(README|CLAUDE|LICENSE)/.test(p)).sort();
+// 사이트의 모든 원본 파일과, 그 가운데 번역할 파일. 외부 라이브러리(vendor)는 번역하지 않는다
+let found;export const sources=()=>found??=fs.readdirSync(root,{recursive:true,withFileTypes:true}).filter(f=>f.isFile()&&!f.name.startsWith('.')).map(f=>path.relative(root,path.join(f.parentPath,f.name)).split(path.sep).join('/')).sort();
+export const vendor=p=>p.includes('/vendor/'),files=()=>sources().filter(p=>!vendor(p));
 // 첫 페이지의 noscript 목록은 제목만 번역하면 되므로 따로 처리한다
 const homeLine=/^<li>([^<:]+): (<a href="[^"]+">.*)<\/li>/gm;
 export const homeList=(s,tr)=>s.replace(homeLine,(all,f,l)=>`<li>${tr(f)??f}: ${l.replace(/>([^<>]+)<\/a>/g,(m,t)=>`>${tr(t)??t}</a>`)}</li>`);
@@ -141,7 +140,7 @@ if(process.argv[1]&&path.resolve(process.argv[1])===import.meta.filename){
   else if(cmd==='fill'){const d=dict(name),list=[...keys(name).keys()],out={};let n=0;
     for(const l of fs.readFileSync(file,'utf8').split('\n')){const m=l.match(/^(\d+)\s*\|(.*)$/);if(!m)continue;const k=list[m[1]-1];if(k===undefined){console.log('없는 번호',m[1]);continue}d[k]=m[2].replace(/⏎/g,'\n');n++}
     for(const k of list)if(Object.hasOwn(d,k))out[k]=d[k];for(const k of Object.keys(d))if(/^[\w.-]+::/.test(k))out[k]=d[k];
-    fs.mkdirSync(path.join(root,'i18n'),{recursive:true});fs.writeFileSync(path.join(root,'i18n',name+'.json'),JSON.stringify(out,null,0).replace(/^\{/,'{\n').replace(/\}$/,'\n}\n').replace(/","/g,'",\n"'));
+    fs.writeFileSync(path.join(i18n,name+'.json'),JSON.stringify(out,null,0).replace(/^\{/,'{\n').replace(/\}$/,'\n}\n').replace(/","/g,'",\n"'));
     cache[name]=out;console.log(`${n}개를 넣음. 남은 문구 ${list.filter(k=>!Object.hasOwn(out,k)).length}개`);for(const b of problems(name).filter(b=>b[0]!=='번역 없음'))console.log(...b)}
   else if(cmd==='check'){let bad=0;for(const n of name?process.argv.slice(3):all()){const p=problems(n),miss=p.filter(b=>b[0]==='번역 없음').length;bad+=p.length;console.log(p.length?'FAIL':'ok  ',n,miss?`번역 없음 ${miss}개`:'');for(const b of p.filter(b=>b[0]!=='번역 없음'))console.log('  ',...b)}
     const p=nameProblems(process.argv.slice(3));bad+=p.length;console.log(p.length?'FAIL':'ok  ','제품 이름');for(const b of p)console.log('  ',...b);process.exit(bad?1:0)}

@@ -6,7 +6,7 @@
 // 연결 정보(NETS)와 비교하고, 배선도는 부품과 점퍼선을 꽂은 구멍에서 연결을 뽑아 비교한다.
 // 제품마다 다른 점은 아래의 PRODUCT에만 있다. 새 전자 제품은 여기에 항목을 추가한다.
 import fs from 'node:fs';import path from 'node:path';
-import {root,read,boardNets,diff,readSchematic,unionFind} from './circuit.mjs';
+import {root,read,boardNets,diff,readSchematic,unionFind} from './lib/circuit.mjs';
 
 // ── 제품별 설정 ──
 //   js      데이터를 읽을 파일(기본 parts.js)

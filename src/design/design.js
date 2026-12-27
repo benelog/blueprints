@@ -1,6 +1,6 @@
 // 설계 방법 페이지의 블록도, 계산기, 검토 목록
 {
-const $=i=>document.getElementById(i),inPage=(id,f)=>{if($(id))f()}, // 빌드가 나눈 페이지마다 그 절의 코드만 실행한다. tools/chapters.mjs 참고
+const $=i=>document.getElementById(i),inPage=(id,f)=>{if($(id))f()}, // 빌드가 나눈 페이지마다 그 절의 코드만 실행한다. tools/lib/chapters.mjs 참고
   num=i=>Math.max(0,+$(i).value||0);
 inPage('flow',()=>{
 // ── 첫 화면의 설계 흐름 ──

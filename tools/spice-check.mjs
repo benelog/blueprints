@@ -7,7 +7,7 @@
 // 넷리스트는 제품의 연결 정보(NETS)와 부품값(PARTS)에서 만든다. 저장한 파일은 고치지 말고 --write로 다시 만든다.
 // 연결 정보가 회로도, 배선도와 같은지는 circuit-check.mjs가 확인한다.
 import fs from 'node:fs';import os from 'node:os';import path from 'node:path';import {spawn} from 'node:child_process';
-import {root,read} from './circuit.mjs';
+import {root,read} from './lib/circuit.mjs';
 const NG=process.env.NGSPICE||'ngspice',JOBS=Math.max(1,os.availableParallelism()>>1);
 
 // ── 부품 모델 ──

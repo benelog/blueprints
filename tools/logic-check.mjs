@@ -3,7 +3,7 @@
 //   node tools/logic-check.mjs code-lock     이름을 준 폴더만
 // 제품마다 회로도(그린 선의 좌표), 연결 정보(NETS), 배선도(구멍의 위치)를 서로 독립된 방법으로 읽어 대조하고,
 // 배선도에서 뽑은 연결로 논리 시뮬레이션을 돌려 입력의 모든 조합과 순서를 기대값과 비교한다.
-import fs from 'node:fs';import path from 'node:path';import {checkBoard,diffNets} from './pcb.mjs';import {root,read,GATE,boardNets,diff} from './circuit.mjs';
+import fs from 'node:fs';import path from 'node:path';import {checkBoard,diffNets} from './pcb.mjs';import {root,read,GATE,boardNets,diff} from './lib/circuit.mjs';
 const want=process.argv.slice(2).map(a=>a.replace(/\/$/,''));
 let bad=0;const ok=(n,v,x='')=>{if(v)console.log('ok  ',n);else{bad++;console.log('FAIL',n,x)}};
 const load=d=>new Function('document','module',['assets/diagram.js','assets/logic.js',d+'/parts.js',d+'/schematic.js'].map(read).join('\n')+';return{PARTS,NETS,LAYOUT,STEPS,CHIPS,GATE,logicSim,logicKit,readSchematic,drawSchematic,drawLogic,findItem,cols:boardCols(),CODE:typeof CODE==="undefined"?null:CODE}')({getElementById:()=>({})},undefined);

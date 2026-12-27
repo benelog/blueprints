@@ -37,7 +37,7 @@ description: 이 저장소의 형식으로 GitHub 이슈를 등록한다. 한 �
 ```
 
 선택지가 있으면 검토한 것과 결정한 것을 쓰고, 정하지 않았으면 무엇에 따라 정해지는지 씁니다.
-문체는 `.claude/agents/issue-worker.md`의 "문체"를 따릅니다.
+문체는 `AGENTS.md`의 "문체"를 따릅니다.
 
 라벨은 오류면 `bug`, 문서와 skill만 바꾸면 `documentation`, 나머지는 `enhancement`입니다.
 

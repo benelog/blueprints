@@ -38,7 +38,7 @@ argument-hint: "[번호 ...]"
 
 ## 3. 공용 변경을 먼저 반영
 
-여러 이슈가 같은 공용 코드(`assets/`, `tools/`, 첫 페이지의 구조)를 바꿔야 하면, 그 변경을 먼저 main에 반영합니다.
+여러 이슈가 같은 공용 코드(`src/assets/`, `tools/`, 첫 페이지의 구조)를 바꿔야 하면, 그 변경을 먼저 main에 반영합니다.
 그래야 작업자들이 같은 기반에서 시작하고 충돌이 목록 데이터에만 남습니다.
 
 ## 4. 이슈가 하나일 때: 이 세션에서 처리
@@ -68,24 +68,20 @@ git diff origin/main...issue-N
 ```
 
 - 완료 조건의 항목마다 변경 내용과 보고의 근거를 대조합니다.
-- 저장된 화면에서 첫 화면, 도면, 조립도, 3D, 모바일을 봅니다.
+- 저장된 화면에서 첫 화면, 도면, 조립도, 3D, 모바일을 봅니다. 화면이 많으면 `screen-reviewer` agent에 맡기고, 지적한 화면을 직접 확인합니다.
 - 핵심 계산을 한 번 따로 검산합니다.
 - 빠진 것이 있으면 `SendMessage`로 같은 작업자에게 돌려보냅니다.
 
 ## 6. 반영: 한 브랜치씩
 
-이슈의 worktree에서 실행합니다.
+이슈의 worktree에서 `.claude/skills/deploy/SKILL.md`를 따라 rebase, 전체 점검, push, 배포 확인을 합니다.
 
 ```sh
 git fetch origin && git rebase origin/main
-for k in 1 2 3 4 5 6; do node tools/check.mjs --part $k/6 & done; wait    # 조각마다 결과를 확인한다
-git push origin HEAD:main
+node tools/check-all.mjs && node tools/deploy.mjs
 ```
 
-- `assets/blueprints.js`와 `index.html`의 noscript 목록에서 난 충돌은 두 항목을 모두 남깁니다.
-- `node tools/i18n.mjs check`로 빠진 번역이 없는지 확인합니다. 영어 화면의 전체 점검은 `--lang en`을 붙입니다.
-- push가 거절되면 다시 fetch, rebase, 점검한 뒤 push합니다. 강제 push는 하지 않습니다.
-- `main`에 push하면 GitHub Actions가 배포합니다. `gh run watch`로 끝나기를 기다린 뒤 https://blueprints.benelog.net/ko/ 와 /en/ 에서 새 페이지가 열리는지 확인합니다.
+끝난 브랜치가 여러 개면 하나씩 올립니다. 앞의 브랜치가 반영되면 다음 브랜치를 rebase하고 다시 점검합니다.
 
 ## 7. 이슈 닫기와 점유 해제
 

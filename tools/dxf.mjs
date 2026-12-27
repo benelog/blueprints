@@ -7,8 +7,7 @@
 //   치수: 바깥 크기가 도면의 치수나 부품 목록의 규격에 있는지, 구멍의 지름과 개수가 도면의 Ø 표기와 같은지, 치수선의 숫자가 DXF에서 구한 거리와 같은지, 구멍의 중심이 도면의 중심 표시와 같은지
 //         치수선의 한쪽 끝만 윤곽이나 구멍의 중심에 있으면 다른 쪽 끝을 기준선으로 본다. DXF_ALL=1을 주면 비교하지 않은 치수선을 출력한다
 //   목록: make의 send가 cut인 제품에 DXF가 있는지, 부품 기호가 부품 목록에 있는지
-import fs from 'node:fs';import path from 'node:path';
-const root=path.resolve(import.meta.dirname,'..'),read=f=>fs.readFileSync(path.join(root,f),'utf8'),has=f=>fs.existsSync(path.join(root,f));
+import fs from 'node:fs';import path from 'node:path';import {root,read,has} from './lib/paths.mjs';
 const args=process.argv.slice(2),oi=args.indexOf('--out'),out=oi>=0?path.resolve(args.splice(oi,2)[1]):null,want=args.map(a=>a.replace(/\/$/,''));
 let bad=0;const fail=(...m)=>{bad++;console.log('  FAIL',...m)},r2=v=>+v.toFixed(2);
 

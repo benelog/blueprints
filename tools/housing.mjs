@@ -7,8 +7,7 @@
 //   DXF: 구멍의 개수와 위치가 앞판 STL의 구멍과 같은지, 판의 넓이로 계산한 부피가 STL과 같은지, 구멍 사이의 살
 //   배치: 부품, 모듈, 배선 공간의 간섭(입체의 교집합과 임의의 점 두 가지 방법), 설계 조건
 //   설정: 치수를 하나씩 최솟값과 최댓값으로 바꿔도 위 조건을 지키는지
-import fs from 'node:fs';import path from 'node:path';import os from 'node:os';import {Worker,isMainThread,workerData,parentPort} from 'node:worker_threads';
-const root=path.resolve(import.meta.dirname,'..'),read=f=>fs.readFileSync(path.join(root,f),'utf8');
+import fs from 'node:fs';import path from 'node:path';import os from 'node:os';import {Worker,isMainThread,workerData,parentPort} from 'node:worker_threads';import {root,read} from './lib/paths.mjs';
 const products=fs.readdirSync(root).filter(d=>d!=='assets'&&fs.existsSync(path.join(root,d,'housing.js')));
 if(isMainThread){
   const args=process.argv.slice(2),i=args.indexOf('--out'),out=i>=0?path.resolve(args.splice(i,2)[1]):null,want=args.map(a=>a.replace(/\/$/,''));
@@ -18,7 +17,7 @@ if(isMainThread){
   console.log(bad?`실패 ${bad}건`:`모두 통과 (${list.length}개 제품)`);process.exit(bad?1:0);
 }
 const{d,out}=workerData,log=[];let bad=0;const fail=(...m)=>{bad++;log.push('  FAIL '+m.join(' '))},ok=(v,...m)=>{if(!v)fail(...m)};
-const K=await(await import('../assets/vendor/manifold/manifold.js')).default();K.setup();
+const K=await(await import('../src/assets/vendor/manifold/manifold.js')).default();K.setup();
 const H=new Function(read('assets/mechdraw.js')+read('assets/housing.js')+';return Housing')(),LIST=new Function('Housing',(fs.existsSync(path.join(root,d,'board.js'))?read(d+'/board.js'):'')+read(d+'/housing.js')+';return typeof HOUSINGS==="undefined"?[HOUSING]:HOUSINGS')(H);let S;
 
 // STL을 바이트에서 다시 읽는다

@@ -3,18 +3,19 @@
 //   node tools/check.mjs line-tracer optics    이름을 준 폴더만 자세히: 위 항목에 더해 절마다 화면 저장, 3D 분해와 작동, 조립 실습 완주
 //                                              하우징을 고르는 제품(housing.js의 HOUSINGS가 둘 이상)은 전체와 이름을 준 점검 모두 선택마다 따로 본다
 //   --page, --practice                             이름을 준 폴더에서 화면만, 또는 실습만 점검한다. 두 명령을 동시에 실행하면 빨리 끝난다
-//   --part 1/6                                 전체 점검을 나눈 조각. 여섯 조각을 동시에 실행하면 1분 안에 끝난다
+//   --part 1/6                                 전체 점검을 나눈 조각. 두 언어의 여섯 조각과 데이터 점검을 함께 실행하는 명령은 tools/check-all.mjs
+//   --site DIR                                 이미 만든 사이트(build.mjs --out DIR)를 연다. 생략하면 임시 폴더에 만든다
 //   --lang en                                  영어 사이트(/en/)를 점검한다. 기본값은 ko. 번역이 빠졌거나 한글이 남았거나 그림 속 글자가 넘치면 실패다
 //   --shots DIR                                화면을 저장할 폴더 (기본값: 임시 폴더의 maker-check)
-//   임시 폴더의 위치와 응답 시간 제한을 바꾸는 환경 변수는 tools/chrome.mjs에 있다
+//   임시 폴더의 위치와 응답 시간 제한을 바꾸는 환경 변수는 tools/lib/chrome.mjs에 있다
 import fs from 'node:fs';import os from 'node:os';import path from 'node:path';
-import {build,serve,BASE,LANGS} from './build.mjs';import {workdir,cleanup,launch,reason,space} from './chrome.mjs';import {problems} from './i18n.mjs';import {BOOKS,chapters,relink} from './chapters.mjs';
+import {build,serve,BASE,LANGS} from './build.mjs';import {workdir,cleanup,launch,reason,space} from './lib/chrome.mjs';import {root,read,has} from './lib/paths.mjs';import {problems} from './i18n.mjs';import {BOOKS,chapters,relink} from './lib/chapters.mjs';
 import {metaPages,withMeta} from './meta.mjs';
-const root=path.resolve(import.meta.dirname,'..'),args=process.argv.slice(2);
+const args=process.argv.slice(2);
 const flag=n=>{const i=args.indexOf(n);return i>=0&&!!args.splice(i,1)},opt=n=>{const i=args.indexOf(n);return i>=0?args.splice(i,2)[1]:null};
-const only=flag('--page')?'page':flag('--practice')?'practice':'',[part,parts]=(opt('--part')||'1/1').split('/').map(Number),lang=opt('--lang')||'ko',shots=path.resolve(opt('--shots')||path.join(os.tmpdir(),'maker-check'),lang==='ko'?'':lang),want=args.map(a=>a.replace(/\/$/,'')),sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const only=flag('--page')?'page':flag('--practice')?'practice':'',[part,parts]=(opt('--part')||'1/1').split('/').map(Number),lang=opt('--lang')||'ko',ready=(x=>x&&path.resolve(x))(opt('--site')),shots=path.resolve(opt('--shots')||path.join(os.tmpdir(),'maker-check'),lang==='ko'?'':lang),want=args.map(a=>a.replace(/\/$/,'')),sleep=ms=>new Promise(r=>setTimeout(r,ms));
 let bad=0;const fail=(...m)=>{bad++;console.log('FAIL',...m)},ok=(n,v,x='')=>v?console.log('ok  ',n):fail(n,x);
-const read=p=>fs.readFileSync(path.join(root,p),'utf8'),has=p=>fs.existsSync(path.join(root,p)),dir=p=>p.split('/')[0];
+const dir=p=>p.split('/')[0];
 const {FIELDS,BASICS,BLUEPRINTS,LEVELS}=new Function(read('assets/blueprints.js')+';return {FIELDS,BASICS,BLUEPRINTS,LEVELS}')();
 const {MAKERS,SENDS}=new Function('document',read('assets/order.js')+';return {MAKERS,SENDS}')({getElementById:()=>null});
 
@@ -77,7 +78,7 @@ if(lang==='en')for(const n of want.length?want:part===1?['home','assets']:[])for
 // ── 빌드한 사이트를 여는 서버와 Chrome ──
 let srv;
 try{
-  const site=path.join(workdir(),'site');build(site);srv=await serve(site);const made=p=>fs.existsSync(path.join(site,lang,p)),W=`http://127.0.0.1:${srv.address().port}/`,R=W+lang+'/';
+  const tmp=workdir(),site=ready||path.join(tmp,'site');if(!ready)build(site);srv=await serve(site);const made=p=>fs.existsSync(path.join(site,lang,p)),W=`http://127.0.0.1:${srv.address().port}/`,R=W+lang+'/';
   let errs=[];const {send,ev}=await launch(lang,d=>{
     if(d.method==='Runtime.exceptionThrown')errs.push(d.params.exceptionDetails.exception?.description||d.params.exceptionDetails.text);
     else if(d.method==='Network.responseReceived'&&d.params.response.status>=400&&!d.params.response.url.endsWith('favicon.ico')&&d.params.response.url.startsWith(W))errs.push(d.params.response.status+' '+d.params.response.url)});
