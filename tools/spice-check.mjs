@@ -42,13 +42,14 @@ print ft
 //   part    부품 목록의 값만으로 만들 수 없는 부품: (핀 이름 → 노드, 조건) → 넷리스트의 줄. null은 회로에 전기로 연결되지 않은 부품
 //   set     조건의 기준값. 부품값은 부품 기호로 바꾼다
 //   cards   해석과 측정(.tran, .meas)
-//   cases   [이름, 기준에서 바꿀 값, 'stop'이면 동작하지 않아야 하는 조건]
+//   cases   [이름, 기준에서 바꿀 값, 종류]. 'limit'은 정상 범위 밖에서 한계를 찾는 조건, 'stop'은 그 가운데 동작하지 않아야 하는 조건
 //   alive   회로가 멈춰도 나오는 측정값. 없으면 해석이 실패한 것이다
 //   show    화면에 보여 줄 한 줄. supply는 --mutate에서 잘못 연결할 전원
 //   judge   측정값의 잘못을 목록으로 돌려준다. x는 측정값, v는 부품값과 조건
-//   says    judge와 cases가 근거로 삼은 페이지의 문구. 페이지에서 바뀌면 기준도 함께 고친다
+//   says    페이지에 쓴 숫자: [파일, 문구, 문구가 결과와 맞는지]. 함수가 없으면 judge가 근거로 삼은 문구다. n은 기준 조건, R은 조건의 이름 → 측정값, all은 정상 조건
 //   blind   --mutate에서 찾지 못하는 것이 당연한 변경과 이유
-const ratio=(a,b)=>Math.abs(a/b-1);
+const spiceValue=new Function(read('assets/spice.js')+';return spiceValue')();
+const ratio=(a,b)=>Math.abs(a/b-1),near=(x,y,e=.05)=>Math.abs(x-y)<=e+1e-9;
 const PRODUCT={
   'metal-detector':{
     set:{V:3.3,T:25,hFE:290,RL:2},
@@ -76,7 +77,7 @@ const PRODUCT={
       ['r_low',{R1:950,R2:95e3,R3:95,R4:9500,R5:4465,R6:209e3}],['r_high',{R1:1050,R2:105e3,R3:105,R4:10500,R5:4935,R6:231e3}],
       ['worst',{hFE:110,L1:180e-6,RL:3,V:3,T:0,R1:950,R3:105}],
       // 코일의 손실을 늘려 발진이 멈추는 곳을 찾는다
-      ['coil10',{RL:10}],['coil15',{RL:15}],['coil40',{RL:40},'stop']],
+      ['coil10',{RL:10},'limit'],['coil15',{RL:15},'limit'],['coil40',{RL:40},'stop']],
     judge(x,v){const e=[],is=(ok,t)=>ok||e.push(t),F=this.formula(v);
       if(!(x.f_osc>0))return['발진하지 않음'];if(!(x.f>0))return['사각파가 나오지 않음'];
       is(x.f>4e4&&x.f<8e4,`주파수 ${x.f.toFixed(0)}Hz가 4만~8만Hz를 벗어남`);
@@ -87,7 +88,15 @@ const PRODUCT={
       is(x.sig_max>.75*v.V&&x.sig_min<.25*v.V,`사각파 ${x.sig_min.toFixed(2)}~${x.sig_max.toFixed(2)}V가 ESP32의 입력 기준에 맞지 않음`);is(x.sig_max<v.V+.3&&x.sig_min>-.3,'ESP32 핀의 전압 한계를 넘음');
       is(x.col_avg>1.2&&x.col_avg<2.3,`7열의 평균 전압 ${x.col_avg.toFixed(2)}V가 조립 순서의 1.2~2.3V를 벗어남`);
       is(x.veb<6,`베이스의 역전압 ${x.veb.toFixed(2)}V가 6V를 넘음`);is(x.start_ms<10,'시작이 늦음');return e},
-    says:['4만~8만','1.2~2.3V','증폭도 110~700, 코일 180~420µH'],
+    says:[['index.html','4만~8만'],['index.html','40~80kHz'],['index.html','1.2~2.3V'],
+      ['index.html','증폭도 290, 코일 320µH와 2Ω, 25°C, 전원 3.3V',(n,R,all,c,v)=>c.set.hFE===290&&v.L1===320e-6&&c.set.RL===2&&c.set.T===25&&c.set.V===3.3],
+      ['index.html','증폭도 110~700, 코일 180~420µH와 1~3Ω, C1과 C2 ±10%, 저항 ±5%, 0~40°C, 전원 3.0~3.4V',(n,R,all,c,v)=>[['hFE',110,700],['L1',180e-6,420e-6],['RL',1,3],['C1',v.C1*.9,v.C1*1.1],['C2',v.C2*.9,v.C2*1.1],['R1',950,1050],['R5',4465,4935],['T',0,40],['V',3,3.4]].every(([k,a,b])=>{const l=c.cases.filter(x=>!x[2]&&k in x[1]).map(x=>x[1][k]);return ratio(Math.min(...l)||1e-9,a||1e-9)<1e-6&&ratio(Math.max(...l),b)<1e-6})],
+      ['index.html','15Ω에서는 발진하고 40Ω에서는 멈춥니다',(n,R)=>R.coil15.f>0&&!R.coil40.f],
+      ['index.html','약 0.7~3.4V',n=>near(n.col_min,.7)&&near(n.col_max,3.4)],['lessons.js','약 0.7~3.4V',n=>near(n.col_min,.7)&&near(n.col_max,3.4)],
+      ['index.html','핀의 한계인 3.6V를 넘을 수',(n,R,all)=>all.some(x=>x.col_max>3.6)],['lessons.js','10Ω이면 약 2.2V',(n,R)=>near(R.coil10.col_max,2.2)],
+      ['lessons.js','420µH에 1Ω이면 약 3.7V',(n,R)=>near(R.hfe110_l420_r1.col_max,3.7)&&near(R.hfe700_l420_r1.col_max,3.7)],['lessons.js','약 0.1V와 3.2V',n=>near(n.sig_min,.1)&&near(n.sig_max,3.2)],
+      ['index.html','약 2V입니다',n=>near(n.col_avg,2)],['practice.js','약 2V입니다',n=>near(n.col_avg,2)],['parts.js','"약 2V"',n=>near(n.col_avg,2)],['lessons.js','직류 약 2V',n=>near(n.col_avg,2)],
+      ['parts.js','평균 약 1.3mA',n=>near(n.q1_mA,1.3)],['lessons.js','진폭 약 1.35V',n=>near((n.col_max-n.col_min)/2,1.35,.01)],['lessons.js','최대 약 135µA',(n,R,all,c,v)=>near((n.col_max-n.col_min)/2/v.R4*1e6,135,2)]],
     alive:'col_avg',supply:'V33',show:x=>x.f?`${(x.f/1e3).toFixed(2)}kHz, 7열 ${x.col_min.toFixed(2)}~${x.col_max.toFixed(2)}V 평균 ${x.col_avg.toFixed(2)}V, 사각파 ${x.sig_min.toFixed(2)}~${x.sig_max.toFixed(2)}V, Q1 ${x.q1_mA.toFixed(2)}mA, 역전압 ${x.veb.toFixed(2)}V, 시작 ${x.start_ms.toFixed(1)}ms`:`발진하지 않음, 7열 ${x.col_avg?.toFixed(2)}V, Q1 ${x.q1_mA?.toFixed(2)}mA`,
     blind:[[/^C[56]/,'전원을 내부 저항이 없는 3.3V로 계산하므로 전원 커패시터의 효과가 나타나지 않음'],[/^R[78]/,'부저와 LED의 핀을 LOW로 두고 계산하므로 발진에 영향이 없음'],
       [/^C[12]\.2 → V33/,'3.3V와 GND는 교류로 같은 점이라 발진이 같음'],[/^(R2\.1|R6\.1|Q1\.E) →/,'기준 조건에서는 그대로 동작하고 부품 편차에 대한 여유만 달라짐']]},
@@ -132,7 +141,7 @@ let version;try{version=(await new Promise((d,f)=>{const p=spawn(NG,['-v']);let 
 
 for(const d of want.length?want:Object.keys(PRODUCT)){
   const c=PRODUCT[d];if(!c){ok(d+' 점검 항목이 없음',['PRODUCT에 추가하세요']);continue}
-  const M=load(d,c),page=read(d+'/index.html');ok(`${d} 합격 기준 = 페이지의 설명`,c.says.filter(t=>!page.includes(t)).map(t=>`페이지에 없는 문구 '${t}'`));
+  const M=load(d,c);
   if(args.includes('--mutate')){
     // 부품을 하나씩 빼고, 다리를 하나씩 GND와 전원에 잘못 연결한다. 기준 조건의 판정이 실패해야 한다
     const good=await run(d,c,M,{});if(good.err.length){ok(`${d} 기준 조건`,[...good.err,'기준 조건이 실패하면 변경을 찾았는지 판정할 수 없음']);continue}
@@ -142,15 +151,19 @@ for(const d of want.length?want:Object.keys(PRODUCT)){
     ok(`${d} 바꾼 곳 ${R.length}개 가운데 찾은 것 ${R.length-miss.length}개`,miss.filter(n=>!why(n)).map(n=>'찾지 못함: '+n));
     for(const[re,w]of c.blind){const l=miss.filter(n=>re.test(n));if(l.length)console.log(`     시뮬레이션으로 찾을 수 없음. ${w}: ${l.join(', ')}`);else ok(`${d} blind의 ${re}`,['해당하는 변경이 없음'])}
     continue}
-  const R=await Promise.all(c.cases.map(async([n,set,stop])=>({n,set,stop,...await run(d,c,M,set)})));
+  const R=await Promise.all(c.cases.map(async([n,set,kind])=>({n,set,kind,stop:kind==='stop',...await run(d,c,M,set)})));
   for(const r of R){const e=r.stop?(r.crash?r.err:r.x.f>0?['발진이 멈춰야 하는 조건에서 발진함']:[]):r.err;ok(`${d} ${r.n.padEnd(14)} ${r.x.f>0===!r.stop&&!r.crash?c.show(r.x,r.v):JSON.stringify(r.x)}`,e)}
+  // 페이지에 쓴 숫자와, 결과에서 읽어 표시하는 값(data-spice)
+  const X=Object.fromEntries(R.map(r=>[r.n,r.x])),v0=netlist(d,c,M).v,all=R.filter(r=>!r.kind).map(r=>r.x),J={formula:c.formula(v0),cases:R.map(r=>({id:r.n,limit:!!r.kind,x:r.x}))};
+  ok(`${d} 페이지에 쓴 숫자 = 결과 (${c.says.length}곳)`,c.says.flatMap(([f,t,is])=>!read(`${d}/${f}`).includes(t)?[`${f}에 없는 문구 '${t}'`]:is&&!is(X.nominal,X,all,c,v0)?[`${f}의 '${t}'가 결과와 다름`]:[]));
+  const spec=[...read(d+'/index.html').matchAll(/data-spice="([^"]*)"/g)].map(m=>m[1]);ok(`${d} 결과에서 읽는 값 ${spec.length}개`,spec.flatMap(s=>{try{spiceValue(J,s);return[]}catch(e){return[e.message]}}));
   // 저장한 넷리스트와 결과가 지금의 회로에서 나온 것인지
-  const base=R.find(r=>!Object.keys(r.set).length),cir=`${d}/${d}.cir`,json=`${d}/spice.json`,data={ngspice:version,formula:+c.formula(base.v).toPrecision(5),cases:R.map(({n,set,stop,x})=>({id:n,set,...(stop&&{stop:true}),x}))};
+  const base=R.find(r=>!Object.keys(r.set).length),cir=`${d}/${d}.cir`,json=`${d}/spice.json`,data={ngspice:version,formula:+c.formula(base.v).toPrecision(5),cases:R.map(({n,set,kind,x})=>({id:n,set,...(kind&&{limit:true}),x}))};
   if(args.includes('--write')){if(bad){console.log('실패가 있어 저장하지 않음');continue}fs.writeFileSync(path.join(root,cir),base.text);fs.writeFileSync(path.join(root,json),`{"ngspice":"${version}","formula":${data.formula},"cases":[\n${data.cases.map(x=>JSON.stringify(x)).join(',\n')}\n]}\n`);console.log(`저장함 ${cir}, ${json}`)}
   const has=f=>fs.existsSync(path.join(root,f)),old=has(json)?JSON.parse(read(json)):null,hint=' (--write로 다시 만들기)';
   ok(`${d} 저장한 넷리스트 = 연결 정보`,has(cir)&&read(cir)===base.text?[]:[cir+'이 다르거나 없음'+hint]);
   // ngspice의 버전에 따라 끝자리가 다를 수 있으므로 1% 또는 0.02까지는 같은 것으로 본다
-  const same=(a,b)=>Math.abs(a-b)<=Math.max(.02,Math.abs(b)*.01),shape=o=>JSON.stringify(o?.cases.map(({id,set,stop,x})=>[id,set,stop,Object.keys(x)]));
+  const same=(a,b)=>Math.abs(a-b)<=Math.max(.02,Math.abs(b)*.01),shape=o=>JSON.stringify(o?.cases.map(({id,set,limit,x})=>[id,set,limit,Object.keys(x)]));
   ok(`${d} 저장한 결과 = 지금의 결과`,!old||shape(old)!==shape(data)?[json+'의 조건이 다르거나 없음'+hint]:data.cases.flatMap((r,i)=>Object.keys(r.x).filter(k=>!same(old.cases[i].x[k],r.x[k])).map(k=>`${r.id} ${k}: 저장 ${old.cases[i].x[k]}, 지금 ${r.x[k]}`+hint)));
 }
 console.log(`${bad?`실패 ${bad}건`:'모두 통과'} (${((Date.now()-t0)/1e3).toFixed(1)}초)`);process.exit(bad?1:0);
