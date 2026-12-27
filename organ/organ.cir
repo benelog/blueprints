@@ -1,0 +1,122 @@
+* organ: generated from the wiring data by tools/spice-check.mjs, do not edit
+* run: ngspice -b organ.cir
+.subckt NE555 VSS TRIG OUT RESET CONT THRES DISCH VCC td=0.42u ra=5k
+* voltage divider, input bias currents
+R1 VCC CONT {ra}
+R2 CONT LOW 5k
+R3 LOW VSS 5k
+BIT VSS TRIG I=0.25u*(1+tanh(V(LOW,TRIG)/50m))
+BIH THRES VSS I=15n*(1+tanh(V(THRES,CONT)/50m))
+CIN THRES VSS 1p
+* two comparators (SS, SR), reset input (SE) and the SR flip-flop (node L)
+VH ONE VSS 1
+SS ONE L LOW TRIG SET
+SR L VSS THRES CONT RST
+SE L VSS VSS RESET ENA
+BK K VSS V=0.5+0.5*tanh(20*(V(L,VSS)-0.5))
+RK K L 1Meg
+CL L VSS 20p
+* propagation delay
+BD D VSS V=0.5+0.5*tanh(20*(V(L,VSS)-0.5))
+RD D Q 1k
+CQ Q VSS {td/693}
+* output stage: 100 ns edges, two junctions below VCC when high, 19 ohms when low
+BP P VSS V=V(VCC,VSS)*(0.5+0.5*tanh(20*(V(Q,VSS)-0.5)))
+RP P H 1k
+CH H VSS 65p
+BH X VSS V=V(H,VSS)
+D1 X M DVBE
+D2 M OUT DVBE
+BL OUT VSS I=uramp(V(OUT,X))/19
+* discharge transistor
+BB VSS B I=0.85m*(1-tanh(20*(V(Q,VSS)-0.5)))
+RB B VSS 1k
+Q1 DISCH B VSS NDIS
+.model SET SW(VT=0 VH=0 RON=100 ROFF=1T)
+.model RST SW(VT=0 VH=0 RON=1k ROFF=1T)
+.model ENA SW(VT=-0.7 VH=0 RON=10 ROFF=1T)
+.model DVBE D(IS=2.3e-14 RS=0.8)
+.model NDIS NPN(IS=1e-14 BF=100 BR=2 RC=12)
+.ends NE555
+.model PEN SW(VT=0.5 VH=0.1 RON=0.1 ROFF=1G)
+XU1 0 THR OUT V6 CV THR DIS V6 NE555 td=4.2e-7 ra=5k
+C1 THR 0 47n
+R1 V6 DIS 1k
+R2 N1 N2 3.3k
+R3 N2 N3 2.7k
+R4 N3 N4 1.5k
+R5 N4 N5 2.2k
+R6 N5 N6 2.2k
+R7 N6 N7 1.8k
+R8 N7 N8 1k
+R9 N8 BASE 10k
+* tuning trimmer: 4.189k of 10k
+RRVA THR THR {10k-4.189k}
+RRVB THR BASE 4.189k
+C2 CV 0 10n
+VK1 K1 0 PULSE(0 1 1m 1u 1u 12.5m)
+SK1 PEN N1 K1 0 PEN
+VK2 K2 0 PULSE(0 1 15m 1u 1u 12.5m)
+SK2 PEN N2 K2 0 PEN
+VK3 K3 0 PULSE(0 1 29m 1u 1u 12.5m)
+SK3 PEN N3 K3 0 PEN
+VK4 K4 0 PULSE(0 1 43m 1u 1u 12.5m)
+SK4 PEN N4 K4 0 PEN
+VK5 K5 0 PULSE(0 1 57m 1u 1u 12.5m)
+SK5 PEN N5 K5 0 PEN
+VK6 K6 0 PULSE(0 1 71m 1u 1u 12.5m)
+SK6 PEN N6 K6 0 PEN
+VK7 K7 0 PULSE(0 1 85m 1u 1u 12.5m)
+SK7 PEN N7 K7 0 PEN
+VK8 K8 0 PULSE(0 1 99m 1u 1u 12.5m)
+SK8 PEN N8 K8 0 PEN
+* the pen touches the keys one after another, then is lifted
+RPEN DIS PEN 0.01
+C3 OUT S1 100n
+R10 S1 S2 100k
+C4 S2 0 22n
+RVRA 0 WIPER {10k*1}
+RVRB WIPER S2 {10k*0+1}
+* LM386: only the 50k input resistance. The amplifier is not simulated
+RU2 WIPER 0 50k
+RU2S V6 0 1.5k
+BU2 AOUT 0 V=V(V6,0)/2
+C5 AOUT SPK 220u
+R11 AOUT ZOB 10
+C6 ZOB 0 47n
+RSP1 SPK 0 8
+C7 V6 0 100u
+C8 V6 0 100n
+VBT1 V6 0 PWL(0 0 100u 6)
+.temp 25
+.options method=gear
+.tran 20u 135m 0 20u
+* key 1: 2 periods of the timing capacitor, then the NE555 state
+.meas tran t1 TRIG v(THR) VAL=3 TD=5m RISE=1 TARG v(THR) VAL=3 TD=5m RISE=3
+.meas tran on1 WHEN v(xu1.q)=0.5 TD=5m RISE=1
+.meas tran off1 WHEN v(xu1.q)=0.5 TD=5m FALL=1
+.meas tran s1 PP v(WIPER) FROM=5m TO=13m
+* key 2: 2 periods of the timing capacitor, then the NE555 state
+.meas tran t2 TRIG v(THR) VAL=3 TD=19m RISE=1 TARG v(THR) VAL=3 TD=19m RISE=3
+* key 3: 2 periods of the timing capacitor, then the NE555 state
+.meas tran t3 TRIG v(THR) VAL=3 TD=33m RISE=1 TARG v(THR) VAL=3 TD=33m RISE=3
+* key 4: 2 periods of the timing capacitor, then the NE555 state
+.meas tran t4 TRIG v(THR) VAL=3 TD=47m RISE=1 TARG v(THR) VAL=3 TD=47m RISE=3
+* key 5: 2 periods of the timing capacitor, then the NE555 state
+.meas tran t5 TRIG v(THR) VAL=3 TD=61m RISE=1 TARG v(THR) VAL=3 TD=61m RISE=3
+* key 6: 2 periods of the timing capacitor, then the NE555 state
+.meas tran t6 TRIG v(THR) VAL=3 TD=75m RISE=1 TARG v(THR) VAL=3 TD=75m RISE=3
+* key 7: 2 periods of the timing capacitor, then the NE555 state
+.meas tran t7 TRIG v(THR) VAL=3 TD=89m RISE=1 TARG v(THR) VAL=3 TD=89m RISE=3
+* key 8: 2 periods of the timing capacitor, then the NE555 state
+.meas tran t8 TRIG v(THR) VAL=3 TD=103m RISE=1 TARG v(THR) VAL=3 TD=103m RISE=3
+.meas tran on8 WHEN v(xu1.q)=0.5 TD=103m RISE=1
+.meas tran off8 WHEN v(xu1.q)=0.5 TD=103m FALL=1
+.meas tran s8 PP v(WIPER) FROM=103m TO=111m
+* output while a key is pressed and after the pen is lifted at 111.5 ms
+.meas tran out_max MAX v(OUT) FROM=5m TO=13m
+.meas tran out_min MIN v(OUT) FROM=5m TO=13m
+.meas tran dis_min MIN v(DIS) FROM=103m TO=111m
+.meas tran s_avg AVG v(WIPER) FROM=5m TO=111m
+.meas tran lift PP v(THR) FROM=113m TO=135m
+.end

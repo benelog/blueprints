@@ -78,7 +78,7 @@ mkdir -p ~/tmp && TMPDIR=~/tmp node tools/check.mjs --part 1/6
 
 ### 아날로그 회로의 시뮬레이션
 
-`tools/spice-check.mjs`는 제품의 `NETS`와 `PARTS`에서 SPICE 넷리스트를 만들고 ngspice로 실행해 페이지에 쓴 값과 비교합니다. 지금은 `metal-detector/`를 점검합니다. ngspice는 이 점검에만 필요하고 사이트를 만들고 배포할 때는 쓰지 않습니다.
+`tools/spice-check.mjs`는 제품의 `NETS`와 `PARTS`에서 SPICE 넷리스트를 만들고 ngspice로 실행해 페이지에 쓴 값과 비교합니다. 지금은 `metal-detector/`의 발진부, `desk-fan/`의 PWM 회로, `organ/`의 발진부를 점검합니다. ngspice는 이 점검에만 필요하고 사이트를 만들고 배포할 때는 쓰지 않습니다.
 
 ```sh
 sudo apt install ngspice                        # 다른 곳에 있으면 NGSPICE=경로
@@ -87,7 +87,7 @@ node tools/spice-check.mjs --write              # 넷리스트와 결과를 제�
 
 - `<폴더>/<폴더>.cir`과 `<폴더>/spice.json`은 도구가 만드는 파일입니다. 고치지 말고, 회로나 부품값을 바꾸면 `--write`로 다시 만듭니다. 저장한 파일이 지금의 회로와 다르면 점검이 실패합니다.
 - 제품을 추가할 때는 `PRODUCT`에 부품 모델, 조건, 합격 기준을 넣습니다. 합격 기준은 페이지에 쓴 값과 데이터시트의 한계에서 정합니다.
-- 제조사의 SPICE 모델은 재배포를 제한하는 경우가 많습니다. 데이터시트의 값에 맞춘 모델을 만들고, 모델이 데이터시트와 맞는지도 점검에 넣습니다.
+- 제조사의 SPICE 모델은 재배포를 제한하는 경우가 많습니다. 데이터시트의 값에 맞춘 모델을 만들고, 모델이 데이터시트와 맞는지도 점검에 넣습니다. NE555처럼 여러 제품이 쓰는 모델은 `MODEL`에 두고 제품의 `model`에 이름을 씁니다.
 - 시뮬레이션은 GND 대신 3.3V에 연결한 커패시터처럼 동작이 같은 배선 오류를 찾지 못합니다. 연결은 `circuit-check.mjs`로 확인합니다.
 
 ## 이슈로 작업하기

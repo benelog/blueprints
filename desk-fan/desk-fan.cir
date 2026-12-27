@@ -1,0 +1,87 @@
+* desk-fan: generated from the wiring data by tools/spice-check.mjs, do not edit
+* run: ngspice -b desk-fan.cir
+.subckt NE555 VSS TRIG OUT RESET CONT THRES DISCH VCC td=0.42u ra=5k
+* voltage divider, input bias currents
+R1 VCC CONT {ra}
+R2 CONT LOW 5k
+R3 LOW VSS 5k
+BIT VSS TRIG I=0.25u*(1+tanh(V(LOW,TRIG)/50m))
+BIH THRES VSS I=15n*(1+tanh(V(THRES,CONT)/50m))
+CIN THRES VSS 1p
+* two comparators (SS, SR), reset input (SE) and the SR flip-flop (node L)
+VH ONE VSS 1
+SS ONE L LOW TRIG SET
+SR L VSS THRES CONT RST
+SE L VSS VSS RESET ENA
+BK K VSS V=0.5+0.5*tanh(20*(V(L,VSS)-0.5))
+RK K L 1Meg
+CL L VSS 20p
+* propagation delay
+BD D VSS V=0.5+0.5*tanh(20*(V(L,VSS)-0.5))
+RD D Q 1k
+CQ Q VSS {td/693}
+* output stage: 100 ns edges, two junctions below VCC when high, 19 ohms when low
+BP P VSS V=V(VCC,VSS)*(0.5+0.5*tanh(20*(V(Q,VSS)-0.5)))
+RP P H 1k
+CH H VSS 65p
+BH X VSS V=V(H,VSS)
+D1 X M DVBE
+D2 M OUT DVBE
+BL OUT VSS I=uramp(V(OUT,X))/19
+* discharge transistor
+BB VSS B I=0.85m*(1-tanh(20*(V(Q,VSS)-0.5)))
+RB B VSS 1k
+Q1 DISCH B VSS NDIS
+.model SET SW(VT=0 VH=0 RON=100 ROFF=1T)
+.model RST SW(VT=0 VH=0 RON=1k ROFF=1T)
+.model ENA SW(VT=-0.7 VH=0 RON=10 ROFF=1T)
+.model DVBE D(IS=2.3e-14 RS=0.8)
+.model NDIS NPN(IS=1e-14 BF=100 BR=2 RC=12)
+.ends NE555
+.model D1N4148 D(IS=4.9n N=1.93 RS=0.4 CJO=4p TT=5n BV=100)
+.model D1N5819 D(IS=19.5u N=1.15 RS=0.06 CJO=365p VJ=0.4 M=0.5 EG=0.69 XTI=2 BV=40)
+.model IRLZ44N VDMOS(VTO=2.02 KP=37.7 RD=7m RS=3m RG=2 CGDMAX=3.7n CGDMIN=0.14n A=1.5 CGS=1.6n CJO=1.3n VJ=0.8 M=0.5 IS=1e-12 RB=5m BV=55)
+* motor: winding inductance and resistance, back EMF (0 = blocked blade)
+LM1 V5 MX 1m
+RM1 MX MY 10
+VEMF MY DRAIN 0
+* VSQ1 measures the current of Q1
+MQ1 DRAIN GATE SQ1 IRLZ44N
+VSQ1 SQ1 0 0
+BPQ1 PQ1 0 V=V(DRAIN,0)*I(VSQ1)
+D3 DRAIN V5 D1N5819
+C3 DRAIN V5 100n
+XU1 0 TH OUT V5 CV TH DIS V5 NE555 td=4.2e-7 ra=5k
+* speed control at position 0.5
+RVRA P1 TH {100k*0.5+1}
+RVRB TH P3 {100k*0.5+1}
+D1 DIS P1 D1N4148
+D2 P3 DIS D1N4148
+C1 TH 0 470p
+C2 CV 0 10n
+R1 V5 DIS 1k
+R2 OUT GATE 220
+R3 GATE 0 10k
+* USB supply
+VUSB VIN 0 PWL(0 0 100u 5)
+RF1 VIN V5 200m
+C4 V5 0 220u
+C5 V5 0 100n
+.temp 25
+.options method=gear
+.tran 0.1u 4m 0 0.1u
+* 10 periods of the timing capacitor
+.meas tran t_c1 TRIG v(TH) VAL=2.5 TD=2.5m RISE=1 TARG v(TH) VAL=2.5 TD=2.5m RISE=11
+* internal state of the NE555: first rising and falling edge after 2.5 ms
+.meas tran q_on WHEN v(xu1.q)=0.5 TD=2.5m RISE=1
+.meas tran q_off WHEN v(xu1.q)=0.5 TD=2.5m FALL=1
+.meas tran out_avg AVG v(OUT) FROM=2.5m TO=4m
+.meas tran gate_max MAX v(GATE) FROM=2.5m TO=4m
+.meas tran gate_min MIN v(GATE) FROM=2.5m TO=4m
+.meas tran drain_max MAX v(DRAIN) FROM=0 TO=4m
+.meas tran drain_min MIN v(DRAIN) FROM=2.5m TO=4m
+* loss and peak current of Q1, average motor current
+.meas tran q1_w AVG v(PQ1) FROM=2.5m TO=4m
+.meas tran q1_pk MAX i(VSQ1) FROM=2.5m TO=4m
+.meas tran motor AVG i(LM1) FROM=2.5m TO=4m
+.end

@@ -30,16 +30,42 @@
 <nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#before">시작 전 확인</a><a href="#schematic">회로도</a><a href="#board">배선도</a><a href="#view">3D 모습</a><a href="#housing">하우징</a><a href="#parts">부품</a><a href="#order">제작 의뢰</a><a href="#build">조립</a><a href="#fix">문제 해결</a><a href="#why">원리</a><a class="out" href="practice.html">3D 조립 실습</a></div></nav>
 <main id="main" tabindex="-1">
 <section class="band" id="before"><div class="in"><h2>조율은 음 사이의 간격(음정)을 기준으로 합니다</h2>
-<div class="two"><div><p>음의 높이는 C1의 실제 용량에 따라 통째로 조금 오르내립니다. 필름 커패시터의 오차가 5%라면 약 반음 가까이 달라질 수 있습니다. 대신 <strong>음과 음 사이의 간격은 저항이 정하므로</strong> 그대로 유지됩니다. 혼자 연주하면 자연스럽게 들립니다.</p>
-<p>피아노와 함께 연주하려면 C1을 몇 개 사서 가장 잘 맞는 것을 고르세요.</p></div><div><p>한 번에 한 음만 납니다. 건반 두 개를 함께 누르면 저항 일부가 건너뛰어져 엉뚱한 음이 납니다.</p>
-<p>흔한 규격의 저항만 쓰도록 값을 골랐습니다. 저항 값이 정확하고 RV1을 맞췄을 때 계산한 음 간격의 오차는 14센트 이내입니다. 100센트가 반음입니다.</p></div></div>
+<div class="two"><div><p>음의 높이는 C1의 실제 용량과 NE555의 편차에 따라 통째로 조금 오르내립니다. 필름 커패시터의 오차가 5%라면 약 반음 가까이 달라질 수 있습니다. 대신 <strong>음과 음 사이의 간격은 저항이 정하므로</strong> 그대로 유지됩니다. 혼자 연주하면 자연스럽게 들립니다.</p>
+<p>피아노와 함께 연주하려면 C1을 몇 개 사서 가장 잘 맞는 것을 고르세요. <a href="#sim">시뮬레이션</a>에서는 모든 음이 기준보다 약 40센트 낮으므로 용량이 47nF보다 2%쯤 작은 것이 맞습니다.</p></div><div><p>한 번에 한 음만 납니다. 건반 두 개를 함께 누르면 저항 일부가 건너뛰어져 엉뚱한 음이 납니다.</p>
+<p>흔한 규격의 저항만 쓰도록 값을 골랐습니다. 저항 값이 정확하고 RV1을 맞췄을 때 계산한 음 간격의 오차는 약 14센트 이내입니다. 100센트가 반음입니다.</p></div></div>
 <div class="facts"><div><b>6V</b>AA 건전지 4개</div><div><b>523~1,047Hz</b>낮은 도에서 높은 도까지(목표값)</div><div><b>8음</b>구리 테이프 건반</div><div><b>프로그램 없음</b>컴퓨터가 필요 없습니다</div></div>
-<p class="note" style="margin-top:20px">음높이는 데이터시트의 주파수 식으로 계산했고 배선은 회로도와 자동 대조했습니다. 실물을 제작해 측정하지는 않았습니다. 그래서 조립 순서마다 전압이나 소리를 확인하는 단계를 두었습니다.</p></div></section>
+<p class="note" style="margin-top:20px">음높이는 데이터시트의 주파수 식으로 계산했고, 발진기는 부품 오차와 온도, 전원 전압을 바꾼 조건에서 <a href="#sim">시뮬레이션</a>으로 동작을 확인했습니다. 배선은 회로도와 자동 대조했습니다. 실물을 제작해 측정하지는 않았습니다. 그래서 조립 순서마다 전압이나 소리를 확인하는 단계를 두었습니다.</p></div></section>
 
 <section class="band panel" id="schematic"><div class="in"><h2>회로도</h2>
 <p>왼쪽의 555가 음을 만들고 오른쪽의 LM386이 키웁니다. 아래의 저항 줄이 건반입니다. 펜이 닿은 자리부터 오른쪽에 있는 저항만 회로에 들어갑니다. 부품을 누르면 아래에 역할이 나오고, 배선도에서도 같은 부품이 표시됩니다. 점이 찍힌 교차점만 연결된 곳입니다.</p>
 <div class="draw scroll" tabindex="0"><svg id="sch" viewBox="0 0 1330 640" role="group" aria-label="전자 오르간 회로도"></svg></div>
-<div class="pickbox" aria-live="polite"></div></div></section>
+<div class="pickbox" aria-live="polite"></div>
+<h3 id="sim" style="margin-top:36px">시뮬레이션 결과</h3>
+<p>회로도의 연결과 부품값을 ngspice로 계산한 결과입니다. 조립하면서 측정한 값과 비교하세요. <strong>실물을 제작해 측정한 값은 아닙니다.</strong></p>
+<table class="stack"><thead><tr><th>항목</th><th>설계 기준</th><th>기준 조건</th><th>조건을 바꾼 범위</th></tr></thead><tbody>
+<tr><td>낮은 도의 주파수</td><td data-l="설계 기준">523Hz</td><td data-l="기준 조건"><output data-spice="f@nominal 1 0"></output>Hz</td><td data-l="조건을 바꾼 범위"><output data-spice="f@range 1 0"></output>Hz</td></tr>
+<tr><td>높은 도의 주파수</td><td data-l="설계 기준">1047Hz</td><td data-l="기준 조건"><output data-spice="f8@nominal 1 0"></output>Hz</td><td data-l="조건을 바꾼 범위"><output data-spice="f8@range 1 0"></output>Hz</td></tr>
+<tr><td>음 간격의 가장 큰 오차</td><td data-l="설계 기준">약 14센트 이내</td><td data-l="기준 조건"><output data-spice="worst@nominal 1 0"></output>센트</td><td data-l="조건을 바꾼 범위"><output data-spice="worst@range 1 0"></output>센트</td></tr>
+<tr><td>볼륨에 전달되는 신호의 폭</td><td data-l="설계 기준">0.3V 이상(20배로 증폭하면 전원 전압)</td><td data-l="기준 조건"><output data-spice="sig@nominal 1 1"></output>V</td><td data-l="조건을 바꾼 범위"><output data-spice="sig@range 1 1"></output>V</td></tr>
+<tr><td>펜을 뗀 뒤 C1의 전압 변동</td><td data-l="설계 기준">0.5V 이하(발진할 때는 2V)</td><td data-l="기준 조건"><output data-spice="lift@nominal 1 2"></output>V</td><td data-l="조건을 바꾼 범위"><output data-spice="lift@range 1 2"></output>V</td></tr>
+</tbody></table>
+<h4 style="margin-top:28px">건반마다 계산한 주파수</h4>
+<table class="stack"><thead><tr><th>음</th><th>평균율의 주파수</th><th>식으로 계산</th><th>시뮬레이션</th><th>음 간격의 오차</th></tr></thead><tbody>
+<tr><td>낮은 도</td><td data-l="평균율의 주파수">523Hz</td><td data-l="식으로 계산"><output data-hz="0"></output>Hz</td><td data-l="시뮬레이션"><output data-spice="f@nominal 1 0"></output>Hz</td><td data-l="음 간격의 오차">기준</td></tr>
+<tr><td>레</td><td data-l="평균율의 주파수">587Hz</td><td data-l="식으로 계산"><output data-hz="1"></output>Hz</td><td data-l="시뮬레이션"><output data-spice="f2@nominal 1 0"></output>Hz</td><td data-l="음 간격의 오차"><output data-spice="c2@nominal 1 1"></output>센트</td></tr>
+<tr><td>미</td><td data-l="평균율의 주파수">659Hz</td><td data-l="식으로 계산"><output data-hz="2"></output>Hz</td><td data-l="시뮬레이션"><output data-spice="f3@nominal 1 0"></output>Hz</td><td data-l="음 간격의 오차"><output data-spice="c3@nominal 1 1"></output>센트</td></tr>
+<tr><td>파</td><td data-l="평균율의 주파수">698Hz</td><td data-l="식으로 계산"><output data-hz="3"></output>Hz</td><td data-l="시뮬레이션"><output data-spice="f4@nominal 1 0"></output>Hz</td><td data-l="음 간격의 오차"><output data-spice="c4@nominal 1 1"></output>센트</td></tr>
+<tr><td>솔</td><td data-l="평균율의 주파수">784Hz</td><td data-l="식으로 계산"><output data-hz="4"></output>Hz</td><td data-l="시뮬레이션"><output data-spice="f5@nominal 1 0"></output>Hz</td><td data-l="음 간격의 오차"><output data-spice="c5@nominal 1 1"></output>센트</td></tr>
+<tr><td>라</td><td data-l="평균율의 주파수">880Hz</td><td data-l="식으로 계산"><output data-hz="5"></output>Hz</td><td data-l="시뮬레이션"><output data-spice="f6@nominal 1 0"></output>Hz</td><td data-l="음 간격의 오차"><output data-spice="c6@nominal 1 1"></output>센트</td></tr>
+<tr><td>시</td><td data-l="평균율의 주파수">988Hz</td><td data-l="식으로 계산"><output data-hz="6"></output>Hz</td><td data-l="시뮬레이션"><output data-spice="f7@nominal 1 0"></output>Hz</td><td data-l="음 간격의 오차"><output data-spice="c7@nominal 1 1"></output>센트</td></tr>
+<tr><td>높은 도</td><td data-l="평균율의 주파수">1047Hz</td><td data-l="식으로 계산"><output data-hz="7"></output>Hz</td><td data-l="시뮬레이션"><output data-spice="f8@nominal 1 0"></output>Hz</td><td data-l="음 간격의 오차"><output data-spice="c8@nominal 1 1"></output>센트</td></tr>
+</tbody></table>
+<p class="note">음 간격의 오차는 낮은 도를 기준으로 한 시뮬레이션의 값입니다. 100센트가 반음입니다.</p>
+<div class="two" style="margin-top:24px"><div><h4>주파수 식과 차이가 나는 이유</h4><p>시뮬레이션의 주파수는 식으로 계산한 값보다 약 2%(36센트) 낮습니다. 식은 방전할 때 7번 핀이 0V가 된다고 봅니다. 실제로는 R1을 지나는 약 6mA가 7번 핀으로 흘러 전압이 약 0.11V에 머뭅니다. C1이 방전하는 속도가 느려져 방전 시간이 약 4% 길어집니다.</p><p>NE555가 판정 전압을 지난 뒤 약 0.5µs 늦게 반응하는 영향은 약 0.1%입니다. 여덟 음이 거의 같은 비율로 낮아지므로 음 간격은 식의 결과와 같습니다.</p></div>
+<div><h4>계산한 조건</h4><ul><li>기준 조건: RV1을 한 옥타브에 맞춘 상태(약 4.2kΩ), 25°C, 전원 6V, 볼륨 최대</li><li>바꾼 조건: C1 ±5%, R1 ±5%, 0~40°C, 전원 4.8~6.4V, NE555의 응답 시간 0.2~1µs. 조건마다 RV1을 다시 맞췄습니다.</li><li>펜을 낮은 도부터 차례로 대고 마지막에 뗐습니다. 펜을 떼면 C1의 전압이 멈추고 555의 출력도 바뀌지 않습니다.</li></ul></div></div>
+<div class="two" style="margin-top:24px"><div><h4>계산에 넣지 않은 것</h4><ul><li>LM386과 스피커. 앰프는 입력 저항 50kΩ으로만 넣었습니다.</li><li>NE555의 판정 전압 편차. 데이터시트의 한계(5V에서 2.6V와 4V)를 넣으면 낮은 도가 약 400~620Hz로 크게 달라지지만, RV1을 다시 맞추면 음 간격의 오차는 약 14센트로 같습니다.</li><li>건반 저항의 편차, 온도에 따른 저항과 커패시터의 변화, 펜의 접촉 저항, 건전지의 내부 저항</li></ul></div>
+<div><h4>부품 모델과 넷리스트</h4><p>NE555는 비교기 2개, SR 플립플롭, 방전 트랜지스터로 만든 모델입니다. 출력 전압, 방전 전압, 응답 시간을 데이터시트의 대표값과 대조했습니다. 출력 전류가 1mA보다 작을 때의 HIGH 전압과 6번 핀의 응답 시간은 데이터시트에 없어 가정했습니다.</p>
+<p><a href="organ.cir" download>넷리스트 내려받기 (organ.cir)</a><br><a href="https://ngspice.sourceforge.io/">ngspice</a>를 설치하고 <code>ngspice -b organ.cir</code>을 실행하면 기준 조건의 측정값이 나옵니다. 파일에서 부품값을 바꿔 다시 계산할 수 있습니다.</p></div></div></div></div></section>
 
 <section class="band" id="board"><div class="in"><h2>브레드보드 배선도</h2>
 <p>30열 하프 사이즈 브레드보드를 위에서 본 그림입니다. 세로로 놓인 5개 구멍(a~e, f~j)은 안에서 서로 이어져 있고, 위아래의 긴 줄은 전원 레일입니다. 구멍 번호는 부품 다리를 꽂을 위치입니다.</p>
@@ -111,13 +137,13 @@
 <div><h3>사각파의 음색</h3><p>555는 HIGH와 LOW만 있는 사각파를 출력합니다. 여기에는 원래 음의 3배, 5배 높은 소리가 섞여 있어 오락기 같은 음색이 됩니다. C4가 높은 주파수 성분을 조금 줄입니다.</p></div>
 <div><h3>펜을 떼면 조용한 이유</h3><p>펜은 회로의 한가운데를 잇는 스위치입니다. 떼면 C1의 충전·방전 경로가 끊겨 발진이 멈추고 소리가 나지 않습니다.</p></div></div>
 <h3 style="margin-top:40px">참고 자료</h3><ul>
-<li><a href="https://www.ti.com/lit/gpn/NE555">TI NE555 데이터시트</a>: 핀 배열, 주파수 식, 동작 전압</li>
+<li><a href="https://www.ti.com/lit/gpn/NE555">TI NE555 데이터시트</a>: 핀 배열, 주파수 식, 동작 전압, 방전 전압, 응답 시간</li>
 <li><a href="https://www.ti.com/lit/ds/symlink/lm386.pdf">TI LM386 데이터시트</a>: 증폭도 20 회로</li></ul></div></section>
 </main>
 <!--FOOTER-->
 <script src="../assets/diagram.js"></script>
 <script src="parts.js"></script>
-<script src="../assets/figures.js"></script>
+<script src="../assets/figures.js"></script><script src="../assets/spice.js"></script>
 <script src="../assets/vendor/three.min.js"></script><script src="../assets/vendor/OrbitControls.js"></script>
 <script src="../assets/viewer3d.js"></script><script src="../assets/parts3d.js"></script><script src="organ3d.js"></script>
 <script src="../assets/mechdraw.js"></script><script src="../assets/housing.js"></script><script src="housing.js"></script>
@@ -154,10 +180,12 @@ const pick=setupPick(PARTS,'U1');
 organ3d($('v3'),pick);
 partPictures(partStudio(PARTS,LAYOUT,organBuild));
 housingPage(HOUSING);
+spiceTable();
 
 // ── 건반: 배선도의 저항 값으로 음을 계산한다. RV1은 4.2kΩ ──
 const N='도레미파솔라시도'.split(''),STEP=[3300,2700,1500,2200,2200,1800,1000],RB=N.map((_,i)=>14200+STEP.slice(i).reduce((a,b)=>a+b,0)),HZ=RB.map(r=>1/(Math.log(2)*(1000+2*r)*47e-9));
 $('kb').innerHTML=N.map((n,i)=>`<button data-n="${i}" aria-label="${i===0?'낮은 ':i===7?'높은 ':''}${n}">${n}</button>`).join('');
+document.querySelectorAll('[data-hz]').forEach(e=>e.textContent=Math.round(HZ[e.dataset.hz]));
 let ac;const show=i=>{$('say').textContent=`${i===0?'낮은 ':i===7?'높은 ':''}${N[i]}: 저항 ${(RB[i]/1000).toFixed(1)}kΩ, 1초에 ${Math.round(HZ[i])}번 떨립니다.`;
  const p=150-i*11,y0=132,y1=186;let d=`M246 ${y1}`,x=246,k=0;while(x<614){k^=1;const nx=Math.min(614,x+p/3.2);d+=`V${k?y0:y1}H${nx}`;x=nx}$('wv').innerHTML=`<path d="${d}" fill="none" stroke="#ffd21f" stroke-width="5"/>`;
  $('hk').innerHTML=N.map((n,j)=>`<rect data-n="${j}" x="${66+j*72}" y="246" width="62" height="114" rx="5" fill="${j===i?'#ff9a52':'#c5662a'}" style="cursor:pointer"/><text x="${97+j*72}" y="346" text-anchor="middle" font-size="22" font-weight="700" fill="#17160f" pointer-events="none">${n}</text>`).join('');
