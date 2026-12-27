@@ -78,6 +78,7 @@ const BASICS = [
 
 // 제품. fields는 해시태그처럼 여러 개를 쓸 수 있고 첫 항목이 대표 분야다. 대표 분야가 같은 제품을 이어서 둔다.
 // 컴퓨터는 논리 회로, 데이터의 표현과 통신, 알고리즘을 원리로 다루는 제품에 붙인다.
+// related는 페이지 끝에 보여 줄 관련 제품의 폴더 이름이다. 없으면 relatedTo가 분야, 분류, 난이도로 고른다.
 // make는 제작을 맡길 부품이다. 형식과 업체 목록은 order.js에 있다.
 const BLUEPRINTS = [
   {
@@ -91,6 +92,7 @@ const BLUEPRINTS = [
     level: "입문. 브레드보드로 납땜 없이 시작",
     power: "AA 건전지 4개 (6V)",
     chips: "TA7642, LM386",
+    related: ["metal-detector", "organ", "bt-speaker"],
     make: [
       { k: "print", what: "하우징 몸체와 고정틀", send: "hstl" },
       { k: "laser", what: "앞판, 아크릴이나 합판 3mm", send: "dxf" },
@@ -108,6 +110,7 @@ const BLUEPRINTS = [
     level: "초급. 프로그램 업로드 필요, 핀 달린 모듈이면 납땜 없이 시작",
     power: "USB 보조배터리 (5V)",
     chips: "ESP32-WROOM-32E, INMP441, MAX98357A",
+    related: ["light-link", "bt-speaker", "game-console"],
     make: [
       { k: "print", what: "하우징 몸체와 고정틀", send: "hstl" },
       { k: "laser", what: "앞판, 아크릴이나 합판 3mm", send: "dxf" },
@@ -125,6 +128,7 @@ const BLUEPRINTS = [
     level: "초급. 프로그램 업로드 필요, 핀 달린 모듈이면 납땜 없이 시작",
     power: "USB 충전기 (5V)",
     chips: "ESP32-WROOM-32E, SCD41, SSD1306",
+    related: ["air-purifier", "thermostat", "plant-waterer"],
     make: [
       { k: "print", what: "하우징 몸체와 고정틀", send: "hstl" },
       { k: "laser", what: "앞판, 아크릴이나 합판 3mm", send: "dxf" },
@@ -159,6 +163,7 @@ const BLUEPRINTS = [
     level: "입문~초급. 프로그램 없음, 기둥과 보호망 제작 필요",
     power: "USB 충전기 (5V 2A)",
     chips: "NE555, IRLZ44N",
+    related: ["wind-turbine", "air-purifier"],
     make: [
       { k: "print", what: "하우징 몸체와 고정틀", send: "hstl" },
       { k: "laser", what: "앞판, 아크릴이나 합판 3mm", send: "dxf" },
@@ -193,6 +198,7 @@ const BLUEPRINTS = [
     level: "중급. 프로그램 업로드와 코일 제작 필요",
     power: "USB 보조배터리 (5V)",
     chips: "BC547 2개, ESP32-WROOM-32E",
+    related: ["am-radio", "air-monitor", "organ"],
     make: [
       { k: "print", what: "하우징 몸체와 고정틀", send: "hstl" },
       { k: "laser", what: "앞판, 아크릴이나 합판 3mm", send: "dxf" },
@@ -272,6 +278,7 @@ const BLUEPRINTS = [
     level: "초급. 프로그램 업로드 필요, 브레드보드로 납땜 없이 시작",
     power: "컴퓨터의 USB (5V)",
     chips: "ESP32-WROOM-32E, TEPT5600, 고휘도 적색 LED",
+    related: ["walkie-talkie", "spectroscope", "digit-reader"],
     make: [
       { k: "print", what: "하우징 몸체와 차광통", send: "hstl", note: "차광통은 검은색 PLA나 PETG로 요청합니다. 브레드보드로 시험할 때에는 차광통만 주문해도 됩니다." },
       { k: "laser", what: "앞판, 불투명 아크릴이나 합판 3mm", send: "dxf", note: "투명한 재료는 상자 안의 표시등 빛이 센서로 들어가므로 쓰지 않습니다." },
@@ -417,6 +424,7 @@ const BLUEPRINTS = [
     level: "중급. 3D 프린터와 정밀 조립 필요",
     power: "추 1.2kg (12시간)",
     chips: "진자, 탈진기, 기어열",
+    related: ["gear-winch", "automata", "kalimba"],
     make: [
       { k: "print", what: "앞판과 뒤판, 휠, 앵커, 진자 추", send: "stl", note: "앞판, 뒤판, 멈춤쇠는 PETG, 나머지는 PLA입니다." },
       { k: "wood", what: "뒷받침 목판 140×240mm, 두께 12mm", send: "size", note: "판이 작아 위드로우에서는 재단만 맡기고 구멍은 직접 뚫습니다." },
@@ -449,6 +457,7 @@ const BLUEPRINTS = [
     level: "중급. 3D 프린터와 간단한 배선 필요",
     power: "바람",
     chips: "날개, 베어링, 스테핑 모터, 브리지 다이오드",
+    related: ["desk-fan", "solar-cooker", "wind-tunnel"],
     make: [
       { k: "print", what: "날개, 허브, 타워 머리, 브래킷", send: "stl", note: "날개는 채움 100%로 요청합니다." },
       { k: "laser", what: "꼬리날개, 합판 3mm", send: "cut" },
@@ -614,6 +623,7 @@ const BLUEPRINTS = [
     level: "중급. 납땜, 3D 프린터, 목재와 강철판 드릴 가공 필요",
     power: "직류 전원 어댑터 (12V 3A)",
     chips: "기어드 모터, 크랭크, 강철 자 기둥, NE555",
+    related: ["truss-bridge", "balancing-robot"],
     make: [
       { k: "print", what: "크랭크 구동부, 덮개, 제어 상자, 죔 막대, 면진 레일", send: "stl", note: "제어 상자와 추 매달이 외에는 PETG로 요청합니다. 죔 막대는 8개, 면진 레일은 4개를 주문합니다. 면진 레일은 옆으로 눕혀 출력하도록 요청합니다." },
       { k: "laser", what: "시험대 판과 받침틀의 밑판, 합판 9mm", send: "cut", note: "두께 9mm에 지름 3.4mm 구멍까지 절단할 수 있는지 먼저 문의하세요. 어려우면 지름 3.4mm 구멍을 빼고 절단해 달라고 요청하고 직접 뚫습니다. 접시머리 자리는 시험대 판의 윗면과 밑판의 아랫면에 직접 냅니다." },
@@ -634,6 +644,7 @@ const BLUEPRINTS = [
     level: "입문. 합판 재단과 드릴 작업, 배선 없음",
     power: "없음. 광원으로 LED 전등이나 햇빛 사용",
     chips: "합판, 각도 눈금, 해시계",
+    related: ["solar-cooker", "arch-bridge"],
     make: [
       { k: "laser", what: "옆기둥, 날짜 옆판, 날짜 판, 위도 기둥, 합판 9mm", send: "cut", note: "옆기둥, 날짜 옆판, 위도 기둥은 두 장씩입니다. 두께 9mm를 절단할 수 있는지 먼저 문의하고, 옆기둥의 축 구멍 높이를 실제 치수로 확인해 달라고 요청합니다." },
       { k: "laser", what: "시각 원판, 모형 판, 위도 귀판, 창 모형 바닥, 합판 6mm", send: "cut", note: "위도 귀판은 두 장입니다. 시각 원판의 구멍 17개까지 함께 절단합니다." },
@@ -687,6 +698,7 @@ const BLUEPRINTS = [
     level: "중급. 3D 프린터와 아크릴 접착, 프로그램 업로드 필요",
     power: "직류 전원 어댑터 (12V 2A)",
     chips: "140mm 팬, TAL221 로드셀 2개, HX711, SDP810, Arduino Uno",
+    related: ["glider", "wind-turbine", "air-monitor"],
     make: [
       { k: "print", what: "정류통, 수축부, 확산부, 저울 부품, 다이얼, 조작판", send: "stl", note: "정류통과 수축부의 플랜지는 204×204mm입니다. 한 변이 220mm 이상인 출력판이 필요하므로 크기를 먼저 문의합니다." },
       { k: "laser", what: "시험부와 뚜껑, 투명 아크릴 3mm", send: "cut", note: "안이 들여다보여야 하므로 보호 필름을 붙인 채 보내 달라고 요청합니다. 붙이는 작업은 직접 합니다." },
@@ -706,6 +718,7 @@ const BLUEPRINTS = [
     level: "중급. 3D 프린터와 전선 납땜, 프로그램 업로드 필요",
     power: "AA 충전지 8개 (9.6V)",
     chips: "Arduino Nano, MPU-6050, TB6612FNG, 광저항 4개",
+    related: ["balancing-robot", "line-tracer", "glider"],
     make: [
       { k: "print", what: "회전 허브, 간격 링, 휠, 덮개, 지침, 센서 받침", send: "stl", note: "회전 허브는 베어링을 끼울 자리의 지름 22.1mm와 턱의 두께 9.8mm가 중요합니다. 출력한 뒤 버니어 캘리퍼스로 확인합니다." },
       { k: "laser", what: "판 세 장, 옆판, 조작판, 합판 3mm", send: "cut", note: "돌기를 끼우는 구멍의 폭은 3.2mm입니다. 합판의 실제 두께를 업체에 먼저 확인합니다." },
@@ -774,6 +787,7 @@ const BLUEPRINTS = [
     level: "초급. 합판 가공과 납땜, 3D 프린터 필요",
     power: "직류 전원 어댑터 (12V 2A)",
     chips: "H13 필터, 140mm 팬, TLC555",
+    related: ["air-monitor", "desk-fan", "thermostat"],
     make: [
       { k: "print", what: "제어 상자", send: "stl" },
       { k: "laser", what: "받침판과 윗판 240×240mm, 자작나무 합판 9mm", send: "cut", note: "두께 9mm를 절단할 수 있는지 먼저 문의하세요. 윗판의 접시머리 자리와 나사 자리는 직접 냅니다." },
@@ -792,6 +806,7 @@ const BLUEPRINTS = [
     level: "초급. 목재 재단과 금속판 접기 필요, 배선 없음",
     power: "햇빛",
     chips: "평면 반사판, 강화유리 2장, 미네랄울 50mm",
+    related: ["stirling-engine", "heliodon", "wind-turbine"],
     make: [
       { k: "laser", what: "옆판, 바닥판, 앞뒤 판, 입구 테, 합판 9mm", send: "cut", note: "가장 큰 판이 598×553mm입니다. 두께 9mm와 이 크기를 절단할 수 있는지 먼저 문의하세요." },
       { k: "laser", what: "유리틀 2개, 반사판, 각도 조절 팔, 조준자, 합판 6mm", send: "cut", note: "가장 큰 판이 598×542mm입니다. 반사 필름은 직접 붙입니다." },
@@ -836,4 +851,19 @@ const findBlueprints = (query) => {
     const text = plainText([b.title, b.summary, b.chips, b.category, ...b.fields].join("|")).replace(/\s+/g, "");
     return words.every((w) => text.includes(w));
   });
+};
+
+// 관련 제품 2~3개. related로 지정한 제품이 먼저다. 없으면 분야가 겹치는 제품을 겹치는 분야의 수, 같은 분류, 가까운 난이도로 고른다.
+// near는 이전/다음 링크에 나오는 제품이다. 다른 제품이 둘보다 적을 때만 넣는다.
+const relatedTo = (b, near = []) => {
+  const at = (x) => BLUEPRINTS.indexOf(x);
+  const level = (x) => levelsOf(x).reduce((s, l) => s + LEVELS.indexOf(l), 0) / levelsOf(x).length;
+  const shared = (x) => x.fields.filter((f) => b.fields.includes(f)).length;
+  const score = (x) => 2 * shared(x) + (x.fields[0] === b.fields[0]) + 3 * (x.category === b.category) - Math.abs(level(x) - level(b));
+  const list = (b.related || []).map((n) => BLUEPRINTS.find((x) => x.path === n + "/index.html")).filter((x) => x && !near.includes(x));
+  const rest = BLUEPRINTS.filter((x) => x !== b && shared(x) && !list.includes(x)).sort(
+    (x, y) => near.includes(x) - near.includes(y) || score(y) - score(x) || Math.abs(at(x) - at(b)) - Math.abs(at(y) - at(b)),
+  );
+  for (const x of rest) if (list.length < 2 || (!b.related && list.length < 3 && !near.includes(x) && score(x) >= 3)) list.push(x);
+  return list;
 };

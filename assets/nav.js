@@ -98,4 +98,9 @@ if(foot&&at>=0&&!document.querySelector('.pager')){
   const card=(b,k,t)=>b?`<a class="${k}" href="${url(b.path)}"><small>${b.kind||t}</small><b>${b.title}</b></a>`:'';
   const body=document.querySelector('.docbody');(body||foot).insertAdjacentHTML(body?'beforeend':'afterbegin',`<nav class="pager" aria-label="이전 다음 문서">${card(seq[at-1],'prev','이전 설계도')}${card(seq[at+1],'next','다음 설계도')}</nav>`);
 }
+// ── 관련 제품: 제품 페이지의 푸터 앞에 둔다. 이전/다음에 나오는 제품은 되도록 제외한다 ──
+if(foot&&BLUEPRINTS.includes(seq[at])){
+  const last=document.querySelector('main')?.lastElementChild;
+  foot.closest('footer').insertAdjacentHTML('beforebegin',`<section class="band related${last?.matches('.panel')?'':' panel'}" aria-labelledby="relatedh"><div class="in"><h2 id="relatedh">함께 볼 설계도</h2><ul>${relatedTo(seq[at],[seq[at-1],seq[at+1]]).map(b=>`<li><a href="${url(b.path)}"><img src="${url(b.cover)}" alt="" width="128" height="80" loading="lazy"><span><b>${b.title}</b><small>${b.fields.map(f=>'#'+f).join(' ')} · ${b.level.split('.')[0]}</small></span></a></li>`).join('')}</ul></div></section>`);
+}
 }

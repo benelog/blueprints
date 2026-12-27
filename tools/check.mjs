@@ -30,6 +30,7 @@ for(const b of [...BASICS,...BLUEPRINTS]){if(want.length&&!want.includes(dir(b.p
   for(const k of BLUEPRINTS.includes(b)?['title','category','summary','level','power','chips','cover']:['title','small','desc'])if(!b[k])fail(b.path,'빈 항목',k);
   for(const f of [b.path,b.practice,b.cover])if(f&&!has(f))fail(b.path,'파일 없음',f);
   if(b.level&&!b.level.split('.')[0].split('~').every(x=>LEVELS.some(l=>l.name===x)))fail(b.path,'난이도(level)가 LEVELS의 이름으로 시작하지 않음',b.level);
+  for(const n of b.related||[])if(n===dir(b.path)||!BLUEPRINTS.some(x=>x.path===n+'/index.html'))fail(b.path,'related에 없는 제품이나 자기 자신',n);
   if(!home.includes(`href="${b.path}"`))fail(b.path,'index.html의 noscript 목록에 없음')}
 // ── 공구 안내의 데이터 ── 제품 페이지의 "필요한 공구" 문단과 workshop/tools.js의 NEEDS를 대조한다. 공구의 이름은 NAMES의 정규식으로, 드릴 날은 지름으로 찾는다
 {const {KITS,TOOLS,NEEDS}=new Function(read('workshop/tools.js')+';return {KITS,TOOLS,NEEDS}')(),W='workshop/tools.js',MODELS=read('workshop/tools3d.js'),list=s=>s?s.split(' '):[],
@@ -94,7 +95,7 @@ try{
 
   // ── 모든 페이지: 넘침, 중복 id, 메뉴, 링크와 앵커 ──
   const ids={},links=[],seen=new Map();
-  const look=()=>ev(`({over:document.documentElement.scrollWidth-innerWidth,ids:[...document.querySelectorAll('[id]')].map(e=>e.id),h1:document.querySelectorAll('h1').length,menu:!!document.querySelector('.menubtn'),pager:!!document.querySelector('.pager'),links:[...document.querySelectorAll('a[href]')].map(a=>a.href),lang:[...document.querySelectorAll('.lang a')].map(a=>a.href),imgs:[...document.images].filter(i=>i.complete&&!i.naturalWidth).map(i=>i.src)})`);
+  const look=()=>ev(`({over:document.documentElement.scrollWidth-innerWidth,ids:[...document.querySelectorAll('[id]')].map(e=>e.id),h1:document.querySelectorAll('h1').length,menu:!!document.querySelector('.menubtn'),pager:!!document.querySelector('.pager'),links:[...document.querySelectorAll('a[href]')].map(a=>a.href),lang:[...document.querySelectorAll('.lang a')].map(a=>a.href),related:[...document.querySelectorAll('.related a')].map(a=>a.href),imgs:[...document.images].filter(i=>i.complete&&!i.naturalWidth).map(i=>i.src)})`);
   // 영어 화면: 남은 한글, 그림 밖으로 나가거나 서로 겹친 글자
   const left=`(()=>{const o=[],H=/[가-힣]/,w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);for(let n;n=w.nextNode();)if(H.test(n.data)&&!n.parentElement.closest('[lang=ko],script,style,noscript${want.length?',.menupanel,.pager':''}'))o.push(['한글이 남음',n.data.trim().slice(0,60)]);
     for(const e of document.querySelectorAll('[aria-label],[title],[alt],[placeholder],[content]'))if(!e.closest('[lang=ko]${want.length?',.menupanel,.pager':''}'))for(const a of ['aria-label','title','alt','placeholder','content'])if(H.test(e.getAttribute(a)||''))o.push(['속성에 한글이 남음',a+'='+e.getAttribute(a).slice(0,60)]);
@@ -114,7 +115,7 @@ try{
   for(const p0 of all){if(!made(p0))continue;for(const c of picks(dir(p0))){const p=of(p0,c);let n=bad;
     for(const w of [1280,390,320]){await size(w);if(w===320||(w===390&&p0.endsWith('practice.html')))await sleep(300);else await open(p0,c);const v=await look();
       if(v.over>0)fail(p,w+'px에서 가로 넘침',v.over+'px');
-      if(w===1280){ids[p0]=[...ids[p0]||[],...v.ids];links.push(...v.links.map(l=>[p,l]));const dup=v.ids.filter((x,i)=>v.ids.indexOf(x)!==i);if(dup.length)fail(p,'중복 id',dup.join());if(v.h1!==1&&!p0.endsWith('practice.html'))fail(p,'h1 개수',v.h1);if(!v.menu)fail(p,'메뉴 없음');if(v.lang.join()!==LANGS.map(l=>W+l+'/'+p0+query(p0,c)).join())fail(p,'언어 선택 링크 오류',v.lang.join());if(!v.pager&&(listed.includes(p0)||BOOKS[dir(p0)])&&!p0.endsWith('practice.html'))fail(p,'이전/다음 없음');if(v.imgs.length)fail(p,'읽지 못한 그림',v.imgs.join())}
+      if(w===1280){ids[p0]=[...ids[p0]||[],...v.ids];links.push(...v.links.map(l=>[p,l]));const dup=v.ids.filter((x,i)=>v.ids.indexOf(x)!==i);if(dup.length)fail(p,'중복 id',dup.join());if(v.h1!==1&&!p0.endsWith('practice.html'))fail(p,'h1 개수',v.h1);if(!v.menu)fail(p,'메뉴 없음');if(v.lang.join()!==LANGS.map(l=>W+l+'/'+p0+query(p0,c)).join())fail(p,'언어 선택 링크 오류',v.lang.join());if(!v.pager&&(listed.includes(p0)||BOOKS[dir(p0)])&&!p0.endsWith('practice.html'))fail(p,'이전/다음 없음');if(BLUEPRINTS.some(b=>b.path===p0)&&(v.related.length<2||v.related.length>3||new Set(v.related).size<v.related.length||v.related.includes(R+p0)))fail(p,'관련 제품이 2~3개가 아니거나 겹침',v.related.join());if(v.imgs.length)fail(p,'읽지 못한 그림',v.imgs.join())}
       if(lang==='en'&&w===1280)for(const x of await ev(left))fail(p,...x);
       clean(p)}
     for(const x of await ev(headText))fail(p,'헤더의 글자가 겹침',x);
