@@ -13,6 +13,15 @@ location.replace('/'+l+location.pathname.replace(/index\\.html$/,'')+(r?'?'+r:''
 const door=p=>{const u=l=>`${BASE}${l}/${p.replace(/index\.html$/,'')}`;return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>공작 설계도 · Maker Blueprints</title><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="canonical" href="${u('en')}"><link rel="alternate" hreflang="ko" href="${u('ko')}"><link rel="alternate" hreflang="en" href="${u('en')}">
 <script>${pick}</script></head><body><p><a lang="ko" href="/ko/${p.replace(/index\.html$/,'')}">한국어</a> · <a href="/en/${p.replace(/index\.html$/,'')}">English</a></p></body></html>\n`};
+// 없는 주소: /ko/와 /en/ 아래에서는 그 언어로 안내하고, 언어가 없는 주소는 언어를 골라 이동한다. 이동한 주소도 없으면 안내가 나온다
+// GitHub Pages가 어느 깊이의 주소에서나 이 파일 하나를 보내므로 링크는 /로 시작한다. 스크립트를 쓰지 않으면 두 언어가 함께 나온다
+const LOST={ko:['페이지를 찾을 수 없습니다','주소가 바뀌었거나 잘못 입력되었습니다. 설계도 목록에서 이름이나 부품으로 찾을 수 있습니다.','설계도 목록 보기','첫 페이지'],en:['Page not found','The address has changed or was typed incorrectly. You can search the blueprints by name or part.','See all blueprints','Home']};
+const lost=()=>`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>404 · 공작 설계도 · Maker Blueprints</title><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<script>if(!/^\\/(ko|en)\\//.test(location.pathname))${pick}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;700&display=swap"><link rel="stylesheet" href="/ko/assets/style.css">
+<style>html:not([data-l]) main+main{border-top:1px solid var(--line)}[data-l=ko] main[lang=en],[data-l=en] main[lang=ko]{display:none}.go{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;margin-top:24px}main h1{margin-bottom:16px}</style></head><body>
+${LANGS.map(l=>{const [h,p,list,home]=LOST[l];return `<main class="band sign" lang="${l}"><div class="in"><h1>${h}</h1><p>${p}</p><p class="go"><a class="cta" href="/${l}/#blueprints">${list}</a><a href="/${l}/">${home}</a></p></div></main>`}).join('\n')}
+<script>{const l=location.pathname.slice(1,3),h=document.documentElement;if(/^\\/(ko|en)\\//.test(location.pathname)){h.lang=h.dataset.l=l;document.title=document.querySelector('main[lang='+l+'] h1').textContent}}</script></body></html>\n`;
 // 모든 페이지가 함께 쓰는 헤더와 푸터. 원본은 assets/layout/에 한 벌만 있고, 페이지의 <!--HEADER-->와 <!--FOOTER--> 자리에 넣는다
 //   {root} 첫 페이지까지의 경로, {repo} 저장소 주소, {topic} 이슈 제목에 넣을 페이지 이름. 지금 보는 페이지로 가는 링크에는 aria-current가 붙는다
 export const REPO='https://github.com/benelog/blueprints',LAYOUT='assets/layout/';
@@ -38,7 +47,7 @@ export function build(out){
         for(const [q,h] of framed(p)?[[p,frame(p,s,part,title)]]:split(p,s,part,title))put(l+'/'+q,finish(layout(q,h,l)));continue}
       put(l+'/'+p,p.endsWith('.html')?finish(s):s)}
     for(const q of p.endsWith('.html')?[p,...chapters(p)]:[])put(q,door(q))}
-  put('404.html',door('').replace(pick,`/^\\/(ko|en)\\//.test(location.pathname)?location.replace(location.pathname.slice(0,4)):${pick}`));put('.nojekyll','');
+  put('404.html',lost());put('.nojekyll','');
   return missing}
 export const serve=(out,port=0,onhit)=>new Promise(done=>{const srv=http.createServer((q,r)=>{onhit?.();const u=new URL(q.url,'http://x');let f=path.join(out,decodeURIComponent(u.pathname));
     if(f.startsWith(out)&&fs.existsSync(f)&&fs.statSync(f).isDirectory()){if(!u.pathname.endsWith('/')){r.writeHead(301,{location:u.pathname+'/'+u.search});return r.end()}f=path.join(f,'index.html')}

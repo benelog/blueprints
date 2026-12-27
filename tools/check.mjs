@@ -136,6 +136,10 @@ try{
     await ev(type('#q','zzz'));ok('결과가 없을 때의 안내',!await shown(cards)&&await ev(`document.querySelector('#found').innerText.length>10`));await ev(`document.querySelector('#found button').click()`);ok('조건 지우기',await shown(cards)===names(()=>1)&&await ev('location.search')==='');
     if(!EN){await ev(type('#q','블루투스 스피커'));ok('띄어 쓴 이름으로 검색',(await shown(cards)).split(',').includes('bt-speaker'));await ev(type('#q','블루투스스피커'));ok('붙여 쓴 이름으로 검색',(await shown(cards)).split(',').includes('bt-speaker'))}
     await go(BLUEPRINTS[0].path);ok('제품 페이지의 헤더에 현재 위치 표시',await ev(`[...document.querySelectorAll('.sitebar nav>[aria-current]')].map(e=>e.className).join()`)==='menubtn');clean(p)}
+  // ── 없는 주소: 언어에 맞는 안내가 나오고, 언어가 없는 주소는 이동한 뒤 안내가 나온다 ──
+  if(all.includes('index.html')){const at=async u=>{await send('Page.navigate',{url:'about:blank'});await send('Page.navigate',{url:W+u});await sleep(1200);return ev(`[location.pathname,document.documentElement.lang,[...document.querySelectorAll('main h1')].filter(e=>e.checkVisibility()).length,[...document.querySelectorAll('main a')].filter(e=>e.checkVisibility()).map(e=>e.getAttribute('href')).join(' '),document.documentElement.scrollWidth<=innerWidth].join()`)};
+    await size(320);for(const [u,to] of [['none/','none/'],['none/a/b.html','none/a/b.html']])for(const x of [lang+'/'+u,u+'?lang='+lang]){const v=await at(x),w=`/${lang}/${to},${lang},1,/${lang}/#blueprints /${lang}/,true`;ok('없는 주소 /'+x,v===w,`화면 ${v}, 기준 ${w}`)}
+    const v=await at(BLUEPRINTS[0].path+'?lang='+lang);ok('언어가 없는 정상 주소의 이동',v.startsWith(`/${lang}/${dir(BLUEPRINTS[0].path)}/,${lang},`),v);await size(1280);errs=[]}
   for(const [p,l] of links){if(!l.startsWith(R))continue;const [u,h]=l.slice(R.length).split('#'),k=(u.split('?')[0]||'index.html').replace(/\/$/,'/index.html');
     if(!seen.has(k)){seen.set(k,made(k));if(!made(k))fail(p,'없는 파일로 가는 링크',k)}
     if(h&&seen.get(k)&&k.endsWith('.html')){if(!ids[k]){await size(1280);await go(k);ids[k]=(await look()).ids}if(!ids[k].includes(decodeURIComponent(h)))fail(p,'없는 앵커',k+'#'+h)}}
