@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>인공위성 자세 제어 실험대 만들기</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="안에 든 휠을 돌려 몸체의 방향을 바꾸는 인공위성 모형. 각운동량 보존과 휠의 포화를 측정하고, 빛 센서로 램프를 찾아 그쪽을 향합니다.">
+<link rel="canonical" href="https://blueprints.benelog.net/satellite/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="공작 설계도">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="인공위성 자세 제어 실험대 만들기">
+<meta property="og:description" content="안에 든 휠을 돌려 몸체의 방향을 바꾸는 인공위성 모형. 각운동량 보존과 휠의 포화를 측정하고, 빛 센서로 램프를 찾아 그쪽을 향합니다.">
+<meta property="og:url" content="https://blueprints.benelog.net/satellite/">
+<meta property="og:image" content="https://blueprints.benelog.net/satellite/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="인공위성 자세 제어 실험대 그림">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;700&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<style>.gains{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px}.gains b,.lab label b{float:right}.hero .ctl select{display:block;width:100%}</style>
+</head><body>
+<!--HEADER-->
+<div class="band sign top"><div class="in">
+<div class="hero"><div><h1>인공위성 자세 제어 실험대 만들기</h1>
+<p>안에 든 바퀴를 돌려 몸체의 방향을 바꾸는 인공위성 모형입니다. 바깥을 밀지 않고 회전하며, 네 방향의 빛 센서로 램프를 찾아 그쪽을 향합니다. 목표 각도와 마찰, 휠의 볼트 수를 바꿔 보세요.</p>
+<div class="ctl"><label for="pre">조건의 예<select id="pre"><option value="90,0,8,1">90° 회전</option><option value="-150,0,8,1">반대쪽으로 150° 회전</option><option value="90,0,8,0">마찰이 없는 경우</option><option value="90,0,4,1">볼트를 4개로 줄인 휠</option><option value="0,60,8,1">계속 도는 램프 추적</option><option value="180,0,8,4">마찰이 큰 경우</option><option value="">직접 조절</option></select></label><button id="play">회전 시작</button></div>
+<div class="gains"><label for="ga">목표 각도 <b></b><input type="range" id="ga" min="-180" max="180" step="5" value="90"></label><label for="gv">목표의 이동 속도 <b></b><input type="range" id="gv" min="0" max="80" step="5" value="0"></label><label for="gn">휠의 볼트 수 <b></b><input type="range" id="gn" min="2" max="8" step="2" value="8"></label><label for="gm">마찰 토크 <b></b><input type="range" id="gm" min="0" max="4" step=".5" value="1"></label></div>
+<p class="big" id="res" aria-live="polite" style="margin:6px 0"></p><p id="say" class="note" style="color:inherit"></p></div>
+<svg id="hs" viewBox="0 0 700 660" role="img" aria-label="위에서 본 인공위성 모형의 방향과 휠의 회전, 각운동량의 막대, 시간에 따른 각도와 휠 회전수의 곡선"></svg></div>
+</div></div>
+<nav class="toc" aria-label="이 페이지 목차"><div class="in"><a href="#before">시작 전 확인</a><a href="#schematic">회로도</a><a href="#wiring">배선도</a><a href="#drawing">부품 도면</a><a href="#assembly">조립도</a><a href="#view">3D 모습</a><a href="#parts">부품</a><a href="#order">제작 의뢰</a><a href="#build">조립</a><a href="#code">프로그램</a><a href="#test">실험</a><a href="#fix">문제 해결</a><a href="#why">원리</a><a class="out" href="practice.html">3D 조립 실습</a></div></nav>
+<main id="main" tabindex="-1">
+<section class="band" id="before"><div class="in"><h2>회전하는 휠, 충전지, 빛의 안전 수칙</h2>
+<div class="two"><div><h3>회전하는 휠</h3><p><strong>덮개와 위 판을 끼우지 않은 상태로 휠을 돌리지 마세요.</strong> <span id="wS"></span> 처음 시험할 때는 보안경을 씁니다.</p></div>
+<div><h3>충전지</h3><p><strong>전지의 +와 −를 직접 연결하지 마세요.</strong> NiMH 전지 여덟 개가 합선되면 수십 A가 흘러 전선이 뜨거워지고 화상이나 화재로 이어질 수 있습니다. 배선을 바꿀 때는 스위치를 끄고 전지 하나를 뺍니다. 충전은 전지를 홀더에서 꺼내 NiMH 전용 충전기로 합니다. 쓰지 않을 때는 전지를 빼서 단자가 금속에 닿지 않게 보관합니다.</p></div>
+<div><h3>정지한 뒤에도 도는 몸체</h3><p>버튼으로 정지하면 휠이 마찰로 느려지며 각운동량을 몸체에 돌려줍니다. 휠이 900rpm으로 돌던 중이면 몸체가 초속 한 바퀴 이상으로 몇 초 동안 회전합니다. 주변 20cm를 비우고, 멈춘 뒤에 만집니다. 긴 머리와 끈을 가까이 두지 않습니다.</p></div>
+<div><h3>광원</h3><p>램프는 뜨거워지지 않는 LED 전등을 씁니다. LED를 직접 들여다보지 않고, 태양을 향해 실험하지 않습니다. 전등은 넘어지지 않게 고정하고 실험대에서 30cm 이상 떨어뜨립니다.</p></div></div>
+<div class="facts"><div><b>100×100×157mm</b>몸체의 폭, 앞뒤, 높이 (받침판 200×200mm)</div><div><b id="fm"></b>휠과 전지를 포함한 몸체의 무게</div><div><b>90°에 1.5초</b>회전 시간(계산)</div><div><b>900rpm</b>휠의 최고 회전수</div></div>
+<p class="note" style="margin-top:20px">치수의 간섭, 관성 모멘트, 토크, 전류는 계산으로 검토했습니다. 회로도와 배선도의 연결은 프로그램으로 대조했습니다. 아래의 프로그램은 Arduino Nano용으로 컴파일했고, PC에서 가상의 실험대에 연결해 회전, 빛 추적, 포화, 센서 고장, 전압 저하를 시험했습니다. 실물을 제작해 시험하지는 않았습니다. 회전대의 마찰 토크 1mN·m와 회전자의 관성은 가정한 값입니다. 마찰은 <a href="#test">각운동량 실험</a>으로 측정해 프로그램에 반영합니다.</p></div></section>
+
+<section class="band panel" id="schematic"><div class="in"><h2>회로도</h2>
+<p>검은 점에서 만나는 선은 이어져 있고, 점 없이 교차하는 선은 떨어져 있습니다. 같은 이름의 화살표(VM, 5V), 깃발(A6), 접지 기호는 서로 연결된 곳입니다. 부품을 누르면 설명이 나옵니다.</p>
+<div class="asm scroll" id="schbox" tabindex="0"></div><div class="pickbox" aria-live="polite"></div>
+<div class="two" style="margin-top:20px"><div><h3>모터 구동</h3><p>전지의 9.6V는 스위치와 PTC 퓨즈를 지나 드라이버의 VM과 Nano의 VIN에 들어갑니다. 드라이버는 D9의 PWM 신호로 모터의 평균 전압을 정하고, BIN1과 BIN2로 방향을 정합니다. STBY가 0V이면 출력이 끊어집니다. 드라이버의 A 채널은 비워 둡니다.</p></div>
+<div><h3>빛 센서</h3><p>광저항은 밝을수록 저항이 작아집니다. 10kΩ과 직렬로 연결하면 밝을수록 아날로그 핀의 전압이 높아집니다. 네 센서의 회로가 같아야 밝기를 비교할 수 있습니다.</p></div>
+<div><h3>인코더</h3><p>모터 축의 자석이 돌면 A와 B에서 5V 신호가 번갈아 나옵니다. 두 신호가 바뀔 때마다 Nano가 세어 휠 한 바퀴에 211번을 측정합니다. 신호의 순서로 회전 방향을 구분합니다.</p></div>
+<div><h3>전지 전압 측정</h3><p>R5와 R6이 전압을 3분의 1로 낮춰 A6에 전달합니다. 프로그램은 이 값으로 PWM을 보정해 전지가 방전되어도 같은 토크를 냅니다. 8V보다 낮은 상태가 2초 이어지면 정지합니다.</p></div></div></div></section>
+
+<section class="band" id="wiring"><div class="in"><h2>배선도</h2>
+<p>위에서 본 400구멍 브레드보드입니다. 위쪽이 몸체의 뒤, 왼쪽이 USB 단자입니다. 위쪽의 + 레일은 쓰지 않습니다. 초록색 이름표는 기판 밖의 부품으로 가는 전선입니다.</p>
+<div class="asm scroll" style="color-scheme:light" tabindex="0"><svg id="bb" viewBox="0 0 1010 560" style="min-width:940px;max-height:none" role="group" aria-label="자세 제어 회로 배선도"></svg></div><div class="pickbox" aria-live="polite"></div>
+<div class="two" style="margin-top:24px"><div><h3>부품별 꽂을 위치</h3><table><thead><tr><th>부품</th><th>구멍</th></tr></thead><tbody id="pos1"></tbody></table><h3 style="margin-top:24px">점퍼선</h3><table><tbody id="pos2"></tbody></table></div>
+<div><h3>기판 밖의 전선</h3><table><thead><tr><th>전선</th><th>구멍</th></tr></thead><tbody id="pos3"></tbody></table>
+<ul style="margin-top:16px"><li>LD1은 앞, LD2는 오른쪽, LD3은 뒤, LD4는 왼쪽 빛 센서입니다. 방향은 몸체의 앞(지침 쪽)을 바라보고 섰을 때를 기준으로 합니다.</li><li>모터의 전선은 1이 빨강, 2가 검정, G가 초록, V가 파랑, A가 노랑, B가 흰색입니다. 커넥터에 수-수 점퍼선을 꽂아 연결합니다.</li><li>IMU의 VIN에는 5V를 연결합니다. 모듈 안의 전압 조정기가 3.3V로 낮춥니다.</li><li>드라이버의 GND 핀 세 개는 모듈 안에서 이어져 있습니다. 모두 연결하면 접점 하나가 헐거워도 작동합니다.</li></ul></div></div></div></section>
+
+<section class="band panel" id="drawing"><div class="in"><h2>부품 도면</h2>
+<p>단위는 mm입니다. 파란 선은 치수, 빨간 일점쇄선은 중심선, 검은 파선은 보이지 않는 모서리입니다. 판은 위에서 본 그림이고 아래쪽이 몸체의 앞입니다. 출력할 부품의 STL 파일은 <a href="#parts">부품 목록</a>에서 내려받습니다.</p>
+<div id="sheets"></div></div></section>
+
+<section class="band" id="assembly"><div class="in"><h2>조립도</h2>
+<p>앞에서 본 그림입니다. 옆판과 전지 홀더는 단면으로, 뒤쪽의 조작판은 생략해 그렸습니다. 기호를 누르면 부품의 역할이 나옵니다.</p>
+<div class="asm scroll" id="asm" tabindex="0"></div><div class="pickbox" aria-live="polite"></div>
+<h3 style="margin-top:32px">회전대의 단면</h3><p>파란색 간격 링은 베어링의 안쪽 고리에만 닿습니다. 허브의 턱이 아래 베어링의 바깥쪽 고리를 누르고, 위 베어링은 몸체가 기울거나 들리지 않게 잡습니다.</p>
+<div class="asm scroll" id="asm2" tabindex="0"></div></div></section>
+
+<section class="band panel" id="view"><div class="in"><h2>3D로 보는 조립과 회전</h2>
+<p>끌어서 돌려 보고, 분해 정도와 조립 단계를 바꿔 부품이 놓이는 자리를 확인하세요. 작동 시작을 누르면 시뮬레이션의 기록대로 움직입니다. 90° 회전해 멈추고 휠을 감속한 뒤, 처음 방향으로 돌아옵니다. 받침판 위의 파란 화살표가 목표 방향입니다.</p>
+<div class="v3" id="v3" role="img" aria-label="인공위성 자세 제어 실험대의 3D 그림"></div>
+<div class="pickbox" aria-live="polite"></div></div></section>
+
+<section class="band" id="parts"><div class="in"><h2>부품 목록과 역할</h2>
+<p>준비한 부품에 표시하면 이 브라우저에 저장됩니다. STL 단추가 있는 부품은 3D 프린터로 만듭니다.</p>
+<div class="ctl"><button id="copy">구매 목록 복사</button><span id="cnt"></span></div><div id="plist"></div>
+<h3 style="margin-top:32px">볼트, 공구, 재료</h3><p id="screws"></p>
+<p>공구는 드릴(2.5, 2.7, 3.2, 5, 6.2, 7.2, 8.2mm), 접시머리용 카운터싱크, 드라이버, 13mm 소켓 렌치, 10mm 스패너 두 개, 인두, 니퍼, 멀티미터, 버니어 캘리퍼스입니다. 인두는 전선을 스위치, 버튼, 센서에 연결할 때 씁니다.</p></div></section>
+
+<section class="band" id="order"><div class="in"><h2>제작을 맡길 곳</h2>
+<p>장비가 없거나 직접 가공하기 어려운 부품은 업체에 맡길 수 있습니다. 부품마다 보낼 자료와 업체를 정리했습니다.</p>
+<div id="olist"></div></div></section>
+
+<section class="band panel" id="build"><div class="in"><h2>단계마다 확인하는 조립 순서</h2>
+<p>회전대를 먼저 만들어 마찰을 확인하고, 그 위에 몸체를 아래부터 쌓습니다.</p>
+<p><a class="cta" href="practice.html">3D로 먼저 조립해 보기</a></p>
+<ol class="steps">
+<li><div><h3>회전대</h3><p>몸체가 자유롭게 도는 정도를 정하는 부분입니다. 마찰이 크면 휠이 그만큼 더 빨라져야 하므로 금방 포화됩니다. 축은 고정하고, 허브와 베어링의 바깥쪽 고리가 함께 돕니다.</p><ul><li>받침판의 가운데에 8.2mm 구멍을 수직으로 뚫습니다. 고무 발과 1:1로 인쇄한 눈금을 붙입니다.</li><li>M8 볼트를 아래에서 넣고 위에서 와셔와 너트로 단단히 조입니다.</li><li>짧은 링, 베어링, 긴 링과 허브, 베어링, 짧은 링의 순서로 끼웁니다. 베어링은 바깥쪽 고리를 밀어 넣습니다.</li><li>M8 풀림 방지 너트를 링이 헛돌지 않을 때까지 조입니다. 더 세게 조일 필요는 없습니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 허브를 손으로 돌렸을 때 걸리는 곳 없이 부드럽게 돌고, 위아래로 흔들었을 때 덜컥거리지 않아야 합니다. 마찰의 크기는 몸체를 완성한 뒤 실험으로 측정합니다. 뻑뻑하면 허브의 턱이 긴 링보다 두꺼운지 측정합니다.</p></div><figure data-mstep="0"></figure></li>
+<li><div><h3>아래 판과 제어 회로</h3><p>제어 보드와 드라이버를 몸체 안에 둡니다. 바깥과 이어진 전선이 없어야 몸체가 몇 바퀴를 돌아도 전선이 꼬이지 않습니다.</p><ul><li>아래 판을 허브의 플랜지에 접시머리 M3×12 볼트 네 개로 고정합니다. 볼트의 머리가 판보다 높으면 브레드보드가 뜹니다.</li><li>지침을 앞쪽 가장자리의 아래에 고정합니다. 끝이 눈금판에서 4mm 떨어집니다.</li><li><a href="#wiring">배선도</a>대로 부품을 꽂습니다. 모듈 아래의 구멍에는 아무것도 꽂지 않습니다.</li><li>브레드보드를 판의 가운데에 붙이고 30mm 지지봉 네 개를 세웁니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 전원을 연결하지 않은 상태에서 VM(17열 i)과 GND, 5V(12열 j)와 GND 사이의 저항을 측정합니다. 0Ω에 가까우면 합선된 곳을 찾습니다. USB를 연결하고 <a href="#code">프로그램</a>을 업로드했을 때 오류가 없으면 정상입니다.</p></div><figure data-mstep="1"></figure></li>
+<li><div><h3>전지, 센서, 조작판</h3><p>전지와 홀더는 전체 무게의 약 4분의 1로 가장 무겁습니다. 좌우에 같은 거리로 달면 무게중심이 회전축에 놓입니다. 관성 측정 장치는 판과 평행해야 회전축 둘레의 회전만 측정합니다.</p><ul><li>전지 홀더를 옆판의 안쪽 면 가운데에 벨크로와 케이블 타이로 고정합니다. 전지는 아직 넣지 않습니다.</li><li>조작판에 스위치, 버튼, LED를 끼우고 전선을 납땜합니다.</li><li>가운데 판을 지지봉에 끼우고, 관성 측정 장치를 앞쪽에 고정합니다. 40mm와 30mm 지지봉을 이어 세웁니다.</li><li>옆판과 조작판의 돌기를 긴 구멍에 끼웁니다. 전선은 뒤쪽 구멍 두 개로 내립니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 두 홀더의 안쪽 면 사이의 거리를 앞뒤에서 측정해 회전축에서 같은 거리에 있는지 봅니다. 홀더 두 개는 직렬이므로 한쪽의 +가 다른 쪽의 −에 연결됩니다.</p></div><figure data-mstep="2"></figure></li>
+<li><div><h3>모터와 휠</h3><p>휠은 모터의 토크를 각운동량으로 저장합니다. 휠이 기울거나 무게가 한쪽으로 치우치면 빠르게 돌 때 진동이 생겨 자이로의 값에 섞입니다.</p><ul><li>모터의 축을 모터 판의 아래에서 넣고 접시머리 M3×8 볼트 두 개로 고정합니다. 고정 구멍의 깊이는 6mm이므로 더 긴 볼트를 쓰지 않습니다.</li><li>모터 판을 옆판의 돌기와 지지봉에 맞춰 내려놓고 30mm 지지봉 네 개로 고정합니다.</li><li>축 허브를 판에서 2mm 띄워 고정 나사로 조입니다. 나사가 축의 평평한 면을 눌러야 합니다.</li><li>휠에 M6 볼트 여덟 벌을 조인 뒤 축 허브에 M3×10 볼트 네 개로 고정하고 덮개를 끼웁니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 휠을 손으로 돌려 볼트가 판이나 덮개에 닿지 않는지 봅니다. 가장자리의 높이가 한 바퀴 동안 1mm 안에서 유지되면 정상입니다.</p></div><figure data-mstep="3"></figure></li>
+<li><div><h3>빛 센서, 배선, 방향 시험</h3><p>휠이나 인코더의 방향이 반대이면 제어가 오차를 키우는 쪽으로 작용합니다. 몸체를 손으로 잡고 방향을 먼저 확인합니다.</p><ul><li>빛 센서를 받침에 끝까지 밀어 넣고 위 판의 네 변에 고정합니다. 신호선은 전선 구멍 두 개로 내립니다.</li><li>전선을 지지봉에 묶고, 멀티미터로 전원의 합선을 한 번 더 확인한 뒤 전지를 넣습니다.</li><li>위 판을 너트로 고정합니다. 몸체를 손으로 잡고 시리얼 모니터에 <code>m</code>을 보냅니다.</li><li>휠이 위에서 보아 시계 방향으로 돌면 프로그램의 <code>DIR</code>의 부호를, 카운트가 음수이면 <code>ENC</code>의 부호를 바꿉니다.</li></ul></div><div class="ok"><p><strong>확인</strong> 휠이 반시계 방향으로 돌고 카운트가 양수여야 합니다. <code>?</code>를 보내 몸체를 왼쪽(반시계 방향)으로 돌리는 동안 회전 속도가 양수인지, 손전등을 왼쪽에 대면 빛의 방향이 90에 가까운지 봅니다. 몸체를 손으로 가볍게 돌리고 놓았을 때 2초 이상 돌면 회전대의 마찰도 적당합니다.</p></div><figure data-mstep="4"></figure></li>
+</ol></div></section>
+
+<section class="band" id="code"><div class="in"><h2>프로그램과 조작 방법</h2>
+<div class="two"><div><h3>업로드</h3><ol><li><a href="https://www.arduino.cc/en/software">Arduino IDE</a>에서 <a href="satellite/satellite.ino">satellite.ino</a>를 엽니다. 파일은 같은 이름의 폴더 안에 있어야 합니다.</li><li>보드는 Arduino Nano, 프로세서는 ATmega328P를 고릅니다. 업로드가 실패하면 ATmega328P (Old Bootloader)로 바꿉니다.</li><li>시리얼 모니터를 115200, '새 줄'로 설정합니다.</li></ol>
+<p class="note">D9의 PWM 주파수와 인코더의 핀을 ATmega328P의 레지스터로 직접 다룹니다. Nano Every나 Nano ESP32에서는 이 부분을 바꿔야 합니다.</p></div>
+<div><h3>버튼과 LED</h3><table class="stack"><thead><tr><th>조작</th><th>동작</th></tr></thead><tbody>
+<tr><td>버튼 1을 짧게</td><td>왼쪽(반시계 방향)으로 90° 회전한 뒤 유지</td></tr><tr><td>버튼 1을 1초 이상</td><td>각운동량 실험 (6초)</td></tr><tr><td>버튼 2</td><td>빛 추적</td></tr><tr><td>작동 중에 아무 버튼</td><td>정지</td></tr>
+<tr><td>초록 LED</td><td>켜짐은 목표 방향, 느린 깜박임은 대기</td></tr><tr><td>빨간 LED</td><td>켜짐은 휠의 포화, 빠른 깜박임은 전지나 센서의 이상</td></tr></tbody></table></div></div>
+<p>버튼을 누르고 손을 떼면 2초 동안 기다린 뒤 1초 동안 자이로의 영점을 측정합니다. 이때 몸체가 움직이면 시작하지 않습니다. USB 케이블을 연결한 채로 회전하면 케이블이 꼬이므로, <code>a180</code>처럼 회전하는 명령은 5초 뒤에 시작합니다. 그동안 케이블을 뺍니다. 작동의 기록은 정지할 때 Nano의 EEPROM에 저장되므로, 케이블을 다시 연결하고 <code>g</code>를 보내면 처음 8초의 각도, 몸체의 회전 속도, 휠의 회전수가 나옵니다.</p>
+<button id="cc">프로그램 복사</button><pre class="code" tabindex="0"><code id="src">// 인공위성 자세 제어 실험대: 반작용 휠을 돌려 몸체의 방향을 바꾸고 빛을 향하게 한다.
+// 보드: Arduino Nano (ATmega328P). Arduino에 포함된 Wire와 EEPROM만 쓴다.
+//
+// 버튼 1을 짧게 누르기: 왼쪽으로 90° 회전한 뒤 그 방향을 유지한다
+// 버튼 1을 1초 이상 누르기: 각운동량 실험. 휠을 300rpm으로 돌렸다가 멈추고 회전대의 마찰을 계산한다
+// 버튼 2를 누르기: 가장 밝은 쪽을 향한다
+// 작동 중에 아무 버튼이나 누르면 정지한다. 누른 뒤 2초 동안은 손을 떼고 몸체가 멈추기를 기다린다
+// 초록 LED: 켜짐은 목표 방향, 느린 깜박임은 대기. 빨간 LED: 켜짐은 휠의 포화, 빠른 깜박임은 전지나 센서의 이상
+// 시리얼 모니터(115200, '새 줄')로 보내는 명령. 회전하는 명령은 5초 뒤에 시작하므로 그동안 USB 케이블을 뺀다
+//   a180   그 각도만큼 회전(왼쪽이 양수)     b     빛 추적        e     각운동량 실험
+//   ?      각도, 휠의 회전수, 빛 센서, 전지  m     휠의 회전 방향 시험    g     마지막 작동의 기록
+#include &lt;EEPROM.h&gt;
+#include &lt;Wire.h&gt;
+
+// ── 핀 ──
+const uint8_t ENC_A = 2, ENC_B = 3;                       // 인코더. 두 핀 모두 외부 인터럽트를 쓴다
+const uint8_t BUTTON1 = 4, BUTTON2 = 5;
+const uint8_t STBY = 6, BIN1 = 7, BIN2 = 8, PWMB = 9;     // 모터 드라이버의 B 채널
+const uint8_t GREEN = 10, RED = 11;
+const uint8_t LIGHT[] = {A0, A1, A2, A3};                 // 빛 센서: 앞, 오른쪽, 뒤, 왼쪽
+const uint8_t VBAT = A6;                                  // I2C는 A4(SDA), A5(SCL)
+// 시험 명령 m에서 휠이 시계 방향으로 돌면 DIR의 부호를, 카운트가 음수이면 ENC의 부호를 바꾼다
+const int8_t DIR = 1, ENC = 1;
+
+// ── 실험대와 부품의 값 ──
+const float BODY_I = 1.21e-3;                             // 몸체의 관성 모멘트(kg·m²)
+const float WHEEL_J = 1.21e-4;                            // 휠의 관성 모멘트(kg·m²)
+const float KT = 0.0410, KE = 0.0601, TF = 0.0041;        // 모터의 토크 상수, 역기전력 상수, 마찰 토크(출력축 기준)
+const float R_ALL = 7.57;                                 // 모터, 드라이버, 전지, 전선의 저항(Ω)
+const float CPR = 48 * 4.4;                               // 휠 한 바퀴의 카운트. A와 B의 모든 에지를 센다
+const float VBAT_SCALE = 5.0 / 1023 * 3;                  // 20kΩ과 10kΩ으로 3분의 1로 낮춘 전압
+const float LOW_BATTERY = 8.0;                            // V. 전지 하나에 1.0V
+
+// ── 제어의 상수 ──
+const uint32_t PERIOD_US = 10000;                         // 제어 주기 10ms
+const float DT = 0.01;                                    // 초
+const float KP = 2.5;                                     // (°/s)/°  각도 오차 1°마다 더하는 목표 회전 속도
+const float KW = 8, KI = 1;                               // 1/s, 1/s²  회전 속도 오차에 대한 이득
+const float RATE_MAX = 90;                                // 몸체의 최고 회전 속도(°/s)
+const float TORQUE_MAX = 0.012;                           // 휠에 주는 토크의 한계(N·m)
+const float WHEEL_MAX = 900;                              // 휠의 최고 회전수(rpm). 이보다 빠르게 하지 않는다
+const float BAND = 1;                                     // 목표에 도달한 것으로 보는 오차(°)
+const float TEST_RPM = 300;                               // 각운동량 실험의 휠 회전수
+const float DEG = 57.29578, RPM = 9.549297;               // 1rad의 각도(°), 1rad/s의 회전수
+
+enum State : uint8_t { IDLE, TURN, SUN, TEST } state = IDLE;
+volatile int16_t count = 0;
+volatile uint8_t last = 0;
+float angle, rate, bias, target, wheel, integral, battery = 0, friction = 0.001;
+float sunError, contrast;
+bool arrived = false, full = false;
+uint16_t low = 0, ticks = 0;
+uint8_t errors = 0;
+const char *reason = "";
+uint32_t nextUs = 0;
+float firstRate = 0;                                     // 각운동량 실험에서 0.8초에 측정한 회전 속도(°/s)
+
+// 50ms마다 저장한 기록 160개(8초). 각도(°), 몸체의 회전 속도(2°/s 단위), 휠의 회전수(10rpm 단위)
+struct Point { int16_t angle; int8_t rate, wheel; } points[160];
+uint8_t used = 0;
+const int16_t SAVED = 0x5341;                             // EEPROM에 저장한 값이 있다는 표시
+
+// A나 B가 바뀔 때마다 앞의 상태와 비교해 방향을 정한다
+void encoder() {
+  static const int8_t STEP[16] = {0, 1, -1, 0, -1, 0, 0, 1, 1, 0, 0, -1, 0, -1, 1, 0};
+  uint8_t now = (PIND &gt;&gt; 2) &amp; 3;                          // 비트 0이 A(D2), 비트 1이 B(D3)
+  count += STEP[last &lt;&lt; 2 | now];
+  last = now;
+}
+
+// volts가 양수이면 위에서 보아 반시계 방향으로 휠을 돌린다
+void motor(float volts) {
+  int pwm = constrain((int)(DIR * volts / max(battery, 6.0f) * 255), -255, 255);
+  digitalWrite(BIN1, pwm &gt;= 0);
+  digitalWrite(BIN2, pwm &lt; 0);
+  analogWrite(PWMB, abs(pwm));
+}
+// 휠에 줄 토크(N·m)를 전압으로 바꾼다. 역기전력과 기어의 마찰을 더해 회전수와 관계없이 같은 토크를 낸다
+void torque(float t) {
+  float drag = TF * constrain(wheel / 0.5 + t / TF * 4, -1, 1);
+  motor(constrain(R_ALL / KT * (t + drag) + KE * wheel, -battery, battery));
+}
+
+void saveLog() {
+  if (!used) return;
+  EEPROM.put(0, SAVED);
+  EEPROM.put(2, friction);
+  EEPROM.put(6, used);
+  EEPROM.put(8, points);
+}
+void finish(const char *why) {
+  if (state == IDLE) { reason = why; return; }
+  motor(0);
+  digitalWrite(STBY, LOW);                                // 드라이버의 출력을 끊는다. 휠은 마찰로 멈춘다
+  reason = why;
+  state = IDLE;
+  arrived = full = false;
+  saveLog();
+  nextUs = micros();
+}
+
+// ── MPU-6050 ──
+const uint8_t MPU = 0x68;
+bool writeReg(uint8_t reg, uint8_t value) {
+  Wire.beginTransmission(MPU);
+  Wire.write(reg);
+  Wire.write(value);
+  return Wire.endTransmission() == 0;
+}
+bool startSensor() {
+  return writeReg(0x6B, 0x01)                             // 절전 해제, 자이로의 클록 사용
+         &amp;&amp; writeReg(0x1A, 0x03)                          // 저역 통과 필터 42Hz (지연 약 4.8ms)
+         &amp;&amp; writeReg(0x1B, 0x08);                         // 자이로 범위 ±500°/s (65.5/°/s)
+}
+// 회전축(Z)의 회전 속도(°/s). 부품이 있는 면이 위를 향하면 반시계 방향이 양수다
+bool readSensor() {
+  Wire.beginTransmission(MPU);
+  Wire.write(0x47);
+  if (Wire.endTransmission(false) != 0 || Wire.requestFrom(MPU, (uint8_t)2) != 2) return false;
+  uint8_t high = Wire.read();
+  rate = (int16_t)(high &lt;&lt; 8 | Wire.read()) / 65.5 - bias;
+  return true;
+}
+// 움직이지 않는 상태에서 1초 동안 자이로 값을 평균한다. 움직이면 false
+bool calibrate() {
+  float sum = 0, lo = 1000, hi = -1000;
+  bias = 0;
+  for (uint8_t i = 0; i &lt; 100; i++) {
+    if (!readSensor()) return false;
+    sum += rate;
+    lo = min(lo, rate);
+    hi = max(hi, rate);
+    delay(10);
+  }
+  if (hi - lo &gt; 2) return false;
+  bias = sum / 100;
+  return true;
+}
+
+// ── 빛 센서 ── 광저항의 감마가 0.6이므로 전압비의 1/0.6제곱이 밝기에 비례한다
+float brightness(uint8_t pin) {
+  float v = constrain(analogRead(pin), 1, 1022);
+  return pow(v / (1023 - v), 1 / 0.6);
+}
+// 몸체의 앞에서 본 빛의 방향(°, 왼쪽이 양수)과 대비(0~1)
+void readSun() {
+  float f = brightness(LIGHT[0]), r = brightness(LIGHT[1]), b = brightness(LIGHT[2]), l = brightness(LIGHT[3]);
+  contrast = sqrt((f - b) * (f - b) + (l - r) * (l - r)) / (f + r + b + l);
+  sunError = atan2(l - r, f - b) * DEG;
+}
+
+void start(State next, float turn) {
+  if (!startSensor() || !calibrate()) { finish("움직이고 있거나 센서가 응답하지 않음"); return; }
+  if (low &gt; 0) { finish("전지 전압이 낮음"); return; }
+  angle = integral = wheel = 0;
+  target = turn;
+  ticks = used = 0;
+  arrived = full = false;
+  noInterrupts();
+  count = 0;
+  interrupts();
+  digitalWrite(STBY, HIGH);
+  state = next;
+  nextUs = micros();
+}
+
+// 각도 오차(°)를 줄이도록 몸체에 토크를 준다. 휠에는 같은 크기의 반대 토크가 걸린다
+void point(float error) {
+  arrived = fabs(error) &lt; (arrived ? 2 * BAND : BAND) &amp;&amp; fabs(rate) &lt; 2;
+  float t;
+  if (arrived) {                                          // 베어링의 마찰보다 작은 토크로 휠을 천천히 감속한다
+    integral = 0;
+    t = 0.3 * friction * constrain(wheel / 2, -1, 1);
+  } else {
+    float want = constrain(KP * error, -RATE_MAX, RATE_MAX), e = want - rate;
+    integral = constrain(integral + KI * e * DT, -30, 30);
+    t = BODY_I / DEG * KW * (e + integral) + friction * constrain(want / 3, -1, 1);
+  }
+  t = constrain(t, -TORQUE_MAX, TORQUE_MAX);
+  // 포화: 휠을 더 빠르게 하는 토크는 줄 수 없다. 최고 회전수의 80%로 느려질 때까지 마찰보다 작은 토크로 감속한다
+  full = t * wheel &lt; 0 &amp;&amp; fabs(wheel) &gt; (full ? 0.8 : 1) * WHEEL_MAX / RPM;
+  if (full) t = 0.3 * friction * (wheel &gt; 0 ? 1 : -1);
+  torque(-t);
+}
+
+// 0~0.5초 가속, 3초까지 유지, 6초까지 정지. 유지하는 동안 몸체가 느려지는 정도에서 마찰을 구한다
+void experiment() {
+  float t = ticks * DT, want = (t &lt; 3 ? min(t / 0.5, 1.0) : 0) * TEST_RPM / RPM;
+  torque(constrain(WHEEL_J * 25 * (want - wheel), -TORQUE_MAX, TORQUE_MAX));
+  if (ticks == 80) firstRate = fabs(rate);
+  if (ticks &gt; 100 &amp;&amp; ticks &lt;= 280 &amp;&amp; fabs(rate) &gt; 20)     // 20°/s보다 느려지면 계산에 넣지 않는다
+    friction = constrain((BODY_I + WHEEL_J) * (firstRate - fabs(rate)) / ((ticks - 80) * DT) / DEG, 0.0001, 0.01);
+  if (t &gt;= 6) finish("실험 완료");
+}
+
+bool stop() { return digitalRead(BUTTON1) == LOW || digitalRead(BUTTON2) == LOW; }
+void waitRelease() { while (stop()) delay(10); delay(50); }
+
+void print(const __FlashStringHelper *name, float value, uint8_t digits = 1) {
+  Serial.print(name);
+  Serial.print(value, digits);
+}
+void showLog() {
+  int16_t saved;
+  EEPROM.get(0, saved);
+  if (saved != SAVED) { Serial.println(F("기록이 없습니다")); return; }
+  EEPROM.get(6, used);
+  EEPROM.get(8, points);
+  Serial.println(F("시간(초) 각도(°) 몸체(°/s) 휠(rpm)"));
+  for (uint8_t i = 0; i &lt; used; i++) {
+    print(F(""), i * 0.05, 2);
+    print(F(" "), points[i].angle, 0);
+    print(F(" "), points[i].rate * 2, 0);
+    print(F(" "), points[i].wheel * 10, 0);
+    Serial.println();
+  }
+  print(F("회전대의 마찰 토크(mN·m) "), friction * 1000, 2);
+  Serial.println();
+}
+// 몸체를 손으로 잡고 시험한다. 휠이 위에서 보아 반시계 방향으로 돌고 카운트가 양수이면 배선과 부호가 맞다
+void testMotor() {
+  count = 0;
+  digitalWrite(STBY, HIGH);
+  motor(2);
+  delay(1000);
+  motor(0);
+  digitalWrite(STBY, LOW);
+  print(F("카운트 "), ENC * count, 0);
+  Serial.println();
+}
+void readCommand() {
+  if (!Serial.available()) return;
+  char c = Serial.read();
+  float value = c == 'a' ? Serial.parseFloat() : 0;
+  if (state != IDLE) return;
+  switch (c) {
+    case 'a': case 'b': case 'e':
+      Serial.println(F("5초 안에 케이블을 빼고 손을 떼세요"));
+      delay(5000);
+      start(c == 'a' ? TURN : c == 'b' ? SUN : TEST, value);
+      break;
+    case 'm': testMotor(); nextUs = micros(); break;
+    case 'g': showLog(); used = 0; nextUs = micros(); break;
+    case '?':
+      readSun();
+      print(F("각도 "), angle);
+      print(F("  회전 속도 "), rate);
+      print(F("  카운트 "), ENC * count, 0);
+      print(F("  빛의 방향 "), sunError, 0);
+      print(F("  대비 "), contrast, 2);
+      for (uint8_t i = 0; i &lt; 4; i++) print(F(" "), analogRead(LIGHT[i]), 0);
+      print(F("  전지 "), battery);
+      Serial.print(F("V  "));
+      Serial.println(reason);
+  }
+}
+
+void setup() {
+  const uint8_t out[] = {STBY, BIN1, BIN2, PWMB, GREEN, RED};
+  for (uint8_t p : out) pinMode(p, OUTPUT);
+  pinMode(BUTTON1, INPUT_PULLUP);
+  pinMode(BUTTON2, INPUT_PULLUP);
+  TCCR1B = (TCCR1B &amp; 0xF8) | 0x01;                        // D9의 PWM 주파수를 31.4kHz로 높인다
+  digitalWrite(STBY, LOW);
+  last = (PIND &gt;&gt; 2) &amp; 3;
+  attachInterrupt(digitalPinToInterrupt(ENC_A), encoder, CHANGE);
+  attachInterrupt(digitalPinToInterrupt(ENC_B), encoder, CHANGE);
+  Serial.begin(115200);
+  Serial.setTimeout(50);
+  Wire.begin();
+  Wire.setWireTimeout(3000, true);                        // 선이 빠져도 멈추지 않게 한다
+  int16_t saved;
+  EEPROM.get(0, saved);
+  if (saved == SAVED) EEPROM.get(2, friction);
+  if (!startSensor()) reason = "센서가 응답하지 않음";
+  battery = analogRead(VBAT) * VBAT_SCALE;
+  nextUs = micros();
+}
+
+void loop() {
+  if ((int32_t)(micros() - nextUs) &gt;= 0) {
+    nextUs += PERIOD_US;
+    if (readSensor()) errors = 0;
+    else if (++errors &gt;= 4) { errors = 4; if (state != IDLE) finish("센서를 읽지 못함"); }
+    noInterrupts();
+    int moved = count;
+    if (state != IDLE) count = 0;
+    interrupts();
+    battery += (analogRead(VBAT) * VBAT_SCALE - battery) * 0.04;  // 시정수 0.25초
+    low = battery &lt; LOW_BATTERY ? low + 1 : 0;
+    if (low &gt; 200) { low = 200; if (state != IDLE) finish("전지 전압이 낮음"); }
+    if (state != IDLE) {
+      angle += rate * DT;
+      wheel += (ENC * moved / CPR * TWO_PI / DT - wheel) * DT / (0.03 + DT);
+      if (state == TURN) point(target - angle);
+      else if (state == SUN) {
+        readSun();
+        point(contrast &gt; 0.15 ? sunError : 0);            // 빛이 고르면 돌지 않는다
+      } else experiment();
+      if (ticks % 5 == 0 &amp;&amp; used &lt; 160)
+        points[used++] = {(int16_t)angle, (int8_t)constrain(rate / 2, -127, 127), (int8_t)constrain(wheel * RPM / 10, -127, 127)};
+      ticks++;
+    }
+    bool bad = low &gt;= 200 || errors &gt;= 4;
+    digitalWrite(GREEN, state == IDLE ? (millis() / 500) % 2 : arrived);
+    digitalWrite(RED, bad ? (millis() / 100) % 2 : full);
+  }
+  if (stop()) {
+    if (state != IDLE) {
+      finish("버튼으로 정지");
+      waitRelease();
+    } else {
+      bool second = digitalRead(BUTTON2) == LOW;
+      uint32_t since = millis();
+      waitRelease();
+      bool held = millis() - since &gt; 1000;
+      delay(2000);
+      start(second ? SUN : held ? TEST : TURN, 90);
+    }
+    nextUs = micros();
+  }
+  readCommand();
+}</code></pre></div></section>
+
+<section class="band panel" id="test"><div class="in"><h2>실험 순서와 기록표</h2>
+<h3>1. 각운동량 실험과 마찰 측정</h3>
+<p>휠이 0.5초 동안 300rpm까지 빨라지고 3초까지 그 속도를 유지한 뒤 멈춥니다. 몸체는 휠과 반대 방향으로 돌기 시작하고, 마찰 때문에 천천히 느려집니다. 휠이 멈출 때는 몸체가 처음 방향과 반대로 돕니다. 느려진 정도에서 마찰 토크를 계산해 저장하고, 그 뒤의 제어에 씁니다.</p>
+<ol><li>받침판을 수평으로 놓고 몸체가 저절로 돌지 않는지 봅니다.</li><li>버튼 1을 1초 이상 눌렀다가 떼고 손을 멀리합니다.</li><li>케이블을 연결해 <code>g</code>를 보내고 0.8초의 회전 속도와 마찰 토크를 기록합니다.</li><li>휠의 볼트를 4개로 줄이고(마주 보는 볼트를 뺍니다) 반복합니다. 볼트를 모두 빼고도 측정합니다.</li></ol>
+<table class="stack"><thead><tr><th>휠의 회전수</th><th>볼트</th><th>마찰이 없을 때</th><th>0.8초 예상값</th><th>측정 1</th><th>측정 2</th><th>측정 3</th></tr></thead><tbody id="rec"></tbody></table>
+<p class="note">예상값은 마찰 토크를 1mN·m로 가정한 시뮬레이션입니다. 프로그램의 관성 모멘트는 볼트 8개의 값이므로, 볼트를 뺀 뒤 표시되는 마찰은 최대 약 7% 크게 나옵니다. 볼트를 모두 빼면 몸체가 일찍 멈추므로 마찰을 계산하지 않고 앞의 값을 유지합니다. 실험이 끝나면 볼트를 다시 끼우고 한 번 더 측정합니다.</p>
+<h3 style="margin-top:28px">2. 빛 추적과 휠의 포화</h3>
+<ol><li>주변을 조금 어둡게 하고 LED 전등을 실험대에서 50~100cm 떨어진 곳에 센서와 같은 높이로 놓습니다.</li><li>버튼 2를 누르고 지침이 전등을 향해 멈춘 각도를 눈금에서 읽습니다. 전등을 60°씩 옮기며 반복합니다.</li><li>전등을 들고 실험대의 둘레를 한 방향으로 천천히 걷습니다. 빨간 LED가 켜지는 시간을 기록합니다. 초속 60°라면 계산값은 약 10초입니다.</li><li>전등을 내려놓고 빨간 LED가 꺼진 뒤 휠이 천천히 느려지는 것을 투명한 위 판으로 관찰합니다.</li></ol></div></section>
+
+<section class="band" id="fix"><div class="in"><h2>작동이 이상할 때</h2>
+<table class="stack"><thead><tr><th>증상</th><th>원인</th><th>해결</th></tr></thead><tbody>
+<tr><td>빨간 LED가 빠르게 깜박임</td><td>전지 전압이 8V보다 낮거나 센서가 응답하지 않음</td><td><code>?</code>를 보내 전압과 이유를 확인합니다. 전지를 충전하고, SDA와 SCL이 바뀌지 않았는지 봅니다.</td></tr>
+<tr><td>버튼을 눌러도 시작하지 않음</td><td>영점을 측정하는 동안 몸체가 움직임</td><td>손을 떼고 몸체가 멈춘 뒤 다시 누릅니다. 저절로 돌면 받침판의 수평을 맞춥니다.</td></tr>
+<tr><td>목표를 지나쳐 계속 빨라짐</td><td>휠이나 인코더의 부호가 반대, 관성 측정 장치가 뒤집힘</td><td>바로 정지하고 몸체를 잡은 상태에서 <code>m</code>과 <code>?</code>로 방향을 확인합니다.</td></tr>
+<tr><td>몸체가 움직이지 않고 휠만 돔</td><td>회전대의 마찰이 큼, 전선이 받침판에 닿음</td><td>M8 풀림 방지 너트를 조금 풀고, 링과 허브의 턱을 확인합니다. 베어링의 그리스를 세척제로 씻고 묽은 기름 한 방울을 넣으면 마찰이 줄어듭니다.</td></tr>
+<tr><td>빨간 LED가 금방 켜짐</td><td>마찰이 가정보다 큼, 받침판이 기욺</td><td>각운동량 실험으로 마찰을 측정합니다. 2mN·m보다 크면 회전대를 다시 조립합니다.</td></tr>
+<tr><td>목표에서 1~3° 벗어난 곳에 멈춤</td><td>정지 마찰이 큼, 저장된 마찰이 실제보다 작음</td><td>각운동량 실험을 다시 해 마찰을 갱신합니다.</td></tr>
+<tr><td>멈춘 뒤 몸체가 조금씩 움직임</td><td>자이로의 영점 오차, 저장된 마찰이 실제보다 큼</td><td>전원을 켜고 1분 뒤에 시작합니다. 각운동량 실험을 다시 합니다.</td></tr>
+<tr><td>램프와 다른 방향을 향함</td><td>센서의 자리가 바뀜, 밝은 창문, 센서의 감도 차이</td><td><code>?</code>를 보내 네 센서의 값을 봅니다. 램프를 정면에 두었을 때 왼쪽과 오른쪽의 값이 10% 넘게 다르면 센서를 바꿔 끼웁니다.</td></tr>
+<tr><td>휠에서 진동과 소음이 남</td><td>휠이 기울거나 볼트의 무게가 다름</td><td>축 허브의 고정 나사를 조이고, 휠의 M6 볼트를 같은 제품으로 맞춥니다.</td></tr>
+</tbody></table></div></section>
+
+<section class="band panel" id="why"><div class="in"><h2>각운동량 보존과 반작용 휠의 한계</h2>
+<p>우주에는 밀어낼 바닥이나 공기가 없습니다. 인공위성은 안에 든 휠을 한쪽으로 가속하고, 그 반작용으로 몸체를 반대쪽으로 돌립니다. 휠이 저장할 수 있는 각운동량에는 한계가 있으므로 바깥에서 받은 각운동량을 덜어내는 방법이 함께 필요합니다. 기초는 <a href="../aerospace/index.html#attitude">항공 기초의 각운동량과 자세 제어</a>에 있습니다.</p>
+<h3 style="margin-top:28px">각운동량 보존</h3>
+<div class="lab"><svg id="ev" viewBox="0 0 560 340" role="img" aria-label="각운동량 실험에서 몸체의 회전 속도와 휠의 회전수"></svg><div><label for="er">휠의 회전수 <b></b><input type="range" id="er" min="100" max="600" step="50" value="300"></label><label for="en">휠의 볼트 수 <b></b><input type="range" id="en" min="0" max="8" step="2" value="8"></label><label for="em">회전대의 마찰 <b></b><input type="range" id="em" min="0" max="3" step=".5" value="1"></label><p class="big" id="eO" aria-live="polite"></p><p id="eS"></p></div></div>
+<div class="two"><div><h3>전체 각운동량</h3><p><code>I ω + J (ω + Ω) = 처음 값 + 바깥 토크 × 시간</code></p><p>I는 몸체, J는 휠의 관성 모멘트, ω는 몸체의 회전 속도, Ω는 몸체에 대한 휠의 회전 속도입니다. 모터의 토크는 휠과 몸체 사이에서만 작용하므로 합을 바꾸지 못합니다. 시뮬레이션은 모터 회전자의 각운동량도 더해 계산합니다.</p></div>
+<div><h3>몸체에 걸리는 토크</h3><p><code>I ω′ = −J (ω′ + Ω′) + 마찰</code></p><p>몸체를 가속하려면 휠도 계속 가속해야 합니다. 휠이 일정한 속도로 돌면 아무리 빨라도 몸체에 토크를 주지 않습니다. 몸체를 멈출 때는 휠을 반대로 가속합니다.</p></div></div>
+<h3 style="margin-top:32px">관성 모멘트의 계산</h3>
+<div class="two"><div><p>관성 모멘트는 질량 × (회전축까지의 거리)²의 합입니다. 같은 질량이라도 바깥쪽에 있으면 크게 작용합니다. 지지봉 열여섯 개는 전지의 40%도 되지 않는 무게이지만, 네 모서리에 있어 관성 모멘트는 전지와 비슷합니다. 휠의 M6 볼트도 같은 이유로 가장자리에 둡니다.</p><p>모터, 전지, 홀더, 관성 측정 장치의 질량은 판매 사양이고 나머지는 재료의 밀도와 규격의 표준 질량으로 어림했습니다. 3D 출력물은 속이 꽉 찬 것으로 계산했으므로 실제 휠은 이보다 조금 가볍습니다.</p></div>
+<div><table class="stack"><thead><tr><th>부품</th><th>질량</th><th>관성 모멘트 (10⁻³kg·m²)</th></tr></thead><tbody id="bI"></tbody></table></div></div>
+<h3 style="margin-top:32px">휠의 크기를 정하는 계산기</h3>
+<div class="lab"><div class="calc"><label for="mM">몸체의 질량 (kg)<input type="number" id="mM" min=".1" max="20" step=".05" value="0.76"></label><label for="mB">몸체의 한 변 (mm)<input type="number" id="mB" min="50" max="500" value="98"></label><label for="mm">휠 가장자리의 질량 (g)<input type="number" id="mm" min="5" max="2000" value="93"></label><label for="mr">가장자리의 반지름 (mm)<input type="number" id="mr" min="10" max="200" value="36"></label><label for="mn">휠의 최고 회전수 (rpm)<input type="number" id="mn" min="50" max="8000" value="900"></label><label for="mf">마찰 토크 (mN·m)<input type="number" id="mf" min="0" max="50" step=".1" value="1"></label></div><div><p class="big" id="mO" aria-live="polite"></p><p id="mS"></p><p id="mC"></p><p class="note">몸체를 균일한 정육면체, 휠을 가는 고리로 본 간단한 계산입니다. 기본값은 이 설계의 관성 모멘트와 같아지도록 고른 값입니다.</p></div></div>
+<h3 style="margin-top:32px">포화와 각운동량 덜어내기</h3>
+<div class="lab"><svg id="sg" viewBox="0 0 560 340" role="img" aria-label="목표가 계속 도는 동안과 멈춘 뒤의 휠 회전수"></svg><div><label for="sf">회전대의 마찰 <b></b><input type="range" id="sf" min=".5" max="3" step=".5" value="1"></label><label for="sv">목표의 이동 속도 <b></b><input type="range" id="sv" min="10" max="80" step="10" value="40"></label><p class="big" id="sO" aria-live="polite"></p><p id="sS"></p></div></div>
+<div class="two"><div><h3>휠이 포화되는 까닭</h3><p>몸체가 한 방향으로 도는 동안 마찰은 계속 반대 방향의 토크를 줍니다. 휠은 이 토크를 상쇄하려고 계속 가속합니다. 실제 위성은 햇빛의 압력, 대기의 저항, 중력의 차이에서 작은 토크를 계속 받습니다. 토크는 작아도 여러 날 쌓이면 휠의 최고 회전수에 이릅니다.</p></div>
+<div><h3>덜어내는 방법</h3><p>휠을 감속하면 각운동량이 몸체로 돌아옵니다. 몸체가 돌지 않으려면 바깥의 토크가 그만큼 상쇄해야 합니다. 이 실험대에서는 베어링의 정지 마찰이 그 역할을 합니다. 위성은 지구 자기장과 작용하는 전자석(자기 토커)이나 추력기로 바깥의 토크를 만듭니다.</p></div></div>
+<h3 style="margin-top:32px">빛 센서로 구하는 방향</h3>
+<div class="lab"><svg id="lv" viewBox="0 0 570 340" role="img" aria-label="램프의 방향과 네 센서의 전압, 계산한 방향"></svg><div><label for="la">램프의 방향 <b></b><input type="range" id="la" min="-180" max="180" step="5" value="35"></label><label for="lb">주변의 밝기 <b></b><input type="range" id="lb" min="0" max="2000" step="20" value="80"></label><label for="lg">왼쪽 센서의 감도 차이 <b></b><input type="range" id="lg" min="-50" max="50" step="5" value="0"></label><p class="big" id="lO" aria-live="polite"></p><p id="lS"></p><p class="note">램프가 만드는 조도를 500lux로 두었습니다. 센서가 받는 빛은 정면에서 벗어난 각도의 코사인에 비례한다고 가정했습니다.</p></div></div>
+<div class="two"><div><h3>두 차이의 비율</h3><p><code>방향 = atan2(왼쪽 − 오른쪽, 앞 − 뒤)</code></p><p>마주 보는 두 센서의 차이를 쓰면 모든 센서에 같이 들어오는 주변의 빛이 없어집니다. 초기의 위성과 소형 위성도 여러 면에 붙인 광센서의 전류를 비교해 태양의 방향을 대략 구합니다.</p></div>
+<div><h3>광저항의 보정</h3><p>GL5528의 저항은 10lux에서 약 15kΩ이고 밝기의 0.6제곱에 반비례합니다. 전압을 그대로 비교하면 밝은 쪽의 차이가 작게 나옵니다. 프로그램은 전압의 비율을 1÷0.6제곱하여 밝기에 비례하는 값으로 바꾼 뒤 계산합니다.</p></div></div>
+<h3 style="margin-top:32px">각도와 회전 속도의 제어</h3>
+<div class="two"><div><h3>두 단계의 제어기</h3><p>각도 오차 1°마다 목표 회전 속도를 2.5°/s로 정하고 90°/s로 제한합니다. 안쪽의 제어기는 자이로로 측정한 회전 속도가 목표를 따르도록 토크를 정합니다. 가속과 감속의 크기를 제한하면서 멀리 회전할 수 있습니다. 비례와 적분의 역할은 <a href="../control/index.html#pid">제어 기초의 PID 제어</a>에 있습니다.</p></div>
+<div><h3>전압으로 토크를 만드는 방법</h3><p>모터의 토크는 전류에 비례하지만 회로는 전압을 조절합니다. 휠이 빨라지면 역기전력 때문에 같은 전압에서 전류가 줄어듭니다. 프로그램은 인코더로 측정한 회전수에 맞춰 역기전력만큼 전압을 더해 휠의 속도와 관계없이 필요한 토크를 냅니다.</p></div></div>
+<table class="stack" style="margin-top:20px"><thead><tr><th>마찰 토크</th><th>90°까지</th><th>휠의 최고 회전수</th><th>180°까지</th><th>휠의 최고 회전수</th></tr></thead><tbody id="cmp"></tbody></table>
+<p class="note">제어 주기 10ms, 센서의 지연 7ms, 모터의 토크-속도 직선, 정지 마찰(운동 마찰의 1.3배)을 넣은 시뮬레이션입니다. 도달한 시각은 오차가 1°보다 작고 회전 속도가 2°/s보다 작아진 때입니다. 14초 안에 이 조건을 채우지 못하면 도달하지 못한 것으로 표시했습니다. 프로그램에 저장된 마찰은 1mN·m로 두었습니다.</p>
+<h3 style="margin-top:32px">설계값의 근거</h3>
+<div class="two"><div><h3>4.4:1 감속 모터</h3><p>감속비가 작을수록 휠이 빠르고 기어의 마찰이 작습니다. 이 모터는 9.6V에서 약 1400rpm까지 돌 수 있어 900rpm에서도 토크를 낼 여유가 있습니다. 축이 4mm D자여서 판매하는 허브로 휠을 고정할 수 있습니다.</p></div><div><h3>전류와 작동 시간</h3><p id="iS"></p></div>
+<div><h3>베어링 두 개</h3><p>하나만 쓰면 무게중심이 조금만 벗어나도 몸체가 기울어 볼이 한쪽으로 눌립니다. 17mm 떨어진 두 개로 축을 잡으면 기울기를 막습니다. 뾰족한 축이나 실은 마찰이 더 작지만 균형을 맞추는 추나 높은 지지대가 필요합니다. 마찰이 있어야 휠의 각운동량을 덜어내는 실험도 할 수 있습니다.</p></div>
+<div><h3>실제 위성과 다른 점</h3><p>이 실험대는 한 축으로만 회전합니다. 위성은 서로 직각인 축마다 휠을 두고 고장에 대비해 하나를 더 싣기도 합니다. 베어링의 마찰은 실제 위성이 받는 바깥 토크보다 훨씬 커서, 며칠에 걸쳐 일어나는 포화를 몇 초 만에 볼 수 있습니다. 연구소에서는 압축 공기로 띄운 반구 위에 위성을 올려 마찰을 줄입니다.</p></div></div>
+<h3 style="margin-top:40px">참고 자료</h3><ul>
+<li><a href="https://www.nasa.gov/smallsat-institute/sst-soa/guidance-navigation-and-control/">NASA, State-of-the-Art of Small Spacecraft Technology: Guidance, Navigation, and Control</a>: 소형 위성용 반작용 휠의 토크와 각운동량, 포화와 덜어내기</li>
+<li><a href="https://www.pololu.com/file/0J1829/pololu-25d-metal-gearmotors.pdf">Pololu 25D 기어드 모터 자료</a>, <a href="https://www.pololu.com/product/4861">제품 4861</a>: 치수, 무부하 회전수, 정지 토크와 전류, 인코더의 배선</li>
+<li><a href="https://www.pololu.com/product/1997">Pololu 4mm 축용 허브</a>, <a href="https://www.pololu.com/product/1153">AA 4개용 홀더</a>: 크기와 무게</li>
+<li><a href="https://docs.arduino.cc/hardware/nano/">Arduino Nano 문서</a>, <a href="https://content.arduino.cc/assets/Pinout-NANO_latest.pdf">핀 배치</a>: 크기, 입력 전압, A6 핀</li>
+<li><a href="https://cdn.sparkfun.com/datasheets/Robotics/TB6612FNG.pdf">Toshiba TB6612FNG 데이터시트</a>, <a href="https://learn.sparkfun.com/tutorials/tb6612fng-hookup-guide/all">SparkFun 모듈 안내</a>: 전류의 한계, 핀의 순서</li>
+<li><a href="https://cdn.sparkfun.com/datasheets/Components/General%20IC/PS-MPU-6000A.pdf">MPU-6050 데이터시트</a>, <a href="https://learn.adafruit.com/mpu6050-6-dof-accelerometer-and-gyro/pinouts">Adafruit 모듈</a>: 감도, 필터의 지연, 축의 방향</li>
+<li><a href="https://cdn.shopify.com/s/files/1/0699/1344/4452/files/GL55_Series_Photoresistor.pdf">SENBA GL55 계열 광저항 데이터시트</a>: 10lux에서의 저항, 감마, 응답 시간</li>
+<li><a href="https://www.kronium.cz/uploads/BK-3MCCE.pdf">Panasonic BK-3MCCE 사양서</a>: 용량, 무게, 내부 저항</li>
+<li><a href="https://cdn.skfmediahub.skf.com/api/public/0901d1968065e9e7">SKF, The SKF model for calculating the frictional moment</a>: 베어링의 마찰에 영향을 주는 하중, 회전수, 윤활</li></ul></div></section>
+</main>
+<!--FOOTER-->
+<script src="../assets/vendor/three.min.js"></script><script src="../assets/vendor/OrbitControls.js"></script>
+<script src="../assets/diagram.js"></script><script src="../assets/viewer3d.js"></script><script src="../assets/mech3d.js"></script><script src="../assets/mechdraw.js"></script>
+<script src="data.js"></script><script src="sim.js"></script><script src="circuit.js"></script><script src="model.js"></script><script src="page.js"></script>
+<script src="../assets/blueprints.js"></script><script src="../assets/order.js"></script><script src="../assets/nav.js"></script></body></html>

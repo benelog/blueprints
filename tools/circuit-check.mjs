@@ -59,6 +59,10 @@ const PRODUCT={
     // 로드셀의 전선 네 가닥은 모듈의 단자에 바로 연결한다
     pins:Object.fromEntries([['CL',90],['CD',240]].flatMap(([r,y])=>['E+','E-','A-','A+'].map((n,i)=>[r+'.'+n,[1110,y+30*i]]))),cable:['E+','E-','A-','A+'].flatMap(n=>[['HX.'+n+'1','CL.'+n],['HX.'+n+'2','CD.'+n]]),
     ino:{TACH:'J2.3',SCK_PIN:'HX.SCK1',DT_LIFT:'HX.DT1',DT_DRAG:'HX.DT2',FAN:'Q1.G',KNOB:'RV.2'},bus:{A4:'DP.SDA',A5:'DP.SCL'}},
+  satellite:{js:['data.js','circuit.js'],draw:'function',part:{'LD\\d':'LD',S2:'S1'},same:TBGND,
+    name:(r,t,x,y)=>r==='U1'&&t==='GND'&&x>800?'U1.GND'+(y<412?2:3):r==='UN'&&t==='GND'&&y>370?'UN.GND4':r+'.'+t,
+    label:{'LED1.A':'+','LED1.K':'-','LED2.A':'+','LED2.K':'-'},
+    ino:{ENC_A:'M1.A',ENC_B:'M1.B',BUTTON1:'S1',BUTTON2:'S2',STBY:'U1.STBY',BIN1:'U1.BIN1',BIN2:'U1.BIN2',PWMB:'U1.PWMB',GREEN:'LED1',RED:'LED2',LIGHT:['LD1','LD2','LD3','LD4'],VBAT:'R6'},bus:{A4:'IM.SDA',A5:'IM.SCL'}},
   // 다음 셋은 연결 정보가 없으므로 회로도의 그림과 배선도의 좌표를 바로 비교한다
   'air-purifier':{js:['data.js','circuit.js'],draw:'art',open:['J2.3'],part:{J2:'FN'},bom:{'R\\d':'RS','C\\d':'CP','D\\d':'DD'},
     name:(r,t)=>(r==='FN'?'J2':r)+'.'+({RESET:4,VDD:8,TRIG:2,THRES:6,CONT:5,OUT:3,DISCH:7,GND:1}[t]||t),

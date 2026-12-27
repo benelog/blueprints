@@ -55,8 +55,8 @@ const BASICS = [
     path: "aerospace/index.html",
     title: "항공 기초",
     field: "항공우주",
-    small: "양력과 항력, 실속, 안정성, 추진력",
-    desc: "양력과 항력, 받음각과 실속, 활공비, 무게 중심과 정적 안정성, 추진력과 운동량을 직접 조작하며 익힙니다.",
+    small: "양력과 항력, 안정성, 추진력, 자세 제어",
+    desc: "양력과 항력, 받음각과 실속, 활공비, 무게 중심과 정적 안정성, 추진력과 운동량, 인공위성의 자세 제어를 직접 조작하며 익힙니다.",
   },
   // 음향
   {
@@ -693,6 +693,24 @@ const BLUEPRINTS = [
       { k: "laser", what: "받침 판 4장, 합판 6mm", send: "cut" },
       { k: "metal", what: "시험 날개, 알루미늄 1mm", send: "cut", note: "크기가 35×73.5mm로 작으므로 최소 주문 크기와 금액을 확인합니다. 가위로 자르고 줄로 다듬어 만들 수도 있습니다." },
       { k: "wood", what: "바닥판 780×240mm, MDF 18mm", send: "size", note: "나사 자리는 도면을 보고 직접 뚫습니다." },
+    ],
+  },
+  {
+    path: "satellite/index.html",
+    practice: "satellite/practice.html",
+    cover: "satellite/cover.svg",
+    title: "인공위성 자세 제어 실험대",
+    fields: ["항공우주", "제어·로봇", "전자"],
+    category: "자세 제어",
+    summary: "안에 든 휠을 돌려 몸체의 방향을 바꾸는 인공위성 모형. 각운동량 보존과 휠의 포화를 측정하고, 빛 센서로 램프를 찾아 그쪽을 향합니다.",
+    level: "중급. 3D 프린터와 전선 납땜, 프로그램 업로드 필요",
+    power: "AA 충전지 8개 (9.6V)",
+    chips: "Arduino Nano, MPU-6050, TB6612FNG, 광저항 4개",
+    make: [
+      { k: "print", what: "회전 허브, 간격 링, 휠, 덮개, 지침, 센서 받침", send: "stl", note: "회전 허브는 베어링을 끼울 자리의 지름 22.1mm와 턱의 두께 9.8mm가 중요합니다. 출력한 뒤 버니어 캘리퍼스로 확인합니다." },
+      { k: "laser", what: "판 세 장, 옆판, 조작판, 합판 3mm", send: "cut", note: "돌기를 끼우는 구멍의 폭은 3.2mm입니다. 합판의 실제 두께를 업체에 먼저 확인합니다." },
+      { k: "laser", what: "위 판, 투명 아크릴 3mm", send: "cut" },
+      { k: "wood", what: "받침판 200×200mm, 합판 12mm", send: "size", note: "가운데의 8.2mm 구멍은 직접 뚫습니다." },
     ],
   },
   // ── 음향 ──
