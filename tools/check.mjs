@@ -29,11 +29,23 @@ for(const b of [...BASICS,...BLUEPRINTS]){if(want.length&&!want.includes(dir(b.p
   for(const k of BLUEPRINTS.includes(b)?['title','category','summary','level','power','chips','cover']:['title','small','desc'])if(!b[k])fail(b.path,'빈 항목',k);
   for(const f of [b.path,b.practice,b.cover])if(f&&!has(f))fail(b.path,'파일 없음',f);
   if(!home.includes(`href="${b.path}"`))fail(b.path,'index.html의 noscript 목록에 없음')}
+// ── 공구 안내의 데이터 ── 제품 페이지의 "필요한 공구" 문단과 workshop/tools.js의 NEEDS를 대조한다. 공구의 이름은 NAMES의 정규식으로, 드릴 날은 지름으로 찾는다
+{const {KITS,TOOLS,NEEDS}=new Function(read('workshop/tools.js')+';return {KITS,TOOLS,NEEDS}')(),W='workshop/tools.js',list=s=>s?s.split(' '):[],
+  NAMES={meter:/멀티미터/,cutter:/니퍼/,strip:/스트리퍼|피복 제거기/,tweezer:/핀셋/,driver:/드라이버/,iron:/인두|납땜하면/,knife:/칼(?!림바)|(?<!볼트 )커터,/,saw:/(?<!쇠|원형 |금속용 실)톱(?!대)/,drill:/드릴/,hole:/홀쏘|목공 비트|목공용 날|홀 커터|원형 톱/,sink:/카운터싱크|접시머리 비트/,paper:/사포/,file:/(?<![가-힣])줄(?=[,과이.]|$)/,clamp:/클램프/,square:/직각자/,caliper:/캘리퍼스/,hex:/육각 렌치/,spanner:/스패너|몽키 렌치|소켓 렌치/,scale:/저울/,hacksaw:/쇠톱|파이프 커터/,vise:/(?<!핀)바이스/,tap:/M\d 탭/,snips:/금속판용 가위/,eye:/보안경|보호 안경|방진 마스크/};
+  for(const t of TOOLS)if(!NAMES[t.id]||list(t.k).some(k=>!KITS[k]))fail(W,'NAMES에 없는 공구이거나 없는 묶음',t.id);
+  for(const n of Object.keys(NEEDS))if(!BLUEPRINTS.some(b=>dir(b.path)===n))fail(W,'제품 목록에 없는 이름',n);
+  for(const b of BLUEPRINTS){const n=dir(b.path),x=NEEDS[n];if(want.length&&!want.includes(n)&&!want.includes('workshop'))continue;if(!x){fail(b.path,'workshop/tools.js의 NEEDS에 제품이 없음');continue}
+    const s=read(b.path),h=s.match(/<h3[^>]*>[^<]*공구[^<]*<\/h3>([\s\S]*?)(?=<h3|<\/section>)/)?.[1];if(!h){fail(b.path,'필요한 공구 문단이 없음');continue}
+    if(!h.includes('href="../workshop/index.html#tools"'))fail(b.path,'공구 문단에 공구 안내 링크가 없음');
+    const t=h.replace(/<p><a href="\.\.\/workshop[\s\S]*?<\/p>/,'').replace(/<[^>]*>/g,' '),got=[...list(x.need),...list(x.opt)],text=Object.keys(NAMES).filter(k=>NAMES[k].test(t));
+    const bits=[...t.matchAll(/((?:\d+(?:\.\d+)?(?:mm)?[,·와과 ]*)+)(?:드릴 )?(?:날|비트)|드릴\(([^)]*)\)/g)].flatMap(m=>(m[1]||m[2]).match(/\d+(?:\.\d+)?/g)).map(Number).filter((v,i,l)=>l.indexOf(v)===i).sort((a,b)=>a-b).join();
+    const a=text.filter(k=>!got.includes(k)),c=got.filter(k=>!text.includes(k));if(a.length||c.length||new Set(got).size!==got.length)fail(b.path,'공구 문단과 NEEDS가 다름',`문단에만 ${a.join()||'없음'}, NEEDS에만 ${c.join()||'없음'}`);
+    if(bits!==[...x.d||[]].sort((a,b)=>a-b).join())fail(b.path,'드릴 날의 지름이 문단과 다름',`문단 ${bits||'없음'}, NEEDS ${x.d||'없음'}`)}}
 for(const p of mine){if(!has(p))continue;const s=read(p),u=BASE+(p.endsWith('practice.html')?p:p.replace(/index\.html$/,''));
   if(s.includes('<!--META-->'))fail(p,'node tools/meta.mjs를 실행하지 않음');
   for(const m of p.endsWith('practice.html')?['<!--FOOTER-->']:['<!--HEADER-->','<!--FOOTER-->'])if(s.split(m).length!==2)fail(p,'공통 헤더나 푸터의 자리가 하나가 아님',m);if(/class="sitebar"|<footer/.test(s))fail(p,'헤더와 푸터는 assets/layout/에만 둠');
   for(const t of [`rel="canonical" href="${u}"`,`property="og:url" content="${u}"`,'property="og:title"','property="og:image"','name="description"'])if(!s.includes(t))fail(p,'메타 태그 없음',t);
-  if(p!=='index.html'&&!/^(design|housing|books)\//.test(p)&&!listed.includes(p))console.log('note',p,'blueprints.js 목록에 없는 페이지')}
+  if(p!=='index.html'&&!/^(design|housing|workshop|books)\//.test(p)&&!listed.includes(p))console.log('note',p,'blueprints.js 목록에 없는 페이지')}
 
 // ── 공유 이미지: 페이지마다 자기 내용의 이미지를 가리키고, 한국어와 영어 파일이 1200×630인지 ──
 const dim=f=>{const b=fs.readFileSync(path.join(root,f));if(f.endsWith('.png'))return b.readUInt32BE(16)+'x'+b.readUInt32BE(20);for(let i=2;i<b.length;i+=2+b.readUInt16BE(i+2))if(b[i]===255&&b[i+1]>=0xc0&&b[i+1]<=0xc2)return b.readUInt16BE(i+7)+'x'+b.readUInt16BE(i+5)};

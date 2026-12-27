@@ -6,6 +6,7 @@ https://blueprints.benelog.net/
 
 - 설계도와 공통 기초: 분야마다 이론 페이지와 제품이 있습니다. 전체 목록은 사이트의 첫 페이지와 `assets/blueprints.js`에 있습니다.
 - 설계 방법: 요구 사양부터 검증까지 새 기기를 설계하는 절차, 계산기, 예제(`design/`)
+- 공구 안내: 작업별로 먼저 살 공구, 규격, 대신 쓸 것, 드릴 날과 볼트의 치수(`workshop/`). 공구와 제품의 관계는 `workshop/tools.js`에 있습니다.
 - 추천 도서: 분야별 국내외 도서(`books/`). 영어 화면에는 영어 원서만 나옵니다. 책 정보는 `books/books.json`에 있고, 추가하기 전에 출판사나 서점 페이지에서 서지 정보를 확인합니다.
 - 3D 조립 실습: 부품을 순서대로 끼우며 단계마다 의미와 이론을 읽는 연습
 - 한국어와 영어: `/ko/`와 `/en/`에 같은 구조로 있습니다. 언어가 없는 주소는 `?lang=ko`, `?lang=en`, 헤더에서 고른 언어, 브라우저 언어 순서로 정해 이동합니다.
@@ -27,7 +28,8 @@ node tools/build.mjs --serve 8000    # 만들고 보여 준다. 원본을 고치
 4. `lessons.js`에 조립 실습의 단계 해설을 씁니다. 기준은 아래의 "단계 해설"에 있습니다.
 5. 영어 번역을 `i18n/<폴더 이름>.json`에 넣고 `node tools/og.mjs <폴더 이름> --lang en`으로 영어 공유 이미지를 만듭니다. 방법과 용어는 `i18n/README.md`에 있습니다.
 6. `<body>`의 처음에 `<!--HEADER-->`, 본문 뒤에 `<!--FOOTER-->`를 둡니다. 조립 실습에는 `<!--FOOTER-->`만 둡니다. 내용은 아래의 "헤더와 푸터"에 있습니다.
-7. 페이지 끝에서 `assets/blueprints.js`, `assets/order.js`, `assets/nav.js`를 차례로 불러옵니다.
+7. 부품 절의 "필요한 공구" 문단 뒤에 `workshop/index.html#tools`로 가는 링크를 두고, `workshop/tools.js`의 `NEEDS`에 그 제품이 쓰는 공구와 드릴 날의 지름을 추가합니다. `tools/check.mjs`가 문단과 `NEEDS`를 대조합니다.
+8. 페이지 끝에서 `assets/blueprints.js`, `assets/order.js`, `assets/nav.js`를 차례로 불러옵니다.
 
 ## 헤더와 푸터
 

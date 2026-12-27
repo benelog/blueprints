@@ -282,6 +282,7 @@
 "인두 끝을 다리와 동판에 함께 대고 2초쯤 데운 뒤, 데워진 다리와 동판에 납을 대어 녹입니다. 납이 산 모양으로 매끈하게 퍼지면 납을 먼저, 인두를 나중에 뗍니다. 둥글게 뭉쳤거나 거칠면 다시 데웁니다.":"Touch the iron tip to both the leg and the copper pad for about 2 seconds, then feed solder onto the heated leg and pad. When the solder spreads into a smooth cone, remove the solder first and then the iron. If it forms a ball or looks rough, heat it again.",
 "안전":"Safety",
 "인두 끝은 300도가 넘습니다. 받침대에 두고, 환기하고, 끝나면 손을 씻으세요. 부품이나 전지가 뜨거워지면 바로 전원을 끊습니다. 220V 콘센트에 직접 연결하는 회로는 여기서 다루지 않으며, 기초를 익히기 전에는 손대지 마세요.":"The iron tip is above 300°C. Keep it in its stand, ventilate the room and wash your hands when you finish. If a part or battery gets hot, disconnect the power at once. This site does not cover circuits connected directly to a 220V outlet. Do not touch them before you have learned the basics.",
+"멀티미터, 인두, 니퍼를 고르는 기준은 <a href=\"../workshop/index.html#tools\">공구 안내</a>에 있습니다.":"For how to choose a multimeter, soldering iron and flush cutters, see the <a href=\"../workshop/index.html#tools\">Tool guide</a>.",
 "라디오 조립 실습으로 연습하기":"Practice with the radio assembly practice",
 "입력 ${0}":"Input ${0}",
 "입력을 뒤집습니다.":"Inverts the input.",
