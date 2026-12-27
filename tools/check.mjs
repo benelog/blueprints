@@ -121,6 +121,17 @@ try{
       await size(390);await go(d+'/index.html',500);await shot(d+'-hero-m');await size(1280);await go(d+'/index.html',500);await shot(d+'-hero-d');
       for(const s of await ev(`[...document.querySelectorAll('main section[id]')].map(s=>s.id)`)){const [y,h]=await ev(`(()=>{const e=document.getElementById('${s}');e.scrollIntoView();return [scrollY,e.offsetHeight]})()`);
         for(let k=0;k*760<h&&k<12;k++){await ev(`scrollTo(0,${y+k*760})`);await sleep(350);await shot(`${d}-${s}${k?'-'+(k+1):''}`)}}
+      // 공구 안내: 표시한 공구마다 찾은 제품을 NEEDS로 따로 계산한 결과와 비교하고, 다시 열어도 표시가 남는지 본다
+      if(d==='workshop'){const {TOOLS,NEEDS}=new Function(read('workshop/tools.js')+';return {TOOLS,NEEDS}')(),all=TOOLS.map(t=>t.id),p=d+'/index.html',kit=k=>TOOLS.filter(t=>t.k.split(' ').includes(k)).map(t=>t.id);
+        const got=`(()=>{const n=s=>[...document.querySelectorAll(s)].map(a=>a.getAttribute('href').split('/')[1]).sort().join();return [n('#ready a'),n('#near td:last-child a'),n('#far td:first-child a')].join(' | ')})()`;
+        const calc=own=>{const g=[[],[],[]];if(own.length)for(const [n,x] of Object.entries(NEEDS))g[Math.min(2,x.need.split(' ').filter(t=>!own.includes(t)).length)].push(n);return g.map(l=>l.sort().join()).join(' | ')};
+        for(const own of [[],kit('e'),kit('w'),[...kit('e'),...kit('s')],all.filter(t=>t!=='drill'),all]){await ev(`document.getElementById('clear').click();for(const t of ${JSON.stringify(own)})document.querySelector('#picks [value='+t+']').click()`);
+          const v=await ev(got),w=calc(own);ok(`${d} 공구 ${own.length}개로 제품 찾기`,v===w,`화면 ${v}, 계산 ${w}`)}
+        await ev(`document.getElementById('clear').click();document.querySelector('#fill [data-k=e]').click()`);await go(p);ok(d+' 표시한 공구 저장',await ev(got)===calc(kit('e')));
+        await ev(`document.getElementById('find').scrollIntoView()`);await sleep(400);await shot(d+'-find-e');await ev(`document.getElementById('ready').scrollIntoView()`);await sleep(400);await shot(d+'-find-e2');await ev(`document.querySelector('#far details').open=true;document.getElementById('near').scrollIntoView()`);await sleep(400);await shot(d+'-find-e3');
+        for(const w of [390,320]){await size(w);await sleep(300);const o=await ev(`document.documentElement.scrollWidth-innerWidth`);if(o>0)fail(p,w+'px에서 찾은 결과가 가로로 넘침',o+'px')}
+        await size(390);await ev(`document.getElementById('find').scrollIntoView()`);await sleep(400);await shot(d+'-find-m');await ev(`document.getElementById('ready').scrollIntoView()`);await sleep(400);await shot(d+'-find-m2');
+        if(lang==='en')for(const x of await ev(left))fail(p,...x);await ev(`localStorage.removeItem('my-tools')`);await size(1280)}
       if(await ev(`!!document.querySelector('#v3 .v3bar [data-a=ex],.v3bar [data-a=ex]')`)){
         await ev(`document.getElementById('v3').scrollIntoView({block:'center'})`);const c=s=>ev(`document.querySelector('.v3bar ${s}')?.click()`);
         await c('[data-a=ex]');await sleep(1300);await shot(d+'-3d-ex');await c('[data-a=ex]');await c('[data-a=run]');await sleep(1800);await shot(d+'-3d-run');await c('[data-a=run]')}
