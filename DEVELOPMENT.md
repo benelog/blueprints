@@ -189,7 +189,7 @@ node tools/check-all.mjs && node tools/deploy.mjs
 
 ### 복사 단추
 
-글을 복사하는 단추는 `src/assets/diagram.js`의 `copyText(단추, 글)`을 씁니다. 브라우저가 클립보드 API를 허용하지 않으면 다른 방법으로 복사하고, 결과를 단추에 1.8초 동안 표시합니다. 프로그램이 있는 제품은 `index.html`에 `<button id="cc">`와 `<code id="src">`만 두면 단추가 작동합니다.
+글을 복사하는 단추는 `src/assets/diagram.js`의 `copyText(단추, 글)`을 씁니다. 브라우저가 클립보드 API를 허용하지 않으면 다른 방법으로 복사하고, 결과를 단추에 1.8초 동안 표시합니다. 복사할 글은 `L1:`처럼 영문자와 콜론으로 시작하지 않게 합니다. iOS가 주소로 처리해 글 전체를 퍼센트 인코딩합니다. `tools/check.mjs`가 `id`가 `copy`나 `cc`인 단추와 `data-a="copy"`인 단추를 눌러 확인하므로, 다른 `id`를 쓰는 복사 단추에는 `data-a="copy"`를 넣습니다. 프로그램이 있는 제품은 `index.html`에 `<button id="cc">`와 `<code id="src">`만 두면 단추가 작동합니다.
 
 ### 공통 기초
 

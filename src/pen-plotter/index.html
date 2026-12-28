@@ -79,7 +79,7 @@
 <section class="band panel" id="code"><div class="in"><h2>펌웨어 설치와 시험용 G-code</h2>
 <p>Grbl은 Uno에서 실행되는 모션 제어 펌웨어입니다. 여기서는 서보를 지원하는 <a href="https://github.com/cprezzi/grbl-servo">cprezzi/grbl-servo</a>(Grbl 1.1f 기반)를 사용합니다. 스핀들 속도 신호가 나오는 D11에서 서보용 펄스를 만듭니다. <code>S0</code>이 0.5ms, <code>S255</code>가 2.5ms입니다.</p>
 <div class="two"><div><h3>펌웨어 업로드</h3><ol><li><a href="https://github.com/cprezzi/grbl-servo">저장소</a>에서 Code, Download ZIP을 눌러 내려받고 압축을 풉니다.</li><li>안쪽의 <code>grbl</code> 폴더에서 <code>config.h</code>를 열고 193번째 줄의 <code>// #define COREXY</code>에서 앞의 <code>//</code>를 지웁니다. <code>#define SPINDLE_IS_SERVO</code>는 그대로 둡니다.</li><li><code>grbl</code> 폴더를 Arduino IDE의 <code>libraries</code> 폴더로 복사합니다. 다른 grbl 라이브러리가 있으면 먼저 옮겨 둡니다.</li><li>IDE를 다시 열고 파일 → 예제 → grbl → grblUpload를 엽니다. 보드를 Arduino Uno로 고르고 업로드합니다.</li><li>시리얼 모니터를 115200, '새 줄'로 설정합니다. <code>Grbl 1.1f ['$' for help]</code>가 나오면 정상입니다.</li></ol><p class="note">Arduino AVR 코어 1.8.8에서 프로그램 크기는 31,634바이트(98%)였습니다. 메모리가 부족하다는 경고가 나오지만 업로드할 수 있는 크기입니다.</p></div>
-<div><h3>설정값</h3><p>한 줄씩 보냅니다. EEPROM에 저장되므로 한 번만 하면 됩니다.</p><div class="ctl"><button id="cs">설정값 복사</button></div><pre class="code" tabindex="0" style="max-height:none"><code id="cfg">$1=255
+<div><h3>설정값</h3><p>한 줄씩 보냅니다. EEPROM에 저장되므로 한 번만 하면 됩니다.</p><div class="ctl"><button data-a="copy" id="cs">설정값 복사</button></div><pre class="code" tabindex="0" style="max-height:none"><code id="cfg">$1=255
 $11=0.02
 $20=0
 $21=0
@@ -112,7 +112,7 @@ $121=500</code></pre></div></div>
 <h3 style="margin-top:36px">G-code 만들기</h3>
 <p>도형과 크기를 고르면 A4 종이의 가운데에 그리는 G-code가 나옵니다. 펜을 종이의 왼쪽 앞 모서리에 놓고 <code>G92 X0 Y0</code>을 보낸 뒤 실행하세요. 파일 전송에는 <a href="https://winder.github.io/ugs_website/">Universal G-code Sender</a>를 쓸 수 있습니다.</p>
 <div class="lab"><div class="calc" style="max-width:none"><label for="gT">도형<select id="gT"></select></label><label for="gS">크기 (mm)<input type="number" id="gS" min="10" max="190" step="10" value="100"></label><label for="gF">그리기 속도 (mm/분)<input type="number" id="gF" min="100" max="6000" step="100" value="1500"></label><label for="gU">펜을 올리는 S 값<input type="number" id="gU" min="0" max="255" value="20"></label><label for="gD">펜을 내리는 S 값<input type="number" id="gD" min="0" max="255" value="100"></label><div><p id="gI" class="note" style="margin:0" aria-live="polite"></p></div></div><svg id="gP" viewBox="-6 -6 309 222" role="img" aria-label="종이 위에 그려질 도형"></svg></div>
-<div class="ctl"><button id="gC">G-code 복사</button><button id="gL">파일로 저장</button></div><pre class="code" tabindex="0" style="max-height:340px"><code id="gO"></code></pre>
+<div class="ctl"><button data-a="copy" id="gC">G-code 복사</button><button id="gL">파일로 저장</button></div><pre class="code" tabindex="0" style="max-height:340px"><code id="gO"></code></pre>
 <p class="note">이 펌웨어는 <code>M5</code>, <code>M2</code>, <code>M30</code>을 받으면 S0과 같은 0.5ms 펄스를 보냅니다. 서보에서 계속 소리가 나면 끝에 있는 이 명령을 지우세요. 위의 도구는 이 명령을 넣지 않습니다.</p></div></section>
 
 <section class="band" id="fix"><div class="in"><h2>작동이 이상할 때</h2>

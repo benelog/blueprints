@@ -106,6 +106,9 @@ try{
       for(const [x,r] of t)if(r.left<b.left-3||r.right>b.right+3)o.push(['그림 밖으로 나간 글자',(s.id||s.closest('[id]')?.id||'')+': '+x.textContent.slice(0,60)+' ('+Math.round(Math.max(b.left-r.left,r.right-b.right))+'px)']);
       for(let i=0;i<t.length;i++)for(let j=i+1;j<t.length;j++){if(onBoard&&[t[i],t[j]].some(([e])=>/^\\d{1,2}$/.test(e.textContent.trim())))continue;const p=t[i][1],q=t[j][1],x=Math.min(p.right,q.right)-Math.max(p.left,q.left),y=Math.min(p.bottom,q.bottom)-Math.max(p.top,q.top);if(x>4&&y>.45*Math.min(p.height,q.height)&&!t[i][0].closest('[transform*=rotate]')&&!t[j][0].closest('[transform*=rotate]'))o.push(['그림 속 글자가 겹침',(s.id||s.closest('[id]')?.id||'')+': '+t[i][0].textContent.slice(0,40)+' / '+t[j][0].textContent.slice(0,40)])}}
     return o.slice(0,25)})()`;
+  // 복사 단추: 눌렀을 때 복사하는 글이 'L1: …'처럼 주소의 스킴으로 시작하거나 복사하지 않는 단추가 있으면 돌려준다. iOS 17부터 그런 글을 주소로 붙여 넣는다
+  const copied=`(async()=>{const o=[];Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async t=>{o.push(t)}}});const b=[...document.querySelectorAll('#copy,button#cc,[data-a=copy]')];for(const e of b)e.click();await new Promise(r=>setTimeout(r,50));delete navigator.clipboard;
+    return [...o.filter(t=>/^\\s*[a-z][a-z0-9+.-]*:/i.test(t)).map(t=>['복사한 글이 주소처럼 시작함. iOS가 글 전체를 퍼센트 인코딩함',t.slice(0,40)]),...b.length===o.length?[]:[['눌러도 복사하지 않는 복사 단추가 있음','단추 '+b.length+'개, 복사한 글 '+o.length+'개']]]})()`;
   // 헤더: 폭마다 글자가 서로 겹치는지 본다. 상자는 줄어들고 글자만 넘칠 수 있어 글자의 위치를 쓴다. 언어 선택은 테두리까지 본다. style.css의 기준 폭(356, 385, 480, 520, 560, 600, 680, 760, 860px) 바로 위가 가장 좁다
   // 3D 화면을 폭마다 다시 그리지 않도록, 헤더와 스타일만 iframe에 복사하고 그 폭을 바꾼다
   const WIDTHS=[320,357,386,390,440,481,521,540,561,580,601,620,681,700,761,861,900];
@@ -120,6 +123,7 @@ try{
       if(v.over>0)fail(p,w+'px에서 가로 넘침',v.over+'px');
       if(w===1280){ids[p0]=[...ids[p0]||[],...v.ids];links.push(...v.links.map(l=>[p,l]));const dup=v.ids.filter((x,i)=>v.ids.indexOf(x)!==i);if(dup.length)fail(p,'중복 id',dup.join());if(v.h1!==1&&!p0.endsWith('practice.html'))fail(p,'h1 개수',v.h1);if(!v.menu)fail(p,'메뉴 없음');if(v.lang.join()!==LANGS.map(l=>W+l+'/'+p0+query(p0,c)).join())fail(p,'언어 선택 링크 오류',v.lang.join());if(!v.pager&&(listed.includes(p0)||BOOKS[dir(p0)])&&!p0.endsWith('practice.html'))fail(p,'이전/다음 없음');if(BLUEPRINTS.some(b=>b.path===p0)&&(v.related.length<2||v.related.length>3||new Set(v.related).size<v.related.length||v.related.includes(R+p0)))fail(p,'관련 제품이 2~3개가 아니거나 겹침',v.related.join());if(v.imgs.length)fail(p,'읽지 못한 그림',v.imgs.join())}
       if(lang==='en'&&w===1280)for(const x of await ev(left))fail(p,...x);
+      if(w===1280)for(const x of await ev(copied))fail(p,...x);
       clean(p)}
     for(const x of await ev(headText))fail(p,'헤더의 글자가 겹침',x);
     if(n===bad)console.log('ok  ',p)}}

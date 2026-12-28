@@ -114,7 +114,8 @@ let got={};try{got=JSON.parse(localStorage.getItem(key))||{}}catch{}
 $('plist').innerHTML=PARTS.map((p,i)=>`${p.g?`<h3 class="gh">${p.g}</h3>`:''}<div class="part" data-part="${p.ref}"><input type="checkbox" id="p${i}" data-k="${p.ref}" ${got[p.ref]?'checked':''}><canvas class="pic" data-pic="${p.ref}" width="256" height="208" tabindex="0" role="img" aria-label="${p.n} 3D 그림"></canvas><label for="p${i}"><b>${p.ref} ${p.n}</b><br>${p.s}${p.m?`<br><span class="note">${p.b?`<span class="bands">${p.b.map(c=>`<i style="background:${c}"></i>`).join('')}</span>`:'표시 '}${p.m}</span>`:''}</label><div><p>${p.d}</p>${p.t?`<p class="note">${p.t}</p>`:''}</div></div>`).join('');
 const count=()=>$('cnt').textContent=`${PARTS.length}개 항목 중 ${PARTS.filter(p=>got[p.ref]).length}개 준비`;count();
 $('plist').onchange=e=>{got[e.target.dataset.k]=e.target.checked;try{localStorage.setItem(key,JSON.stringify(got))}catch{}count()};
-$('copy').onclick=()=>copyText($('copy'),PARTS.map(p=>`${p.ref}: ${p.n}, ${p.s}${p.m?` (${p.m})`:''}`).join('\n')+'\n'+extra);
+// 첫 줄은 제목이다. 'L1: …'로 시작하면 iOS가 'L1:'을 주소의 앞부분(https: 같은 스킴)으로 보고 글 전체를 퍼센트 인코딩해 붙여 넣는다
+$('copy').onclick=()=>copyText($('copy'),`${document.querySelector('h1').textContent} - 구매 목록\n`+PARTS.map(p=>`${p.ref}: ${p.n}, ${p.s}${p.m?` (${p.m})`:''}`).join('\n')+'\n'+extra);
 }
 
 // 고른 부품(.on)을 회로도, 배선도, 납땜도, 조립 순서의 그림에서 빨간 둥근 사각형으로 둘러싼다. Safari는 SVG 안쪽 요소의 filter를 그리지 않고,
