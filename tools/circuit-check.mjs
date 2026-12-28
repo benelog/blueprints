@@ -4,6 +4,7 @@
 //   node tools/circuit-check.mjs --mutate        연결을 하나씩 바꿔 가며 점검이 실패하는지 확인한다
 // 회로도는 화면에 나오는 SVG에서 읽는다. 부품 밖의 선, 접점, 전원 기호, 상자 안의 핀 이름에서 연결을 뽑아
 // 연결 정보(NETS)와 비교하고, 배선도는 부품과 점퍼선을 꽂은 구멍에서 연결을 뽑아 비교한다.
+// 결선 표가 있는 제품은 표의 줄(WIRES)에 쓴 핀도 연결 정보와 비교한다.
 // 회로도의 좌표는 제품 폴더의 circuit.js에 SCH로 둔다. 좌표에는 부품이 그려져 있어야 한다.
 //   SCH.pin     핀의 좌표. 상자 안의 이름표나 표준 기호에서 읽을 수 있는 핀은 생략할 수 있다
 //   SCH.inner   부품 안에서 이어진 두 점. 연결 정보에 없는 전원 스위치나 가변저항의 다리
@@ -13,7 +14,6 @@ import {read,boardNets,diff,readSchematic,unionFind,WIRED} from './lib/circuit.m
 // ── 제품별 설정 ──
 //   js      데이터를 읽을 파일(기본 parts.js와 circuit.js)
 //   draw    회로도를 그리는 코드. 기본은 circuit.js의 drawSchematic(). 'logic'은 assets/logic.js의 logicKit으로 그리는 drawSchematic(), 'art'는 circuitArt.sch()
-//   pins    SCH에 없는 핀의 좌표
 //   name    상자 안의 이름표를 핀 이름으로 바꾼다 (부품 기호, 글자, x, y). 기본은 '기호.첫 낱말'
 //   cable   회로도에는 있고 연결 정보에는 없는 연결 (USB 케이블, 센서의 전선)
 //   open    일부러 비워 둔 핀. one은 핀의 수가 보통보다 적은 부품(다리가 둘인 포토트랜지스터, 전선 하나인 펜)
@@ -21,7 +21,7 @@ import {read,boardNets,diff,readSchematic,unionFind,WIRED} from './lib/circuit.m
 //   part    회로의 기호와 부품 목록의 기호가 다를 때의 대응
 //   label   배선도에서 기판 밖 선의 이름표 끝 낱말이 핀 이름과 다를 때
 //   board   LAYOUT이 없는 제품의 배선도: 핀의 자리, 구멍, 땜납 선, 전선의 좌표. bom은 부품 목록에서 한 줄로 묶은 부품
-//           false이면 배선도가 없는 제품이고, 회로도와 연결 정보만 비교한다
+//           false이면 배선도가 없는 제품이고, 회로도와 연결 정보를 비교한다. 결선 표(WIRES)가 있으면 함께 비교한다
 //   ino     프로그램의 핀 상수가 연결되어야 할 핀. 저항 하나를 거쳐도 된다. 배열은 순서대로, null은 보드 안의 핀
 //   bus     상수 없이 라이브러리의 기본값으로 쓰는 핀
 const USB=[['U1.USB','BT1.OUT']],LM386=['U2.1','U2.7','U2.8'];
@@ -47,7 +47,7 @@ const PRODUCT={
   'wind-tunnel':{js:['data.js','circuit.js'],part:{J2:'FN'},label:{'HX.SCK1':'SCK','HX.SCK2':'SCK','HX.VCC1':'VCC','HX.VCC2':'VCC','HX.GND1':'GND','HX.GND2':'GND'},
     name:(r,t,x,y)=>r==='FN'?'J2.'+t:r==='HX'?'HX.'+t+(y<220?1:2):r+'.'+t,
     // 로드셀의 전선 네 가닥은 모듈의 단자에 바로 연결한다
-    pins:Object.fromEntries([['CL',90],['CD',240]].flatMap(([r,y])=>['E+','E-','A-','A+'].map((n,i)=>[r+'.'+n,[1110,y+30*i]]))),cable:['E+','E-','A-','A+'].flatMap(n=>[['HX.'+n+'1','CL.'+n],['HX.'+n+'2','CD.'+n]]),
+    cable:['E+','E-','A-','A+'].flatMap(n=>[['HX.'+n+'1','CL.'+n],['HX.'+n+'2','CD.'+n]]),
     ino:{TACH:'J2.3',SCK_PIN:'HX.SCK1',DT_LIFT:'HX.DT1',DT_DRAG:'HX.DT2',FAN:'Q1.G',KNOB:'RV.2'},bus:{A4:'DP.SDA',A5:'DP.SCL'}},
   satellite:{js:['data.js','circuit.js'],part:{'LD\\d':'LD',S2:'S1'},same:TBGND,
     name:(r,t,x,y)=>r==='U1'&&t==='GND'&&x>800?'U1.GND'+(y<412?2:3):r==='UN'&&t==='GND'&&y>370?'UN.GND4':r+'.'+t,
@@ -81,7 +81,7 @@ const KIT=`{const kit=schematicKit;schematicKit=P=>{const k=kit(P),pin=(r,p,x,y)
 function load(d){
   const c=PRODUCT[d],js=c.js||['parts.js','circuit.js'];
   const draw={art:'circuitArt.sch()',logic:'null'}[c.draw]||"drawSchematic([...PARTS,...(typeof COMP==='undefined'?[]:COMP)])";
-  const names=['PARTS','COMP','NETS','LAYOUT','STEPS','SCH','BRD','BX','LEADS','WIR','PCB','BB','UH'],src=['assets/diagram.js','assets/logic.js',...js.map(f=>d+'/'+f)].map(read).join('\n');
+  const names=['PARTS','COMP','NETS','LAYOUT','WIRES','PIN_TEXT','STEPS','SCH','BRD','BX','LEADS','WIR','PCB','BB','UH'],src=['assets/diagram.js','assets/logic.js',...js.map(f=>d+'/'+f)].map(read).join('\n');
   return new Function(`${src}\n${c.draw==='logic'?'':KIT}\nreturn{${names.map(n=>`${n}:typeof ${n}==='undefined'?null:${n}`).join()},cols:boardCols(),svg:${draw},rec:${c.draw==='logic'?'(K=>(drawSchematic(K),K.rec))(logicKit(PARTS))':'null'}}`)();
 }
 // SVG의 path를 꼭짓점의 목록으로 바꾼다. 곡선은 끝점만 쓴다
@@ -137,7 +137,7 @@ function readSvg(svg,c,at,inner,known){
 }
 function schematic(M,c,known){
   if(M.rec)return{rec:M.rec,nc:[],err:[]};
-  const at={...M.SCH?.pin,...c.pins},R=readSvg(M.svg,c,at,M.SCH?.inner||{},known),swap={A:'+',K:'-','+':'A','-':'K'};
+  const at=M.SCH?.pin||{},R=readSvg(M.svg,c,at,M.SCH?.inner||{},known),swap={A:'+',K:'-','+':'A','-':'K'};
   for(const p of R.rec.pins)if(!known.has(p[0])){const[r,k]=p[0].split('.');if(known.has(r+'.'+swap[k]))p[0]=r+'.'+swap[k]}
   return R;
 }
@@ -168,6 +168,17 @@ function wiringNets({pins,holes,pad,trace,wire,join=[]}){
   const g={};for(const n in pins)(g[f('핀'+n)]??=[]).push(n);return{groups:Object.values(g),err};
 }
 
+// ── 결선 표 읽기 ── 줄마다 출발 핀과 도착 핀을 잇는다. *가 있는 줄은 연결 정보에 있는 글자(R1a의 a)마다 되풀이한다
+function tableNets({WIRES,PIN_TEXT},known){
+  const{f,u}=unionFind(),err=[],all=new Set,seen={};
+  for(const[from,to]of WIRES){const row=[...from,...to],ks=new Set(row.filter(p=>p.includes('*')).flatMap(p=>{const[a,b]=p.split('*');return[...known].filter(q=>q.startsWith(a)&&q.endsWith(b)&&q.length===p.length).map(q=>q[a.length])}));
+    for(const k of ks.size?ks:['*']){const l=row.map(p=>p.replace('*',k));l.forEach(p=>{all.add(p);u(p,l[0])})}
+    // 화면에 나오는 이름: 핀마다 하나씩 있고, 그 안의 부품 기호와 극성이 핀과 같아야 한다
+    for(const p of row){const s=PIN_TEXT[p],[r,k]=p.replace('*','').split('.');if(!s){err.push('이름이 없는 핀 '+p);continue}if((seen[s]??=p)!==p)err.push(`두 핀이 함께 쓰는 이름: '${s}' (${seen[s]}, ${p})`);
+      if((minus(s).match(/[A-Z]\d|[A-Z]?[+-]|~/g)||[]).some(t=>t!==r&&t!==k.replace(/\d$/,'')))err.push(`이름과 핀이 다름: '${s}', ${p}`)}}
+  const g={};for(const p of all)(g[f(p)]??=[]).push(p);return{groups:Object.values(g),err};
+}
+
 // ── 점검 ── 잘못을 목록으로 돌려준다. M과 rec를 바꿔 다시 부를 수 있다
 const POWER=/^(5V|3V3|GND\d?|VIN|VCC|USB)$/;
 function check(d,M=load(d),change){
@@ -191,6 +202,7 @@ function check(d,M=load(d),change){
   // 배선도
   if(B){add('배선도',B.err);if(nets)add('연결 정보(−)와 배선도(+)',diff(nets,B.groups));
     const placed=new Set(B.groups.flat());add('배선도에 없는 핀',[...known].filter(p=>!placed.has(p)&&!open.includes(p)&&!cable.flat().includes(p)))}
+  if(M.WIRES){const T=tableNets(M,known);add('결선 표',T.err);add('연결 정보(−)와 결선 표(+)',diff(nets,T.groups))}
   if(M.LAYOUT){
     // 화면의 글자: 기판 밖 선의 이름표와 꽂을 위치
     const owner={};for(const x of M.LAYOUT){if(x.k==='ext'){const p=x.ref+'.'+Object.keys(x.p)[0],w=minus(x.l).split(' '),e=c.label?.[p]||p.split('.')[1];if(w.at(-1)!==e)err.push(`배선도의 이름표와 핀이 다름: '${x.l}', ${p}`);if(w.length>1&&!c.label?.[p]&&(owner[w[0]]??=x.ref)!==x.ref)err.push(`두 부품이 함께 쓰는 배선도의 이름표: '${x.l}' (${owner[w[0]]}, ${x.ref})`)}
@@ -205,7 +217,7 @@ function check(d,M=load(d),change){
   add('부품 목록에 없는 부품',Object.keys(bom).filter(r=>!refs.has(r)));add('부품 목록과 수량이 다름',parts.filter(p=>p.q&&bom[p.ref]?.some(r=>r!==p.ref)&&bom[p.ref].length!==p.q).map(p=>`${p.ref} ${p.q}개, 회로에 ${bom[p.ref].join()}`));
   add('회로에 없는 부품',parts.map(p=>p.ref).filter(r=>/^(R|C|D|Q|U|LED|SW|VR|RV|F|L|K)\d+$/.test(r)&&!bom[r]&&!M.SCH?.inner?.[r]));
   const io=program(d,c,want);add('프로그램',io.err);
-  return{err,text:`회로도의 선 ${S.rec.segs.length}개, 신호 ${want.filter(g=>g.length>1).length}개, 핀 ${pins.length}개${B?`, ${M.LAYOUT?'배치':'배선도의 선'} ${M.LAYOUT?M.LAYOUT.length:spec.wire.length+spec.trace.length}개`:''}${io.n?`, 프로그램의 핀 ${io.n}개`:''}`,rec:S.rec,M,spec};
+  return{err,text:`회로도의 선 ${S.rec.segs.length}개, 신호 ${want.filter(g=>g.length>1).length}개, 핀 ${pins.length}개${B?`, ${M.LAYOUT?'배치':'배선도의 선'} ${M.LAYOUT?M.LAYOUT.length:spec.wire.length+spec.trace.length}개`:''}${M.WIRES?`, 결선 표 ${M.WIRES.length}줄`:''}${io.n?`, 프로그램의 핀 ${io.n}개`:''}`,rec:S.rec,M,spec};
 }
 // 프로그램(.ino)의 핀 상수가 연결하려는 부품에 이어지는지, 회로에서 쓰는 핀이 프로그램에도 있는지
 let source=ino;
@@ -224,7 +236,7 @@ function program(d,c,want){
 }
 
 // ── 점검의 점검 ── 회로도의 선을 하나씩 지우고, 배선을 한 칸씩 옮기고, 핀 상수를 하나씩 바꿔 모두 실패하는지 본다.
-// 배선도가 없는 제품은 배선 대신 연결 정보의 핀을 하나씩 다른 신호로 옮기고, 극성이 있는 부품의 두 핀을 맞바꾼다
+// 배선도가 없는 제품은 배선 대신 연결 정보의 핀을 하나씩 다른 신호로 옮기고, 극성이 있는 부품의 두 핀을 맞바꾼다. 결선 표의 핀은 하나씩 다음 줄로 옮긴다
 function mutate(d){
   const base=check(d),miss=[],n=PRODUCT[d].board===false?{선:0,연결:0,극성:0}:{선:0,배선:0,핀:0},{M,spec,rec}=base,c=PRODUCT[d],fails=(M,change)=>check(d,M,change).err.length>0,step=(k,name,...tries)=>{n[k]++;if(!tries.some(t=>t()))miss.push(name)};
   const R=readSchematic(rec),used=i=>{const p=R.segGroup(i),g=R.groups.find(g=>g.pins.includes(p));return!g?.pins.every(q=>c.open?.includes(q))&&!rec.segs.some((t,j)=>j!==i&&rec.segs[i].every(q=>t.some((a,k)=>k&&distSeg(q,t[k-1],a)<.1)))}; // 비워 둔 핀의 선과, 다른 선에 겹친 선은 뺀다
@@ -236,6 +248,7 @@ function mutate(d){
     Object.values(M.NETS).forEach((g,i,l)=>g.forEach(p=>step('연결','연결 정보의 '+p,()=>{const N=load(d),G=Object.values(N.NETS);G[i].splice(G[i].indexOf(p),1);G[(i+1)%l.length].push(p);return fails(N)})));
     for(const p of all)for(const[a,b]of['+-','AK'])if(p.endsWith('.'+a)&&all.includes(p.slice(0,-1)+b))step('극성','극성 '+p,swap(p,p.slice(0,-1)+b))}
   else{const make=c.board;for(const w of['wire','trace'])spec[w].forEach((l,i)=>step('배선','배선도의 선 '+l.join(' '),()=>{c.board=M=>{const s=make(M);s[w].splice(i,1);return s};const f=fails(load(d));c.board=make;return f}))}
+  if(M.WIRES){n.표=0;M.WIRES.forEach((r,i,l)=>[0,1].forEach(j=>r[j].forEach((p,k)=>step('표',`결선 표 ${i+1}째 줄의 ${p}`,()=>{const N=load(d);N.WIRES[i][j].splice(k,1);N.WIRES[(i+1)%l.length][j].push(p);return fails(N)}))))}
   const old=source,src=source(d);for(const k in c.ino||{})if(c.ino[k])step('핀','핀 상수 '+k,()=>{source=()=>src.replace(new RegExp(`(\\b${k}(?:\\[\\d*\\])?\\s*=\\s*\\{?(?:GPIO_NUM_|A)?)(\\d+)`),(_,a,v)=>a+(+v+1));const f=fails(load(d));source=old;return f});
   return{n,miss};
 }
@@ -245,7 +258,7 @@ for(const d of want.length?want:Object.keys(PRODUCT)){
   if(!PRODUCT[d]){bad++;console.log(`FAIL ${d} 점검 항목이 없음`);continue}
   let r;try{r=check(d)}catch(e){bad++;console.log(`FAIL ${d} ${e.stack.split('\n').slice(0,3).join('\n')}`);continue}
   if(r.err.length){bad++;console.log(`FAIL ${d}\n  ${r.err.join('\n  ')}`);continue}
-  if(!args.includes('--mutate')){console.log(`ok   ${d} 회로도 = ${PRODUCT[d].board===false?'연결 정보 (배선도 없음)':(r.M.NETS?'연결 정보 = ':'')+'배선도'} (${r.text})`);continue}
+  if(!args.includes('--mutate')){console.log(`ok   ${d} 회로도 = ${PRODUCT[d].board===false?(r.M.WIRES?'연결 정보 = 결선 표':'연결 정보')+' (배선도 없음)':(r.M.NETS?'연결 정보 = ':'')+'배선도'} (${r.text})`);continue}
   const{n,miss}=mutate(d);if(miss.length)bad++;console.log(`${miss.length?'FAIL':'ok  '} ${d} 바꾼 곳 ${Object.entries(n).map(([k,v])=>k+' '+v).join(', ')}개 가운데 찾지 못한 것 ${miss.length}개${miss.map(m=>'\n  '+m).join('')}`);
 }
 // 회로가 있는 제품이 이 도구나 logic-check.mjs에 빠지지 않았는지

@@ -155,7 +155,7 @@ mkdir -p ~/tmp && TMPDIR=~/tmp node tools/check-all.mjs
 - 동시에 띄우는 Chrome은 컴퓨터 전체에서 CPU 코어 수의 절반까지입니다. 자리를 표시하는 폴더는 `TMPDIR`와 관계없이 `/tmp/blueprints-chrome`입니다.
 - Chrome이 120초 안에 응답하지 않으면 점검이 실패로 끝납니다. 느린 컴퓨터에서는 `CHROME_LIMIT=300`처럼 초 단위로 늘립니다.
 
-회로가 있는 제품을 추가하면 `tools/circuit-check.mjs`의 `PRODUCT`에 프로그램의 핀 상수와 데이터 파일의 이름을 정한 항목을 추가합니다. 도구는 `circuit.js`의 `drawSchematic()`이 그린 SVG에서 연결을 읽고, 이름표가 없는 핀의 자리는 `SCH.pin`에서, 전원 스위치처럼 부품 안에서 이어진 두 점은 `SCH.inner`에서 읽습니다. 항목이 없으면 점검이 실패합니다. 폴더의 어느 파일에서든 `schematicKit`으로 회로도를 그리면 항목이 필요합니다. 배선도가 없는 제품은 `board: false`로 표시하고, 회로도와 연결 정보만 비교합니다.
+회로가 있는 제품을 추가하면 `tools/circuit-check.mjs`의 `PRODUCT`에 프로그램의 핀 상수와 데이터 파일의 이름을 정한 항목을 추가합니다. 도구는 `circuit.js`의 `drawSchematic()`이 그린 SVG에서 연결을 읽고, 이름표가 없는 핀의 자리는 `SCH.pin`에서, 전원 스위치처럼 부품 안에서 이어진 두 점은 `SCH.inner`에서 읽습니다. 항목이 없으면 점검이 실패합니다. 폴더의 어느 파일에서든 `schematicKit`으로 회로도를 그리면 항목이 필요합니다. 배선도가 없는 제품은 `board: false`로 표시하고, 회로도와 연결 정보를 비교합니다. 배선도 대신 결선 표를 쓰면 `circuit.js`에 표의 줄(`WIRES`: 출발 핀, 도착 핀, 전선 색)과 핀의 이름(`PIN_TEXT`)을 두고 `page.js`가 표를 만듭니다. 도구는 `WIRES`의 핀을 연결 정보와 비교합니다. `src/wind-turbine/`을 기준으로 삼습니다.
 
 ### 아날로그 회로의 시뮬레이션
 

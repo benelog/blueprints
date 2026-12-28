@@ -32,8 +32,9 @@ A.dimH(X(-150),X(150),Y(fl-18)+9,Y(fl-18),'300').dimV(Y(0),Y(fl),X(-150)-8,X(-22
 A.balloon(X(-260),Y(-60),X(-300),Y(-150),'FN').balloon(X(110),Y(fl+22),X(170),Y(fl+90),'L1').balloon(X(76),Y(fl+26),X(110),Y(fl+140),'C1').balloon(X(-20),Y(-200),X(-90),Y(-150),'WR').balloon(X(-40),Y(fl+3),X(-90),Y(fl+80),'BF').balloon(X(-130),Y(fl-9),X(-200),Y(fl+30),'BS').balloon(X(60),Y(fl+7),X(196),Y(fl+10),'PB');
 [0,1,2].forEach(i=>{const y=Y(160)+i*14,x=X(150)+38;A.line(x,y,x-20,y).line(x-20,y,x-15,y-3).line(x-20,y,x-15,y+3)});A.text(X(150)+26,Y(160)-7,'바람');
 $('asm').innerHTML=A.svg('소형 풍력 발전기 조립도');
-// ── 회로도 ──
+// ── 회로도와 결선 표 ──
 $('sch').innerHTML=drawSchematic(PARTS);
+$('wtab').tBodies[0].innerHTML=WIRES.map(([a,b,c])=>`<tr>${[a,b].map(l=>`<td>${l.map(p=>PIN_TEXT[p]).join(', ')}</td>`).join('')}<td>${c}</td></tr>`).join('');
 const pick=mechPick(PARTS,'BL');
 const view=mechView($('v3'),{parts:PARTS,steps:STEPS,build:turbineBuild,pick,rate:7,dir:[-.75,.25,1]});mechFigures('wind-turbine',PARTS,STEPS,turbineBuild,[-.75,.3,1]);
 $('vp').oninput=()=>{const p=+$('vp').value;$('vo').textContent=(p>0?'+':'')+p+'°';view.set({pitch:p})};

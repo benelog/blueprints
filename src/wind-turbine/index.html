@@ -35,8 +35,7 @@
 <section class="band panel" id="wiring"><div class="in"><h2>두 상을 정류해 하나의 직류로 만드는 회로</h2>
 <p>스테핑 모터에는 서로 연결되지 않은 코일이 두 개 있습니다. 상마다 브리지 다이오드로 정류하고 출력을 나란히 잇습니다. 기호를 읽는 방법은 <a href="../basics/index.html#symbol">전자 기초의 회로 기호</a>, 정류의 원리는 <a href="../basics/index.html#diode">다이오드</a>를 참고하세요.</p>
 <div class="asm scroll" tabindex="0"><svg id="sch" viewBox="0 0 1000 470" style="min-width:760px" role="group" aria-label="풍력 발전기 회로도"></svg></div><div class="pickbox" aria-live="polite"></div>
-<div class="two" style="margin-top:20px"><div><h3>결선 표</h3><table class="stack"><thead><tr><th>출발</th><th>도착</th><th>전선 색의 예</th></tr></thead><tbody>
-<tr><td>모터 A+</td><td>D1의 첫째 ~</td><td>검정</td></tr><tr><td>모터 A−</td><td>D1의 둘째 ~</td><td>초록</td></tr><tr><td>모터 B+</td><td>D2의 첫째 ~</td><td>빨강</td></tr><tr><td>모터 B−</td><td>D2의 둘째 ~</td><td>파랑</td></tr><tr><td>D1의 +, D2의 +</td><td>C1의 긴 다리, R1 네 개의 한쪽 끝</td><td>빨강</td></tr><tr><td>D1의 −, D2의 −</td><td>C1의 띠 쪽 다리, LED의 짧은 다리</td><td>검정</td></tr><tr><td>R1의 다른 쪽 끝</td><td>LED의 긴 다리</td><td>기판 배선</td></tr></tbody></table></div>
+<div class="two" style="margin-top:20px"><div><h3>결선 표</h3><table class="stack" id="wtab"><thead><tr><th>출발</th><th>도착</th><th>전선 색의 예</th></tr></thead><tbody></tbody></table></div>
 <div><h3>같은 상의 전선 찾기</h3><p>전선의 색은 제조사마다 다릅니다. 멀티미터의 저항 측정으로 두 가닥씩 재어 1~4Ω이 나오는 쌍이 같은 상입니다. 다른 상끼리는 연결되어 있지 않습니다. 멀티미터가 없으면 두 가닥의 끝을 맞대고 축을 돌립니다. 같은 상이면 축이 뻑뻑해집니다.</p><h3 style="margin-top:16px">부품의 정격</h3><p>개방 전압(LED를 떼어 전류가 흐르지 않을 때의 전압)이 가장 높습니다. 풍속 15m/s에서 약 31V이므로 커패시터는 두 배인 63V, 다이오드는 1000V 제품을 씁니다. 저항은 31V에서 LED 전류를 약 28mA로 제한하고, 이때 0.76W를 소비하므로 1W 제품을 씁니다.</p></div></div>
 <h3 style="margin-top:28px">풍속에 따른 전압과 전류 (피치 조정각 +4도)</h3><table class="stack" id="vtab"><thead><tr><th>풍속</th><th>회전수</th><th>직류 전압</th><th>LED 하나의 전류</th><th>개방 전압</th></tr></thead><tbody></tbody></table></div></section>
 
