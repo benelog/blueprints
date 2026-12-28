@@ -6,7 +6,7 @@
 // 연결 정보(NETS)와 비교하고, 배선도는 부품과 점퍼선을 꽂은 구멍에서 연결을 뽑아 비교한다.
 // 제품마다 다른 점은 아래의 PRODUCT에만 있다. 새 전자 제품은 여기에 항목을 추가한다.
 import fs from 'node:fs';import path from 'node:path';
-import {root,read,boardNets,diff,readSchematic,unionFind} from './lib/circuit.mjs';
+import {root,read,boardNets,diff,readSchematic,unionFind} from './lib/circuit.mjs';import {BLUEPRINTS} from './lib/data.mjs';
 
 // ── 제품별 설정 ──
 //   js      데이터를 읽을 파일(기본 parts.js)
@@ -254,6 +254,6 @@ for(const d of want.length?want:Object.keys(PRODUCT)){
   const{n,miss}=mutate(d);if(miss.length)bad++;console.log(`${miss.length?'FAIL':'ok  '} ${d} 바꾼 곳 ${Object.entries(n).map(([k,v])=>k+' '+v).join(', ')}개 가운데 찾지 못한 것 ${miss.length}개${miss.map(m=>'\n  '+m).join('')}`);
 }
 // 회로가 있는 제품이 이 도구나 logic-check.mjs에 빠지지 않았는지
-if(!want.length){const{BLUEPRINTS}=new Function(read('assets/blueprints.js')+';return{BLUEPRINTS}')();
+if(!want.length){
   for(const b of BLUEPRINTS){const d=b.path.split('/')[0];if(b.category==='논리'||PRODUCT[d])continue;if(['parts.js','nets.js','circuit.js'].some(f=>fs.existsSync(path.join(root,d,f))&&/^const (NETS|SCH)\b/m.test(read(d+'/'+f)))){bad++;console.log(`FAIL ${d} 점검 항목이 없음`)}}}
 console.log(bad?`실패 ${bad}건`:'모두 통과');process.exit(bad?1:0);

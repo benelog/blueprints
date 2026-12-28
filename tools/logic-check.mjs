@@ -3,10 +3,11 @@
 //   node tools/logic-check.mjs code-lock     이름을 준 폴더만
 // 제품마다 회로도(그린 선의 좌표), 연결 정보(NETS), 배선도(구멍의 위치)를 서로 독립된 방법으로 읽어 대조하고,
 // 배선도에서 뽑은 연결로 논리 시뮬레이션을 돌려 입력의 모든 조합과 순서를 기대값과 비교한다.
-import fs from 'node:fs';import path from 'node:path';import {checkBoard,diffNets} from './pcb.mjs';import {root,read,GATE,boardNets,diff} from './lib/circuit.mjs';
+import fs from 'node:fs';import path from 'node:path';import {checkBoard,diffNets} from './pcb.mjs';import {root,read,GATE,boardNets,diff} from './lib/circuit.mjs';import {load as files,BLUEPRINTS} from './lib/data.mjs';
 const want=process.argv.slice(2).map(a=>a.replace(/\/$/,''));
 let bad=0;const ok=(n,v,x='')=>{if(v)console.log('ok  ',n);else{bad++;console.log('FAIL',n,x)}};
-const load=d=>new Function('document','module',['assets/diagram.js','assets/logic.js',d+'/parts.js',d+'/schematic.js'].map(read).join('\n')+';return{PARTS,NETS,LAYOUT,STEPS,CHIPS,GATE,logicSim,logicKit,readSchematic,drawSchematic,drawLogic,findItem,cols:boardCols(),CODE:typeof CODE==="undefined"?null:CODE}')({getElementById:()=>({})},undefined);
+const env={document:{getElementById:()=>({})},module:undefined},SHARED=['assets/diagram.js','assets/logic.js'];
+const load=d=>{const M=files([...SHARED,d+'/parts.js',d+'/schematic.js'],'PARTS NETS LAYOUT STEPS CHIPS GATE logicSim logicKit readSchematic drawSchematic drawLogic findItem boardCols CODE',env);return{...M,cols:M.boardCols()}};
 
 function wiring(d,M,slow){
   const nets=Object.values(M.NETS),all=nets.flat(),B=boardNets(M);
@@ -115,7 +116,7 @@ const TEST={
     ok(`${d} 접점이 5ms까지 튀어도 한 번 누를 때 클록 한 번, 튐이 끝난 뒤에 나감 (${runs}회, 지연 ${(dmin*1e3).toFixed(1)}~${(dmax*1e3).toFixed(1)}ms, 뗀 뒤 최대 ${(rmax*1e3).toFixed(0)}ms)`,!r.length,r.slice(0,5).join('\n'));
     const I=led(1000)+0;ok(`${d} 74HC 출력 전류 ${I.toFixed(2)}mA ≤ 4mA`,I<=4);
   },
-  cpu4(){const d='cpu4',M=new Function('document','module',['assets/diagram.js','assets/logic.js',...['nets','cpu','parts','board','schematic'].map(f=>d+'/'+f+'.js')].map(read).join('\n')+';return{CHIPS,GATE,logicSim,logicKit,readSchematic,NETS,OPEN_PINS,IC,simModel,SLOW,SHEETS,PARTS,EACH,ITEMS,STEPS,footOf,PLACE,decode,assemble,stepCpu,RESET,PROGRAMS,DELAY,clockLimit,riseTime,oscPeriod,supply}')({getElementById:()=>({})},undefined);
+  cpu4(){const d='cpu4',M=files([...SHARED,...['nets','cpu','parts','board','schematic'].map(f=>d+'/'+f+'.js')],'CHIPS GATE logicSim logicKit readSchematic NETS OPEN_PINS IC simModel SLOW SHEETS PARTS EACH ITEMS STEPS footOf PLACE decode assemble stepCpu RESET PROGRAMS DELAY clockLimit riseTime oscPeriod supply',env);
     const nets=Object.values(M.NETS),all=nets.flat(),nameOf={};for(const n in M.NETS)for(const p of M.NETS[n])nameOf[p]=n;
     // 핀: 겹치거나 빠진 것이 없는지. 연결하지 않는 핀은 모두 출력이어야 한다
     const pins=Object.entries(M.IC).flatMap(([u,c])=>Array.from({length:M.CHIPS[c].n},(_,i)=>u+'.'+(i+1))),open=pins.filter(p=>!nameOf[p]),inp=new Set(Object.entries(M.IC).flatMap(([u,c])=>{const k=M.CHIPS[c];return[...k.gates.flatMap(g=>g[1]),...(k.ffs||[]).flatMap(f=>[f.clr,f.d,f.clk,f.pre]),...(k.cnt?[k.cnt.clr,k.cnt.clk,...k.cnt.d,k.cnt.enp,k.cnt.ent,k.cnt.load]:[])].map(p=>u+'.'+p)}));
@@ -177,7 +178,7 @@ const TEST={
       ok(`${d} 출력 전류: LED ${led.toFixed(2)}mA, 해독기 ${s.word.toFixed(2)}mA ≤ 4mA`,led<=4&&s.word<=4)}
   },
   basics(){const f='basics/logic-lab.js';if(!fs.existsSync(path.join(root,f)))return;
-    const M=new Function('document','module',read('assets/logic.js')+'\n'+read(f)+';return LOGIC')(null,undefined);
+    const M=files(['assets/logic.js',f],'LOGIC',{...env,document:null}).LOGIC;
     // 카르노 맵: 입력 네 개로 만들 수 있는 함수 65,536개를 모두 간소화해 원래 진리표와 비교한다
     let e=0,big=0;for(let t=0;t<65536;t++){const g=M.simplify(t,4);let v=0;for(let i=0;i<16;i++)if(g.some(([m,x])=>(i&m)===x))v|=1<<i;if(v!==t)e++;
       // 묶음마다 더 넓힐 수 없고, 하나라도 빼면 모자란다
@@ -188,7 +189,7 @@ const TEST={
     let z=0;for(let i=0;i<256;i++){const s=i>127?i-256:i;if(M.signed(i,8)!==s||M.signed(M.negate(i,8),8)!==(i===128?-128:-s))z++}ok('basics 8비트 2의 보수 256개',!z,z);
   },
 };
-const {BLUEPRINTS}=new Function(read('assets/blueprints.js')+';return{BLUEPRINTS}')(),logic=BLUEPRINTS.filter(b=>b.category==='논리').map(b=>b.path.split('/')[0]);
+const logic=BLUEPRINTS.filter(b=>b.category==='논리').map(b=>b.path.split('/')[0]);
 for(const d of logic)if(!TEST[d])ok(d+' 점검 항목이 있음',false);
 for(const d of want.length?want:Object.keys(TEST)){if(!TEST[d]){ok(d+' 점검 항목이 있음',false);continue}TEST[d](/^(basics|cpu4)$/.test(d)?null:load(d))}
 console.log(bad?`실패 ${bad}건`:'모두 통과');process.exit(bad?1:0);

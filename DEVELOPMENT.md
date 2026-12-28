@@ -12,7 +12,7 @@
 | `src/basics/`, `computing/`, `mechanics/` 등 | 분야의 공통 기초 |
 | `src/design/`, `workshop/`, `housing/`, `books/` | 설계 방법, 공구 안내, 하우징 제작 안내, 추천 도서 |
 | `i18n/` | 영어 번역 |
-| `tools/` | 빌드, 점검, 배포 명령. 명령들이 함께 쓰는 코드는 `tools/lib/`에 있고, 폴더의 위치는 `tools/lib/paths.mjs`에서만 정합니다. |
+| `tools/` | 빌드, 점검, 배포 명령. 명령들이 함께 쓰는 코드는 `tools/lib/`에 있고, 폴더의 위치는 `tools/lib/paths.mjs`에서, 데이터 파일을 읽는 방법은 `tools/lib/data.mjs`에서만 정합니다. |
 | `_site/` | 빌드 결과. 커밋하지 않습니다. |
 
 - 원본은 한국어 파일 한 벌이고, 빌드가 `i18n/`의 번역을 넣어 두 언어의 사이트를 만듭니다. 주소는 `/ko/`와 `/en/`에 같은 구조로 있습니다.

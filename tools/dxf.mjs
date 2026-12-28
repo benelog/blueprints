@@ -7,7 +7,7 @@
 //   치수: 바깥 크기가 도면의 치수나 부품 목록의 규격에 있는지, 구멍의 지름과 개수가 도면의 Ø 표기와 같은지, 치수선의 숫자가 DXF에서 구한 거리와 같은지, 구멍의 중심이 도면의 중심 표시와 같은지
 //         치수선의 한쪽 끝만 윤곽이나 구멍의 중심에 있으면 다른 쪽 끝을 기준선으로 본다. DXF_ALL=1을 주면 비교하지 않은 치수선을 출력한다
 //   목록: make의 send가 cut인 제품에 DXF가 있는지, 부품 기호가 부품 목록에 있는지
-import fs from 'node:fs';import path from 'node:path';import {root,read,has} from './lib/paths.mjs';
+import fs from 'node:fs';import path from 'node:path';import {root,read,has} from './lib/paths.mjs';import {load,BLUEPRINTS} from './lib/data.mjs';
 const args=process.argv.slice(2),oi=args.indexOf('--out'),out=oi>=0?path.resolve(args.splice(oi,2)[1]):null,want=args.map(a=>a.replace(/\/$/,''));
 let bad=0;const fail=(...m)=>{bad++;console.log('  FAIL',...m)},r2=v=>+v.toFixed(2);
 
@@ -27,7 +27,7 @@ function sheetsOf(d){
   const env=['document','window','THREE','navigator','localStorage','matchMedia','requestAnimationFrame','IntersectionObserver','ResizeObserver','addEventListener','getComputedStyle','Image','XMLSerializer'];
   try{new Function(...env,'location',src.join('\n;')+'\n;return')(page(read(d+'/index.html')),...env.slice(1).map(()=>blank()),{pathname:`/ko/${d}/`,search:'',hash:'',href:''})}catch(e){if(e.list)return e;throw e}
   return{list:[],PARTS:[]}}
-const CUT=/\.cut\(['"`]/,dxfOf=new Function(read('assets/mechdraw.js')+';return dxfOf')();
+const CUT=/\.cut\(['"`]/,{dxfOf}=load('assets/mechdraw.js','dxfOf');
 
 // ── DXF를 다시 읽는다 ──
 function parse(s){const L=s.split('\r\n'),P=[];for(let i=0;i+1<L.length;i+=2)P.push([+L[i],L[i+1]]);
@@ -47,7 +47,7 @@ const nums=s=>(String(s).match(/\d+(\.\d+)?/g)||[]).map(Number);
 // 도면의 치수선: 축(가로 0, 세로 1), 양 끝의 좌표, 표시한 숫자
 const dimsOf=log=>log.filter(l=>l[0]==='dimH'||l[0]==='dimV').map(([k,a,b,,,s])=>({ax:k==='dimH'?0:1,a,b,s:s===undefined?Math.abs(b-a):nums(String(s).replace(/^.*Ø/,''))[0]}));
 
-const {BLUEPRINTS}=new Function(read('assets/blueprints.js')+';return {BLUEPRINTS}')(),dirs=BLUEPRINTS.map(b=>b.path.split('/')[0]),cutters=BLUEPRINTS.filter(b=>b.make?.some(m=>m.send==='cut')).map(b=>b.path.split('/')[0]);
+const dirs=BLUEPRINTS.map(b=>b.path.split('/')[0]),cutters=BLUEPRINTS.filter(b=>b.make?.some(m=>m.send==='cut')).map(b=>b.path.split('/')[0]);
 const products=dirs.filter(d=>read(d+'/index.html').includes('mechdraw.js')&&(!has(d+'/housing.js')||cutters.includes(d))&&fs.readdirSync(path.join(root,d)).some(f=>/\.(js|html)$/.test(f)&&CUT.test(read(d+'/'+f))));
 for(const d of want)if(!products.includes(d))fail(d,'DXF가 있는 제품이 아님');
 for(const d of cutters)if((!want.length||want.includes(d))&&!products.includes(d))fail(d,'make의 send가 cut인데 DXF로 내보낼 도면이 없음');

@@ -4,8 +4,7 @@
 //   <section data-overview>       나누지 않고 첫 화면에 남긴다
 //   <section data-warn="문구">    같은 기초의 다른 페이지 위쪽에 이 절로 가는 주의 문구를 넣는다
 //   <script data-for="ohm wave">  그 절의 페이지에서만 읽는다
-import {read} from './paths.mjs';
-const {BASICS,BLUEPRINTS}=new Function(read('assets/blueprints.js')+';return {BASICS,BLUEPRINTS}')();
+import {read} from './paths.mjs';import {BASICS,BLUEPRINTS} from './data.mjs';
 const DESIGN={path:'design/index.html',title:'새 기기 설계 방법',next:{path:'books/index.html',title:'추천 도서'}},SINGLE=['workshop/index.html','housing/index.html','books/index.html'];
 const SECTION=/<section\b[^>]*\bid="([\w-]+)"[^>]*>[\s\S]*?<\/section>/g,TOC=/<nav class="toc"[\s\S]*?<\/nav>\s*/,plain=t=>t.replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim();
 // 폴더마다 {id, file}의 목록과, 절 안에 있는 id가 어느 페이지에 있는지를 모은다

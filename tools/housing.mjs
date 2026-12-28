@@ -7,7 +7,7 @@
 //   DXF: 구멍의 개수와 위치가 앞판 STL의 구멍과 같은지, 판의 넓이로 계산한 부피가 STL과 같은지, 구멍 사이의 살
 //   배치: 부품, 모듈, 배선 공간의 간섭(입체의 교집합과 임의의 점 두 가지 방법), 설계 조건
 //   설정: 치수를 하나씩 최솟값과 최댓값으로 바꿔도 위 조건을 지키는지
-import fs from 'node:fs';import path from 'node:path';import os from 'node:os';import {Worker,isMainThread,workerData,parentPort} from 'node:worker_threads';import {root,read} from './lib/paths.mjs';
+import fs from 'node:fs';import path from 'node:path';import os from 'node:os';import {Worker,isMainThread,workerData,parentPort} from 'node:worker_threads';import {root,has} from './lib/paths.mjs';import {load} from './lib/data.mjs';
 const products=fs.readdirSync(root).filter(d=>d!=='assets'&&fs.existsSync(path.join(root,d,'housing.js')));
 if(isMainThread){
   const args=process.argv.slice(2),i=args.indexOf('--out'),out=i>=0?path.resolve(args.splice(i,2)[1]):null,want=args.map(a=>a.replace(/\/$/,''));
@@ -18,7 +18,7 @@ if(isMainThread){
 }
 const{d,out}=workerData,log=[];let bad=0;const fail=(...m)=>{bad++;log.push('  FAIL '+m.join(' '))},ok=(v,...m)=>{if(!v)fail(...m)};
 const K=await(await import('../src/assets/vendor/manifold/manifold.js')).default();K.setup();
-const H=new Function(read('assets/mechdraw.js')+read('assets/housing.js')+';return Housing')(),LIST=new Function('Housing',(fs.existsSync(path.join(root,d,'board.js'))?read(d+'/board.js'):'')+read(d+'/housing.js')+';return typeof HOUSINGS==="undefined"?[HOUSING]:HOUSINGS')(H);let S;
+const {Housing:H}=load(['assets/mechdraw.js','assets/housing.js'],'Housing'),{HOUSING,HOUSINGS}=load([...has(d+'/board.js')?[d+'/board.js']:[],d+'/housing.js'],'HOUSING HOUSINGS',{Housing:H}),LIST=HOUSINGS||[HOUSING];let S;
 
 // STL을 바이트에서 다시 읽는다
 const parse=b=>{const v=new DataView(b),n=v.getUint32(80,true);if(b.byteLength!==84+n*50)throw Error('STL 길이가 삼각형 수와 다름');return Array.from({length:n},(_,i)=>[0,1,2,3].map(k=>[0,4,8].map(j=>v.getFloat32(84+i*50+k*12+j,true))))};

@@ -2,8 +2,8 @@
 //   node tools/pcb.mjs route cpu4    연결 정보와 부품의 자리로 두 층의 배선을 만들어 cpu4/tracks.js에 저장한다 (수십 초)
 //   node tools/pcb.mjs cpu4          거버와 드릴 파일의 내용을 그림으로 옮겨 연결과 간격을 확인한다
 // 제품 폴더의 nets.js(NETS), board.js(BOARD, boardPads, gerbers)를 쓴다. 점검의 결과는 tools/logic-check.mjs도 쓴다.
-import fs from 'node:fs';import path from 'node:path';import {root,read} from './lib/paths.mjs';
-export const loadBoard=d=>new Function('module',['nets.js','board.js',...(fs.existsSync(path.join(root,d,'tracks.js'))?['tracks.js']:[]),'gerber.js'].filter(f=>fs.existsSync(path.join(root,d,f))).map(f=>read(d+'/'+f)).join('\n')+';return{NETS,BOARD,PLACE,footOf,boardPads,TRACKS:typeof TRACKS==="undefined"?null:TRACKS,gerbers:typeof gerbers==="undefined"?null:gerbers}')(undefined);
+import fs from 'node:fs';import path from 'node:path';import {root,read,has} from './lib/paths.mjs';import {load} from './lib/data.mjs';
+export const loadBoard=d=>load(['nets','board','tracks','gerber'].map(f=>`${d}/${f}.js`).filter(has),'NETS BOARD PLACE footOf boardPads TRACKS gerbers',{module:undefined});
 
 // ── 배선 ── 0.635mm 격자 위에서 길을 찾는다. 겹친 자리의 값을 올리며 모든 신호를 다시 배선하는 일을 겹침이 없을 때까지 반복한다(PathFinder 방식).
 const G=.635;

@@ -7,7 +7,7 @@
 // 번호는 원본이 바뀌면 달라진다. todo를 출력한 뒤 원본을 고쳤으면 todo부터 다시 한다.
 // 문구 안의 ${0}, ${1}은 코드가 넣는 값이다. 번역에서 순서를 바꿀 수 있지만 빠뜨리면 안 된다.
 // 같은 문구를 파일마다 다르게 번역하려면 i18n/<폴더>.json에 "파일이름::문구"를 직접 추가한다.
-import fs from 'node:fs';import path from 'node:path';import {root,i18n,read} from './lib/paths.mjs';
+import fs from 'node:fs';import path from 'node:path';import {root,i18n,read} from './lib/paths.mjs';import {FIELDS,BASICS,BLUEPRINTS,LEVELS} from './lib/data.mjs';
 export const HAN=/[가-힣ㄱ-ㅎㅏ-ㅣ]/;
 const PH=/\$\{\d+\}/g,INLINE=new Set('a b strong em i span code small sub sup br wbr kbd mark u s abbr var tspan q cite time'.split(' ')),VOID=new Set(['br','wbr']);
 
@@ -102,20 +102,18 @@ export function keys(name,all=false){
     return new Map([...n].filter(([k,l])=>l.length>2&&!Object.hasOwn(dict('assets'),k)).map(([k,l])=>[k,l[0]]))}
   const found=new Map(),rec=(f,shared)=>(k,vals)=>{if(shared?.(k)!=null)return null;if(!found.has(k))found.set(k,{f,vals:vals||[]});return null};
   const common=name==='assets'||all?null:k=>['assets','common'].some(n=>Object.hasOwn(dict(n),k))&&!Object.hasOwn(dict(name),k)?1:null;
-  const data=()=>new Function(fs.readFileSync(path.join(root,'assets/blueprints.js'),'utf8')+';return {FIELDS,BASICS,BLUEPRINTS,LEVELS}')();
   const strings=(o,f)=>{if(typeof o==='string'){if(HAN.test(o))text(o,f)}else if(o&&typeof o==='object')Object.values(o).forEach(v=>strings(v,f))};
-  const D=data(),fields=new Set(D.FIELDS);
+  const fields=new Set(FIELDS);
   for(const p of files())if(group(p)===name){let s=fs.readFileSync(path.join(root,p),'utf8');if(!/\.(html|svg|ino|h|js)$/.test(p))continue;
-    if(p==='assets/blueprints.js'){for(const f of [...D.FIELDS,...D.LEVELS.map(l=>l.name)])rec(p)(f);continue}
+    if(p==='assets/blueprints.js'){for(const f of [...FIELDS,...LEVELS.map(l=>l.name)])rec(p)(f);continue}
     if(p==='index.html')s=s.replace(homeLine,'');
     convert(p,s,rec(p,common))}
   // blueprints.js에 있는 이 폴더의 항목
-  const r=rec('blueprints.js',common);for(const b of [...D.BASICS,...D.BLUEPRINTS])if(b.path.split('/')[0]===name)strings(Object.fromEntries(Object.entries(b).filter(([k])=>!['path','practice','cover','field','fields'].includes(k))),r);
+  const r=rec('blueprints.js',common);for(const b of [...BASICS,...BLUEPRINTS])if(b.path.split('/')[0]===name)strings(Object.fromEntries(Object.entries(b).filter(([k])=>!['path','practice','cover','field','fields'].includes(k))),r);
   for(const k of [...found.keys()])if(fields.has(k)&&name!=='assets')found.delete(k);
   return found}
 // 제품과 이론 페이지의 이름: blueprints.js의 title과 그 번역. 이름은 JSON에만 두고 안내에는 목록을 만들지 않는다
-export const titles=()=>{const D=new Function(fs.readFileSync(path.join(root,'assets/blueprints.js'),'utf8')+';return [...BASICS,...BLUEPRINTS]')();
-  return D.map(b=>({dir:group(b.path),pages:[b.path,b.practice].filter(Boolean),ko:b.title,en:lookup(b.path)(b.title)}))};
+export const titles=()=>[...BASICS,...BLUEPRINTS].map(b=>({dir:group(b.path),pages:[b.path,b.practice].filter(Boolean),ko:b.title,en:lookup(b.path)(b.title)}));
 // 이름이 없거나, 겹치거나, 페이지 제목이나 다른 JSON에서 다르게 쓴 것
 export function nameProblems(want){const bad=[],seen=new Map();
   for(const {dir,pages,ko,en} of titles()){if(want?.length&&!want.includes(dir))continue;

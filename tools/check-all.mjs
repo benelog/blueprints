@@ -5,7 +5,7 @@
 //   --shots DIR                                    화면을 저장할 폴더 (폴더 이름을 주었을 때. 영어는 DIR/en)
 //   --log DIR                                      점검마다 출력을 저장할 폴더. 생략하면 임시 폴더에 두고, 모두 통과하면 지운다
 import {spawn,spawnSync} from 'node:child_process';import fs from 'node:fs';import os from 'node:os';import path from 'node:path';
-import {build} from './build.mjs';import {workdir,cleanup} from './lib/chrome.mjs';import {root,read,has} from './lib/paths.mjs';
+import {build} from './build.mjs';import {workdir,cleanup} from './lib/chrome.mjs';import {root,read,has} from './lib/paths.mjs';import {BLUEPRINTS} from './lib/data.mjs';
 const args=process.argv.slice(2),opt=n=>{const i=args.indexOf(n);return i<0?null:path.resolve(args.splice(i,2)[1])},flag=n=>{const i=args.indexOf(n);return i>=0&&!!args.splice(i,1)};
 const shots=opt('--shots'),keep=opt('--log'),pages=flag('--pages'),data=flag('--data'),want=args.map(a=>a.replace(/^src\/|\/$/g,'')),odd=want.filter(d=>d.startsWith('-')||!has(d+'/index.html'));
 if(odd.length){console.log('모르는 폴더나 옵션:',odd.join(' '));process.exit(2)}
@@ -14,7 +14,7 @@ const site=path.join(workdir(),'site'),t0=Date.now();build(site);
 
 // 할 일: [이름, 비중, 명령]. 비중의 합이 CPU 코어 수를 넘지 않게 실행한다. Chrome은 3D를 CPU로 그리므로 둘로 센다
 const cores=os.availableParallelism(),jobs=[],add=(name,weight,...cmd)=>jobs.push({name,weight:Math.min(weight,cores),cmd});
-const dirs=fs.readdirSync(root).filter(d=>has(d+'/index.html')&&(!want.length||want.includes(d))),{BLUEPRINTS}=new Function(read('assets/blueprints.js')+';return{BLUEPRINTS}')();
+const dirs=fs.readdirSync(root).filter(d=>has(d+'/index.html')&&(!want.length||want.includes(d)));
 if(!pages){
   // 오래 걸리는 것부터. 시뮬레이션은 도구가 코어 수의 절반까지 나눠 실행한다
   const spice=dirs.filter(d=>has(d+'/spice.json')),logic=[...BLUEPRINTS.filter(b=>b.category==='논리').map(b=>b.path.split('/')[0]),'basics'].filter(d=>dirs.includes(d));

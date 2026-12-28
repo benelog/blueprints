@@ -2,8 +2,8 @@
 //   boardNets(M)         브레드보드 배치(LAYOUT)의 구멍에서 연결을 뽑고 구멍의 잘못을 찾는다
 //   diff(A, B)           두 연결의 차이
 //   readSchematic(rec)   회로도의 좌표에서 연결을 뽑는다 (assets/logic.js의 함수)
-import {root,read} from './paths.mjs';export {root,read};
-export const {CHIPS,GATE,readSchematic}=new Function('module',read('assets/logic.js')+';return{CHIPS,GATE,readSchematic}')(undefined);
+import {root,read} from './paths.mjs';import {load} from './data.mjs';export {root,read};
+export const {CHIPS,GATE,readSchematic}=load('assets/logic.js','CHIPS GATE readSchematic',{module:undefined});
 
 export const hole=h=>{const m=h.match(/^(T[+-]|B[+-]|[a-j])(\d+)$/);return m&&{r:m[1],c:+m[2]}};
 const strip=h=>{const{r,c}=hole(h);return r.length>1?r:('abcde'.includes(r)?'위':'아래')+c};

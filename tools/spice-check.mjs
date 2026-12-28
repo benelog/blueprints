@@ -7,7 +7,7 @@
 // 넷리스트는 제품의 연결 정보(NETS)와 부품값(PARTS)에서 만든다. 저장한 파일은 고치지 말고 --write로 다시 만든다.
 // 연결 정보가 회로도, 배선도와 같은지는 circuit-check.mjs가 확인한다.
 import fs from 'node:fs';import os from 'node:os';import path from 'node:path';import {spawn} from 'node:child_process';
-import {root,read} from './lib/circuit.mjs';
+import {root,read} from './lib/circuit.mjs';import {load as files} from './lib/data.mjs';
 const NG=process.env.NGSPICE||'ngspice',JOBS=Math.max(1,os.availableParallelism()>>1);
 
 // ── 부품 모델 ──
@@ -179,7 +179,7 @@ const MODEL={
 //   says    페이지에 쓴 숫자: [파일, 문구, 문구가 결과와 맞는지]. 함수가 없으면 judge가 근거로 삼은 문구다. n은 기준 조건, R은 조건의 이름 → 측정값, all은 정상 조건
 //   brief   --mutate에서 해석이 오래 걸릴 때 주파수만 구하는 짧은 해석과 정상 범위(lo~hi)
 //   blind   --mutate에서 찾지 못하는 것이 당연한 변경과 이유
-const spiceValue=new Function(read('assets/spice.js')+';return spiceValue')();
+const {spiceValue}=files('assets/spice.js','spiceValue');
 const ratio=(a,b)=>Math.abs(a/b-1),near=(x,y,e=.05)=>Math.abs(x-y)<=e+1e-9;
 // 조건에서 바꾼 값의 최솟값과 최댓값이 페이지에 쓴 범위와 같은지: [값의 이름, 최소, 최대]
 const swept=(c,l)=>l.every(([k,a,b])=>{const x=c.cases.filter(x=>!x[2]&&k in x[1]).map(x=>x[1][k]),eq=(p,q)=>Math.abs(p-q)<=Math.abs(q)*1e-3;return x.length>0&&eq(Math.min(...x),a)&&eq(Math.max(...x),b)});
@@ -379,7 +379,7 @@ const PRODUCT={
 // ── 넷리스트 ──
 const UNIT={M:1e6,k:1e3,m:1e-3,'µ':1e-6,n:1e-9,p:1e-12},num=s=>{const m=s?.match(/([\d.]+)\s*([Mkmµnp]?)(?:Ω|F|H)/);return m&&+(m[1]*(UNIT[m[2]]||1)).toPrecision(6)};
 const eng=x=>{if(typeof x!=='number'||!x)return x;const[k,u]=[[1e6,'Meg'],[1e3,'k'],[1,''],[1e-3,'m'],[1e-6,'u'],[1e-9,'n'],[1e-12,'p']].find(([k])=>Math.abs(x)>=k*.9999)||[1e-12,'p'];return+(x/k).toPrecision(5)+u};
-const load=(d,c)=>new Function('document','module',['assets/diagram.js',...(c.js||['parts.js']).map(f=>d+'/'+f)].map(read).join('\n')+'\nreturn{PARTS,NETS}')({getElementById:()=>({})},undefined);
+const load=(d,c)=>files(['assets/diagram.js',...(c.js||['parts.js']).map(f=>d+'/'+f)],'PARTS NETS',{document:{getElementById:()=>({})},module:undefined});
 // 조건 하나의 넷리스트. 노드 이름은 연결 정보의 이름이고 GND는 0이다. drop은 뺄 부품, move는 [핀, 옮겨 연결할 신호]
 function netlist(d,c,M,set={},{drop,move}={},cards=c.cards){
   const N={};for(const n in M.NETS)for(const p of M.NETS[n])N[p]=n==='GND'?'0':n;if(move)N[move[0]]=move[1]==='GND'?'0':move[1];

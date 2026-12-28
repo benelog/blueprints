@@ -9,15 +9,13 @@
 //   --shots DIR                                화면을 저장할 폴더 (기본값: 임시 폴더의 maker-check)
 //   임시 폴더의 위치와 응답 시간 제한을 바꾸는 환경 변수는 tools/lib/chrome.mjs에 있다
 import fs from 'node:fs';import os from 'node:os';import path from 'node:path';
-import {build,serve,BASE,LANGS} from './build.mjs';import {workdir,cleanup,launch,reason,space} from './lib/chrome.mjs';import {root,read,has} from './lib/paths.mjs';import {problems} from './i18n.mjs';import {BOOKS,chapters,relink} from './lib/chapters.mjs';
+import {build,serve,BASE,LANGS} from './build.mjs';import {workdir,cleanup,launch,reason,space} from './lib/chrome.mjs';import {root,read,has} from './lib/paths.mjs';import {load,dir,FIELDS,BASICS,BLUEPRINTS,LEVELS} from './lib/data.mjs';import {problems} from './i18n.mjs';import {BOOKS,chapters,relink} from './lib/chapters.mjs';
 import {metaPages,withMeta} from './meta.mjs';
 const args=process.argv.slice(2);
 const flag=n=>{const i=args.indexOf(n);return i>=0&&!!args.splice(i,1)},opt=n=>{const i=args.indexOf(n);return i>=0?args.splice(i,2)[1]:null};
 const only=flag('--page')?'page':flag('--practice')?'practice':'',[part,parts]=(opt('--part')||'1/1').split('/').map(Number),lang=opt('--lang')||'ko',ready=(x=>x&&path.resolve(x))(opt('--site')),shots=path.resolve(opt('--shots')||path.join(os.tmpdir(),'maker-check'),lang==='ko'?'':lang),want=args.map(a=>a.replace(/\/$/,'')),sleep=ms=>new Promise(r=>setTimeout(r,ms));
 let bad=0;const fail=(...m)=>{bad++;console.log('FAIL',...m)},ok=(n,v,x='')=>v?console.log('ok  ',n):fail(n,x);
-const dir=p=>p.split('/')[0];
-const {FIELDS,BASICS,BLUEPRINTS,LEVELS}=new Function(read('assets/blueprints.js')+';return {FIELDS,BASICS,BLUEPRINTS,LEVELS}')();
-const {MAKERS,SENDS}=new Function('document',read('assets/order.js')+';return {MAKERS,SENDS}')({getElementById:()=>null});
+const {MAKERS,SENDS}=load('assets/order.js','MAKERS SENDS',{document:{getElementById:()=>null}});
 
 // ── 목록 데이터와 파일 ──
 const pages=['index.html',...BASICS.map(b=>b.path),...BLUEPRINTS.flatMap(b=>[b.path,b.practice].filter(Boolean)),...fs.readdirSync(root,{withFileTypes:true}).filter(d=>d.isDirectory()&&!/^[._]/.test(d.name)&&has(d.name+'/index.html')).map(d=>d.name+'/index.html')].filter((p,i,a)=>a.indexOf(p)===i);
@@ -34,7 +32,7 @@ for(const b of [...BASICS,...BLUEPRINTS]){if(want.length&&!want.includes(dir(b.p
   for(const n of b.related||[])if(n===dir(b.path)||!BLUEPRINTS.some(x=>x.path===n+'/index.html'))fail(b.path,'related에 없는 제품이나 자기 자신',n);
   if(!home.includes(`href="${b.path}"`))fail(b.path,'index.html의 noscript 목록에 없음')}
 // ── 공구 안내의 데이터 ── 제품 페이지의 "필요한 공구" 문단과 workshop/tools.js의 NEEDS를 대조한다. 공구의 이름은 NAMES의 정규식으로, 드릴 날은 지름으로 찾는다
-{const {KITS,TOOLS,NEEDS}=new Function(read('workshop/tools.js')+';return {KITS,TOOLS,NEEDS}')(),W='workshop/tools.js',MODELS=read('workshop/tools3d.js'),list=s=>s?s.split(' '):[],
+{const {KITS,TOOLS,NEEDS}=load('workshop/tools.js','KITS TOOLS NEEDS'),W='workshop/tools.js',MODELS=read('workshop/tools3d.js'),list=s=>s?s.split(' '):[],
   NAMES={meter:/멀티미터/,cutter:/니퍼/,strip:/스트리퍼|피복 제거기/,tweezer:/핀셋/,driver:/드라이버/,iron:/인두|납땜하면/,knife:/칼(?!림바)|(?<!볼트 )커터,/,saw:/(?<!쇠|원형 |금속용 실)톱(?!대)/,drill:/드릴/,hole:/홀쏘|목공 비트|목공용 날|홀 커터|원형 톱/,sink:/카운터싱크|접시머리 비트/,paper:/사포/,file:/(?<![가-힣])줄(?=[,과이.]|$)/,clamp:/클램프/,square:/직각자/,caliper:/캘리퍼스/,hex:/육각 렌치/,spanner:/스패너|몽키 렌치|소켓 렌치/,scale:/저울/,hacksaw:/쇠톱|파이프 커터/,vise:/(?<!핀)바이스/,tap:/M\d 탭/,snips:/금속판용 가위/,eye:/보안경|보호 안경|방진 마스크/};
   for(const t of TOOLS)if(!NAMES[t.id]||list(t.k).some(k=>!KITS[k]))fail(W,'NAMES에 없는 공구이거나 없는 묶음',t.id);else if(!new RegExp(`^    ${t.id}(\\(\\)\\{|:)`,'m').test(MODELS))fail('workshop/tools3d.js','3D 모형이 없는 공구',t.id);
   for(const n of Object.keys(NEEDS))if(!BLUEPRINTS.some(b=>dir(b.path)===n))fail(W,'제품 목록에 없는 이름',n);
@@ -64,9 +62,9 @@ for(const p of mine){if(!has(p))continue;const img=p==='index.html'?'assets/og.p
   for(const f of [img,img.replace(/\.(\w+)$/,'.en.$1')])if(!has(f))fail(p,'공유 이미지 없음. node tools/og.mjs를 실행하지 않음',f);else if(dim(f)!=='1200x630')fail(p,'공유 이미지의 크기가 1200x630이 아님',f+' '+dim(f))}
 
 // ── 하우징을 고르는 제품 ── housing.js의 HOUSINGS가 둘 이상이면 선택마다 {name,id}를 돌려준다. 고르지 않는 제품은 이름이 빈 선택 하나다
-const picks=n=>picks[n]??=(()=>{const L=has(n+'/housing.js')?new Function(read(n+'/housing.js')+';return typeof HOUSINGS==="undefined"?[]:HOUSINGS')():[];if(L.length<2)return [{name:'',id:n}];
+const picks=n=>picks[n]??=(()=>{const L=has(n+'/housing.js')&&load(n+'/housing.js','HOUSINGS').HOUSINGS||[];if(L.length<2)return [{name:'',id:n}];
   if(L.some(h=>!/^[a-z0-9-]+$/.test(h.case||''))||new Set(L.map(h=>h.case)).size!==L.length||new Set(L.map(h=>h.id)).size!==L.length)fail(n,'HOUSINGS의 case나 id가 비었거나 겹침');return L.map(h=>({name:h.case,id:h.id}))})();
-const lessons=n=>{const L=new Function(read(n+'/lessons.js')+';return typeof LESSONS_BY==="undefined"?LESSONS:LESSONS_BY')();return c=>Array.isArray(L)?L:L[c.name]||[]},of=(p,c)=>c.name?`${p} (${c.name})`:p;
+const lessons=n=>{const {LESSONS,LESSONS_BY}=load(n+'/lessons.js','LESSONS LESSONS_BY'),L=LESSONS_BY||LESSONS;return c=>Array.isArray(L)?L:L[c.name]||[]},of=(p,c)=>c.name?`${p} (${c.name})`:p;
 
 // ── 조립 실습의 단계 해설: 단계마다 의미 하나, 이론 둘 이상, 관련 페이지 링크 하나 이상 ──
 for(const p of mine)if(p.endsWith('practice.html')){const f=dir(p)+'/lessons.js';if(!has(f)){fail(p,'단계 해설(lessons.js)이 없음');continue}
@@ -157,7 +155,7 @@ try{
         clean(p);await send('Page.navigate',{url:'about:blank'});await send('Page.navigate',{url:R+d+'/index.html#'+s});await sleep(500);const at=await ev('location.href');if(at!==R+p)fail(p,'예전 주소에서 이동하지 않음',at)}
       if(BOOKS[d]){await size(1280);await go(d+'/index.html')}
       // 공구 안내: 표시한 공구마다 찾은 제품을 NEEDS로 따로 계산한 결과와 비교하고, 다시 열어도 표시가 남는지 본다
-      if(d==='workshop'){const {TOOLS,NEEDS}=new Function(read('workshop/tools.js')+';return {TOOLS,NEEDS}')(),all=TOOLS.map(t=>t.id),p=d+'/index.html',kit=k=>TOOLS.filter(t=>t.k.split(' ').includes(k)).map(t=>t.id);
+      if(d==='workshop'){const {TOOLS,NEEDS}=load('workshop/tools.js','TOOLS NEEDS'),all=TOOLS.map(t=>t.id),p=d+'/index.html',kit=k=>TOOLS.filter(t=>t.k.split(' ').includes(k)).map(t=>t.id);
         const got=`(()=>{const n=s=>[...document.querySelectorAll(s)].map(a=>a.getAttribute('href').split('/')[1]).sort().join();return [n('#ready a'),n('#near td:last-child a'),n('#far td:first-child a')].join(' | ')})()`;
         const calc=own=>{const g=[[],[],[]];if(own.length)for(const [n,x] of Object.entries(NEEDS))g[Math.min(2,x.need.split(' ').filter(t=>!own.includes(t)).length)].push(n);return g.map(l=>l.sort().join()).join(' | ')};
         for(const own of [[],kit('e'),kit('w'),[...kit('e'),...kit('s')],all.filter(t=>t!=='drill'),all]){await ev(`document.getElementById('clear').click();for(const t of ${JSON.stringify(own)})document.querySelector('#picks [value='+t+']').click()`);

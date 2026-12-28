@@ -4,7 +4,7 @@
 //   --practice                   조립 실습의 이미지만
 //   --lang en                    영어 이미지(og.en.png, og-practice.en.jpg). 번역(i18n/)을 먼저 채운다
 // 제품은 계속 늘어나므로 이미지에 개수를 넣지 않는다.
-import fs from 'node:fs';import path from 'node:path';import {build,serve} from './build.mjs';import {workdir,cleanup,launch,reason,space} from './lib/chrome.mjs';import {root} from './lib/paths.mjs';
+import fs from 'node:fs';import path from 'node:path';import {build,serve} from './build.mjs';import {workdir,cleanup,launch,reason,space} from './lib/chrome.mjs';import {root} from './lib/paths.mjs';import {evaluate,LIST} from './lib/data.mjs';
 const args=process.argv.slice(2),li=args.indexOf('--lang'),lang=li<0?'ko':args.splice(li,2)[1],pi=args.indexOf('--practice'),drill=pi>=0&&!!args.splice(pi,1),want=args,sleep=ms=>new Promise(r=>setTimeout(r,ms));
 // 이미지에만 쓰는 글
 const T=lang==='ko'?{site:'공작 설계도',home:'직접 만들며 원리를 배우는<br>설계도 모음',basics:'직접 조작하며 익히기',design:'새 기기<br>설계 방법',design2:'요구 사양부터 검증까지,<br>계산기와 예제로 익히는 절차',housing:'하우징<br>제작 안내',housing2:'도면과 STL 준비부터<br>견적, 검사까지',workshop:'공구 안내',workshop2:'먼저 살 공구와 규격,<br>드릴 날과 볼트의 치수',books:'추천 도서',books2:'만들기와 원리를 함께<br>다루는 국내외 도서',circuit:'회로도 · 배선도',mech:'도면 · 조립도',asm:'3D 조립',practice:'3D 조립 실습',practice2:'부품을 순서대로 끼우며<br>단계마다 원리를 확인'}
@@ -29,7 +29,7 @@ try{
       if(P?.leg){const [x,y]=P.screen(P.leg[1]);document.querySelector('#stage canvas').dispatchEvent(new PointerEvent('pointermove',{clientX:x,clientY:y,isPrimary:true,pointerType:'mouse',bubbles:true}))}await w(600)})()`);
     const r=await send('Page.captureScreenshot',{format:'png',clip:{x:0,y:0,width:800,height:630,scale:1}});await ev(`localStorage.clear()`);return 'data:image/png;base64,'+r.data};
   if(on('home'))await make(wide(T.site,T.home,await svg('index.html','.hero svg')),'assets/og.png');
-  const data=new Function(fs.readFileSync(path.join(site,'assets/blueprints.js'),'utf8')+';return {BASICS,BLUEPRINTS}')();
+  const data=evaluate(fs.readFileSync(path.join(site,LIST),'utf8'),'BASICS BLUEPRINTS');
   // 공통 기초의 그림은 첫 화면의 SVG를 쓴다. 전자 기초는 스위치를 켠 모습으로 바꾼다
   for(const x of data.BASICS){const d=x.path.split('/')[0];if(!on(d)||!fs.existsSync(path.join(root,x.path)))continue;
     await make(wide(x.title,x.small+'<br>'+T.basics,await svg(x.path,'.hero svg',d==='basics'?"document.getElementById('sw').click()":'')),d+'/og.png')}
