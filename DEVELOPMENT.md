@@ -148,7 +148,7 @@ node tools/spice-check.mjs --write              # 넷리스트와 결과를 제�
 
 ## 배포하기
 
-`main` 브랜치에 push하면 GitHub Actions(`.github/workflows/deploy.yml`)가 사이트를 만들어 GitHub Pages로 배포합니다. 번역이 빠지면 배포가 멈춥니다.
+`main` 브랜치에 push하면 GitHub Actions(`.github/workflows/deploy.yml`)가 사이트를 만들어 GitHub Pages로 배포합니다. 배포하기 전에 `node tools/check-all.mjs --data`로 번역, 회로, 논리, 인쇄 기판, 하우징, DXF를 점검하고, 실패하면 배포하지 않습니다. 화면 점검과 ngspice 시뮬레이션은 여기에 들어 있지 않으므로 push하기 전에 전체 점검을 실행합니다.
 
 ```sh
 node tools/check-all.mjs && node tools/deploy.mjs
