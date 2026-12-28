@@ -38,14 +38,8 @@ let user=SAMPLES[3],now=run(user);const later=[],changed=()=>later.forEach(f=>f(
  $('hN').onclick=e=>{const b=e.target.closest('button');if(b){user=SAMPLES[+b.dataset.n];own=false;show();changed()}};show();
  window.__digit={get now(){return now},get user(){return user},set user(s){user=s;own=true;show();changed()}}}
 
-// ── 회로도 ── 전선과 핀의 좌표는 parts.js의 SCHEM에 있다
-{const{w,dot,gnd,t,g,box,cv,btn,pinL,pinR,up}=schematicKit(PARTS),p=SCHEM.pins;
- let s=SCHEM.wires.map(q=>w(...q)).join('')+SCHEM.v5.map(([x,y])=>up(x,y,'5V')).join('')+SCHEM.gnd.map(([x,y])=>gnd(x,y)).join('')+SCHEM.dots.map(q=>dot(...q)).join('');
- s+=g('U1',box(320,80,220,510)+t(430,340,'U1','middle')+t(430,362,'ESP32-WROOM-32E','middle','--soft',14)+['32','33'].map(n=>pinL(...p['U1.'+n],n)).join('')+['23','18','5','21','22','4','17','19'].map(n=>pinR(...p['U1.'+n],n)).join('')+t(430,100,'5V','middle')+t(430,581,'GND','middle'),320,80,220,510);
- s+=g('U2',box(820,80,220,510)+`<path d="M832 372H1028" stroke="var(--soft)" stroke-width="1.5" stroke-dasharray="6 5"/>`+t(1030,215,'화면','end')+t(1030,237,'ILI9341','end','--soft',14)+t(1030,455,'터치','end')+t(1030,477,'XPT2046','end','--soft',14)+['SDI','SCK','CS','DC','RESET','LED','T_CS','T_DO','T_DIN','T_CLK'].map(n=>pinL(...p['U2.'+n],n)).join('')+t(930,100,'VCC','middle')+t(930,581,'GND','middle')+t(1030,130,'U2','end'),820,80,220,510);
- s+=t(680,112,'MOSI','middle','--soft',14)+t(680,152,'SCK','middle','--soft',14)+t(680,452,'MISO','middle','--soft',14);
- s+=btn('SW1','지우기',130,250,240)+btn('SW2','입력 보기',130,250,400)+cv('C1','100µF',1160,220,320,1)+cv('C2','100nF',1160,440,540);
- $('sch').innerHTML=s}
+// ── 회로도 ── 좌표와 그림은 circuit.js에 있다
+$('sch').innerHTML=drawSchematic(PARTS);
 drawBoard(PARTS,LAYOUT);drawSolder(LAYOUT);drawSteps(PARTS,LAYOUT,STEPS);
 drawParts(PARTS,'digit-reader-parts','(하우징: M3×16 볼트와 너트 2개, M3×12 태핑 나사 4개, 12mm 패널 버튼 2개)');
 const pick=setupPick(PARTS,'U2');digit3d($('v3'),pick);partPictures(partStudio(PARTS,LAYOUT,digitBuild));housingPage(HOUSING);

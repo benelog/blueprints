@@ -33,26 +33,8 @@ const parts=Housing.defaults(HOUSING),box=HOUSING.place(parts),Y=PW.y,S=PW.set;
   window.__hero=r};
  $('hF').onclick=e=>{const b=e.target.closest('button');if(b){fault=b.dataset.f;run()}};for(const i of['hP','hN','hG','hD','hU']){slide(i);$(i).addEventListener('input',run)}run()}
 
-// ── 회로도 ── 전선과 핀의 좌표는 parts.js의 SCHEM에 있다
-{const {I,w,gnd,t,lab,g,box:rect,rv,cv,rh,ledv,btn,pinL,pinR,up,dot}=schematicKit(PARTS),p=SCHEM.pins,at=k=>p[k];let s=SCHEM.wires.map(q=>w(...q)).join('')+Object.entries(SCHEM.up).flatMap(([n,l])=>l.map(([x,y])=>up(x,y,n))).join('')+SCHEM.gnd.map(([x,y])=>gnd(x,y)).join('')+[[230,100],[360,100],[403,320],[350,555],[430,425],[430,500],[780,240],[780,380],[920,70],[920,170],[1010,170],[1110,275],[1200,275]].map(([x,y])=>dot(x,y)).join('');
- s+=w([210,100],[230,100]);
- const L=480,Rr=700,T=140,Bt=660;s+=g('U1',rect(L,T,Rr-L,Bt-T)+t(590,350,'U1','middle')+t(590,372,'FireBeetle 2 ESP32-E','middle','--soft',14)+['4','34','13','35'].map(n=>pinL(...at('U1.'+n),n)).join('')+['25','26','36','17'].map(n=>pinR(...at('U1.'+n),n)).join('')+t(540,T+20,'VCC','middle')+t(650,T+20,'3V3','middle')+t(590,Bt-9,'GND','middle'),L,T,Rr-L,Bt-T);
- // 건전지, 퓨즈, 다이오드
- s+=g('BT1',w([90,170],[90,196])+w([72,196],[108,196])+w([80,204],[100,204])+w([72,212],[108,212])+w([80,220],[100,220])+w([90,220],[90,250])+t(68,190,'+','end')+lab(118,204,'BT1','AA 3개 4.5V'),60,170,150,80);
- s+=g('F1',w([120,100],[142,100])+rect(142,91,46,18)+w([146,114],[156,114],[180,86])+w([188,100],[210,100])+lab(165,62,'F1','0.5A','middle'),120,48,90,70);
- const dz=(r,x1,x2,y,l)=>{const m=(x1+x2)/2;return g(r,w([x1,y],[m-11,y])+`<path ${I} d="M${m-11} ${y-12}v24l22 -12zM${m+17} ${y-9}v-3h-6v24h-6v-3"/>`+w([m+11,y],[x2,y])+lab(m,y-38,r,l,'middle'),x1,y-52,x2-x1,70)};
- s+=dz('D2',250,340,100,'1N5819');
- s+=g('D1',w([1010,80],[1010,104])+`<path ${I} d="M998 126h24l-12 -22zM1019 110h3v-6h-24v-6h3"/>`+w([1010,126],[1010,150])+lab(1032,112,'D1','1N5819'),990,80,120,70);
- s+=g('M1',w([920,80],[920,93])+`<circle cx="920" cy="115" r="22" ${I}/>`+t(920,121,'M','middle','--ink',18)+w([920,137],[920,150])+t(930,90,'+')+lab(890,110,'M1','펌프','end'),836,80,110,70);
- // N채널 MOSFET. 게이트가 왼쪽이다
- const fet=(r)=>{const[gx,y]=at(r+'.G'),x=at(r+'.D')[0];return g(r,w([gx,y],[x-26,y])+w([x-26,y-22],[x-26,y+22])+w([x-17,y-28],[x-17,y-12])+w([x-17,y-8],[x-17,y+8])+w([x-17,y+12],[x-17,y+28])+w([x-17,y-20],[x,y-20],[x,y-50])+w([x-17,y+20],[x,y+20],[x,y+50])+w([x-17,y],[x,y],[x,y+20])+`<path d="M${x-16} ${y}l11-5v10z" fill="var(--ink)"/>`+lab(x+16,y-2,r,'IRLZ44N')+t(x+6,y-34,'D','start','--soft',13)+t(x+6,y+42,'S','start','--soft',13)+t(gx+4,y-7,'G','start','--soft',13),gx,y-50,150,100)};
- s+=fet('Q1')+fet('Q2')+rv('R1','100kΩ',780,250,325)+rv('R2','100kΩ',780,390,465)+rv('R3','1MΩ',1110,180,260)+rv('R4','1MΩ',1110,290,370)+cv('C2','100nF',1200,290,370)+cv('C1','100µF',360,120,200,1)+rv('R7','100kΩ',403,240,310)+rv('R5','100kΩ',350,565,645)+rh('R8','10kΩ',290,390,425);
- s+=btn('SW1','확인',280,390,320)+rh('R6','330Ω',770,870,550)+ledv('LED1','상태',940,560,630);
- // 수위 스위치: 물이 있으면 플로트가 올라가 접점이 닫힌다. 그림은 물이 없을 때
- s+=g('FS1',w([430,425],[430,447])+w([430,476],[430,500])+w([430,476],[416,449])+dot(430,447)+dot(430,476)+`<circle cx="421" cy="460" r="6" ${I} style="fill:var(--bg)"/>`+lab(408,458,'FS1','수위','end'),370,440,72,46);
- s+=g('U2',rect(60,465,170,150)+t(130,531,'U2','middle')+t(130,551,'토양 수분','middle','--soft',14)+pinR(...at('U2.VCC'),'VCC')+pinR(...at('U2.AOUT'),'AOUT')+t(140,606,'GND','middle'),60,465,170,150);
- for(const[n,l]of Object.entries(SCHEM.flag))for(const[x,y]of l)s+=`<path ${I} d="M${x} ${y-12}h70l12 12 -12 12h-70z"/>`+t(x+36,y+5,'V/2','middle');
- $('sch').innerHTML=s}
+// ── 회로도 ── 좌표와 그림은 circuit.js에 있다
+$('sch').innerHTML=drawSchematic(PARTS);
 // ── 부품 도면 ──
 const F='var(--panel)',{t:T,base:b,back,gus,tank:k,pump,hose:h,pot,tray,sensor,float:fl,hang:hg}=PW,seat=PW.seat(parts.lv),hh=PW.hangH(parts.lv),webX=fl.x-hg.t-(hg.foot-hg.t)/2,boltX=webX+hg.t+(hg.tab-hg.t)/2,bh=Y.box+box.H+back.over-T; // 뒤판의 높이(다리 제외)
 {const hb=b.w/2,c0=b.tabX-b.tab/2-.2,sw=b.tab+.4,zs=b.d-b.rear; // 받침판은 위에서 본 모습이고 아래쪽이 앞이다

@@ -4,16 +4,17 @@
 //   node tools/circuit-check.mjs --mutate        연결을 하나씩 바꿔 가며 점검이 실패하는지 확인한다
 // 회로도는 화면에 나오는 SVG에서 읽는다. 부품 밖의 선, 접점, 전원 기호, 상자 안의 핀 이름에서 연결을 뽑아
 // 연결 정보(NETS)와 비교하고, 배선도는 부품과 점퍼선을 꽂은 구멍에서 연결을 뽑아 비교한다.
-// 제품마다 다른 점은 아래의 PRODUCT에만 있다. 새 전자 제품은 여기에 항목을 추가한다.
+// 회로도의 좌표는 제품 폴더의 circuit.js에 SCH로 둔다. 좌표에는 부품이 그려져 있어야 한다.
+//   SCH.pin     핀의 좌표. 상자 안의 이름표나 표준 기호에서 읽을 수 있는 핀은 생략할 수 있다
+//   SCH.inner   부품 안에서 이어진 두 점. 연결 정보에 없는 전원 스위치나 가변저항의 다리
+// 그 밖에 제품마다 다른 점은 아래의 PRODUCT에만 있다. 새 전자 제품은 여기에 항목을 추가한다.
 import {read,boardNets,diff,readSchematic,unionFind,WIRED} from './lib/circuit.mjs';import {program as ino} from './lib/source.mjs';
 
 // ── 제품별 설정 ──
-//   js      데이터를 읽을 파일(기본 parts.js)
-//   draw    회로도를 그리는 코드. 파일 이름이면 그 안에서 schematicKit을 쓰는 블록을 꺼내 실행한다. 'function'은 drawSchematic(),
-//           'logic'은 assets/logic.js의 logicKit으로 그리는 drawSchematic(), 'art'는 circuitArt.sch()
-//   pins    상자와 표준 기호가 아닌 부품의 핀 좌표. 부품 그림에 닿아 있어야 한다. 데이터 파일에 핀 좌표(SCHEM, SCH)가 있으면 그것을 쓴다
+//   js      데이터를 읽을 파일(기본 parts.js와 circuit.js)
+//   draw    회로도를 그리는 코드. 기본은 circuit.js의 drawSchematic(). 'logic'은 assets/logic.js의 logicKit으로 그리는 drawSchematic(), 'art'는 circuitArt.sch()
+//   pins    SCH에 없는 핀의 좌표
 //   name    상자 안의 이름표를 핀 이름으로 바꾼다 (부품 기호, 글자, x, y). 기본은 '기호.첫 낱말'
-//   inner   부품 안에서 이어진 두 점. 연결 정보에 없는 전원 스위치나 가변저항의 다리
 //   cable   회로도에는 있고 연결 정보에는 없는 연결 (USB 케이블, 센서의 전선)
 //   open    일부러 비워 둔 핀. one은 핀의 수가 보통보다 적은 부품(다리가 둘인 포토트랜지스터, 전선 하나인 펜)
 //   same    모듈 안에서 이어진 핀. bare는 그 가운데 배선도에서 선을 연결하지 않은 핀
@@ -24,46 +25,35 @@ import {read,boardNets,diff,readSchematic,unionFind,WIRED} from './lib/circuit.m
 //   ino     프로그램의 핀 상수가 연결되어야 할 핀. 저항 하나를 거쳐도 된다. 배열은 순서대로, null은 보드 안의 핀
 //   bus     상수 없이 라이브러리의 기본값으로 쓰는 핀
 const USB=[['U1.USB','BT1.OUT']],LM386=['U2.1','U2.7','U2.8'];
-const two=(r,a,b,p='+-')=>({[r+'.'+p[0]]:a,[r+'.'+p[1]]:b});
 const TB={PWMA:'U1.PWMA',AIN1:'U1.AIN1',AIN2:'U1.AIN2',PWMB:'U1.PWMB',BIN1:'U1.BIN1',BIN2:'U1.BIN2',STBY:'U1.STBY',LED:null};
 const TBGND={'U1.GND':['U1.GND2','U1.GND3']}; // SparkFun의 연결 안내: all GND pins are connected
 const PRODUCT={
-  'air-monitor':{draw:'page.js',pins:{'BT1.OUT':[700,510]},cable:USB,
-    ino:{SDA_PIN:'U2.SDA',SCL_PIN:'U2.SCL',GREEN:'LED1',YELLOW:'LED2',RED:'LED3',BUTTON:'SW1'}},
-  'am-radio':{js:['radio.js'],draw:'page.js',
-    pins:{...two('LED1',[560,120],[560,205],'AK'),'RV1.3':[440,120],'RV1.2':[440,128],'RV1.1':[440,195],'VC1.A':[80,300],'VC1.G':[80,470],'L1.a':[190,300],'L1.b':[190,400],...two('R1',[270,400],[360,400],'12'),
-      'U1.2':[300,300],'U1.3':[392,300],'U1.1':[346,338],'VR1.3':[690,318],'VR1.1':[690,470],'VR1.2':[704,348],
-      'U2.3':[800,348],'U2.2':[800,392],'U2.6':[840,306],'U2.4':[840,434],'U2.1':[880,328],'U2.8':[920,349],'U2.7':[900,402],'U2.5':[960,370],...two('SP1',[1160,390],[1160,434]),...two('BT1',[1170,40],[1170,130])},
-    inner:{RV1:[[440,120],[440,128]],SW1:[[1090,40],[1170,40]]},label:{'L1.b':'아래','L1.a':'위'}},
-  'bt-speaker':{draw:'page.js',pins:{'VR1.3':[180,130],'VR1.1':[180,260],'VR1.2':[190,200],...two('J1',[210,570],[135,614]),...two('SP1',[1040,155],[1040,195]),...two('SP2',[1040,455],[1040,495])},
-    ino:{BCLK:'U2.BCLK',LRC:'U2.LRC',DIN:'U2.DIN',LED:'LED1',VOLUME:'VR1.2'}},
-  'desk-fan':{draw:'page.js',pins:{'VR1.1':[110,200],'VR1.3':[110,290],'VR1.2':[122,245],'Q1.G':[770,240],'Q1.D':[804,190],'Q1.S':[804,300],...two('M1',[804,96],[804,148]),...two('D3',[900,176],[900,70],'AK'),
-      ...two('J1',[270,490],[195,540]),...two('F1',[440,490],[496,490],'12')},inner:{SW1:[[320,490],[400,490]]}},
-  'digit-reader':{draw:'page.js',bus:{18:'U2.SCK',19:'U2.T_DO',23:'U2.SDI'}, // SPI의 기본 핀
+  'air-monitor':{cable:USB,ino:{SDA_PIN:'U2.SDA',SCL_PIN:'U2.SCL',GREEN:'LED1',YELLOW:'LED2',RED:'LED3',BUTTON:'SW1'}},
+  'am-radio':{js:['radio.js','circuit.js'],label:{'L1.b':'아래','L1.a':'위'}},
+  'bt-speaker':{ino:{BCLK:'U2.BCLK',LRC:'U2.LRC',DIN:'U2.DIN',LED:'LED1',VOLUME:'VR1.2'}},
+  'desk-fan':{},
+  'digit-reader':{bus:{18:'U2.SCK',19:'U2.T_DO',23:'U2.SDI'}, // SPI의 기본 핀
     ino:{LCD_CS:'U2.CS',LCD_DC:'U2.DC',LCD_RST:'U2.RESET',LCD_LED:'U2.LED',TOUCH_CS:'U2.T_CS',CLEAR:'SW1',VIEW:'SW2'}},
   'game-console':{js:['nets.js','parts.js','schematic.js'],draw:'logic',label:{'SW5.2':'스위치'},
     ino:{SDA_PIN:'U3.SDA',SCL_PIN:'U3.SCL',BUZZER:'BZ1.1',BUTTONS:['SW1','SW2','SW4','SW3']}},
-  'light-link':{draw:'page.js',one:['Q1'],label:{'LED1.A':'+','LED1.K':'-'},ino:{SENSOR:'Q1.E',TX_LED:'LED1',OK_LED:'LED2',RETRY_LED:'LED3',BUTTON:'SW1'}},
-  'metal-detector':{draw:'page.js',pins:{...two('L1',[140,110],[248,110],'12'),'BT1.OUT':[1060,480],...two('BZ1',[1220,146],[1220,166])},cable:USB,
-    ino:{SIGNAL:'Q2.C',BUZZER:'BZ1.+',LED:'LED1',BUTTON:'SW1'}},
-  organ:{draw:'page.js',pins:{'PEN1.1':[60,400],...Object.fromEntries([110,215,320,425,530,635,740,845].map((x,i)=>['KB1.'+(i+1),[x,480]])),'RV1.3':[925,540],'RV1.1':[1010,540],'RV1.2':[1010,518],'VR1.3':[880,190],'VR1.1':[880,330],'VR1.2':[890,220],
-      'U2.3':[980,220],'U2.2':[980,262],'U2.6':[1020,177],'U2.4':[1020,303],'U2.5':[1130,240],...two('SP1',[1230,260],[1230,300]),...two('BT1',[1060,480],[1060,560])},
-    inner:{SW1:[[1060,480],[1130,440]]},open:LM386,one:['PEN1'],label:{'PEN1.1':'펜',...Object.fromEntries(['도','레','미','파','솔','라','시','도'].map((n,i)=>['KB1.'+(i+1),n]))}},
-  'plant-waterer':{draw:'page.js',ino:{GATE1:'Q1.G',GATE2:'Q2.G',SOIL_POWER:'U2.VCC',SOIL:'U2.AOUT',PUMP_NODE:'R3',LEVEL:'FS1',LED:'LED1',BUTTON:'SW1'}},
-  'walkie-talkie':{draw:'page.js',pins:{'VR1.3':[340,275],'VR1.1':[340,372],'VR1.2':[352,325],...two('SW1',[400,415],[316,415],'12'),...two('SP1',[1110,150],[1110,190]),...two('R1',[740,415],[820,415],'12'),...two('LED1',[870,415],[870,474],'AK'),'BT1.OUT':[700,520]},cable:USB,
+  'light-link':{one:['Q1'],label:{'LED1.A':'+','LED1.K':'-'},ino:{SENSOR:'Q1.E',TX_LED:'LED1',OK_LED:'LED2',RETRY_LED:'LED3',BUTTON:'SW1'}},
+  'metal-detector':{cable:USB,ino:{SIGNAL:'Q2.C',BUZZER:'BZ1.+',LED:'LED1',BUTTON:'SW1'}},
+  organ:{open:LM386,one:['PEN1'],label:{'PEN1.1':'펜',...Object.fromEntries(['도','레','미','파','솔','라','시','도'].map((n,i)=>['KB1.'+(i+1),n]))}},
+  'plant-waterer':{ino:{GATE1:'Q1.G',GATE2:'Q2.G',SOIL_POWER:'U2.VCC',SOIL:'U2.AOUT',PUMP_NODE:'R3',LEVEL:'FS1',LED:'LED1',BUTTON:'SW1'}},
+  'walkie-talkie':{cable:USB,
     ino:{MIC_SCK:'MIC1.SCK',MIC_WS:'MIC1.WS',MIC_SD:'MIC1.SD',AMP_BCLK:'U2.BCLK',AMP_LRC:'U2.LRC',AMP_DIN:'U2.DIN',AMP_SD:'U2.SD',PTT:'SW1',LED:'LED1',VOLUME:'VR1.2'}},
-  'shake-table':{js:['data.js','circuit.js'],draw:'function',open:['K1.6','K1.11','U1.7']},
-  thermostat:{js:['data.js','circuit.js'],draw:'function',ino:{SENSOR:'TH.1',KNOB:'RV.2',CLK:'DS.CLK',DIO:'DS.DIO',HEATER:'Q1.G'}},
-  'wind-tunnel':{js:['data.js','circuit.js'],draw:'function',part:{J2:'FN'},label:{'HX.SCK1':'SCK','HX.SCK2':'SCK','HX.VCC1':'VCC','HX.VCC2':'VCC','HX.GND1':'GND','HX.GND2':'GND'},
+  'shake-table':{js:['data.js','circuit.js'],open:['K1.6','K1.11','U1.7']},
+  thermostat:{js:['data.js','circuit.js'],ino:{SENSOR:'TH.1',KNOB:'RV.2',CLK:'DS.CLK',DIO:'DS.DIO',HEATER:'Q1.G'}},
+  'wind-tunnel':{js:['data.js','circuit.js'],part:{J2:'FN'},label:{'HX.SCK1':'SCK','HX.SCK2':'SCK','HX.VCC1':'VCC','HX.VCC2':'VCC','HX.GND1':'GND','HX.GND2':'GND'},
     name:(r,t,x,y)=>r==='FN'?'J2.'+t:r==='HX'?'HX.'+t+(y<220?1:2):r+'.'+t,
     // 로드셀의 전선 네 가닥은 모듈의 단자에 바로 연결한다
     pins:Object.fromEntries([['CL',90],['CD',240]].flatMap(([r,y])=>['E+','E-','A-','A+'].map((n,i)=>[r+'.'+n,[1110,y+30*i]]))),cable:['E+','E-','A-','A+'].flatMap(n=>[['HX.'+n+'1','CL.'+n],['HX.'+n+'2','CD.'+n]]),
     ino:{TACH:'J2.3',SCK_PIN:'HX.SCK1',DT_LIFT:'HX.DT1',DT_DRAG:'HX.DT2',FAN:'Q1.G',KNOB:'RV.2'},bus:{A4:'DP.SDA',A5:'DP.SCL'}},
-  satellite:{js:['data.js','circuit.js'],draw:'function',part:{'LD\\d':'LD',S2:'S1'},same:TBGND,
+  satellite:{js:['data.js','circuit.js'],part:{'LD\\d':'LD',S2:'S1'},same:TBGND,
     name:(r,t,x,y)=>r==='U1'&&t==='GND'&&x>800?'U1.GND'+(y<412?2:3):r==='UN'&&t==='GND'&&y>370?'UN.GND4':r+'.'+t,
     label:{'LED1.A':'+','LED1.K':'-','LED2.A':'+','LED2.K':'-'},
     ino:{ENC_A:'M1.A',ENC_B:'M1.B',BUTTON1:'S1',BUTTON2:'S2',STBY:'U1.STBY',BIN1:'U1.BIN1',BIN2:'U1.BIN2',PWMB:'U1.PWMB',GREEN:'LED1',RED:'LED2',LIGHT:['LD1','LD2','LD3','LD4'],VBAT:'R6'},bus:{A4:'IM.SDA',A5:'IM.SCL'}},
-  'wind-turbine':{js:['data.js','circuit.js'],draw:'function',board:false,part:{'R1[a-d]':'R1','L1[a-d]':'L1'},name:(r,t,x,y)=>r+'.'+(t==='~'?t+(y<(r==='D1'?140:330)?1:2):t)},
+  'wind-turbine':{js:['data.js','circuit.js'],board:false,part:{'R1[a-d]':'R1','L1[a-d]':'L1'},name:(r,t,x,y)=>r+'.'+(t==='~'?t+(y<(r==='D1'?140:330)?1:2):t)},
   // 다음 셋은 연결 정보가 없으므로 회로도의 그림과 배선도의 좌표를 바로 비교한다
   'air-purifier':{js:['data.js','circuit.js'],draw:'art',open:['J2.3'],part:{J2:'FN'},bom:{'R\\d':'RS','C\\d':'CP','D\\d':'DD'},
     name:(r,t)=>(r==='FN'?'J2':r)+'.'+({RESET:4,VDD:8,TRIG:2,THRES:6,CONT:5,OUT:3,DISCH:7,GND:1}[t]||t),
@@ -89,11 +79,10 @@ const KIT=`{const kit=schematicKit;schematicKit=P=>{const k=kit(P),pin=(r,p,x,y)
     ledv:two(k.ledv,(x,a,b)=>[['A',x,a],['K',x,b]]),dh:two(k.dh,(a,b,y,rev)=>[[rev?'K':'A',a,y],[rev?'A':'K',b,y]]),btn:two(k.btn,(a,b,y)=>[[1,a,y],[2,b,y]]),
     npn:(r,v,x,y)=>k.npn(r,v,x,y)+pin(r,'B',x-34,y)+pin(r,'C',x+14,y-44)+pin(r,'E',x+14,y+44)}}}`;
 function load(d){
-  const c=PRODUCT[d],js=c.js||['parts.js'],page=/\./.test(c.draw)?read(d+'/'+c.draw):'';
-  const block=page&&page.match(/\{\s*const ?\{[^}]*\}=schematicKit\(PARTS\)[\s\S]*?\$\('sch'\)\.innerHTML=s;?\s*\}/)?.[0];if(page&&!block)throw Error(`${d}/${c.draw}에서 회로도를 그리는 코드를 찾지 못함`);
-  const draw={art:'circuitArt.sch()',function:"drawSchematic([...PARTS,...(typeof COMP==='undefined'?[]:COMP)])",logic:'null'}[c.draw]||`(()=>{${block}return $('sch').innerHTML})()`;
-  const names=['PARTS','COMP','NETS','LAYOUT','STEPS','SCHEM','SCH','BRD','BX','LEADS','WIR','PCB','BB','UH'],src=['assets/diagram.js','assets/logic.js',...js.map(f=>d+'/'+f)].map(read).join('\n'),els={};
-  return new Function('document','module',`${src}\n${c.draw==='logic'?'':KIT}\nreturn{${names.map(n=>`${n}:typeof ${n}==='undefined'?null:${n}`).join()},cols:boardCols(),svg:${draw},rec:${c.draw==='logic'?'(K=>(drawSchematic(K),K.rec))(logicKit(PARTS))':'null'}}`)({getElementById:i=>els[i]??={}},undefined);
+  const c=PRODUCT[d],js=c.js||['parts.js','circuit.js'];
+  const draw={art:'circuitArt.sch()',logic:'null'}[c.draw]||"drawSchematic([...PARTS,...(typeof COMP==='undefined'?[]:COMP)])";
+  const names=['PARTS','COMP','NETS','LAYOUT','STEPS','SCH','BRD','BX','LEADS','WIR','PCB','BB','UH'],src=['assets/diagram.js','assets/logic.js',...js.map(f=>d+'/'+f)].map(read).join('\n');
+  return new Function(`${src}\n${c.draw==='logic'?'':KIT}\nreturn{${names.map(n=>`${n}:typeof ${n}==='undefined'?null:${n}`).join()},cols:boardCols(),svg:${draw},rec:${c.draw==='logic'?'(K=>(drawSchematic(K),K.rec))(logicKit(PARTS))':'null'}}`)();
 }
 // SVG의 path를 꼭짓점의 목록으로 바꾼다. 곡선은 끝점만 쓴다
 function subpaths(d){
@@ -106,8 +95,8 @@ function subpaths(d){
 const near=(a,b,e=1)=>Math.abs(a[0]-b[0])<=e&&Math.abs(a[1]-b[1])<=e;
 const distSeg=([x,y],[a,b],[c,d])=>{const u=c-a,v=d-b,l=u*u+v*v,t=l?Math.max(0,Math.min(1,((x-a)*u+(y-b)*v)/l)):0;return Math.hypot(x-a-t*u,y-b-t*v)};
 const minus=s=>s.replace(/−/g,'-');
-// 그림에서 선, 접점, 전원 기호, 부품마다의 모양과 핀을 읽는다. known은 있어야 할 핀의 이름
-function readSvg(svg,c,at,known){
+// 그림에서 선, 접점, 전원 기호, 부품마다의 모양과 핀을 읽는다. at은 핀의 좌표, inner는 부품 안에서 이어진 두 점, known은 있어야 할 핀의 이름
+function readSvg(svg,c,at,inner,known){
   const out=[],body={},pins=[],err=[],refs=[];
   for(const[,end,tag,attr,text]of svg.matchAll(/<(\/?)(\w+)([^>]*)>([^<]*)/g)){
     if(tag==='g'){if(end)refs.pop();else refs.push(attr.match(/data-ref="([^"]+)"/)?.[1]||refs.at(-1)||null);continue}if(end)continue;
@@ -143,12 +132,12 @@ function readSvg(svg,c,at,known){
   // 나머지 부품의 핀은 주어진 좌표를 쓰고, 그 자리에 부품이 그려져 있는지 확인한다
   const touch=(r,q)=>(body[partOf(r)]||[]).some(e=>e.t==='path'?e.sub.some(s=>s.some((a,i)=>i&&distSeg(q,s[i-1],a)<4)):e.t==='rect'?[[0,0,1,0],[1,0,1,1],[1,1,0,1],[0,1,0,0]].some(k=>distSeg(q,[e.x+k[0]*e.w,e.y+k[1]*e.h],[e.x+k[2]*e.w,e.y+k[3]*e.h])<4):e.t==='circle'&&Math.abs(Math.hypot(q[0]-e.x,q[1]-e.y)-e.r)<4);
   for(const n in at)if(!has.has(n)){pins.push([n,...at[n]]);if(!touch(n.split('.')[0],at[n]))err.push(`${n}의 자리(${at[n]})에 부품이 없음`)}
-  for(const r in c.inner||{}){segs.push(c.inner[r]);for(const q of c.inner[r])if(!touch(r,q))err.push(`${r}의 자리(${q})에 부품이 없음`)}
+  for(const r in inner){segs.push(inner[r]);for(const q of inner[r])if(!touch(r,q))err.push(`${r}의 자리(${q})에 부품이 없음`)}
   return{rec:{segs,dots,tags,pins},nc,err};
 }
 function schematic(M,c,known){
   if(M.rec)return{rec:M.rec,nc:[],err:[]};
-  const at={...(M.SCHEM?.pins||M.SCH?.pin),...c.pins},R=readSvg(M.svg,c,at,known),swap={A:'+',K:'-','+':'A','-':'K'};
+  const at={...M.SCH?.pin,...c.pins},R=readSvg(M.svg,c,at,M.SCH?.inner||{},known),swap={A:'+',K:'-','+':'A','-':'K'};
   for(const p of R.rec.pins)if(!known.has(p[0])){const[r,k]=p[0].split('.');if(known.has(r+'.'+swap[k]))p[0]=r+'.'+swap[k]}
   return R;
 }
@@ -214,7 +203,7 @@ function check(d,M=load(d),change){
   add('조립 순서에 두 번 나오는 배치',items.filter((x,i)=>items.indexOf(x)!==i).map(x=>x.ref||x.p||x));
   const inBom=r=>{if(refs.has(r))return r;for(const m of[c.bom,c.part])for(const k in m||{})if(new RegExp(`^(${k})$`).test(r))return m[k];return r},bom={};for(const r in count)(bom[inBom(r)]??=[]).push(r);
   add('부품 목록에 없는 부품',Object.keys(bom).filter(r=>!refs.has(r)));add('부품 목록과 수량이 다름',parts.filter(p=>p.q&&bom[p.ref]?.some(r=>r!==p.ref)&&bom[p.ref].length!==p.q).map(p=>`${p.ref} ${p.q}개, 회로에 ${bom[p.ref].join()}`));
-  add('회로에 없는 부품',parts.map(p=>p.ref).filter(r=>/^(R|C|D|Q|U|LED|SW|VR|RV|F|L|K)\d+$/.test(r)&&!bom[r]&&!c.inner?.[r]));
+  add('회로에 없는 부품',parts.map(p=>p.ref).filter(r=>/^(R|C|D|Q|U|LED|SW|VR|RV|F|L|K)\d+$/.test(r)&&!bom[r]&&!M.SCH?.inner?.[r]));
   const io=program(d,c,want);add('프로그램',io.err);
   return{err,text:`회로도의 선 ${S.rec.segs.length}개, 신호 ${want.filter(g=>g.length>1).length}개, 핀 ${pins.length}개${B?`, ${M.LAYOUT?'배치':'배선도의 선'} ${M.LAYOUT?M.LAYOUT.length:spec.wire.length+spec.trace.length}개`:''}${io.n?`, 프로그램의 핀 ${io.n}개`:''}`,rec:S.rec,M,spec};
 }

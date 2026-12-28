@@ -50,17 +50,8 @@ const fig=(name,s)=>$(name).innerHTML=s;
  let wait;const soon=()=>{clearTimeout(wait);wait=setTimeout(run,120)};for(const i of['hT','hD','hN'])$(i).addEventListener('input',soon);
  slide('hD',v=>v+'m');slide('hN',v=>v+'mV');run();window.__light={get tries(){return tries},run}}
 
-// ── 회로도 ── 전선과 핀의 좌표는 parts.js의 SCHEM에 있다
-{const {I,w,dot,gnd,t,lab,g,box,rv,cv,rh,ledv,btn,pinL,pinR,up}=schematicKit(PARTS),p=SCHEM.pins,at=k=>p[k],mid=(a,b,i)=>(at(a)[i]+at(b)[i])/2;
- let s=SCHEM.wires.map(q=>w(...q)).join('')+SCHEM.v33.map(([x,y])=>up(x,y,'3.3V')).join('')+SCHEM.gnd.map(([x,y])=>gnd(x,y)).join('')+dot(250,250)+dot(370,250);
- const inX=at('U1.34')[0],outX=at('U1.19')[0],top=at('U1.3V3')[1],bot=at('U1.GND')[1];
- s+=g('U1',box(inX,top,outX-inX,bot-top)+t((inX+outX)/2,(top+bot)/2-6,'U1','middle')+t((inX+outX)/2,(top+bot)/2+16,'ESP32-WROOM-32E','middle','--soft',14)+['34','23'].map(n=>pinL(...at('U1.'+n),n)).join('')+['19','21','22'].map(n=>pinR(...at('U1.'+n),n)).join('')+t(600,top+20,'3V3','middle')+t(600,bot-9,'GND','middle'),inX,top,outX-inX,bot-top);
- // 포토트랜지스터: 위가 C, 아래가 E
- const[qx,q1]=at('Q1.C'),q2=at('Q1.E')[1],m=(q1+q2)/2,bx=qx-22;s+=g('Q1',w([qx,q1],[qx,m-24],[bx,m-9])+w([bx,m+9],[qx,m+24],[qx,q2])+w([bx,m-20],[bx,m+20])+`<path d="M${qx} ${m+24}l-13-2 7-9z" fill="var(--ink)"/><circle cx="${qx-10}" cy="${m}" r="30" ${I}/><path ${I} d="M${qx-76} ${m-30}l24 14M${qx-76} ${m-10}l24 14"/><path d="M${qx-50} ${m-15}l-11-1 5-9zM${qx-50} ${m+5}l-11-1 5-9z" fill="var(--ink)"/>`+lab(qx+28,m-2,'Q1','TEPT5600')+t(qx+8,q1+12,'C','start','--soft',14)+t(qx+8,q2-2,'E','start','--soft',14),qx-80,q1,170,q2-q1);
- s+=rv('R3','100kΩ',at('R3.2')[0],at('R3.2')[1],at('R3.1')[1])+rv('R2','10kΩ',at('R2.1')[0],at('R2.1')[1],at('R2.2')[1])+cv('C1','1nF',at('C1.1')[0],at('C1.1')[1],at('C1.2')[1]);
- s+=btn('SW1','보내기',at('SW1.2')[0],at('SW1.1')[0],at('SW1.1')[1]);
- for(const[r,v,l,n]of[['R1','100Ω','LED1','송신 624nm'],['R4','330Ω','LED2','받음'],['R5','330Ω','LED3','재전송']])s+=rh(r,v,at(r+'.1')[0],at(r+'.2')[0],at(r+'.1')[1])+ledv(l,n,at(l+'.A')[0],at(l+'.A')[1],at(l+'.K')[1]);
- $('sch').innerHTML=s}
+// ── 회로도 ── 좌표와 그림은 circuit.js에 있다
+$('sch').innerHTML=drawSchematic(PARTS);
 drawBoard(PARTS,LAYOUT);drawSolder(LAYOUT);drawSteps(PARTS,LAYOUT,STEPS);
 drawParts(PARTS,'light-link-parts','(위 부품은 한 대 분량. 하우징: M3×10 볼트와 너트 2개, M3×12 태핑 나사 4개)');
 const pick=setupPick(PARTS,'Q1');light3d($('v3'),pick);partPictures(partStudio(PARTS,LAYOUT,lightBuild));housingPage(HOUSING);

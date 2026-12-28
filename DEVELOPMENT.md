@@ -32,7 +32,7 @@ node tools/build.mjs --serve 8000    # 만들고 http://localhost:8000/ 에서 �
 
 ## 설계도 추가하기
 
-1. `src/`에 제품 폴더를 만들고 `index.html`, `practice.html`, `cover.svg`(640×400)를 넣습니다. 화면을 그리고 조작하는 코드는 `page.js`에 두고 `index.html`에는 `<script>` 안에 직접 쓰지 않습니다. 페이지의 `<style>`에는 그 페이지에만 필요한 규칙을 쓰고, 위험을 알리는 상자(`.warn`)처럼 여러 페이지가 쓰는 모양은 `src/assets/style.css`의 것을 씁니다. 전자 제품은 `src/am-radio/`, 기계 제품은 `src/gear-winch/`를 기준으로 삼습니다.
+1. `src/`에 제품 폴더를 만들고 `index.html`, `practice.html`, `cover.svg`(640×400)를 넣습니다. 화면을 그리고 조작하는 코드는 `page.js`에 두고 `index.html`에는 `<script>` 안에 직접 쓰지 않습니다. 회로도는 `circuit.js`에 핀의 좌표(`SCH`)와 `drawSchematic()`으로 두고, `index.html`에서 부품 데이터(`parts.js`나 `data.js`) 다음에 불러옵니다. `page.js`는 `drawSchematic()`의 결과만 표시합니다. 페이지의 `<style>`에는 그 페이지에만 필요한 규칙을 쓰고, 위험을 알리는 상자(`.warn`)처럼 여러 페이지가 쓰는 모양은 `src/assets/style.css`의 것을 씁니다. 전자 제품은 `src/am-radio/`, 기계 제품은 `src/gear-winch/`를 기준으로 삼습니다.
 2. `src/assets/blueprints.js`의 대표 분야 자리에 항목을 추가합니다. 첫 페이지 목록, 상단 메뉴, 이전/다음 링크에 함께 나타납니다. 분야(`fields`)는 해시태그처럼 여러 개를 쓸 수 있고 첫 항목이 대표 분야입니다. 난이도(`level`)는 `LEVELS`의 이름과 마침표로 시작합니다. 메뉴와 첫 페이지의 검색은 이름, 요약, 핵심 부품, 분류, 분야에서 찾습니다.
    제작을 맡길 부품은 `make`에 쓰고, 페이지에는 부품 절 다음에 `id="order"` 절을 둡니다. 업체 목록과 확인한 날짜는 `src/assets/order.js`에 있습니다.
 3. `<head>`에 `<!--META-->`를 두면 빌드가 설명, OG 태그, 글꼴을 넣습니다(아래의 "빌드가 채우는 자리"). `node tools/og.mjs <폴더 이름>`으로 공유 미리보기 이미지를 만듭니다. 제품 페이지는 `cover.svg`로 만든 `og.png`를, 조립 실습은 실습 화면을 찍은 `og-practice.jpg`를 씁니다. 제품은 계속 늘어나므로 제품 개수는 넣지 않습니다.
@@ -132,7 +132,7 @@ mkdir -p ~/tmp && TMPDIR=~/tmp node tools/check-all.mjs
 - 동시에 띄우는 Chrome은 컴퓨터 전체에서 CPU 코어 수의 절반까지입니다. 자리를 표시하는 폴더는 `TMPDIR`와 관계없이 `/tmp/blueprints-chrome`입니다.
 - Chrome이 120초 안에 응답하지 않으면 점검이 실패로 끝납니다. 느린 컴퓨터에서는 `CHROME_LIMIT=300`처럼 초 단위로 늘립니다.
 
-회로가 있는 제품을 추가하면 `tools/circuit-check.mjs`의 `PRODUCT`에 핀의 자리와 프로그램의 핀 상수를 정한 항목을 추가합니다. 항목이 없으면 점검이 실패합니다. 폴더의 어느 파일에서든 `schematicKit`으로 회로도를 그리면 항목이 필요합니다. 배선도가 없는 제품은 `board: false`로 표시하고, 회로도와 연결 정보만 비교합니다.
+회로가 있는 제품을 추가하면 `tools/circuit-check.mjs`의 `PRODUCT`에 프로그램의 핀 상수와 데이터 파일의 이름을 정한 항목을 추가합니다. 도구는 `circuit.js`의 `drawSchematic()`이 그린 SVG에서 연결을 읽고, 이름표가 없는 핀의 자리는 `SCH.pin`에서, 전원 스위치처럼 부품 안에서 이어진 두 점은 `SCH.inner`에서 읽습니다. 항목이 없으면 점검이 실패합니다. 폴더의 어느 파일에서든 `schematicKit`으로 회로도를 그리면 항목이 필요합니다. 배선도가 없는 제품은 `board: false`로 표시하고, 회로도와 연결 정보만 비교합니다.
 
 ### 아날로그 회로의 시뮬레이션
 
