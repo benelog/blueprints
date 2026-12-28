@@ -49,6 +49,7 @@ for(const p of mine){const d=dir(p);if(!BOOKS[d]||!has(p))continue;const s=read(
 for(const p of mine){if(!has(p))continue;const raw=read(p),s=source(p),u=BASE+(p.endsWith('practice.html')?p:p.replace(/index\.html$/,''));
   // 빌드가 채우는 내용은 원본에 직접 쓰지 않는다
   if(!raw.includes('<!--META')||/<meta (name="description"|property="og:)|fonts\.googleapis/.test(raw))fail(p,'메타 태그와 글꼴은 <!--META-->로만 넣음');
+  if(p===dir(p)+'/index.html'&&/<script>/.test(raw))fail(p,'페이지의 코드는 page.js에 둠');
   if(p===dir(p)+'/index.html'&&program(dir(p))!==null&&!raw.includes('<code id="src"><!--PROGRAM--></code>'))fail(p,'프로그램은 <!--PROGRAM-->으로만 넣음');
   for(const m of p.endsWith('practice.html')?['<!--FOOTER-->']:['<!--HEADER-->','<!--FOOTER-->'])if(s.split(m).length!==2)fail(p,'공통 헤더나 푸터의 자리가 하나가 아님',m);if(/class="sitebar"|<footer/.test(s))fail(p,'헤더와 푸터는 assets/layout/에만 둠');
   for(const t of [`rel="canonical" href="${u}"`,`property="og:url" content="${u}"`,'property="og:title"','property="og:image"','name="description"'])if(!s.includes(t))fail(p,'메타 태그 없음',t);

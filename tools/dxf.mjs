@@ -22,8 +22,8 @@ const HOOK=`
 drawSheets=(el,list)=>{throw{list,PARTS:typeof PARTS==='undefined'?[]:PARTS}}}
 `;
 function sheetsOf(d){
-  const src=[];for(const[,a,body]of read(d+'/index.html').matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)){const u=a.match(/src="([^"]+)"/)?.[1],f=u&&path.posix.join(d,u);
-    if(!u)src.push(body);else if(!/vendor\/|blueprints\.js|order\.js|nav\.js/.test(f)){src.push(read(f));if(f==='assets/mechdraw.js')src.push(HOOK)}}
+  const src=[];for(const[,u]of read(d+'/index.html').matchAll(/<script[^>]*\bsrc="([^"]+)"/g)){const f=path.posix.join(d,u);
+    if(!/vendor\/|blueprints\.js|order\.js|nav\.js/.test(f)){src.push(read(f));if(f==='assets/mechdraw.js')src.push(HOOK)}}
   const env=['document','window','THREE','navigator','localStorage','matchMedia','requestAnimationFrame','IntersectionObserver','ResizeObserver','addEventListener','getComputedStyle','Image','XMLSerializer'];
   try{new Function(...env,'location',src.join('\n;')+'\n;return')(page(read(d+'/index.html')),...env.slice(1).map(()=>blank()),{pathname:`/ko/${d}/`,search:'',hash:'',href:''})}catch(e){if(e.list)return e;throw e}
   return{list:[],PARTS:[]}}

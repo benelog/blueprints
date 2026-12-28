@@ -1,0 +1,15 @@
+{
+const live=liveLogic($('live'),PARTS,NETS,drawLogic),sim=logicSim(PARTS,NETS,{slow:['KC','WC']}),led=$('live').querySelector('[data-led]');
+const Q=()=>['ST1','ST2','ST3','ST4'].map(n=>sim.net(n)),show=()=>{live(sim);setLed(led,sim.lit().LED1,'#2e9e5b');const q=Q();$('st').textContent=q[3]?'열림':q.some(x=>x)?`${Math.max(...q.map((x,i)=>x?i+1:0))}단계까지 맞음`:'잠김, 처음 상태'};
+$('keys').innerHTML=[1,2,3,4,5,6].map(i=>`<button data-k="${i}" aria-label="${i}번 버튼">${i}</button>`).join('');
+const down=k=>{if(sim.on('SW'+k))return;const a=Q().join('');sim.sw('SW'+k,1);sim.settle();show();const b=Q().join('');$('say').textContent=!CODE.includes(k)?`${k}번은 비밀번호에 없습니다. CLR이 0이 되어 모두 초기화됩니다.`:b==='0000'?`${k}번은 지금 차례가 아닙니다. D가 모두 0이라 처음으로 돌아갑니다.`:b[3]==='1'?'네 숫자가 모두 맞았습니다. 한 번 더 누르면 다시 잠깁니다.':a!==b||b==='1000'?`${k}번이 맞았습니다. 클록이 들어온 순간의 D 값이 Q로 저장됐습니다.`:''},up=k=>{if(!sim.on('SW'+k))return;sim.sw('SW'+k,0);sim.settle();show()};
+sim.setState([0,0,0,0]).settle();show();$('say').textContent='버튼을 누르고 있는 동안 AND의 출력과 클록을 볼 수 있습니다.';
+document.querySelectorAll('[data-k]').forEach(b=>{const k=+b.dataset.k;b.onpointerdown=()=>down(k);b.onpointerup=b.onpointerleave=b.onblur=()=>up(k);b.onkeydown=e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();down(k)}};b.onkeyup=e=>{if(e.key===' '||e.key==='Enter')up(k)}});
+// 채터링: 튀는 접점을 넣고 C6의 전압을 0.05ms 간격으로 계산한다. 판정 전압은 대표값(5V 환산)
+const chat=()=>{const R=Math.min(100,Math.max(1,+$('dR').value||10)),C=+$('dC').value,B=+$('dB').value,HI=2.5/.9,LO=1.6/.9,span=100,hold=50,X=t=>60+t/span*480;let v=0,o=0,n=0,first=null,a='',b='',c='';
+  for(let i=0;i<=2000;i++){const t=i*.05,j=t<B?t:t>=hold&&t<hold+B?t-hold:-1,on=j>=0?Math.sin(j*5.1)+Math.sin(j*8.7+1)>-.2:t<hold,tau=(on?R:R+10)*C;v+=((on?4.4:0)-v)*(1-Math.exp(-.05/tau));if(!o&&v>HI){o=1;n++;first??=t}else if(o&&v<LO)o=0;const p=i?'L':'M';a+=`${p}${X(t).toFixed(1)} ${on?26:56}`;b+=`${p}${X(t).toFixed(1)} ${(180-v*20).toFixed(1)}`;c+=`${p}${X(t).toFixed(1)} ${o?216:250}`}
+  const T=(y,s)=>`<text x="54" y="${y}" text-anchor="end" font-size="14" fill="var(--soft)">${s}</text>`;$('db').innerHTML=T(46,'버튼')+T(140,'C6')+T(238,'CLK')+`<path d="M60 ${180-HI*20}H540M60 ${180-LO*20}H540" stroke="var(--line)" stroke-width="2" stroke-dasharray="6 5"/><path d="${a}" fill="none" stroke="var(--blue)" stroke-width="2.5"/><path d="${b}" fill="none" stroke="var(--red)" stroke-width="3"/><path d="${c}" fill="none" stroke="var(--ink)" stroke-width="3"/><text x="540" y="274" text-anchor="end" font-size="13" fill="var(--soft)">0.1초</text>`;
+  $('dt').textContent=`시정수 ${+(R*C).toPrecision(3)}ms, 클록 ${n}번`;$('dd').textContent=n===0?'지연이 너무 길어 0.05초 누르는 동안 클록이 나가지 않습니다.':n>1?'한 번 눌렀는데 여러 번 판정합니다. 시정수를 늘리세요.':first<B?`클록은 한 번이지만 ${first.toFixed(1)}ms에 나가 접점이 아직 튀고 있습니다. D가 안정되지 않을 수 있습니다.`:`누른 뒤 ${first.toFixed(1)}ms에 클록이 한 번 나갑니다. 접점은 이미 안정됐습니다.`};
+$('dR').oninput=$('dC').onchange=$('dB').oninput=chat;chat();
+logicPage({key:'code-lock-parts',extra:'"보안용 아님" 표시 스티커',first:'U2',build:lockBuild,view:lock3d});
+}

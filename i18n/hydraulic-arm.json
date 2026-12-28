@@ -363,5 +363,5 @@
 "실제 두께가 4.8mm 안팎이어도 와셔로 틈을 맞출 수 있습니다.":"Plywood that is actually about 4.8mm thick also works if you adjust the gaps with washers.",
 "받침판 260×220mm와 조작판 바닥 160×230mm, 합판 9mm":"Base 260×220mm and control panel base 160×230mm, 9mm plywood",
 "조작판 바닥은 도면이 없으므로 재단한 뒤 세움판을 대고 구멍을 표시합니다. 판이 작아 위드로우에서는 재단만 맡기고 구멍은 직접 뚫습니다.":"There is no drawing for the control panel base, so cut it, hold the uprights against it and mark the holes. The plate is small, so order only the cutting from Wedraw and drill the holes yourself.",
-"index.html::축":"Axis"
+"page.js::축":"Axis"
 }
