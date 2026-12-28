@@ -3,7 +3,7 @@
 //   node tools/build.mjs --out DIR       다른 폴더에 만든다
 //   node tools/build.mjs --serve 8000    만든 뒤 http://localhost:8000/ 에서 보여 준다. 원본을 고치면 그 파일만 다시 만든다
 //   node tools/build.mjs --strict        번역이 빠진 문구가 있으면 종료 코드가 1이다. 배포할 때 쓴다
-import fs from 'node:fs';import path from 'node:path';import http from 'node:http';import {spawnSync} from 'node:child_process';
+import fs from 'node:fs';import path from 'node:path';import http from 'node:http';import {spawnSync} from 'node:child_process';import {createHash} from 'node:crypto';
 import {repo,root,i18n,read} from './lib/paths.mjs';import {sources,vendor,convert,lookup,homeList,HAN} from './i18n.mjs';import {BASE,source} from './lib/source.mjs';import {chapters,split,relink,framed,frame} from './lib/chapters.mjs';
 export {BASE};export const LANGS=['ko','en'];
 export const TYPE={'.html':'text/html;charset=utf-8','.js':'text/javascript;charset=utf-8','.css':'text/css;charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.wasm':'application/wasm','.json':'application/json;charset=utf-8'};
@@ -49,14 +49,21 @@ function make(p,put,copy,miss){
       for(const [q,h] of framed(p)?[[p,frame(p,s,get,title)]]:split(p,s,get,title))put(l+'/'+q,finish(layout(q,h,l)));continue}
     put(l+'/'+p,page?finish(s):s)}
   for(const q of page?[p,...chapters(p)]:[])put(q,door(q))}
+// HTML이 부르는 JS와 CSS의 주소에 내용의 해시를 붙인다: page.js?v=3f9c2a71b0. 배포한 직후에 새 페이지가 브라우저에 남은 예전 파일과 함께 실행되지 않는다.
+// 언어마다 내용이 다르므로 다 만든 파일에서 계산한다. 부르는 파일이 없으면 빌드가 실패한다
+const CALL=/(<script\b[^>]*?\ssrc="|<link rel="stylesheet" href=")([^":?]+\.(?:js|css))"/g;
+function stamp(out,pages){const sums={},sum=f=>sums[f]??=createHash('sha256').update(fs.readFileSync(f)).digest('hex').slice(0,10);
+  for(const p of pages){const f=path.join(out,p),s=fs.readFileSync(f,'utf8'),t=s.replace(CALL,(m,a,u)=>{const to=u[0]==='/'?path.join(out,u):path.join(path.dirname(f),u);
+      if(!fs.existsSync(to))throw Error(`${p}: ${u} 파일이 없음`);return `${a}${u}?v=${sum(to)}"`});
+    if(t!==s)fs.writeFileSync(f,t)}}
 // only를 주면 그 파일들만 다시 만든다. 주지 않으면 out을 비우고 모두 만든다
 export function build(out,only){
-  if(!only)fs.rmSync(out,{recursive:true,force:true});const missing=new Map(),made=new Set();
+  if(!only)fs.rmSync(out,{recursive:true,force:true});const missing=new Map(),made=new Set(),pages=[];
   const at=p=>{const f=path.join(out,p),d=path.dirname(f);if(!made.has(d)){fs.mkdirSync(d,{recursive:true});made.add(d)}return f};
-  const put=(p,s)=>fs.writeFileSync(at(p),s),copy=(from,to)=>fs.copyFileSync(path.join(root,from),at(to));
+  const put=(p,s)=>{fs.writeFileSync(at(p),s);if(p.endsWith('.html'))pages.push(p)},copy=(from,to)=>fs.copyFileSync(path.join(root,from),at(to));
   for(const p of only||sources())make(p,put,copy,k=>{if(!missing.has(p))missing.set(p,new Set());missing.get(p).add(k)});
   if(!only){put('404.html',lost());put('.nojekyll','')}
-  return missing}
+  stamp(out,pages);return missing}
 export const serve=(out,port=0,onhit)=>new Promise(done=>{const srv=http.createServer((q,r)=>{onhit?.();const u=new URL(q.url,'http://x');let f=path.join(out,decodeURIComponent(u.pathname));
     if(f.startsWith(out)&&fs.existsSync(f)&&fs.statSync(f).isDirectory()){if(!u.pathname.endsWith('/')){r.writeHead(301,{location:u.pathname+'/'+u.search});return r.end()}f=path.join(f,'index.html')}
     const ok=f.startsWith(out)&&fs.existsSync(f);if(!ok)f=path.join(out,'404.html');r.writeHead(ok?200:404,{'content-type':TYPE[path.extname(f)]||'application/octet-stream','cache-control':'no-store'});fs.createReadStream(f).pipe(r)});

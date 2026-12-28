@@ -55,6 +55,8 @@ node tools/build.mjs --serve 8000    # 만들고 http://localhost:8000/ 에서 �
 | `<!--BASICS-->`, `<!--BLUEPRINTS-->` | 첫 페이지에서 스크립트를 쓰지 않을 때의 목록 |
 | `<!--HEADER-->`, `<!--FOOTER-->` | 공용 헤더와 푸터 |
 
+빌드는 페이지가 불러오는 JS와 CSS의 주소에 내용의 해시를 붙입니다(`page.js?v=3f9c2a71b0`). 배포한 직후에 새 페이지가 브라우저에 남은 예전 파일과 함께 실행되는 것을 막습니다. 원본에는 `page.js`처럼 해시 없이 씁니다. 코드가 `fetch`로 읽는 JSON에는 붙이지 않습니다.
+
 ## 헤더와 푸터
 
 모든 페이지의 헤더와 푸터는 `src/assets/layout/`의 `header.html`과 `footer.html`에 한 벌만 있고, 빌드가 페이지의 `<!--HEADER-->`와 `<!--FOOTER-->` 자리에 넣습니다. 기획자, Claude 사용 표시, 문의 링크, 라이선스는 `footer.html`에서 고칩니다. 푸터에는 헤더에 없는 링크만 둡니다.
