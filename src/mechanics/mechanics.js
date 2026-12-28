@@ -5,8 +5,6 @@ const {tx,re,ci}=svgKit({line:'var(--ink)'}),arr=forceArrow;
 const poly=(p,f,s='var(--ink)',w=2)=>`<path d="M${p.map(q=>q.map(v=>v.toFixed(1)).join(' ')).join('L')}z" fill="${f}" stroke="${s}" stroke-width="${w}" stroke-linejoin="round"/>`;
 const f1=(v,n=3)=>String(+(+v).toPrecision(n)),D2R=Math.PI/180;
 const nice=v=>{const p=10**Math.floor(Math.log10(v)),m=v/p;return(m<=1?1:m<=2?2:m<=5?5:10)*p};
-// 이름표에 음수를 하이픈(-)으로 표시하므로 theory.js의 R 대신 쓴다
-const R=id=>{const e=$(id),b=e.parentNode.querySelector('b');if(b)b.textContent=(+e.value)+(e.dataset.u||'');return +e.value};
 // 화면에 보이는 동안에만 돌아가는 움직임
 const loop=(svg,btn,names,step,auto=!calm)=>{let on=false,vis=false,id=0,last=0;
   const tick=t=>{id=0;if(!on||!vis)return;step(Math.min(.05,(t-last)/1000));last=t;id=requestAnimationFrame(tick)};
@@ -186,7 +184,7 @@ bind('tT tV',()=>{const T=R('tT'),V=R('tV'),Pq=(t,v)=>101.325*(t+273.15)/293.15*
     +pa('M300 36V252H544')+tx(300,26,'압력 (kPa)','start',15)+[60,100,140].map(v=>tx(X(v),270,v,'middle',14)).join('')+tx(544,290,'부피 (mL)','end',14)+[100,200].map(p=>pa(`M300 ${Y(p)}H540`,'var(--line)',1)+tx(294,Y(p)+5,p,'end',14)).join('')
     +pa(line(u=>Y(Pq(20,60+u*80)),60,X(60),X(140)),'var(--blue)',2,'stroke-dasharray="6 5"')+pa(line(u=>Y(Pq(T,60+u*80)),60,X(60),X(140)),'var(--red)',3)+ci(X(V),Y(P),7,'var(--red)')+tx(X(130),Y(Pq(20,130))+(T<20?-12:24),'20°C','middle',14,'--blue')+tx(X(130),Y(Pq(T,130))+(T<20?24:-12),T===20?'':(T<0?'−':'')+Math.abs(T)+'°C','middle',14,'--red');
   $('tt').textContent=`압력 ${f1(P,4)}kPa, 대기압과의 차이 ${dP>=0?'+':'−'}${f1(Math.abs(dP))}kPa`;
-  $('td').textContent=Math.abs(F)<.05?'안과 밖의 압력이 같아 피스톤을 미는 힘이 없습니다.':`지름 20mm 피스톤에는 ${f1(Math.abs(F))}N의 힘이 ${F>0?'바깥쪽':'안쪽'}으로 작용합니다. 빨간 곡선은 온도를 ${T}°C로 유지하고 부피를 바꿀 때의 압력입니다.`})}
+  $('td').textContent=Math.abs(F)<.05?'안과 밖의 압력이 같아 피스톤을 미는 힘이 없습니다.':`지름 20mm 피스톤에는 ${f1(Math.abs(F))}N의 힘이 ${F>0?'바깥쪽':'안쪽'}으로 작용합니다. 빨간 곡선은 온도를 ${String(T).replace('-','−')}°C로 유지하고 부피를 바꿀 때의 압력입니다.`})}
 
 // ── 카르노 효율 ──
 bind('hH hC',()=>{const H=R('hH'),C=R('hC');if(H<=C){$('hv').innerHTML=tx(280,140,'두 온도의 차이가 없습니다','middle',18);$('ht').textContent='효율 0%';$('hd').textContent='뜨거운 쪽의 온도가 더 높아야 열이 이동하고 일을 할 수 있습니다.';return}

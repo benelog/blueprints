@@ -2,8 +2,6 @@
 {
 const n1=(v,k=1)=>v.toFixed(k).replace('-','−'),sg=(v,k=0)=>{const q=Math.abs(v).toFixed(k);return(+q?v>0?'+':'−':'')+q},curve=(n,f)=>'M'+Array.from({length:n+1},(_,i)=>f(i/n).map(v=>v.toFixed(1)).join(' ')).join('L');
 const {tx,re}=svgKit({digits:1,halo:true});
-// 이름표에 음수를 하이픈(-)으로 표시하므로 theory.js의 R 대신 쓴다
-const R=id=>{const e=$(id),b=e.parentNode.querySelector('b');if(b)b.textContent=e.value+(e.dataset.u||'');return +e.value};
 // 값이 바뀌면 울리고 있는 소리도 고친다
 const tune=(ids,f)=>bind(ids,()=>{f();SND.sync()}),tuneOne=(id,f)=>pickOne(id,v=>{f(+v);SND.sync()});
 const RED='var(--red)',BLUE='var(--blue)',WOOD='light-dark(#d9a75a,#8a641c)',AIR='light-dark(#dcecf5,#233846)',name=f=>{const q=SND.near(f);return`${q.name} ${sg(q.cents)}센트`};
@@ -116,6 +114,6 @@ tune('iM iT iF iG',()=>{const[ms,A]=$('iM').value.split(',').map(Number),t=R('iT
   $('iF').parentNode.querySelector('b').textContent=FQ(f);const cv=fn=>curve(90,u=>{const q=62.5*2**(u*6);return[px(q),py(fn(q))]});
   $('iv').innerHTML=re(X,Y,W,H,'var(--panel)','var(--ink)',0,1.6)+[20,40,60].map(v=>pa(`M${X} ${py(v)}h${W}`,'var(--line)',1.3)+tx(X-6,py(v)+5,v,'end',14)).join('')+[125,250,500,1000,2000].map(q=>pa(`M${px(q)} ${Y}v${H}`,'var(--line)',1.3)+tx(px(q),Y+H+20,q>=1000?q/1000+'k':q,'middle',14)).join('')+tx(X,22,'투과 손실 (dB)','start',15,'--ink',700)+tx(X+W,Y+H+42,'주파수 (Hz)','end',15)
    +(fc>62.5&&fc<4000?pa(`M${px(fc).toFixed(1)} ${Y}v${H}`,'var(--ink)',2,'stroke-dasharray="7 5"')+tx(Math.max(X+90,Math.min(X+W-10,px(fc)-8)),Y+20,`임계 주파수 ${FQ(Math.round(fc/10)*10)}`,'end',14):'')+(g?pa(cv(tl),'var(--soft)',2.4,'stroke-dasharray="7 5"'):'')+pa(cv(tot),RED,4)+`<circle cx="${px(f).toFixed(1)}" cy="${py(tot(f)).toFixed(1)}" r="8" fill="${RED}" stroke="var(--board)" stroke-width="2.5"/>`+(g?tx(X+8,Y+H+42,'회색 파선: 틈이 없을 때','start',14,'--soft'):'');
-  const v=tot(f);$('it').textContent=`${FQ(f)}에서 ${v.toFixed(1)}dB 줄어듭니다`;$('id').textContent=`면밀도 ${ms} × ${t} = ${m.toFixed(1)}kg/m²입니다. 80dB의 소리가 벽 너머에서 ${(80-v).toFixed(0)}dB가 됩니다. ${g?`틈이 없으면 ${tl(f).toFixed(1)}dB이고, 이 틈새로는 ${(-10*Math.log10(g)).toFixed(0)}dB를 넘을 수 없습니다.`:'틈새의 비율을 0.1%로 바꿔 비교해 보세요.'}${f>fc*.8&&f<fc*2?' 임계 주파수 근처라 실제 값은 이보다 작습니다.':''}`});
+  const v=tot(f);$('it').textContent=`${FQ(f)}에서 ${v.toFixed(1)}dB 줄어듭니다`;$('id').textContent=`면밀도 ${ms} × ${t} = ${m.toFixed(1)}kg/m²입니다. 80dB의 소리가 벽 너머에서 ${n1(Math.round(80-v),0)}dB가 됩니다. ${g?`틈이 없으면 ${tl(f).toFixed(1)}dB이고, 이 틈새로는 ${(-10*Math.log10(g)).toFixed(0)}dB를 넘을 수 없습니다.`:'틈새의 비율을 0.1%로 바꿔 비교해 보세요.'}${f>fc*.8&&f<fc*2?' 임계 주파수 근처라 실제 값은 이보다 작습니다.':''}`});
 });
 }

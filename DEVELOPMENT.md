@@ -203,7 +203,9 @@ node tools/check-all.mjs && node tools/deploy.mjs
 | `pa`, `line`, `forceArrow`, `flowArrow` | 경로, 곡선, 화살표 |
 | `svgKit({digits, size, halo, line})` | 글자 `tx`, 사각형 `re`, 원 `ci`. 좌표의 자릿수, 글자 크기, 글자 둘레의 배경색, 테두리 색을 분야마다 지정 |
 
-음향 기초와 기계 기초의 `R`, 공통 기초(`src/basics/`)의 `tx`는 표시하는 내용이 달라 그 파일에 따로 있습니다.
+`R`은 음수를 빼기 기호(`−`)로 표시하고 숫자를 돌려줍니다. 돌려받은 숫자나 계산 결과를 문구에 넣을 때 음수가 될 수 있으면 `String(v).replace('-','−')`로 바꿉니다.
+
+공통 기초(`src/basics/`)의 `tx`는 표시하는 내용이 달라 그 파일에 따로 있습니다.
 
 ### 기계 제품
 
