@@ -33,13 +33,7 @@ A.balloon(X(-260),Y(-60),X(-300),Y(-150),'FN').balloon(X(110),Y(fl+22),X(170),Y(
 [0,1,2].forEach(i=>{const y=Y(160)+i*14,x=X(150)+38;A.line(x,y,x-20,y).line(x-20,y,x-15,y-3).line(x-20,y,x-15,y+3)});A.text(X(150)+26,Y(160)-7,'바람');
 $('asm').innerHTML=A.svg('소형 풍력 발전기 조립도');
 // ── 회로도 ──
-{const k=schematicKit(PARTS),{I,w,dot,t,lab,g,rv,cv,ledv,box}=k,coil=(x,a,b,n)=>{const m=(a+b)/2;return w([x,a],[x,m-28])+`<path ${I} d="M${x} ${m-28}${'a7 7 0 0 1 0 14'.repeat(4)}"/>`+w([x,m+28],[x,b])+t(x-14,m+5,n,'end','--ink',16)};
- const bridge=(r,y)=>g(r,box(230,y-50,110,100)+`<path ${I} d="M268 ${y-12}v24l26-12zM294 ${y-12}v24M256 ${y}h12M294 ${y}h12"/>`+t(238,y-25,'~','start','--ink',20)+t(238,y+37,'~','start','--ink',20)+t(330,y-25,'+','end','--red',20)+t(330,y+37,'−','end','--blue',20)+lab(285,y-76,r,'DB107','middle'),226,y-92,118,146);
- let s=g('GM',`<circle cx="92" cy="235" r="0"/><rect x="34" y="74" width="100" height="322" rx="10" ${I} stroke-dasharray="6 5"/>`+coil(96,110,170,'A상')+coil(96,300,360,'B상')+t(84,238,'발전기','middle','--ink',16),34,74,100,322);
- s+=w([96,110],[230,110])+w([96,170],[230,170])+w([96,300],[230,300])+w([96,360],[230,360])+t(182,103,'A+','middle','--soft')+t(182,190,'A−','middle','--soft')+t(182,293,'B+','middle','--soft')+t(182,380,'B−','middle','--soft')+bridge('D1',140)+bridge('D2',330);
- s+=w([340,110],[370,110],[370,40],[900,40])+w([340,170],[400,170],[400,430],[900,430])+w([340,300],[440,300],[440,40])+w([340,360],[400,360])+dot(400,360)+dot(440,40)+cv('C1','470µF 63V',500,40,430,1)+dot(500,40)+dot(500,430);
- [630,720,810,900].forEach((x,i)=>{s+=rv('R1',i?'':'1kΩ 1W',x,40,210)+ledv('L1',i?'':'빨강',x,210,430)+(i<3?dot(x,40)+dot(x,430):'')});
- $('sch').innerHTML=s+t(690,26,'직류 +','middle','--red')+t(690,456,'직류 −','middle','--blue')}
+$('sch').innerHTML=drawSchematic(PARTS);
 const pick=mechPick(PARTS,'BL');
 const view=mechView($('v3'),{parts:PARTS,steps:STEPS,build:turbineBuild,pick,rate:7,dir:[-.75,.25,1]});mechFigures('wind-turbine',PARTS,STEPS,turbineBuild,[-.75,.3,1]);
 $('vp').oninput=()=>{const p=+$('vp').value;$('vo').textContent=(p>0?'+':'')+p+'°';view.set({pitch:p})};

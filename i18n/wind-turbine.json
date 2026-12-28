@@ -350,7 +350,7 @@
 "index.html::배선":"Wiring",
 "index.html::기판":"Board",
 "index.html::빨강":"Red",
-"page.js::빨강":"Red",
+"circuit.js::빨강":"Red",
 "index.html::초록":"Green",
 "index.html::파랑":"Blue",
 "index.html::검정":"Black",

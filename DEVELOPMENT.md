@@ -132,7 +132,7 @@ mkdir -p ~/tmp && TMPDIR=~/tmp node tools/check-all.mjs
 - 동시에 띄우는 Chrome은 컴퓨터 전체에서 CPU 코어 수의 절반까지입니다. 자리를 표시하는 폴더는 `TMPDIR`와 관계없이 `/tmp/blueprints-chrome`입니다.
 - Chrome이 120초 안에 응답하지 않으면 점검이 실패로 끝납니다. 느린 컴퓨터에서는 `CHROME_LIMIT=300`처럼 초 단위로 늘립니다.
 
-회로가 있는 제품을 추가하면 `tools/circuit-check.mjs`의 `PRODUCT`에 핀의 자리와 프로그램의 핀 상수를 정한 항목을 추가합니다. 항목이 없으면 점검이 실패합니다.
+회로가 있는 제품을 추가하면 `tools/circuit-check.mjs`의 `PRODUCT`에 핀의 자리와 프로그램의 핀 상수를 정한 항목을 추가합니다. 항목이 없으면 점검이 실패합니다. 폴더의 어느 파일에서든 `schematicKit`으로 회로도를 그리면 항목이 필요합니다. 배선도가 없는 제품은 `board: false`로 표시하고, 회로도와 연결 정보만 비교합니다.
 
 ### 아날로그 회로의 시뮬레이션
 

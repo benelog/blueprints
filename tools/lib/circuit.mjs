@@ -2,8 +2,12 @@
 //   boardNets(M)         브레드보드 배치(LAYOUT)의 구멍에서 연결을 뽑고 구멍의 잘못을 찾는다
 //   diff(A, B)           두 연결의 차이
 //   readSchematic(rec)   회로도의 좌표에서 연결을 뽑는다 (assets/logic.js의 함수)
-import {root,read} from './paths.mjs';import {load} from './data.mjs';export {root,read};
+//   WIRED                circuit-check.mjs가 점검할 제품의 폴더. 폴더의 어느 파일에서든 회로도를 그리거나(schematicKit, logicKit) 연결 정보(NETS, SCH)를 두면 들어간다
+import fs from 'node:fs';import path from 'node:path';import {root,read} from './paths.mjs';import {load,BLUEPRINTS,dir} from './data.mjs';export {root,read};
 export const {CHIPS,GATE,readSchematic}=load('assets/logic.js','CHIPS GATE readSchematic');
+
+const drawn=d=>fs.readdirSync(path.join(root,d)).some(f=>/\.(js|html)$/.test(f)&&/\b(schematicKit|logicKit)\b|^const (NETS|SCH)\b/m.test(read(`${d}/${f}`)));
+export const WIRED=BLUEPRINTS.filter(b=>b.category!=='논리').map(b=>dir(b.path)).filter(drawn);
 
 export const hole=h=>{const m=h.match(/^(T[+-]|B[+-]|[a-j])(\d+)$/);return m&&{r:m[1],c:+m[2]}};
 const strip=h=>{const{r,c}=hole(h);return r.length>1?r:('abcde'.includes(r)?'위':'아래')+c};

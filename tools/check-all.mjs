@@ -5,7 +5,7 @@
 //   --shots DIR                                    화면을 저장할 폴더 (폴더 이름을 주었을 때. 영어는 DIR/en)
 //   --log DIR                                      점검마다 출력을 저장할 폴더. 생략하면 임시 폴더에 두고, 모두 통과하면 지운다
 import {spawn,spawnSync} from 'node:child_process';import fs from 'node:fs';import os from 'node:os';import path from 'node:path';
-import {build} from './build.mjs';import {workdir,cleanup} from './lib/chrome.mjs';import {root,read,has} from './lib/paths.mjs';import {BLUEPRINTS} from './lib/data.mjs';
+import {build} from './build.mjs';import {workdir,cleanup} from './lib/chrome.mjs';import {root,has} from './lib/paths.mjs';import {WIRED} from './lib/circuit.mjs';import {BLUEPRINTS} from './lib/data.mjs';
 const args=process.argv.slice(2),opt=n=>{const i=args.indexOf(n);return i<0?null:path.resolve(args.splice(i,2)[1])},flag=n=>{const i=args.indexOf(n);return i>=0&&!!args.splice(i,1)};
 const shots=opt('--shots'),keep=opt('--log'),pages=flag('--pages'),data=flag('--data'),want=args.map(a=>a.replace(/^src\/|\/$/g,'')),odd=want.filter(d=>d.startsWith('-')||!has(d+'/index.html'));
 if(odd.length){console.log('모르는 폴더나 옵션:',odd.join(' '));process.exit(2)}
@@ -18,7 +18,7 @@ const dirs=fs.readdirSync(root).filter(d=>has(d+'/index.html')&&(!want.length||w
 if(!pages){
   // 오래 걸리는 것부터. 시뮬레이션은 도구가 코어 수의 절반까지 나눠 실행한다
   const spice=dirs.filter(d=>has(d+'/spice.json')),logic=[...BLUEPRINTS.filter(b=>b.category==='논리').map(b=>b.path.split('/')[0]),'basics'].filter(d=>dirs.includes(d));
-  const wired=BLUEPRINTS.filter(b=>b.category!=='논리').map(b=>b.path.split('/')[0]).filter(d=>dirs.includes(d)&&['parts.js','nets.js','circuit.js'].some(f=>has(`${d}/${f}`)&&/^const (NETS|SCH)\b/m.test(read(`${d}/${f}`))));
+  const wired=WIRED.filter(d=>dirs.includes(d));
   if(spice.length&&spawnSync(process.env.NGSPICE||'ngspice',['-v']).error)jobs.push({name:'spice-check',skip:'ngspice가 없음'});else if(spice.length)add('spice-check',cores>>1,'spice-check.mjs',...want.length?spice:[]);
   for(const d of dirs.filter(d=>has(d+'/housing.js')))add('housing '+d,1,'housing.mjs',d);
   for(const d of dirs.filter(d=>has(d+'/board.js')))add('pcb '+d,1,'pcb.mjs',d);
