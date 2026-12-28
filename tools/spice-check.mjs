@@ -379,7 +379,7 @@ const PRODUCT={
 // ── 넷리스트 ──
 const UNIT={M:1e6,k:1e3,m:1e-3,'µ':1e-6,n:1e-9,p:1e-12},num=s=>{const m=s?.match(/([\d.]+)\s*([Mkmµnp]?)(?:Ω|F|H)/);return m&&+(m[1]*(UNIT[m[2]]||1)).toPrecision(6)};
 const eng=x=>{if(typeof x!=='number'||!x)return x;const[k,u]=[[1e6,'Meg'],[1e3,'k'],[1,''],[1e-3,'m'],[1e-6,'u'],[1e-9,'n'],[1e-12,'p']].find(([k])=>Math.abs(x)>=k*.9999)||[1e-12,'p'];return+(x/k).toPrecision(5)+u};
-const load=(d,c)=>files(['assets/diagram.js',...(c.js||['parts.js']).map(f=>d+'/'+f)],'PARTS NETS',{document:{getElementById:()=>({})},module:undefined});
+const load=(d,c)=>files(['assets/diagram.js',...(c.js||['parts.js']).map(f=>d+'/'+f)],'PARTS NETS',{document:{getElementById:()=>({})}});
 // 조건 하나의 넷리스트. 노드 이름은 연결 정보의 이름이고 GND는 0이다. drop은 뺄 부품, move는 [핀, 옮겨 연결할 신호]
 function netlist(d,c,M,set={},{drop,move}={},cards=c.cards){
   const N={};for(const n in M.NETS)for(const p of M.NETS[n])N[p]=n==='GND'?'0':n;if(move)N[move[0]]=move[1]==='GND'?'0':move[1];

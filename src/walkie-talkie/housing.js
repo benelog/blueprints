@@ -43,4 +43,3 @@ const HOUSING={id:'walkie-talkie',name:'무전기',ban:'금속 가루나 탄소 
   B.rule('ESP32 안테나와 볼륨 몸통 사이',vx-q.b/2-ex-9,10);
   B.rule('마이크와 스피커 가장자리 사이',sy-spk.d/2-my,80);
  }};
-if(typeof module!=='undefined')module.exports=HOUSING;

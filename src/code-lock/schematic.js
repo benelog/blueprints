@@ -45,4 +45,3 @@ function drawLogic(K){
     +w([60,176],[454,176])+w([60,176],[60,356],[454,356])+dot(60,176)+w([40,176],[60,176])+bit('CLK',34,176)+t(12,150,'클록','start','--ink',16);
   return s;
 }
-if(typeof module!=='undefined')module.exports={drawSchematic,drawLogic};

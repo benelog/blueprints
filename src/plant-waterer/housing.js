@@ -60,4 +60,3 @@ const HOUSING={id:'plant-waterer',name:'자동 화분 급수기',mods:['bb','btn
   B.rule('물통 알림 수위에서 한 번 더 준 뒤의 수위와 펌프의 최저 수위 차이',PW.tank.alert-PW.set.maxDose*1e3/(PW.litre*1e6/PW.tank.fill)-PW.tank.low,0);
   B.rule('수위 스위치의 아래 끝과 물통 바닥 사이',PW.seat(lv)-PW.float.len,10);
  }};
-if(typeof module!=='undefined')module.exports={PW,HOUSING};

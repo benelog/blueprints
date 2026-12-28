@@ -7,4 +7,3 @@ const NETS = {
  LEFT:["U1.32","SW1.1"], RIGHT:["U1.33","SW2.1"], BTNB:["U1.26","SW3.1"], BTNA:["U1.25","SW4.1"],
  TONE:["U1.27","R1.1"], BUZ:["R1.2","BZ1.1"],
 };
-if(typeof module!=="undefined")module.exports={NETS};

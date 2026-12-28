@@ -20,4 +20,3 @@ const HOUSING={id:'digit-reader',name:'손글씨 숫자 인식기',mods:['bb','e
   B.rule('화면 창과 터치 막의 가장자리 사이',(m.w-m.a)/2,1.4);
   B.rule('버튼 두 개의 너트 사이',q.btn[1][0]-q.btn[0][0]-p.btn.n,2);
  }};
-if(typeof module!=='undefined')module.exports=HOUSING;

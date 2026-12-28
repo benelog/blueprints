@@ -82,4 +82,3 @@ const LINK={
       for(let i=0;i<=len;i++)bytes.push(byte());return{state:this.crc8(bytes.slice(0,-1))===bytes.at(-1)?'ok':'crc',bytes,at,swing:best,margin}}
     return{state:'none',bytes:[]}},
 };
-if(typeof module!=='undefined')module.exports=LINK;

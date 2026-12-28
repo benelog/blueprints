@@ -106,4 +106,3 @@ const HOUSING_SLIM={id:'game-console-slim',case:'slim',name:'얇은 휴대용 �
   B.rule('건전지 구멍과 덮개 나사 사이의 플라스틱',hb+LIP-sy-1.7,5);
  }};
 const HOUSINGS=[HOUSING,HOUSING_SLIM];
-if(typeof module!=='undefined')module.exports=HOUSINGS;

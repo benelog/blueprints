@@ -165,7 +165,6 @@ const WALLS={l:'왼쪽 벽',r:'오른쪽 벽',t:'위쪽 벽',b:'아래쪽 벽',f
 const txt=h=>{const a=h.items[0],n=h.items.length;return(a.k==='c'?'Ø'+fmt(a.d):`${fmt(a.w)}×${fmt(a.h)}${a.r?` R${fmt(a.r)}`:''}`)+(n>1?` ${n}개`:'')};
 return{MODS,WALLS,up,box,rb,cyl,poly,circ,rrect,grille,loopOf,boltFor,fmt,defaults,groups,design,compute,maker,web,stl,sizeOf,dxf,txt,DUP};
 })();
-if(typeof module!=='undefined')module.exports=Housing;
 
 // ── 화면 ── 제품 페이지의 #housing-app에 미리보기, 내려받기, 설정, 도면, 주문 사양서를 만든다. sheet()는 mechdraw.js에 있다
 const housingSrc=typeof document==='undefined'?'':document.currentScript.src;

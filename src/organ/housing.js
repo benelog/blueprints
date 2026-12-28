@@ -29,4 +29,3 @@ const HOUSING={id:'organ',name:'전자 오르간',ban:'건반 판과 앞판에 �
   B.ghost('PEN1','연주용 펜','#0e6f6a',[X.cyl('x',y0+3+r/2,Z+.5+r/2,r,hx[0]-14,hx[1]+36)],[],[0,20,250]);
   B.rule('건반 테이프 사이',P-key.w,3);
  }};
-if(typeof module!=='undefined')module.exports=HOUSING;

@@ -68,4 +68,3 @@ const STEPS = [
  {add:["U1","w:j23","w:a23","w:j26","R1","C2","w:b25","w:e28","w:i24","C1","RV1","w:d28","w:f30","R9","C3","R10","x:PEN1.1"]},
  {add:["R8","R7","R6","R5","R4","R3","R2","x:KB1.8","x:KB1.7","x:KB1.6","x:KB1.5","x:KB1.4","x:KB1.3","x:KB1.2","x:KB1.1"]},
 ];
-if (typeof module !== "undefined") module.exports = {PARTS,NETS,LAYOUT,STEPS};

@@ -53,4 +53,3 @@ function grow({cm=18,on=35,off=45,dose=80,use=100,days=14,fault='none',from=3,th
   return{L,D,lock,why,empty,sensor,dried,lost,usual,dish,total,worst,th,low,V,tank}}
 return{pump,pumpV,R,flow,head,siphon,power,SOIL,TANK,potL,grow,g,NU,area};
 })();
-if(typeof module!=='undefined')module.exports=WATER;

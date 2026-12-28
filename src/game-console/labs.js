@@ -15,7 +15,6 @@ const LAB={
     const reads=[];let last=0,count=0;for(let t=rnd()*every;t<END;t+=every){const v=wave[Math.min(wave.length-1,Math.floor(t*4))],hit=v&&!last;if(hit)count++;reads.push([t,v,hit]);last=v}return{wave,reads,count,END}},
   power(cell,mA,usb,sw,d1){const vb=cell*4,drop=d1?LAB.DROP:0,fromB=sw?vb-drop:0,fromU=usb?LAB.USB:0,v5=Math.max(fromB,fromU),src=!v5?'none':fromB>fromU?'bat':'usb',back=sw&&usb&&!d1&&vb<LAB.USB?LAB.USB-vb:0;return{vb,v5,src,back,ok:v5>=LAB.REG,hours:LAB.LIFE/mA}},
 };
-if(typeof module!=='undefined')module.exports=LAB;
 if(typeof document!=='undefined'&&document.getElementById('scr')){
 const n1=v=>v.toFixed(1),press=(el,k,v)=>document.querySelectorAll(`#${el} [data-${k}]`).forEach(b=>b.setAttribute('aria-pressed',b.dataset[k]===String(v))),val=(i,s)=>{$(i).parentElement.querySelector('b').textContent=s};
 // ── 첫 화면 ──

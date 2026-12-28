@@ -111,4 +111,3 @@ const STEPS = [
  {add:["R6","LED1","R7","SW1","w:j30","x:U1.17","x:U1.3V3","x:U1.4"]},
  {add:["x:M1.+","x:M1.-"]},
 ];
-if (typeof module !== "undefined") module.exports = {PARTS,NETS,SCHEM,LAYOUT,STEPS};

@@ -65,4 +65,3 @@ function simModel(nets){
 }
 // 발진기의 입력 OSCI는 커패시터 전압이라 논리값으로 다룰 수 없다. force('OSCI')로 정한다
 const SLOW=['STC','RSC'];
-if(typeof module!=='undefined')module.exports={NETS,OPEN_PINS,IC,simModel,SLOW};

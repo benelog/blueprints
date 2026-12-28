@@ -59,4 +59,3 @@ function gerbers(NETS,T){
     'cpu4-F_Silkscreen.gto':file('Legend,Top',o=>{for(const p of silk().lines)o.line(p,.15)}),'cpu4-Edge_Cuts.gm1':file('Profile,NP',o=>o.line(ring(0,B.r),.1)),
     'cpu4-PTH.drl':drill(true,[...pads.map(p=>[p.x,p.y,p.h]),...vias.map(v=>[v.x,v.y,B.viaHole])]),'cpu4-NPTH.drl':drill(false,B.holes.map(([x,y])=>[x,y,B.hole]))};
 }
-if(typeof module!=='undefined')module.exports={gerbers,silk,strokes};

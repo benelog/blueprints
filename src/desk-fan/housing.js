@@ -36,4 +36,3 @@ const HOUSING={id:'desk-fan',name:'탁상 선풍기',mods:['bb','pot','sw','usb'
   B.ghost('앞 보호망','앞 보호망','#c9ced2',[...[14,26,38,50].map(r=>({k:'poly',ax:'z',p:[X.circ(0,cy,2*r),X.circ(0,cy,2*r-3)],c0:zp+L,c1:zp+L+net.t})),X.box(-1,1,cy-52,cy+52,zp+L,zp+L+net.t),X.box(-52,52,cy-1,cy+1,zp+L,zp+L+net.t)],[],[0,45,110]);
   B.rule('날개 끝과 날개 틀 사이',R-fan.d/2,5);B.rule('날개와 앞 보호망 사이',L-4-fan.l,5);
  }};
-if(typeof module!=='undefined')module.exports=HOUSING;

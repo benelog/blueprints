@@ -168,4 +168,3 @@ function logicPage({key,extra,first,build,view}){
 }
 // LED 그림을 켜고 끈다. 그림에는 data-led와 빛 번짐(.halo)이 있다
 const setLed=(g,on,color)=>{g.querySelector('.halo').setAttribute('opacity',on?.4:0);g.querySelectorAll('circle')[1].setAttribute('fill',on?color:'#6d6a5c')};
-if(typeof module!=='undefined')module.exports={CHIPS,GATE,logicSim,logicKit,readSchematic};

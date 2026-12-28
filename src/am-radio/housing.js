@@ -30,4 +30,3 @@ const HOUSING={id:'am-radio',name:'AM 라디오',ban:'금속 가루나 탄소 �
   B.rule('막대 안테나 끝과 건전지 사이',Math.hypot(Math.max(0,rx1-rl-ax-aa.w/2),Math.max(0,ry-ay-aa.h/2),Math.max(0,rz-bar.d/2+D-w-aa.t)),50);
  }};
 function EARS(v,c){return(v.w-v.h)/2+9}
-if(typeof module!=='undefined')module.exports=HOUSING;

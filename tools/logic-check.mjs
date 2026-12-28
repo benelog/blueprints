@@ -6,7 +6,7 @@
 import fs from 'node:fs';import path from 'node:path';import {checkBoard,diffNets} from './pcb.mjs';import {root,read,GATE,boardNets,diff} from './lib/circuit.mjs';import {load as files,BLUEPRINTS} from './lib/data.mjs';
 const want=process.argv.slice(2).map(a=>a.replace(/\/$/,''));
 let bad=0;const ok=(n,v,x='')=>{if(v)console.log('ok  ',n);else{bad++;console.log('FAIL',n,x)}};
-const env={document:{getElementById:()=>({})},module:undefined},SHARED=['assets/diagram.js','assets/logic.js'];
+const env={document:{getElementById:()=>({})}},SHARED=['assets/diagram.js','assets/logic.js'];
 const load=d=>{const M=files([...SHARED,d+'/parts.js',d+'/schematic.js'],'PARTS NETS LAYOUT STEPS CHIPS GATE logicSim logicKit readSchematic drawSchematic drawLogic findItem boardCols CODE',env);return{...M,cols:M.boardCols()}};
 
 function wiring(d,M,slow){

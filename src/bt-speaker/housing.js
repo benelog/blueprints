@@ -22,4 +22,3 @@ const HOUSING={id:'bt-speaker',name:'블루투스 스피커',ban:'금속 가루�
   const L=room.w*(H-2*w)*(D-w)/1e6-spk.d*spk.d*.785*spk.h*.6/1e6;B.rule('스피커 방 하나의 용적',L,.35,'L');
   B.rule('ESP32 안테나와 스피커 자석 사이',sx-spk.b*.35-(ex+esp.l/2+esp.a),20);
  }};
-if(typeof module!=='undefined')module.exports=HOUSING;

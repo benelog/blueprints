@@ -102,4 +102,3 @@ const STEPS=[
  {name:'명령 해독과 레지스터',add:['U9','U13','U8','U1','U2','U3'],
   check:{q:'A가 15일 때 ADD A,1 다음에 JNC 1을 실행하면?',a:['이동하지 않고 다음 명령으로 간다','1번지로 이동한다','A가 16이 된다'],ok:0,why:'15 + 1은 자리올림이 생겨 A는 0, C는 1입니다. JNC는 C가 0일 때만 이동합니다.'}},
 ];
-if(typeof module!=='undefined')module.exports={PARTS,ROLES,EACH,ITEMS,STEPS};

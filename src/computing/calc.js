@@ -112,4 +112,3 @@ const CP={
   // 같은 씨앗이면 같은 순서가 나오는 난수(0 이상 1 미만)
   rng(seed){let s=seed>>>0||1;return()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}},
 };
-if(typeof module!=='undefined')module.exports=CP;

@@ -36,4 +36,3 @@ function drawLogic(K){
   s+=`<g data-led="CY4"><circle cx="24" cy="556" r="24" fill="#d3271f" class="halo" opacity="0"/><circle cx="24" cy="556" r="16" stroke="#17160f" stroke-width="2.5"/></g>`+t(50,563,'16','start','--ink',19);
   return s;
 }
-if(typeof module!=='undefined')module.exports={drawSchematic,drawLogic};

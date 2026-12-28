@@ -38,4 +38,3 @@ const HOUSING={id:'air-monitor',name:'CO₂·온습도 측정기',mods:['bb','es
   B.rule('ESP32 은색 덮개의 가운데와 센서 사이',Math.hypot(sx-(ex+esp.l/2-10),sy-ey),60);
   B.rule('화면 창과 센서 통풍구 사이',sx-ox-oled.a/2-12,20);
  }};
-if(typeof module!=='undefined')module.exports=HOUSING;

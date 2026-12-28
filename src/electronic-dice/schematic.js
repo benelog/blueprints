@@ -43,4 +43,3 @@ function drawLogic(K){
   for(const[r,x,y,m]of[['LED1',455,125,'①'],['LED3',591,125,'③'],['LED5',455,225,'④'],['LED7',523,225,'②'],['LED6',591,225,'④'],['LED4',455,325,'③'],['LED2',591,325,'①']])s+=`<g data-led="${r}"><circle cx="${x}" cy="${y}" r="38" fill="#ff5a48" class="halo" opacity="0"/><circle cx="${x}" cy="${y}" r="25" stroke="#17160f" stroke-width="2.5"/><text x="${x}" y="${y+6}" text-anchor="middle" font-size="17" fill="#fff">${m}</text></g>`;
   return s;
 }
-if(typeof module!=='undefined')module.exports={drawSchematic,drawLogic};

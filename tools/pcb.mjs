@@ -3,7 +3,7 @@
 //   node tools/pcb.mjs cpu4          거버와 드릴 파일의 내용을 그림으로 옮겨 연결과 간격을 확인한다
 // 제품 폴더의 nets.js(NETS), board.js(BOARD, boardPads, gerbers)를 쓴다. 점검의 결과는 tools/logic-check.mjs도 쓴다.
 import fs from 'node:fs';import path from 'node:path';import {root,read,has} from './lib/paths.mjs';import {load} from './lib/data.mjs';
-export const loadBoard=d=>load(['nets','board','tracks','gerber'].map(f=>`${d}/${f}.js`).filter(has),'NETS BOARD PLACE footOf boardPads TRACKS gerbers',{module:undefined});
+export const loadBoard=d=>load(['nets','board','tracks','gerber'].map(f=>`${d}/${f}.js`).filter(has),'NETS BOARD PLACE footOf boardPads TRACKS gerbers');
 
 // ── 배선 ── 0.635mm 격자 위에서 길을 찾는다. 겹친 자리의 값을 올리며 모든 신호를 다시 배선하는 일을 겹침이 없을 때까지 반복한다(PathFinder 방식).
 const G=.635;
@@ -48,7 +48,7 @@ function route(d,link){
       for(const[a,b]of E){if(done.has(k(a,b)))continue;const dq=b-a;let s=a,e=b;done.add(k(a,b));while(adj.get(e)?.has(e+dq)&&!done.has(k(e,e+dq))){done.add(k(e,e+dq));e+=dq}while(adj.get(s)?.has(s-dq)&&!done.has(k(s,s-dq))){done.add(k(s,s-dq));s-=dq}segs.push([...pt(s),...pt(e)])}return segs});
     out[n]=lay;for(const v of V)vias.push([...pt(v),n])}
   const len=Object.values(out).flat(2).reduce((s,[a,b,c,e])=>s+Math.abs(a-c)+Math.abs(b-e),0)*G;
-  fs.writeFileSync(path.join(root,d,'tracks.js'),`// tools/pcb.mjs route ${d}가 만든 배선. 손으로 고치지 않는다. 단위는 0.635mm이다.\n//   net: [윗면, 아랫면], 선은 [x1, y1, x2, y2]. via: [x, y, net]\nconst TRACKS=${JSON.stringify({grid:G,net:out,via:vias}).replace(/"(\w+)":\[\[/g,'\n"$1":[[').replace('"via"','\n"via"')};\nif(typeof module!=='undefined')module.exports={TRACKS};\n`);
+  fs.writeFileSync(path.join(root,d,'tracks.js'),`// tools/pcb.mjs route ${d}가 만든 배선. 손으로 고치지 않는다. 단위는 0.635mm이다.\n//   net: [윗면, 아랫면], 선은 [x1, y1, x2, y2]. via: [x, y, net]\nconst TRACKS=${JSON.stringify({grid:G,net:out,via:vias}).replace(/"(\w+)":\[\[/g,'\n"$1":[[').replace('"via"','\n"via"')};\n`);
   console.log(`선 ${Object.values(out).flat(2).length}개, 길이 ${(len/1000).toFixed(2)}m, 비아 ${vias.length}개`);
 }
 
@@ -98,7 +98,7 @@ function clearLoose(d){
         let a=-1,b=-1;const R=Math.floor(q);const flush=()=>{if(a<0)return;const x0=Math.max(x,a),x1=Math.min(e,b);S.push([x0*PX,h-y*PX,x1*PX,h-y*PX,2*q*PX].map(v=>+v.toFixed(2)));for(let j=-R;j<=R;j++){const m=Math.floor(Math.sqrt(q*q-j*j));for(let i=x0-m;i<=x1+m;i++){const c=(y+j)*W+i;if(c>=0&&c<todo.length)todo[c]=0}}a=-1};
         for(let i=x;i<=e;i++){let hit=0;for(let j=-R;j<=R&&!hit;j++)hit=todo[(y+j)*W+i];if(!hit)continue;if(a>=0&&i-b>8*q)flush();if(a<0)a=i;b=i}flush();x=e}}
     return S});
-  const f=path.join(root,d,'tracks.js'),s=fs.readFileSync(f,'utf8');fs.writeFileSync(f,s.replace(/\};\nif/,`,\n"clear":${JSON.stringify(out)}};\nif`));console.log('떨어진 동박 조각',r.loose.map(m=>m.size).join(', '),'지우는 선',out.map(x=>x.length).join(', '));
+  const f=path.join(root,d,'tracks.js'),s=fs.readFileSync(f,'utf8');fs.writeFileSync(f,s.replace(/\};\n$/,`,\n"clear":${JSON.stringify(out)}};\n`));console.log('떨어진 동박 조각',r.loose.map(m=>m.size).join(', '),'지우는 선',out.map(x=>x.length).join(', '));
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===import.meta.filename){const a=process.argv.slice(2);
   if(a[0]==='route'){const d=a[1].replace(/\/$/,''),split=()=>{const r=checkBoard(d,-.07),g=r.groups.filter(g=>r.NETS.GND.includes(g[0])).sort((a,b)=>b.length-a.length);return g.slice(1)};let link=[];

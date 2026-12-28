@@ -44,4 +44,3 @@ const HOUSING={id:'metal-detector',name:'금속 탐지기',ban:'금속 가루나
   B.ghost('봉','손잡이 봉','#b98149',[X.poly('x',[[...Array.from({length:17},(_,i)=>{const a=Math.PI/2+i/16*Math.PI;return[cy+Math.cos(Math.PI/2+i/16*Math.PI)*r,rz+Math.sin(Math.PI/2+i/16*Math.PI)*r]}),[H/2+130,rz-r],[H/2+130,rz+r]]],-1,1),X.cyl('y',0,rz,rod.d,cy,H/2+130)]);
   B.rule('코일 바깥과 금속 나사, 배터리 사이',Math.min(...ys)-cy-ro-5,200);
  }};
-if(typeof module!=='undefined')module.exports=HOUSING;

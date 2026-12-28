@@ -93,4 +93,3 @@ const STEPS = [
  {add:["R2","w:d12","w:e13","LED1","C4","w:a17","RV1"],probe:["b13","T-14","1.8V"]},
  {add:["w:a5","R1","R3","C1","C2","C3","x:L1.b","x:L1.a","x:VC1.A","x:VC1.G","x:VR1.3","U1"],probe:["c7","T-8","1.3V"]},
 ];
-if (typeof module !== "undefined") module.exports = {PARTS,NETS,LAYOUT,STEPS};

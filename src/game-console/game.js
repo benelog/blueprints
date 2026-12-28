@@ -48,4 +48,3 @@ class GapBounce{
   // 켜진 화소를 가로로 이어진 구간으로 묶은 SVG 경로
   static path(fb){let s='';for(let y=0;y<64;y++)for(let x=0;x<128;x++){const on=x=>fb[(y>>3)*128+x]>>(y&7)&1;if(!on(x))continue;let w=1;while(x+w<128&&on(x+w))w++;s+=`M${x} ${y}h${w}v1h-${w}z`;x+=w}return s}
 }
-if(typeof module!=='undefined')module.exports={SCREEN,BUTTON,GAME,GapBounce,screenBits};

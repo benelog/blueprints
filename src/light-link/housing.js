@@ -23,4 +23,3 @@ const HOUSING={id:'light-link',name:'빛 통신기',ban:'투명하거나 반투�
   B.rule('송신 LED와 차광통의 축 사이',q.led[0]-hx,30);
   B.rule('센서의 렌즈 끝에서 차광통 입구까지',h.len,14);
  }};
-if(typeof module!=='undefined')module.exports=HOUSING;

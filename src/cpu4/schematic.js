@@ -70,4 +70,3 @@ const tact=(K,r,x,a,b,name)=>{K.pin(r+'.1',x,a);K.pin(r+'.2',x,a);K.pin(r+'.3',x
 const vtag=(K,n,x,y)=>{K.rec.tags.push([n,x,y]);const W=Math.max(30,n.length*8.6+14);return`<g data-tag="${n}"><rect x="${x-W/2}" y="${y-24}" width="${W}" height="24" rx="12" fill="var(--sign)" stroke="var(--ink)" stroke-width="1.5"/><text x="${x}" y="${y-7}" text-anchor="middle" font-size="13.5" font-weight="700" fill="var(--onsign)">${n}</text></g>`};
 // 네 장을 한 좌표에 겹치지 않게 놓고 그린다. 화면은 장마다 따로, 점검은 한꺼번에 쓴다
 const drawSheet=(K,k)=>SHEETS[k].draw(K);
-if(typeof module!=='undefined')module.exports={SHEETS,drawSheet};

@@ -54,4 +54,3 @@ function supply(on=27,ones=8,usb=5){
   for(let k=0;k<20;k++){const led=(V-VF)/(1000+Ro)*1e3;I=on*led+ones*(V-.75)/10+3.5;V=usb-Vd-I*Rf/1e3}
   const led=(V-VF)/(1000+Ro)*1e3;return{V,I,led,word:ones*(V-.75)/10};
 }
-if(typeof module!=='undefined')module.exports={REGS,SRCS,OPS,bin,decode,assemble,stepCpu,RESET,PROGRAMS,DELAY,riseTime,clockLimit,oscPeriod,supply};

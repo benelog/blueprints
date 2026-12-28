@@ -26,4 +26,3 @@ const footOf=r=>{const[k,x,y,back]=PLACE[r];return{k,x,y,back:!!back,...FOOT[k](
 // 모든 랜드: {ref, pin, x, y, d, h, net}. 연결 정보에 없는 핀은 net이 비어 있다
 function boardPads(NETS){const of={};for(const n in NETS)for(const p of NETS[n])of[p]=n;
   return Object.keys(PLACE).flatMap(ref=>{const f=footOf(ref);return f.pads.map(([pin,x,y,d,h])=>({ref,pin,x:f.x+x,y:f.y+y,d,h,net:of[ref+'.'+pin]}))})}
-if(typeof module!=='undefined')module.exports={BOARD,PLACE,footOf,boardPads};

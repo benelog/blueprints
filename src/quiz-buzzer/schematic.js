@@ -32,4 +32,3 @@ function drawLogic(K){
   for(const[n,y,c]of[['A',90,'a'],['B',340,'b']])s+=`<g id="l${c}"><circle cx="478" cy="${y}" r="62" fill="#ff5a48" class="halo" opacity="0"/><circle cx="478" cy="${y}" r="42" stroke="#17160f" stroke-width="3"/><text x="478" y="${y+13}" text-anchor="middle" font-size="36" font-weight="700">${n}</text></g>`;
   return s+t(362,206,'Q̅','start','--soft',17)+t(362,456,'Q̅','start','--soft',17)+t(396,82,'Q','start','--soft',17)+t(396,332,'Q','start','--soft',17);
 }
-if(typeof module!=='undefined')module.exports={drawSchematic,drawLogic};
