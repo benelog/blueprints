@@ -4,6 +4,8 @@
 //                                              하우징을 고르는 제품(housing.js의 HOUSINGS가 둘 이상)은 전체와 이름을 준 점검 모두 선택마다 따로 본다
 //   --page, --practice                             이름을 준 폴더에서 화면만, 또는 실습만 점검한다. 두 명령을 동시에 실행하면 빨리 끝난다
 //   --part 1/6                                 전체 점검을 나눈 조각. 두 언어의 여섯 조각과 데이터 점검을 함께 실행하는 명령은 tools/check-all.mjs
+//   --links DIR                                --part와 함께 쓰면 링크를 확인하지 않고 페이지의 id와 링크를 DIR에 저장한다. --part 0/6이면 저장한 여섯 조각을 모아 링크와 앵커만 확인한다.
+//                                              --links가 없으면 조각이 자기 페이지의 링크를 직접 확인하고, 링크가 가리키는 다른 조각의 페이지도 연다
 //   --site DIR                                 이미 만든 사이트(build.mjs --out DIR)를 연다. 생략하면 임시 폴더에 만든다
 //   --lang en                                  영어 사이트(/en/)를 점검한다. 기본값은 ko. 번역이 빠졌거나 한글이 남았거나 그림 속 글자가 넘치면 실패다
 //   --shots DIR                                화면을 저장할 폴더 (기본값: 임시 폴더의 maker-check)
@@ -12,7 +14,7 @@ import fs from 'node:fs';import os from 'node:os';import path from 'node:path';
 import {build,serve,BASE,LANGS} from './build.mjs';import {workdir,cleanup,launch,reason,space} from './lib/chrome.mjs';import {root,read,has} from './lib/paths.mjs';import {load,dir,FIELDS,BASICS,BLUEPRINTS,LEVELS} from './lib/data.mjs';import {source,program} from './lib/source.mjs';import {problems} from './i18n.mjs';import {BOOKS,chapters,relink} from './lib/chapters.mjs';
 const args=process.argv.slice(2);
 const flag=n=>{const i=args.indexOf(n);return i>=0&&!!args.splice(i,1)},opt=n=>{const i=args.indexOf(n);return i>=0?args.splice(i,2)[1]:null};
-const only=flag('--page')?'page':flag('--practice')?'practice':'',[part,parts]=(opt('--part')||'1/1').split('/').map(Number),lang=opt('--lang')||'ko',ready=(x=>x&&path.resolve(x))(opt('--site')),shots=path.resolve(opt('--shots')||path.join(os.tmpdir(),'maker-check'),lang==='ko'?'':lang),want=args.map(a=>a.replace(/\/$/,'')),sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const only=flag('--page')?'page':flag('--practice')?'practice':'',[part,parts]=(opt('--part')||'1/1').split('/').map(Number),lang=opt('--lang')||'ko',ready=(x=>x&&path.resolve(x))(opt('--site')),gather=(x=>x&&path.resolve(x))(opt('--links')),shots=path.resolve(opt('--shots')||path.join(os.tmpdir(),'maker-check'),lang==='ko'?'':lang),want=args.map(a=>a.replace(/\/$/,'')),sleep=ms=>new Promise(r=>setTimeout(r,ms));
 let bad=0;const fail=(...m)=>{bad++;console.log('FAIL',...m)},ok=(n,v,x='')=>v?console.log('ok  ',n):fail(n,x);
 const {MAKERS,SENDS}=load('assets/order.js','MAKERS SENDS',{document:{getElementById:()=>null}});
 
@@ -147,9 +149,14 @@ try{
   if(all.includes('index.html')){const at=async u=>{await send('Page.navigate',{url:'about:blank'});await send('Page.navigate',{url:W+u});await sleep(1200);return ev(`[location.pathname,document.documentElement.lang,[...document.querySelectorAll('main h1')].filter(e=>e.checkVisibility()).length,[...document.querySelectorAll('main a')].filter(e=>e.checkVisibility()).map(e=>e.getAttribute('href')).join(' '),document.documentElement.scrollWidth<=innerWidth].join()`)};
     await size(320);for(const [u,to] of [['none/','none/'],['none/a/b.html','none/a/b.html']])for(const x of [lang+'/'+u,u+'?lang='+lang]){const v=await at(x),w=`/${lang}/${to},${lang},1,/${lang}/#blueprints /${lang}/,true`;ok('없는 주소 /'+x,v===w,`화면 ${v}, 기준 ${w}`)}
     const v=await at(BLUEPRINTS[0].path+'?lang='+lang);ok('언어가 없는 정상 주소의 이동',v.startsWith(`/${lang}/${dir(BLUEPRINTS[0].path)}/,${lang},`),v);await size(1280);errs=[]}
+  // ── 링크와 앵커 ── 조각이 저장한 것은 R 다음의 주소만 있다. 조각마다 서버의 포트가 다르기 때문이다
+  const file=k=>path.join(gather,`${lang}-${k}.json`);
+  if(gather&&part){fs.mkdirSync(gather,{recursive:true});fs.writeFileSync(file(part),JSON.stringify({ids,links:links.filter(([,l])=>l.startsWith(R)).map(([p,l])=>[p,l.slice(R.length)])}));links.length=0}
+  else if(gather)for(let k=1;k<=parts;k++){if(!fs.existsSync(file(k))){fail('링크를 저장하지 않은 조각',k+'/'+parts);continue}const x=JSON.parse(fs.readFileSync(file(k),'utf8'));Object.assign(ids,x.ids);links.push(...x.links.map(([p,l])=>[p,R+l]))}
   for(const [p,l] of links){if(!l.startsWith(R))continue;const [u,h]=l.slice(R.length).split('#'),k=(u.split('?')[0]||'index.html').replace(/\/$/,'/index.html');
     if(!seen.has(k)){seen.set(k,made(k));if(!made(k))fail(p,'없는 파일로 가는 링크',k)}
     if(h&&seen.get(k)&&k.endsWith('.html')){if(!ids[k]){await size(1280);await go(k);ids[k]=(await look()).ids}if(!ids[k].includes(decodeURIComponent(h)))fail(p,'없는 앵커',k+'#'+h)}}
+  if(gather&&!part)console.log(`ok   페이지 ${Object.keys(ids).length}개의 링크 ${links.length}개`);
 
   // ── 이름을 준 폴더: 화면 저장, 3D, 조립 실습 ──
   for(const d of want){

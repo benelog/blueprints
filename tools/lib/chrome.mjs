@@ -58,7 +58,8 @@ export async function launch(lang,onevent=()=>{}){
     const n=++id,t=setTimeout(()=>stop(Error(`Chrome이 ${LIMIT/1000}초 안에 응답하지 않음: ${what}`)),LIMIT),end=f=>v=>{clearTimeout(t);wait.delete(n);f(v)},w={ok:end(ok),no:end(no)};wait.set(n,w);start(n,w)});
   // --remote-debugging-pipe: 점검이 SIGKILL로 끝나면 파이프가 닫혀 Chrome도 종료된다. 명령은 WebSocket으로 보낸다
   // TMPDIR=.: Chrome이 만드는 소켓의 경로는 107바이트를 넘을 수 없으므로 작업 폴더에서 상대 경로로 쓰게 한다
-  proc=spawn(exe,['--headless=new','--remote-debugging-port=0','--remote-debugging-pipe','--user-data-dir='+prof,'--no-first-run','--hide-scrollbars','--mute-audio','--lang='+lang,'--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','about:blank'],
+  // --disable-gpu-compositing: SwiftShader로는 WebGL만 그리고 화면은 CPU로 바로 합성한다. 합성까지 SwiftShader를 거치면 3D가 많은 페이지에서 GPU 프로세스의 CPU 시간이 6~9배로 늘어난다
+  proc=spawn(exe,['--headless=new','--remote-debugging-port=0','--remote-debugging-pipe','--user-data-dir='+prof,'--no-first-run','--hide-scrollbars','--mute-audio','--lang='+lang,'--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-gpu-compositing','about:blank'],
     {stdio:['ignore','ignore','ignore','pipe','pipe'],detached:true,cwd:dir,env:{...process.env,TMPDIR:'.'}});
   proc.on('error',e=>stop(Error(`Chrome을 실행하지 못함: ${e.message}`))).on('exit',(c,s)=>stop(Error(`Chrome이 종료됨 (${s||'종료 코드 '+c})`)));
   if(proc.pid)fs.writeFileSync(path.join(dir,'chrome.pid'),String(proc.pid));

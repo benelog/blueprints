@@ -10,10 +10,10 @@ const args=process.argv.slice(2),opt=n=>{const i=args.indexOf(n);return i<0?null
 const shots=opt('--shots'),keep=opt('--log'),pages=flag('--pages'),data=flag('--data'),want=args.map(a=>a.replace(/^src\/|\/$/g,'')),odd=want.filter(d=>d.startsWith('-')||!has(d+'/index.html'));
 if(odd.length){console.log('모르는 폴더나 옵션:',odd.join(' '));process.exit(2)}
 const log=keep||fs.mkdtempSync(path.join(os.tmpdir(),'blueprints-log-'));fs.mkdirSync(log,{recursive:true});
-const site=path.join(workdir(),'site'),t0=Date.now();build(site);
+const tmp=workdir(),site=path.join(tmp,'site'),links=path.join(tmp,'links'),t0=Date.now();build(site);
 
 // 할 일: [이름, 비중, 명령]. 비중의 합이 CPU 코어 수를 넘지 않게 실행한다. Chrome은 3D를 CPU로 그리므로 둘로 센다
-const cores=os.availableParallelism(),jobs=[],add=(name,weight,...cmd)=>jobs.push({name,weight:Math.min(weight,cores),cmd});
+const cores=os.availableParallelism(),jobs=[],running=new Set(),add=(name,weight,...cmd)=>jobs.push({name,weight:Math.min(weight,cores),cmd});
 const dirs=fs.readdirSync(root).filter(d=>has(d+'/index.html')&&(!want.length||want.includes(d)));
 if(!pages){
   // 오래 걸리는 것부터. 시뮬레이션은 도구가 코어 수의 절반까지 나눠 실행한다
@@ -27,16 +27,18 @@ if(!pages){
   if(!want.length)add('circuit-check',1,'circuit-check.mjs');else if(wired.length)add('circuit-check',1,'circuit-check.mjs',...wired);
   add('i18n check',1,'i18n.mjs','check',...want)}
 if(!data)for(const lang of ['ko','en']){const o=['--lang',lang,'--site',site];
-  if(!want.length)for(let k=1;k<=6;k++)add(`check ${lang} ${k}/6`,2,'check.mjs','--part',k+'/6',...o);
+  // 링크와 앵커는 여섯 조각이 저장한 id로 한 번에 확인한다. 조각마다 확인하면 다른 조각의 페이지를 모두 다시 연다
+  if(!want.length){for(let k=1;k<=6;k++)add(`check ${lang} ${k}/6`,2,'check.mjs','--part',k+'/6','--links',links,...o);
+    add(`links ${lang}`,2,'check.mjs','--part','0/6','--links',links,...o);jobs.at(-1).after=`check ${lang} `}
   else for(const d of want)for(const m of ['--page',...has(d+'/practice.html')?['--practice']:[]])add(`check ${d} ${lang} ${m.slice(2)}`,2,'check.mjs',d,m,...o,'--shots',shots||path.join(log,'shots'))}
 
 const sec=t=>((Date.now()-t)/1e3).toFixed(0)+'초';let bad=0,free=cores,left=jobs.slice(),live=new Set();
 process.on('exit',()=>{for(const c of live)c.kill()});
 await new Promise(done=>{const next=()=>{
   if(!left.length&&!live.size)return done();
-  for(let i=0;i<left.length;){const j=left[i];if(j.skip){console.log(`건너뜀 ${j.name}: ${j.skip}`);left.splice(i,1);continue}if(j.weight>free){i++;continue}
-    left.splice(i,1);free-=j.weight;const t=Date.now(),f=path.join(log,j.name.replace(/[^\w-]+/g,'-')+'.txt'),out=fs.openSync(f,'w'),c=spawn(process.execPath,['--no-warnings',path.join(import.meta.dirname,j.cmd[0]),...j.cmd.slice(1)],{stdio:['ignore',out,out]});live.add(c);
-    c.on('close',(code,sig)=>{fs.closeSync(out);live.delete(c);free+=j.weight;const l=fs.readFileSync(f,'utf8').trimEnd().split('\n');
+  for(let i=0;i<left.length;){const j=left[i];if(j.skip){console.log(`건너뜀 ${j.name}: ${j.skip}`);left.splice(i,1);continue}if(j.weight>free||j.after&&[...left,...running].some(x=>x.name.startsWith(j.after))){i++;continue}
+    left.splice(i,1);free-=j.weight;running.add(j);const t=Date.now(),f=path.join(log,j.name.replace(/[^\w-]+/g,'-')+'.txt'),out=fs.openSync(f,'w'),c=spawn(process.execPath,['--no-warnings',path.join(import.meta.dirname,j.cmd[0]),...j.cmd.slice(1)],{stdio:['ignore',out,out]});live.add(c);
+    c.on('close',(code,sig)=>{fs.closeSync(out);live.delete(c);running.delete(j);free+=j.weight;const l=fs.readFileSync(f,'utf8').trimEnd().split('\n');
       if(code===0)console.log(`통과 ${j.name} (${sec(t)})`);else{bad++;const at=l.flatMap((x,i)=>/FAIL/.test(x)?l.slice(i,i+4):[]);console.log(`실패 ${j.name} (${sec(t)}, 종료 ${sig||code}) ${f}\n${[...new Set(at.length?at:l.slice(-15))].slice(0,40).map(x=>'    '+x.slice(0,300)).join('\n')}`)}
       next()})}
   if(!left.length&&!live.size)done()};next()});
