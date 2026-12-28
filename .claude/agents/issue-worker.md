@@ -12,7 +12,7 @@ push, 병합, 이슈 닫기는 작업을 시작시킨 세션이 결과를 검토
 ## 준비
 
 1. `.claude/skills/issue/scripts/claim.sh --here N`으로 이슈를 맡습니다. 이미 점유되었다고 나오면 멈추고 보고합니다.
-2. `gh issue view N --comments`로 이슈를 읽습니다. 본문과 댓글의 완료 조건이 목표입니다.
+2. `gh issue view N; gh issue view N --comments`로 이슈를 읽습니다. 출력이 터미널이 아니면 앞의 명령은 본문만, 뒤의 명령은 댓글만 출력하므로 둘 다 실행합니다. 본문과 댓글의 완료 조건이 목표입니다.
 3. `AGENTS.md`, `DEVELOPMENT.md`의 "설계도 추가하기"와 "빌드가 채우는 자리", `src/assets/blueprints.js`의 주석을 읽습니다.
 4. `src/`에서 기준 제품의 파일을 모두 읽습니다.
    - 기구 중심: `gear-winch/`. 공용 코드는 `src/assets/mech3d.js`, `src/assets/mechdraw.js`, `src/assets/mechpractice.js`.
