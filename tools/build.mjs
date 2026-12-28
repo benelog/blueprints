@@ -1,7 +1,7 @@
 // 배포할 사이트를 만든다. src/의 원본(한국어)에서 /ko/를, i18n/의 번역을 넣어 /en/을 만들고, 언어가 없는 주소에는 언어를 골라 이동하는 페이지를 둔다.
 //   node tools/build.mjs                 _site/에 만든다
 //   node tools/build.mjs --out DIR       다른 폴더에 만든다
-//   node tools/build.mjs --serve 8000    만든 뒤 http://localhost:8000/ 에서 보여 준다. 원본을 고치면 그 파일만 다시 만든다
+//   node tools/build.mjs --serve 8000    만든 뒤 http://localhost:8000/ 에서 보여 준다. 원본, 번역, 도구를 고치면 모두 다시 만든다
 //   node tools/build.mjs --strict        번역이 빠진 문구가 있으면 종료 코드가 1이다. 배포할 때 쓴다
 import fs from 'node:fs';import path from 'node:path';import http from 'node:http';import {spawnSync} from 'node:child_process';import {createHash} from 'node:crypto';
 import {repo,root,i18n,read} from './lib/paths.mjs';import {sources,vendor,convert,lookup,homeList,HAN} from './i18n.mjs';import {BASE,source} from './lib/source.mjs';import {chapters,split,relink,framed,frame} from './lib/chapters.mjs';
@@ -56,14 +56,14 @@ function stamp(out,pages){const sums={},sum=f=>sums[f]??=createHash('sha256').up
   for(const p of pages){const f=path.join(out,p),s=fs.readFileSync(f,'utf8'),t=s.replace(CALL,(m,a,u)=>{const to=u[0]==='/'?path.join(out,u):path.join(path.dirname(f),u);
       if(!fs.existsSync(to))throw Error(`${p}: ${u} 파일이 없음`);return `${a}${u}?v=${sum(to)}"`});
     if(t!==s)fs.writeFileSync(f,t)}}
-// only를 주면 그 파일들만 다시 만든다. 주지 않으면 out을 비우고 모두 만든다
-export function build(out,only){
-  if(!only)fs.rmSync(out,{recursive:true,force:true});const missing=new Map(),made=new Set(),pages=[];
-  const at=p=>{const f=path.join(out,p),d=path.dirname(f);if(!made.has(d)){fs.mkdirSync(d,{recursive:true});made.add(d)}return f};
+// 옆 폴더에 모두 만든 뒤 out과 바꾼다. 만들다가 실패하면 전에 만든 out이 그대로 남는다
+export function build(out){
+  const next=out+'.new',clear=d=>fs.rmSync(d,{recursive:true,force:true}),missing=new Map(),made=new Set(),pages=[];clear(next);
+  const at=p=>{const f=path.join(next,p),d=path.dirname(f);if(!made.has(d)){fs.mkdirSync(d,{recursive:true});made.add(d)}return f};
   const put=(p,s)=>{fs.writeFileSync(at(p),s);if(p.endsWith('.html'))pages.push(p)},copy=(from,to)=>fs.copyFileSync(path.join(root,from),at(to));
-  for(const p of only||sources())make(p,put,copy,k=>{if(!missing.has(p))missing.set(p,new Set());missing.get(p).add(k)});
-  if(!only){put('404.html',lost());put('.nojekyll','')}
-  stamp(out,pages);return missing}
+  try{for(const p of sources())make(p,put,copy,k=>{if(!missing.has(p))missing.set(p,new Set());missing.get(p).add(k)});
+    put('404.html',lost());put('.nojekyll','');stamp(next,pages)}catch(e){clear(next);throw e}
+  clear(out);fs.renameSync(next,out);return missing}
 export const serve=(out,port=0,onhit)=>new Promise(done=>{const srv=http.createServer((q,r)=>{onhit?.();const u=new URL(q.url,'http://x');let f=path.join(out,decodeURIComponent(u.pathname));
     if(f.startsWith(out)&&fs.existsSync(f)&&fs.statSync(f).isDirectory()){if(!u.pathname.endsWith('/')){r.writeHead(301,{location:u.pathname+'/'+u.search});return r.end()}f=path.join(f,'index.html')}
     const ok=f.startsWith(out)&&fs.existsSync(f);if(!ok)f=path.join(out,'404.html');r.writeHead(ok?200:404,{'content-type':TYPE[path.extname(f)]||'application/octet-stream','cache-control':'no-store'});fs.createReadStream(f).pipe(r)});
@@ -72,11 +72,7 @@ if(process.argv[1]&&path.resolve(process.argv[1])===import.meta.filename){
   const a=process.argv.slice(2),opt=n=>{const i=a.indexOf(n);return i<0?null:a[i+1]},out=path.resolve(opt('--out')||path.join(repo,'_site')),t=Date.now(),miss=build(out),n=[...miss.values()].reduce((s,x)=>s+x.size,0);
   console.log(`${out} (${Date.now()-t}ms)`);if(n){console.log(`번역 없음 ${n}개:`,[...miss].map(([p,x])=>`${p} ${x.size}`).join(', '));if(a.includes('--strict'))process.exit(1)}
   if(a.includes('--serve')){const port=+opt('--serve')||8000;await serve(out,port);console.log(`http://localhost:${port}/`);let w;
-    // 여러 페이지가 함께 쓰는 데이터(목록, 프로그램, 조각, 목차가 있는 원본, 번역, 도구)가 바뀌면 새 프로세스에서 모두 만들고, 나머지는 바뀐 파일만 만든다
-    const dirty=new Set(),whole=f=>f==='assets/blueprints.js'||f.endsWith('.ino')||f.startsWith(LAYOUT)||LOCAL.test(f)||chapters(f).length||!fs.existsSync(path.join(root,f));let full=false;
-    const later=()=>{clearTimeout(w);w=setTimeout(()=>{const list=[...dirty],t=Date.now(),every=full||list.some(whole);dirty.clear();full=false;
-      try{if(!every){build(out,list);return console.log(`${list.join(', ')} (${Date.now()-t}ms)`)}}catch(e){return console.log('다시 만들지 못함',e.message)}
-      if(spawnSync(process.execPath,[import.meta.filename,'--out',out],{stdio:'inherit'}).status)console.log('다시 만들지 못함')},200)};
-    fs.watch(root,{recursive:true},(e,f)=>{const p=f&&path.join(root,f);if(!p||/(^|[\\/])[.~]|~$/.test(f)||fs.statSync(p,{throwIfNoEntry:false})?.isDirectory())return;dirty.add(f.split(path.sep).join('/'));later()});
-    for(const d of [i18n,import.meta.dirname])fs.watch(d,{recursive:true},()=>{full=true;later()})}
+    // 페이지마다 조각, 번역, 목록 데이터가 들어가고 이 프로세스는 그 값을 시작할 때 읽은 대로 가지고 있으므로, 무엇이 바뀌어도 새 프로세스에서 모두 만든다
+    const later=(e,f)=>{if(f&&/(^|[\\/])[.~]|~$/.test(f))return;clearTimeout(w);w=setTimeout(()=>{if(spawnSync(process.execPath,[import.meta.filename,'--out',out],{stdio:'inherit'}).status!==0)console.log('다시 만들지 못함. 전에 만든 화면을 보여 준다')},200)};
+    for(const d of [root,i18n,import.meta.dirname])fs.watch(d,{recursive:true},later)}
 }
