@@ -32,7 +32,7 @@ node tools/build.mjs --serve 8000    # 만들고 http://localhost:8000/ 에서 �
 
 ## 설계도 추가하기
 
-1. `src/`에 제품 폴더를 만들고 `index.html`, `practice.html`, `cover.svg`(640×400)를 넣습니다. `practice.html`에는 제목과 `<!--PRACTICE …-->`만 쓰고(아래의 "조립 실습 페이지"), 실습의 설정은 `practice.js`에 둡니다. 화면을 그리고 조작하는 코드는 `page.js`에 두고 `index.html`에는 `<script>` 안에 직접 쓰지 않습니다. 회로도는 `circuit.js`에 핀의 좌표(`SCH`)와 `drawSchematic()`으로 두고, `index.html`에서 부품 데이터(`parts.js`나 `data.js`) 다음에 불러옵니다. `page.js`는 `drawSchematic()`의 결과만 표시합니다. 페이지의 `<style>`에는 그 페이지에만 필요한 규칙을 쓰고, 위험을 알리는 상자(`.warn`)처럼 여러 페이지가 쓰는 모양은 `src/assets/style.css`의 것을 씁니다. 전자 제품은 `src/am-radio/`, 기계 제품은 `src/gear-winch/`를 기준으로 삼습니다.
+1. `src/`에 제품 폴더를 만들고 `index.html`, `practice.html`, `cover.svg`(640×400)를 넣습니다. `practice.html`에는 제목과 `<!--PRACTICE …-->`만 쓰고(아래의 "조립 실습 페이지"), 실습의 설정은 `practice.js`에 둡니다. 화면을 그리고 조작하는 코드는 `page.js`에 두고 `index.html`에는 `<script>` 안에 직접 쓰지 않습니다. 회로도는 `circuit.js`나 `schematic.js`에 `drawSchematic()`으로 두고(아래의 "회로도 파일"), `index.html`에서 부품 데이터(`parts.js`나 `data.js`) 다음에 불러옵니다. `page.js`는 `drawSchematic()`의 결과만 표시합니다. 페이지의 `<style>`에는 그 페이지에만 필요한 규칙을 쓰고, 위험을 알리는 상자(`.warn`)처럼 여러 페이지가 쓰는 모양은 `src/assets/style.css`의 것을 씁니다. 전자 제품은 `src/am-radio/`, 기계 제품은 `src/gear-winch/`를 기준으로 삼습니다.
 2. `src/assets/blueprints.js`의 대표 분야 자리에 항목을 추가합니다. 첫 페이지 목록, 상단 메뉴, 이전/다음 링크에 함께 나타납니다. 분야(`fields`)는 해시태그처럼 여러 개를 쓸 수 있고 첫 항목이 대표 분야입니다. 난이도(`level`)는 `LEVELS`의 이름과 마침표로 시작합니다. 메뉴와 첫 페이지의 검색은 이름, 요약, 핵심 부품, 분류, 분야에서 찾습니다.
    제작을 맡길 부품은 `make`에 쓰고, 페이지에는 부품 절 다음에 `id="order"` 절을 둡니다. 업체 목록과 확인한 날짜는 `src/assets/order.js`에 있습니다.
 3. `index.html`의 `<head>`에 `<!--META-->`를 두면 빌드가 설명, OG 태그, 글꼴을 넣습니다(아래의 "빌드가 채우는 자리"). `node tools/og.mjs <폴더 이름>`으로 공유 미리보기 이미지를 만듭니다. 제품 페이지는 `cover.svg`로 만든 `og.png`를, 조립 실습은 실습 화면을 찍은 `og-practice.jpg`를 씁니다. 제품은 계속 늘어나므로 제품 개수는 넣지 않습니다.
@@ -42,6 +42,22 @@ node tools/build.mjs --serve 8000    # 만들고 http://localhost:8000/ 에서 �
 7. 부품 절의 "필요한 공구" 문단 뒤에 `workshop/index.html#tools`로 가는 링크를 두고, `src/workshop/tools.js`의 `NEEDS`에 그 제품이 쓰는 공구와 드릴 날의 지름을 추가합니다. `tools/check.mjs`가 문단과 `NEEDS`를 대조합니다.
 8. 페이지 끝의 "함께 볼 설계도"는 분야, 분류, 난이도로 고릅니다. 원리가 이어지는 제품이 빠지면 `src/assets/blueprints.js`의 `related`에 폴더 이름을 2~3개 씁니다.
 9. `index.html`의 끝에서 `src/assets/blueprints.js`, `src/assets/order.js`, `src/assets/nav.js`를 차례로 불러옵니다.
+
+### 회로도 파일
+
+회로도를 그리는 도구에 따라 파일을 정합니다. 점검 도구가 파일을 이름으로 읽으므로 이름을 바꾸지 않습니다.
+
+| 회로도의 도구 | 파일 | 내용 | 기준 |
+|---|---|---|---|
+| `src/assets/diagram.js`의 `schematicKit` | `circuit.js` | `drawSchematic()`과 핀의 좌표 `SCH` | `src/am-radio/` |
+| `src/assets/logic.js`의 `logicKit` | `schematic.js` | `drawSchematic(K)`. `K`는 `logicKit(PARTS)`가 돌려준 도구입니다. | `src/code-lock/` |
+
+- 게이트 기호나 74HC 같은 논리 IC로 구성한 제품(`blueprints.js`의 `category`가 `논리`)은 `logicKit`을 씁니다. `logicKit`은 그린 선, 점, 핀, 이름표의 좌표를 기록하므로 `SCH`를 따로 두지 않습니다.
+- `category`가 `논리`인 제품은 `tools/logic-check.mjs`가, 나머지는 `tools/circuit-check.mjs`가 점검합니다. 어느 쪽이든 제품의 점검 항목(`TEST`나 `PRODUCT`)을 추가합니다.
+- 논리 회로 제품은 연결 정보(`NETS`), 배치(`LAYOUT`), 조립 순서(`STEPS`)를 `parts.js`에 둡니다. `page.js`에서 `logicPage()`를 부르면 회로도, 배선도, 단계 그림, 부품 목록, 3D를 함께 표시합니다. 첫 화면의 논리 그림 `drawLogic(K)`도 `schematic.js`에 둡니다.
+- `src/cpu4/`는 회로도가 네 장이므로 `schematic.js`에 `drawSchematic()` 대신 `SHEETS`와 `drawSheet(K, 이름)`을 둡니다. 인쇄 기판 제품이라 연결 정보는 `nets.js`에 있고 `logicPage()`를 쓰지 않습니다.
+- `src/game-console/`은 `category`가 `게임`이지만 `logicKit`으로 그리므로 `schematic.js`를 씁니다. `tools/circuit-check.mjs`로 점검하고, `PRODUCT`의 항목에 `draw: 'logic'`과 읽을 파일(`js`)을 씁니다.
+- `src/air-purifier/`, `src/balancing-robot/`, `src/line-tracer/`는 `circuit.js`의 `SCH`에 선의 좌표까지 두고 `circuitArt.sch()`로 그립니다. 연결 정보가 없어 회로도와 배선도의 좌표를 바로 비교하며, `PRODUCT`의 항목에 `draw: 'art'`를 씁니다. 새 제품에는 쓰지 않습니다.
 
 ## 빌드가 채우는 자리
 
@@ -155,7 +171,7 @@ mkdir -p ~/tmp && TMPDIR=~/tmp node tools/check-all.mjs
 - 동시에 띄우는 Chrome은 컴퓨터 전체에서 CPU 코어 수의 절반까지입니다. 자리를 표시하는 폴더는 `TMPDIR`와 관계없이 `/tmp/blueprints-chrome`입니다.
 - Chrome이 120초 안에 응답하지 않으면 점검이 실패로 끝납니다. 느린 컴퓨터에서는 `CHROME_LIMIT=300`처럼 초 단위로 늘립니다.
 
-회로가 있는 제품을 추가하면 `tools/circuit-check.mjs`의 `PRODUCT`에 프로그램의 핀 상수와 데이터 파일의 이름을 정한 항목을 추가합니다. 도구는 `circuit.js`의 `drawSchematic()`이 그린 SVG에서 연결을 읽고, 이름표가 없는 핀의 자리는 `SCH.pin`에서, 전원 스위치처럼 부품 안에서 이어진 두 점은 `SCH.inner`에서 읽습니다. 항목이 없으면 점검이 실패합니다. 폴더의 어느 파일에서든 `schematicKit`으로 회로도를 그리면 항목이 필요합니다. 배선도가 없는 제품은 `board: false`로 표시하고, 회로도와 연결 정보를 비교합니다. 배선도 대신 결선 표를 쓰면 `circuit.js`에 표의 줄(`WIRES`: 출발 핀, 도착 핀, 전선 색)과 핀의 이름(`PIN_TEXT`)을 두고 `page.js`가 표를 만듭니다. 도구는 `WIRES`의 핀을 연결 정보와 비교합니다. `src/wind-turbine/`을 기준으로 삼습니다.
+논리 회로 제품을 추가하면 `tools/logic-check.mjs`의 `TEST`에 입력의 조합과 기대값을 확인하는 항목을 추가합니다. 회로가 있는 나머지 제품을 추가하면 `tools/circuit-check.mjs`의 `PRODUCT`에 프로그램의 핀 상수와 데이터 파일의 이름을 정한 항목을 추가합니다. 도구는 `circuit.js`의 `drawSchematic()`이 그린 SVG에서 연결을 읽고, 이름표가 없는 핀의 자리는 `SCH.pin`에서, 전원 스위치처럼 부품 안에서 이어진 두 점은 `SCH.inner`에서 읽습니다. 항목이 없으면 점검이 실패합니다. 폴더의 어느 파일에서든 `schematicKit`이나 `logicKit`으로 회로도를 그리면 항목이 필요합니다. 배선도가 없는 제품은 `board: false`로 표시하고, 회로도와 연결 정보를 비교합니다. 배선도 대신 결선 표를 쓰면 `circuit.js`에 표의 줄(`WIRES`: 출발 핀, 도착 핀, 전선 색)과 핀의 이름(`PIN_TEXT`)을 두고 `page.js`가 표를 만듭니다. 도구는 `WIRES`의 핀을 연결 정보와 비교합니다. `src/wind-turbine/`을 기준으로 삼습니다.
 
 ### 아날로그 회로의 시뮬레이션
 
