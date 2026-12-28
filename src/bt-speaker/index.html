@@ -1,21 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><title>블루투스 스피커 만들기</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="휴대전화의 음악을 받아 좌우로 나눠 들려주는 스테레오 스피커입니다.">
-<link rel="canonical" href="https://blueprints.benelog.net/bt-speaker/">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="공작 설계도">
-<meta property="og:locale" content="ko_KR">
-<meta property="og:title" content="블루투스 스피커 만들기">
-<meta property="og:description" content="휴대전화의 음악을 받아 좌우로 나눠 들려주는 스테레오 스피커입니다.">
-<meta property="og:url" content="https://blueprints.benelog.net/bt-speaker/">
-<meta property="og:image" content="https://blueprints.benelog.net/bt-speaker/og.png">
-<meta property="og:image:type" content="image/png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="블루투스 스피커 그림">
-<meta name="twitter:card" content="summary_large_image">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;700&display=swap">
+<!--META-->
 <link rel="stylesheet" href="../assets/style.css">
 </head><body>
 <!--HEADER-->
@@ -81,67 +67,7 @@
 <div class="two"><div><h3>준비</h3><ol><li><a href="https://www.arduino.cc/en/software">Arduino IDE</a>를 설치합니다.</li><li>환경설정의 '추가 보드 관리자 URL'에 아래 주소를 넣습니다.<br><code>https://espressif.github.io/arduino-esp32/package_esp32_index.json</code></li><li>보드 관리자에서 esp32(Espressif Systems) 4.0.0을 설치합니다.</li><li><a href="https://github.com/pschatzmann/ESP32-A2DP">ESP32-A2DP</a> 페이지에서 Code, Download ZIP을 눌러 받고, Arduino IDE의 스케치 &gt; 라이브러리 포함하기 &gt; .ZIP 라이브러리 추가로 설치합니다.</li></ol></div>
 <div><h3>넣기</h3><ol><li><a href="bt_speaker/bt_speaker.ino">bt_speaker.ino</a>를 엽니다. 파일은 같은 이름의 폴더 안에 있어야 합니다.</li><li>보드는 'ESP32 Dev Module', 포트는 새로 생긴 것을 고르고 업로드합니다.</li><li>도구 &gt; Partition Scheme에서 'Huge APP'을 고릅니다. 고르지 않으면 이후 프로그램을 고쳐 넣을 때 공간이 모자랄 수 있습니다.</li><li>'Connecting...'에서 멈추면 보드의 BOOT 버튼을 누르고 있으세요.</li></ol></div></div>
 <p><code>NAME</code>을 바꾸면 휴대전화에 보이는 이름이 바뀝니다. 배선을 마친 뒤 프로그램을 다시 넣으려면 <strong>J1의 전원을 뽑고 ESP32의 5V 선도 뽑은 다음</strong> 컴퓨터에 연결하세요. USB 전원 두 개가 서로 이어지는 것을 막기 위해서입니다.</p>
-<button id="cc">프로그램 복사</button><pre class="code" tabindex="0"><code id="src">// 블루투스 스피커: 휴대전화의 음악을 받아 앰프 두 개로 스테레오 재생한다.
-// 보드: &quot;ESP32 Dev Module&quot;, Arduino ESP32 코어 4.0.0. 라이브러리: ESP32-A2DP
-// 도구 &gt; Partition Scheme은 &quot;Huge APP&quot;으로 고른다.
-#include &lt;ESP_I2S.h&gt;
-#include &lt;BluetoothA2DPSink.h&gt;
-
-const char *NAME = &quot;내가 만든 스피커&quot;;  // 휴대전화에 보일 이름
-
-const int BCLK = 26, LRC = 27, DIN = 22;
-const int LED = 19, VOLUME = 34;
-
-I2SClass i2s;
-BluetoothA2DPSink speaker(i2s);
-
-// 두 음을 차례로 내어 왼쪽과 오른쪽 배선을 확인한다
-void beep(bool left, float hz) {
-  static int16_t s[2 * 441];
-  float phase = 0;
-  for (int block = 0; block &lt; 25; block++) {
-    for (int i = 0; i &lt; 441; i++) {
-      int16_t v = 4000 * sinf(phase);
-      phase += 2 * PI * hz / 44100;
-      s[2 * i] = left ? v : 0;
-      s[2 * i + 1] = left ? 0 : v;
-    }
-    i2s.write((const uint8_t *)s, sizeof(s));
-  }
-}
-int knob() {  // 0~127, 귀에 자연스럽게 제곱 곡선으로
-  int v = 0;
-  for (int i = 0; i &lt; 16; i++) v += analogRead(VOLUME);
-  v = v / 16 / 32;
-  return v * v / 127;
-}
-void setup() {
-  Serial.begin(115200);
-  pinMode(LED, OUTPUT);
-  i2s.setPins(BCLK, LRC, DIN);
-  if (!i2s.begin(I2S_MODE_STD, 44100, I2S_DATA_BIT_WIDTH_16BIT, I2S_SLOT_MODE_STEREO)) {
-    Serial.println(&quot;시작 실패: 앰프 통로(I2S)&quot;);
-    while (true) {
-      digitalWrite(LED, !digitalRead(LED));
-      delay(100);
-    }
-  }
-  beep(true, 660);   // 왼쪽
-  beep(false, 880);  // 오른쪽
-  speaker.start(NAME);
-  Serial.printf(&quot;준비 완료: 휴대전화에서 &#x27;%s&#x27;를 찾으세요\n&quot;, NAME);
-}
-void loop() {
-  static int last = -100;
-  int v = knob();
-  if (abs(v - last) &gt; 2) {  // 손잡이를 돌렸을 때만 바꿔 휴대전화의 음량 버튼과 다투지 않게 한다
-    last = v;
-    speaker.set_volume(v);
-  }
-  digitalWrite(LED, speaker.is_connected() ? HIGH : (millis() / 800) % 2);
-  delay(50);
-}
-</code></pre></div></section>
+<button id="cc">프로그램 복사</button><pre class="code" tabindex="0"><code id="src"><!--PROGRAM--></code></pre></div></section>
 
 <section class="band" id="build"><div class="in"><h2>왼쪽을 먼저 완성하고 오른쪽을 더합니다</h2>
 <p>배선을 바꿀 때는 전원을 먼저 뽑으세요. 켤 때마다 왼쪽과 오른쪽에서 한 음씩 나므로 귀로 배선을 확인할 수 있습니다.</p>

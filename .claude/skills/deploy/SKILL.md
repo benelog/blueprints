@@ -10,7 +10,7 @@ description: 공작 설계도 사이트의 변경을 점검하고 main에 push�
 ## 1. 커밋 준비
 
 - `git status`에 의도한 파일만 있는지 봅니다. 다른 세션의 변경이 섞였으면 그 파일을 빼고 커밋합니다.
-- `git fetch origin && git rebase origin/main`으로 맞춥니다. `src/assets/blueprints.js`와 `src/index.html`의 noscript 목록에서 난 충돌은 두 항목을 모두 남깁니다.
+- `git fetch origin && git rebase origin/main`으로 맞춥니다. `src/assets/blueprints.js`에서 난 충돌은 두 항목을 모두 남깁니다.
 - 커밋 메시지는 `AGENTS.md`의 "Git과 공개 범위"를 따릅니다.
 
 ## 2. 전체 점검

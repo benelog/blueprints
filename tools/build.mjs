@@ -4,8 +4,8 @@
 //   node tools/build.mjs --serve 8000    만든 뒤 http://localhost:8000/ 에서 보여 준다. 원본을 고치면 그 파일만 다시 만든다
 //   node tools/build.mjs --strict        번역이 빠진 문구가 있으면 종료 코드가 1이다. 배포할 때 쓴다
 import fs from 'node:fs';import path from 'node:path';import http from 'node:http';import {spawnSync} from 'node:child_process';
-import {repo,root,i18n,read} from './lib/paths.mjs';import {sources,vendor,convert,lookup,homeList,HAN} from './i18n.mjs';import {chapters,split,relink,framed,frame} from './lib/chapters.mjs';
-export const BASE='https://blueprints.benelog.net/',LANGS=['ko','en'];
+import {repo,root,i18n,read} from './lib/paths.mjs';import {sources,vendor,convert,lookup,homeList,HAN} from './i18n.mjs';import {BASE,source} from './lib/source.mjs';import {chapters,split,relink,framed,frame} from './lib/chapters.mjs';
+export {BASE};export const LANGS=['ko','en'];
 export const TYPE={'.html':'text/html;charset=utf-8','.js':'text/javascript;charset=utf-8','.css':'text/css;charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.wasm':'application/wasm','.json':'application/json;charset=utf-8'};
 // 언어를 고르는 순서: 주소의 ?lang=, 전에 헤더에서 고른 언어, 브라우저의 언어 순서. 한국어와 영어가 모두 없으면 영어
 const pick=`(()=>{const q=new URLSearchParams(location.search),ok=l=>l==='ko'||l==='en';let s;try{s=localStorage.getItem('lang')}catch{}
@@ -35,7 +35,7 @@ const TEXT=/\.(html|js|svg|ino|h|css)$/,LOCAL=/og(-practice)?\.en\.(png|jpg)$/;
 function make(p,put,copy,miss){
   if(LOCAL.test(p)||p.startsWith(LAYOUT))return;   // 영어 이미지는 한국어 이미지의 자리에 넣고, 조각은 페이지에 넣는다
   if(!TEXT.test(p)||vendor(p)){const e=p.replace(/(og(-practice)?)\.(png|jpg)$/,'$1.en.$3');for(const l of LANGS)copy(l==='en'&&e!==p&&fs.existsSync(path.join(root,e))?e:p,l+'/'+p);return}
-  const page=p.endsWith('.html'),book=chapters(p).length>0||framed(p),src=read(p);
+  const page=p.endsWith('.html'),book=chapters(p).length>0||framed(p),src=source(p);
   for(const l of LANGS){let s=page&&!book?layout(p,src,l):src;
     if(l==='en'&&HAN.test(s)){const f=lookup(p),tr=k=>{const v=f(k);if(v==null)miss(k);return v};
       if(p==='index.html')s=homeList(s,tr);s=convert(p,s,tr)}
@@ -65,8 +65,8 @@ if(process.argv[1]&&path.resolve(process.argv[1])===import.meta.filename){
   const a=process.argv.slice(2),opt=n=>{const i=a.indexOf(n);return i<0?null:a[i+1]},out=path.resolve(opt('--out')||path.join(repo,'_site')),t=Date.now(),miss=build(out),n=[...miss.values()].reduce((s,x)=>s+x.size,0);
   console.log(`${out} (${Date.now()-t}ms)`);if(n){console.log(`번역 없음 ${n}개:`,[...miss].map(([p,x])=>`${p} ${x.size}`).join(', '));if(a.includes('--strict'))process.exit(1)}
   if(a.includes('--serve')){const port=+opt('--serve')||8000;await serve(out,port);console.log(`http://localhost:${port}/`);let w;
-    // 여러 페이지가 함께 쓰는 데이터(목록, 조각, 목차가 있는 원본, 번역, 도구)가 바뀌면 새 프로세스에서 모두 만들고, 나머지는 바뀐 파일만 만든다
-    const dirty=new Set(),whole=f=>f==='assets/blueprints.js'||f.startsWith(LAYOUT)||LOCAL.test(f)||chapters(f).length||!fs.existsSync(path.join(root,f));let full=false;
+    // 여러 페이지가 함께 쓰는 데이터(목록, 프로그램, 조각, 목차가 있는 원본, 번역, 도구)가 바뀌면 새 프로세스에서 모두 만들고, 나머지는 바뀐 파일만 만든다
+    const dirty=new Set(),whole=f=>f==='assets/blueprints.js'||f.endsWith('.ino')||f.startsWith(LAYOUT)||LOCAL.test(f)||chapters(f).length||!fs.existsSync(path.join(root,f));let full=false;
     const later=()=>{clearTimeout(w);w=setTimeout(()=>{const list=[...dirty],t=Date.now(),every=full||list.some(whole);dirty.clear();full=false;
       try{if(!every){build(out,list);return console.log(`${list.join(', ')} (${Date.now()-t}ms)`)}}catch(e){return console.log('다시 만들지 못함',e.message)}
       if(spawnSync(process.execPath,[import.meta.filename,'--out',out],{stdio:'inherit'}).status)console.log('다시 만들지 못함')},200)};

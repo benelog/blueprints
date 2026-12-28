@@ -33,9 +33,9 @@ push, 병합, 이슈 닫기는 작업을 시작시킨 세션이 결과를 검토
 - 조립 단계마다 `lessons.js`에 의미와 이론을 씁니다. 기준은 `DEVELOPMENT.md`의 "단계 해설"이고, 본보기는 `gear-winch/lessons.js`입니다. 제품 페이지의 build 절과 why 절도 같은 깊이로 씁니다.
 - 조립 단계마다 확인 문제를 넣고, 부품마다 규격, 수량, 역할을 씁니다.
 
-**목록 데이터.** `src/assets/blueprints.js`의 대표 분야 주석 자리에 `BASICS`와 `BLUEPRINTS` 항목을 추가합니다. 제품의 `fields`에는 해당하는 분야를 모두 쓰고(첫 항목이 대표 분야), `src/index.html`의 noscript 목록에는 분야마다 링크를 넣습니다. `make`에는 제작을 맡길 부품과 보낼 자료를 쓰고, 부품 절 다음에 기존 제품과 같은 `id="order"` 절을 둡니다. 업체의 최소 크기나 두께 조건에 맞지 않으면 `note`에 밝힙니다.
+**목록 데이터.** `src/assets/blueprints.js`의 대표 분야 주석 자리에 `BASICS`와 `BLUEPRINTS` 항목을 추가합니다. 제품의 `fields`에는 해당하는 분야를 모두 씁니다(첫 항목이 대표 분야). `make`에는 제작을 맡길 부품과 보낼 자료를 쓰고, 부품 절 다음에 기존 제품과 같은 `id="order"` 절을 둡니다. 업체의 최소 크기나 두께 조건에 맞지 않으면 `note`에 밝힙니다.
 
-**메타 태그와 공유 이미지.** `<head>`의 viewport 메타 다음 줄에 `<!--META-->`를 두고 `node tools/meta.mjs 폴더`와 `node tools/og.mjs 폴더`를 실행합니다.
+**메타 태그와 공유 이미지.** `<head>`의 viewport 메타 다음 줄에 `<!--META-->`를 두고 `node tools/og.mjs 폴더`를 실행합니다. 프로그램이 있으면 `<code id="src"><!--PROGRAM--></code>`로 `.ino` 파일을 보여 줍니다.
 
 **영어 번역.** 한국어 내용을 확정한 뒤 `i18n/README.md`에 따라 `i18n/폴더.json`을 채우고 `node tools/og.mjs 폴더 --lang en`을 실행합니다. 문체와 확인 방법은 `.claude/agents/translator.md`에 있습니다. `i18n/`의 다른 파일은 고치지 않습니다.
 

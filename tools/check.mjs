@@ -9,8 +9,7 @@
 //   --shots DIR                                화면을 저장할 폴더 (기본값: 임시 폴더의 maker-check)
 //   임시 폴더의 위치와 응답 시간 제한을 바꾸는 환경 변수는 tools/lib/chrome.mjs에 있다
 import fs from 'node:fs';import os from 'node:os';import path from 'node:path';
-import {build,serve,BASE,LANGS} from './build.mjs';import {workdir,cleanup,launch,reason,space} from './lib/chrome.mjs';import {root,read,has} from './lib/paths.mjs';import {load,dir,FIELDS,BASICS,BLUEPRINTS,LEVELS} from './lib/data.mjs';import {problems} from './i18n.mjs';import {BOOKS,chapters,relink} from './lib/chapters.mjs';
-import {metaPages,withMeta} from './meta.mjs';
+import {build,serve,BASE,LANGS} from './build.mjs';import {workdir,cleanup,launch,reason,space} from './lib/chrome.mjs';import {root,read,has} from './lib/paths.mjs';import {load,dir,FIELDS,BASICS,BLUEPRINTS,LEVELS} from './lib/data.mjs';import {source,program} from './lib/source.mjs';import {problems} from './i18n.mjs';import {BOOKS,chapters,relink} from './lib/chapters.mjs';
 const args=process.argv.slice(2);
 const flag=n=>{const i=args.indexOf(n);return i>=0&&!!args.splice(i,1)},opt=n=>{const i=args.indexOf(n);return i>=0?args.splice(i,2)[1]:null};
 const only=flag('--page')?'page':flag('--practice')?'practice':'',[part,parts]=(opt('--part')||'1/1').split('/').map(Number),lang=opt('--lang')||'ko',ready=(x=>x&&path.resolve(x))(opt('--site')),shots=path.resolve(opt('--shots')||path.join(os.tmpdir(),'maker-check'),lang==='ko'?'':lang),want=args.map(a=>a.replace(/\/$/,'')),sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -20,7 +19,7 @@ const {MAKERS,SENDS}=load('assets/order.js','MAKERS SENDS',{document:{getElement
 // ── 목록 데이터와 파일 ──
 const pages=['index.html',...BASICS.map(b=>b.path),...BLUEPRINTS.flatMap(b=>[b.path,b.practice].filter(Boolean)),...fs.readdirSync(root,{withFileTypes:true}).filter(d=>d.isDirectory()&&!/^[._]/.test(d.name)&&has(d.name+'/index.html')).map(d=>d.name+'/index.html')].filter((p,i,a)=>a.indexOf(p)===i);
 for(const n of want)if(!pages.some(p=>dir(p)===n))fail('폴더에 index.html이 없음',n);
-const mine=want.length?pages.filter(p=>want.includes(dir(p))&&(!only||(only==='practice')===p.endsWith('practice.html'))):pages.filter((p,i)=>i%parts===part-1),all=want.length?mine.flatMap(p=>[p,...chapters(p)]):pages.flatMap(p=>[p,...chapters(p)]).filter((p,i)=>i%parts===part-1),home=read('index.html'),listed=[...BASICS,...BLUEPRINTS].flatMap(b=>[b.path,b.practice]);
+const mine=want.length?pages.filter(p=>want.includes(dir(p))&&(!only||(only==='practice')===p.endsWith('practice.html'))):pages.filter((p,i)=>i%parts===part-1),all=want.length?mine.flatMap(p=>[p,...chapters(p)]):pages.flatMap(p=>[p,...chapters(p)]).filter((p,i)=>i%parts===part-1),home=source('index.html'),listed=[...BASICS,...BLUEPRINTS].flatMap(b=>[b.path,b.practice]);
 for(const b of [...BASICS,...BLUEPRINTS]){if(want.length&&!want.includes(dir(b.path)))continue;
   const fs_=b.fields||[b.field];if(!fs_.length||fs_.some(f=>!FIELDS.includes(f))||new Set(fs_).size!==fs_.length)fail(b.path,'분야가 비었거나 겹치거나 FIELDS에 없음',fs_.join());
   if(BLUEPRINTS.includes(b)){if(!b.make?.length)fail(b.path,'제작을 맡길 부품(make)이 없음');for(const m of b.make||[])if(!MAKERS[m.k]||!SENDS[m.send]||!m.what)fail(b.path,'make의 k, send, what 오류',JSON.stringify(m));
@@ -43,21 +42,21 @@ for(const b of [...BASICS,...BLUEPRINTS]){if(want.length&&!want.includes(dir(b.p
     const bits=[...t.matchAll(/((?:\d+(?:\.\d+)?(?:mm)?[,·와과 ]*)+)(?:드릴 )?(?:날|비트)|드릴\(([^)]*)\)/g)].flatMap(m=>(m[1]||m[2]).match(/\d+(?:\.\d+)?/g)).map(Number).filter((v,i,l)=>l.indexOf(v)===i).sort((a,b)=>a-b).join();
     const a=text.filter(k=>!got.includes(k)),c=got.filter(k=>!text.includes(k));if(a.length||c.length||new Set(got).size!==got.length)fail(b.path,'공구 문단과 NEEDS가 다름',`문단에만 ${a.join()||'없음'}, NEEDS에만 ${c.join()||'없음'}`);
     if(bits!==[...x.d||[]].sort((a,b)=>a-b).join())fail(b.path,'드릴 날의 지름이 문단과 다름',`문단 ${bits||'없음'}, NEEDS ${x.d||'없음'}`)}}
-const metas=new Map(metaPages({BASICS,BLUEPRINTS}).map(x=>[x[0],x]));
 // ── 절마다 나눈 페이지의 스크립트: inPage가 찾는 id가 원본에 없으면 오류 없이 빈 그림이 된다 ──
 for(const p of mine){const d=dir(p);if(!BOOKS[d]||!has(p))continue;const s=read(p),ids=[...s.matchAll(/\sid="([^"]+)"/g)].map(m=>m[1]);
   for(const f of fs.readdirSync(path.join(root,d)).filter(f=>f.endsWith('.js')))for(const m of read(d+'/'+f).matchAll(/^inPage\('([^']+)'/gm))if(!ids.includes(m[1]))fail(d+'/'+f,'inPage의 id가 페이지에 없음',m[1]);
   for(const m of s.matchAll(/data-for="([^"]*)"/g))for(const x of m[1].split(' '))if(!BOOKS[d].at[x])fail(p,'data-for의 id가 절에 없음',x)}
-for(const p of mine){if(!has(p))continue;const s=read(p),u=BASE+(p.endsWith('practice.html')?p:p.replace(/index\.html$/,''));
-  if(s.includes('<!--META-->'))fail(p,'node tools/meta.mjs를 실행하지 않음');
-  else{const x=metas.get(p),t=x?withMeta(s,x):s;if(t!==s){const was=s.split('\n');fail(p,`메타 태그가 assets/blueprints.js나 <title>과 다름. node tools/meta.mjs ${dir(p)}를 실행`,t.split('\n').find((l,i)=>l!==was[i]))}}
+for(const p of mine){if(!has(p))continue;const raw=read(p),s=source(p),u=BASE+(p.endsWith('practice.html')?p:p.replace(/index\.html$/,''));
+  // 빌드가 채우는 내용은 원본에 직접 쓰지 않는다
+  if(!raw.includes('<!--META')||/<meta (name="description"|property="og:)|fonts\.googleapis/.test(raw))fail(p,'메타 태그와 글꼴은 <!--META-->로만 넣음');
+  if(p===dir(p)+'/index.html'&&program(dir(p))!==null&&!raw.includes('<code id="src"><!--PROGRAM--></code>'))fail(p,'프로그램은 <!--PROGRAM-->으로만 넣음');
   for(const m of p.endsWith('practice.html')?['<!--FOOTER-->']:['<!--HEADER-->','<!--FOOTER-->'])if(s.split(m).length!==2)fail(p,'공통 헤더나 푸터의 자리가 하나가 아님',m);if(/class="sitebar"|<footer/.test(s))fail(p,'헤더와 푸터는 assets/layout/에만 둠');
   for(const t of [`rel="canonical" href="${u}"`,`property="og:url" content="${u}"`,'property="og:title"','property="og:image"','name="description"'])if(!s.includes(t))fail(p,'메타 태그 없음',t);
   if(p!=='index.html'&&!/^(design|housing|workshop|books)\//.test(p)&&!listed.includes(p))console.log('note',p,'blueprints.js 목록에 없는 페이지')}
 
 // ── 공유 이미지: 페이지마다 자기 내용의 이미지를 가리키고, 한국어와 영어 파일이 1200×630인지 ──
 const dim=f=>{const b=fs.readFileSync(path.join(root,f));if(f.endsWith('.png'))return b.readUInt32BE(16)+'x'+b.readUInt32BE(20);for(let i=2;i<b.length;i+=2+b.readUInt16BE(i+2))if(b[i]===255&&b[i+1]>=0xc0&&b[i+1]<=0xc2)return b.readUInt16BE(i+7)+'x'+b.readUInt16BE(i+5)};
-for(const p of mine){if(!has(p))continue;const img=p==='index.html'?'assets/og.png':dir(p)+(p.endsWith('practice.html')?'/og-practice.jpg':'/og.png'),got=read(p).match(/property="og:image" content="([^"]*)"/)?.[1];
+for(const p of mine){if(!has(p))continue;const img=p==='index.html'?'assets/og.png':dir(p)+(p.endsWith('practice.html')?'/og-practice.jpg':'/og.png'),got=source(p).match(/property="og:image" content="([^"]*)"/)?.[1];
   if(got!==BASE+img)fail(p,'공유 이미지가 페이지와 다름',got);
   for(const f of [img,img.replace(/\.(\w+)$/,'.en.$1')])if(!has(f))fail(p,'공유 이미지 없음. node tools/og.mjs를 실행하지 않음',f);else if(dim(f)!=='1200x630')fail(p,'공유 이미지의 크기가 1200x630이 아님',f+' '+dim(f))}
 

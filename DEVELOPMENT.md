@@ -28,20 +28,32 @@ Node.js 22 이상이 필요하고 설치할 패키지는 없습니다.
 node tools/build.mjs --serve 8000    # 만들고 http://localhost:8000/ 에서 보여 준다
 ```
 
-원본을 고치면 그 파일만 다시 만듭니다. 목록 데이터, 헤더와 푸터, 번역, 절마다 나누는 문서, `tools/`를 고치면 전체를 다시 만듭니다. 브라우저는 직접 새로 고칩니다.
+원본을 고치면 그 파일만 다시 만듭니다. 목록 데이터, 프로그램(`.ino`), 헤더와 푸터, 번역, 절마다 나누는 문서, `tools/`를 고치면 전체를 다시 만듭니다. 브라우저는 직접 새로 고칩니다.
 
 ## 설계도 추가하기
 
 1. `src/`에 제품 폴더를 만들고 `index.html`, `practice.html`, `cover.svg`(640×400)를 넣습니다. 전자 제품은 `src/am-radio/`, 기계 제품은 `src/gear-winch/`를 기준으로 삼습니다.
-2. `src/assets/blueprints.js`의 대표 분야 자리에 항목을 추가합니다. 첫 페이지 목록, 상단 메뉴, 이전/다음 링크에 함께 나타납니다. 분야(`fields`)는 해시태그처럼 여러 개를 쓸 수 있고 첫 항목이 대표 분야입니다. 난이도(`level`)는 `LEVELS`의 이름과 마침표로 시작합니다. 메뉴와 첫 페이지의 검색은 이름, 요약, 핵심 부품, 분류, 분야에서 찾습니다. `src/index.html`의 noscript 목록에는 붙인 분야마다 링크를 추가합니다.
+2. `src/assets/blueprints.js`의 대표 분야 자리에 항목을 추가합니다. 첫 페이지 목록, 상단 메뉴, 이전/다음 링크에 함께 나타납니다. 분야(`fields`)는 해시태그처럼 여러 개를 쓸 수 있고 첫 항목이 대표 분야입니다. 난이도(`level`)는 `LEVELS`의 이름과 마침표로 시작합니다. 메뉴와 첫 페이지의 검색은 이름, 요약, 핵심 부품, 분류, 분야에서 찾습니다.
    제작을 맡길 부품은 `make`에 쓰고, 페이지에는 부품 절 다음에 `id="order"` 절을 둡니다. 업체 목록과 확인한 날짜는 `src/assets/order.js`에 있습니다.
-3. `<head>`에 `<!--META-->`를 두고 `node tools/meta.mjs <폴더 이름>`으로 설명과 OG 태그를, `node tools/og.mjs <폴더 이름>`으로 공유 미리보기 이미지를 만듭니다. 제품 페이지는 `cover.svg`로 만든 `og.png`를, 조립 실습은 실습 화면을 찍은 `og-practice.jpg`를 씁니다. 제품은 계속 늘어나므로 제품 개수는 넣지 않습니다.
+3. `<head>`에 `<!--META-->`를 두면 빌드가 설명, OG 태그, 글꼴을 넣습니다(아래의 "빌드가 채우는 자리"). `node tools/og.mjs <폴더 이름>`으로 공유 미리보기 이미지를 만듭니다. 제품 페이지는 `cover.svg`로 만든 `og.png`를, 조립 실습은 실습 화면을 찍은 `og-practice.jpg`를 씁니다. 제품은 계속 늘어나므로 제품 개수는 넣지 않습니다.
 4. `lessons.js`에 조립 실습의 단계 해설을 씁니다. 기준은 아래의 "단계 해설"에 있습니다.
 5. 영어 번역을 `i18n/<폴더 이름>.json`에 넣고 `node tools/og.mjs <폴더 이름> --lang en`으로 영어 공유 이미지를 만듭니다. 방법과 용어는 `i18n/README.md`에 있습니다.
 6. `<body>`의 처음에 `<!--HEADER-->`, 본문 뒤에 `<!--FOOTER-->`를 둡니다. 조립 실습에는 `<!--FOOTER-->`만 둡니다. 내용은 아래의 "헤더와 푸터"에 있습니다.
 7. 부품 절의 "필요한 공구" 문단 뒤에 `workshop/index.html#tools`로 가는 링크를 두고, `src/workshop/tools.js`의 `NEEDS`에 그 제품이 쓰는 공구와 드릴 날의 지름을 추가합니다. `tools/check.mjs`가 문단과 `NEEDS`를 대조합니다.
 8. 페이지 끝의 "함께 볼 설계도"는 분야, 분류, 난이도로 고릅니다. 원리가 이어지는 제품이 빠지면 `src/assets/blueprints.js`의 `related`에 폴더 이름을 2~3개 씁니다.
 9. 페이지 끝에서 `src/assets/blueprints.js`, `src/assets/order.js`, `src/assets/nav.js`를 차례로 불러옵니다.
+
+## 빌드가 채우는 자리
+
+다른 파일에 있는 내용은 페이지에 복사하지 않고 자리만 둡니다. 채우는 코드는 `tools/lib/source.mjs`에 있고, 번역과 점검도 채운 내용을 읽습니다.
+
+| 자리 | 들어가는 내용 |
+|---|---|
+| `<!--META-->` | 설명, 대표 주소, OG 태그, 글꼴. 제목은 `<title>`, 설명은 `src/assets/blueprints.js`의 `summary`나 `desc`에서 읽습니다. |
+| `<!--META desc="…" alt="…"-->` | 목록 데이터에 없는 페이지(첫 페이지, 설계 방법, 공구, 하우징, 도서)의 설명과 공유 이미지 설명 |
+| `<code id="src"><!--PROGRAM--></code>` | 제품 폴더의 `.ino` 파일. 폴더와 파일의 이름을 같게 씁니다: `air-monitor/air_monitor/air_monitor.ino` |
+| `<!--BASICS-->`, `<!--BLUEPRINTS-->` | 첫 페이지에서 스크립트를 쓰지 않을 때의 목록 |
+| `<!--HEADER-->`, `<!--FOOTER-->` | 공용 헤더와 푸터 |
 
 ## 헤더와 푸터
 

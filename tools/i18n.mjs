@@ -7,7 +7,7 @@
 // 번호는 원본이 바뀌면 달라진다. todo를 출력한 뒤 원본을 고쳤으면 todo부터 다시 한다.
 // 문구 안의 ${0}, ${1}은 코드가 넣는 값이다. 번역에서 순서를 바꿀 수 있지만 빠뜨리면 안 된다.
 // 같은 문구를 파일마다 다르게 번역하려면 i18n/<폴더>.json에 "파일이름::문구"를 직접 추가한다.
-import fs from 'node:fs';import path from 'node:path';import {root,i18n,read} from './lib/paths.mjs';import {FIELDS,BASICS,BLUEPRINTS,LEVELS} from './lib/data.mjs';
+import fs from 'node:fs';import path from 'node:path';import {root,i18n,read} from './lib/paths.mjs';import {FIELDS,BASICS,BLUEPRINTS,LEVELS} from './lib/data.mjs';import {source} from './lib/source.mjs';
 export const HAN=/[가-힣ㄱ-ㅎㅏ-ㅣ]/;
 const PH=/\$\{\d+\}/g,INLINE=new Set('a b strong em i span code small sub sup br wbr kbd mark u s abbr var tspan q cite time'.split(' ')),VOID=new Set(['br','wbr']);
 
@@ -104,7 +104,7 @@ export function keys(name,all=false){
   const common=name==='assets'||all?null:k=>['assets','common'].some(n=>Object.hasOwn(dict(n),k))&&!Object.hasOwn(dict(name),k)?1:null;
   const strings=(o,f)=>{if(typeof o==='string'){if(HAN.test(o))text(o,f)}else if(o&&typeof o==='object')Object.values(o).forEach(v=>strings(v,f))};
   const fields=new Set(FIELDS);
-  for(const p of files())if(group(p)===name){let s=fs.readFileSync(path.join(root,p),'utf8');if(!/\.(html|svg|ino|h|js)$/.test(p))continue;
+  for(const p of files())if(group(p)===name){if(!/\.(html|svg|ino|h|js)$/.test(p))continue;let s=source(p);
     if(p==='assets/blueprints.js'){for(const f of [...FIELDS,...LEVELS.map(l=>l.name)])rec(p)(f);continue}
     if(p==='index.html')s=s.replace(homeLine,'');
     convert(p,s,rec(p,common))}

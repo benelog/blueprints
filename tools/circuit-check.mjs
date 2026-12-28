@@ -6,7 +6,7 @@
 // 연결 정보(NETS)와 비교하고, 배선도는 부품과 점퍼선을 꽂은 구멍에서 연결을 뽑아 비교한다.
 // 제품마다 다른 점은 아래의 PRODUCT에만 있다. 새 전자 제품은 여기에 항목을 추가한다.
 import fs from 'node:fs';import path from 'node:path';
-import {root,read,boardNets,diff,readSchematic,unionFind} from './lib/circuit.mjs';import {BLUEPRINTS} from './lib/data.mjs';
+import {root,read,boardNets,diff,readSchematic,unionFind} from './lib/circuit.mjs';import {BLUEPRINTS} from './lib/data.mjs';import {program as ino} from './lib/source.mjs';
 
 // ── 제품별 설정 ──
 //   js      데이터를 읽을 파일(기본 parts.js)
@@ -216,10 +216,9 @@ function check(d,M=load(d),change){
   return{err,text:`회로도의 선 ${S.rec.segs.length}개, 신호 ${want.filter(g=>g.length>1).length}개, 핀 ${pins.length}개, ${M.LAYOUT?'배치':'배선도의 선'} ${M.LAYOUT?M.LAYOUT.length:spec.wire.length+spec.trace.length}개${io.n?`, 프로그램의 핀 ${io.n}개`:''}`,rec:S.rec,M,spec};
 }
 // 프로그램(.ino)의 핀 상수가 연결하려는 부품에 이어지는지, 회로에서 쓰는 핀이 프로그램에도 있는지
-let source=d=>{const dir=fs.readdirSync(path.join(root,d)).find(f=>fs.existsSync(path.join(root,d,f,f+'.ino')));return dir?read(`${d}/${dir}/${dir}.ino`):null};
+let source=ino;
 function program(d,c,want){
   const src=source(d),err=[];if(!src){if(c.ino)err.push('.ino 파일이 없음');return{err,n:0}}if(!c.ino)return{err:['핀 상수의 설정(ino)이 없음'],n:0};
-  const shown=read(d+'/index.html').match(/<code id="src">([\s\S]*?)<\/code>/)?.[1].replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#(39|x27);/g,"'").replace(/&amp;/g,'&');if(shown?.trim()!==src.trim())err.push('화면에 있는 프로그램이 .ino 파일과 다름');
   const mcu=want.some(g=>g.some(p=>p.startsWith('UN.')))?'UN':'U1',uno=mcu==='UN',pinName=v=>uno&&/^\d+$/.test(v)?'D'+v:v,rail=g=>g.some(p=>p.startsWith(mcu+'.')&&POWER.test(p.split('.')[1])),net=p=>want.find(g=>g.includes(p));
   const used=new Set,to=(v,target,who)=>{const p=mcu+'.'+pinName(v);if(used.has(p))err.push(`${who}: 두 번 쓴 핀 ${p}`);used.add(p);const g=net(p);if(!g)return err.push(`${who}: 회로에 없는 핀 ${p}`);
     const hit=n=>n&&!rail(n)&&n.some(q=>q===target||q.split('.')[0]===target),far=g.filter(q=>/^R\d+\.[12]$/.test(q)).map(q=>net(q.slice(0,-1)+(3-q.at(-1))));if(!hit(g)&&!far.some(hit))err.push(`${who} = ${v}: ${p}에서 ${target}까지 연결이 없음`)};
