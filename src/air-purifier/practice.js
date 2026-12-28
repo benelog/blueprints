@@ -1,0 +1,1 @@
+mechPractice({id:'air-purifier',title:'공기청정기',parts:PARTS,steps:STEPS,build:purifierBuild,rate:1,dir:[-.7,.55,1],after:'실제로 만들 때는 어댑터를 꽂기 전에 12V와 GND가 합선되지 않았는지 확인하고, 보호망을 고정한 뒤 팬의 회전과 바람의 방향을 시험하세요.'})

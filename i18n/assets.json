@@ -38,6 +38,7 @@
 "사이트":"Site",
 "홈":"Home",
 "설계도 보기":"Blueprint",
+"이 화면에는 자바스크립트가 필요합니다. <a href=\"index.html\">설계도 보기</a>":"This page needs JavaScript. <a href=\"index.html\">View the blueprint</a>",
 "다른 제품":"Other projects",
 "${0} 조립 실습":"${0}: assembly practice",
 "따라 하기":"Guided",

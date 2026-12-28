@@ -1,0 +1,1 @@
+mechPractice({id:'satellite',title:'인공위성 자세 제어 실험대',parts:LIFT,steps:STEPS,build:satBuild,rate:1,dir:[-.65,.5,1],after:'실제로 만들 때는 전지를 넣기 전에 VM과 GND가 합선되지 않았는지 확인하고, 몸체를 손으로 잡은 상태에서 휠의 회전 방향을 시험하세요.'})

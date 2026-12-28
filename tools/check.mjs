@@ -48,7 +48,11 @@ for(const p of mine){const d=dir(p);if(!BOOKS[d]||!has(p))continue;const s=read(
   for(const m of s.matchAll(/data-for="([^"]*)"/g))for(const x of m[1].split(' '))if(!BOOKS[d].at[x])fail(p,'data-for의 id가 절에 없음',x)}
 for(const p of mine){if(!has(p))continue;const raw=read(p),s=source(p),u=BASE+(p.endsWith('practice.html')?p:p.replace(/index\.html$/,''));
   // 빌드가 채우는 내용은 원본에 직접 쓰지 않는다
-  if(!raw.includes('<!--META')||/<meta (name="description"|property="og:)|fonts\.googleapis/.test(raw))fail(p,'메타 태그와 글꼴은 <!--META-->로만 넣음');
+  if(p.endsWith('practice.html')){if(/<(script|link|body|noscript)\b|<meta (?!charset)|<!--(META|HEADER|FOOTER)/.test(raw))fail(p,'조립 실습의 원본에는 제목, 그 페이지만의 <style>, <!--PRACTICE …-->만 둠')}
+  else if(!raw.includes('<!--META')||/<meta (name="description"|property="og:)|fonts\.googleapis/.test(raw))fail(p,'메타 태그와 글꼴은 <!--META-->로만 넣음');
+  // 두 페이지가 함께 쓰는 제품 파일은 같은 순서로 읽는다
+  if(p.endsWith('practice.html')){const files=t=>[...t.matchAll(/<script\b[^>]*\ssrc="([^"]+)"/g)].map(m=>m[1]).filter(f=>!f.startsWith('../assets/')),a=files(s),b=files(read(dir(p)+'/index.html')),x=a.filter(f=>b.includes(f)).join(),y=b.filter(f=>a.includes(f)).join();
+    if(x!==y)fail(p,'index.html과 함께 쓰는 제품 파일의 순서가 다름',`practice.html ${x}, index.html ${y}`)}
   if(p===dir(p)+'/index.html'&&/<script>/.test(raw))fail(p,'페이지의 코드는 page.js에 둠');
   if(p===dir(p)+'/index.html'&&program(dir(p))!==null&&!raw.includes('<code id="src"><!--PROGRAM--></code>'))fail(p,'프로그램은 <!--PROGRAM-->으로만 넣음');
   for(const m of p.endsWith('practice.html')?['<!--FOOTER-->']:['<!--HEADER-->','<!--FOOTER-->'])if(s.split(m).length!==2)fail(p,'공통 헤더나 푸터의 자리가 하나가 아님',m);if(/class="sitebar"|<footer/.test(s))fail(p,'헤더와 푸터는 assets/layout/에만 둠');

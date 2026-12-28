@@ -1,0 +1,1 @@
+mechPractice({id:'water-rocket',title:'물 로켓',dir:[.45,.35,1],rate:1,parts:PARTS,steps:STEPS,build:waterRocketBuild,after:'실제로 만들 때는 병의 수압 시험과 안전밸브의 확인을 마친 뒤에 발사하세요. 공기를 넣기 시작하면 모두 10m 이상 떨어지고 보안경을 씁니다.'})

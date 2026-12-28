@@ -1,0 +1,1 @@
+mechPractice({id:'wind-tunnel',title:'소형 풍동',parts:PARTS,steps:STEPS,build:tunnelBuild,rate:1,dir:[-.55,.5,1],after:'실제로 만들 때는 어댑터를 꽂기 전에 12V와 GND, 12V와 5V가 합선되지 않았는지 확인하세요. 팬을 켜기 전에 저울을 보정하고 기둥이 시험부에 닿지 않는지 봅니다.'})

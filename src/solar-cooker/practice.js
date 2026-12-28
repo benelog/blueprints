@@ -1,0 +1,1 @@
+mechPractice({id:'solar-cooker',title:'태양열 조리기',dir:[-.7,.75,1],rate:1.5,parts:PARTS,steps:STEPS,build:cookerBuild,after:'실제로 쓸 때는 반사판을 들여다보지 말고, 반사판을 덮어 잠근 뒤 덮개를 여세요. 음식은 탐침 온도계로 중심 온도를 확인한 다음에 먹습니다.'})

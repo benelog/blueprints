@@ -1,0 +1,1 @@
+mechPractice({id:'thermostat',title:'온도 조절기',parts:PARTS,steps:STEPS,build:thermoBuild,rate:1,dir:[.7,.7,1],after:'실제로 만들 때는 어댑터를 꽂기 전에 12V와 GND, 12V와 5V가 합선되지 않았는지 확인하세요. 바이메탈과 온도 퓨즈가 히터와 직렬인지 저항으로 확인하고, 처음 두 시간은 옆에서 지켜봅니다.'})

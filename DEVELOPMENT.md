@@ -7,7 +7,7 @@
 | 폴더 | 내용 |
 |---|---|
 | `src/` | 사이트의 원본(한국어). 이 안의 경로가 그대로 주소가 됩니다. `src/am-radio/index.html`은 `/ko/am-radio/`와 `/en/am-radio/`가 됩니다. |
-| `src/assets/` | 공용 코드와 스타일, 목록 데이터(`blueprints.js`), 헤더와 푸터(`layout/`), 외부 라이브러리(`vendor/`) |
+| `src/assets/` | 공용 코드와 스타일, 목록 데이터(`blueprints.js`), 헤더, 푸터, 조립 실습의 조각(`layout/`), 외부 라이브러리(`vendor/`) |
 | `src/<제품>/` | 제품마다 폴더 하나 |
 | `src/basics/`, `computing/`, `mechanics/` 등 | 분야의 공통 기초 |
 | `src/design/`, `workshop/`, `housing/`, `books/` | 설계 방법, 공구 안내, 하우징 제작 안내, 추천 도서 |
@@ -28,20 +28,20 @@ Node.js 22 이상이 필요하고 설치할 패키지는 없습니다.
 node tools/build.mjs --serve 8000    # 만들고 http://localhost:8000/ 에서 보여 준다
 ```
 
-원본을 고치면 그 파일만 다시 만듭니다. 목록 데이터, 프로그램(`.ino`), 헤더와 푸터, 번역, 절마다 나누는 문서, `tools/`를 고치면 전체를 다시 만듭니다. 브라우저는 직접 새로 고칩니다.
+원본을 고치면 그 파일만 다시 만듭니다. 목록 데이터, 프로그램(`.ino`), `src/assets/layout/`의 조각, 번역, 절마다 나누는 문서, `tools/`를 고치면 전체를 다시 만듭니다. 브라우저는 직접 새로 고칩니다.
 
 ## 설계도 추가하기
 
-1. `src/`에 제품 폴더를 만들고 `index.html`, `practice.html`, `cover.svg`(640×400)를 넣습니다. 화면을 그리고 조작하는 코드는 `page.js`에 두고 `index.html`에는 `<script>` 안에 직접 쓰지 않습니다. 회로도는 `circuit.js`에 핀의 좌표(`SCH`)와 `drawSchematic()`으로 두고, `index.html`에서 부품 데이터(`parts.js`나 `data.js`) 다음에 불러옵니다. `page.js`는 `drawSchematic()`의 결과만 표시합니다. 페이지의 `<style>`에는 그 페이지에만 필요한 규칙을 쓰고, 위험을 알리는 상자(`.warn`)처럼 여러 페이지가 쓰는 모양은 `src/assets/style.css`의 것을 씁니다. 전자 제품은 `src/am-radio/`, 기계 제품은 `src/gear-winch/`를 기준으로 삼습니다.
+1. `src/`에 제품 폴더를 만들고 `index.html`, `practice.html`, `cover.svg`(640×400)를 넣습니다. `practice.html`에는 제목과 `<!--PRACTICE …-->`만 쓰고(아래의 "조립 실습 페이지"), 실습의 설정은 `practice.js`에 둡니다. 화면을 그리고 조작하는 코드는 `page.js`에 두고 `index.html`에는 `<script>` 안에 직접 쓰지 않습니다. 회로도는 `circuit.js`에 핀의 좌표(`SCH`)와 `drawSchematic()`으로 두고, `index.html`에서 부품 데이터(`parts.js`나 `data.js`) 다음에 불러옵니다. `page.js`는 `drawSchematic()`의 결과만 표시합니다. 페이지의 `<style>`에는 그 페이지에만 필요한 규칙을 쓰고, 위험을 알리는 상자(`.warn`)처럼 여러 페이지가 쓰는 모양은 `src/assets/style.css`의 것을 씁니다. 전자 제품은 `src/am-radio/`, 기계 제품은 `src/gear-winch/`를 기준으로 삼습니다.
 2. `src/assets/blueprints.js`의 대표 분야 자리에 항목을 추가합니다. 첫 페이지 목록, 상단 메뉴, 이전/다음 링크에 함께 나타납니다. 분야(`fields`)는 해시태그처럼 여러 개를 쓸 수 있고 첫 항목이 대표 분야입니다. 난이도(`level`)는 `LEVELS`의 이름과 마침표로 시작합니다. 메뉴와 첫 페이지의 검색은 이름, 요약, 핵심 부품, 분류, 분야에서 찾습니다.
    제작을 맡길 부품은 `make`에 쓰고, 페이지에는 부품 절 다음에 `id="order"` 절을 둡니다. 업체 목록과 확인한 날짜는 `src/assets/order.js`에 있습니다.
-3. `<head>`에 `<!--META-->`를 두면 빌드가 설명, OG 태그, 글꼴을 넣습니다(아래의 "빌드가 채우는 자리"). `node tools/og.mjs <폴더 이름>`으로 공유 미리보기 이미지를 만듭니다. 제품 페이지는 `cover.svg`로 만든 `og.png`를, 조립 실습은 실습 화면을 찍은 `og-practice.jpg`를 씁니다. 제품은 계속 늘어나므로 제품 개수는 넣지 않습니다.
+3. `index.html`의 `<head>`에 `<!--META-->`를 두면 빌드가 설명, OG 태그, 글꼴을 넣습니다(아래의 "빌드가 채우는 자리"). `node tools/og.mjs <폴더 이름>`으로 공유 미리보기 이미지를 만듭니다. 제품 페이지는 `cover.svg`로 만든 `og.png`를, 조립 실습은 실습 화면을 찍은 `og-practice.jpg`를 씁니다. 제품은 계속 늘어나므로 제품 개수는 넣지 않습니다.
 4. `lessons.js`에 조립 실습의 단계 해설을 씁니다. 기준은 아래의 "단계 해설"에 있습니다.
 5. 영어 번역을 `i18n/<폴더 이름>.json`에 넣고 `node tools/og.mjs <폴더 이름> --lang en`으로 영어 공유 이미지를 만듭니다. 방법과 용어는 `i18n/README.md`에 있습니다.
-6. `<body>`의 처음에 `<!--HEADER-->`, 본문 뒤에 `<!--FOOTER-->`를 둡니다. 조립 실습에는 `<!--FOOTER-->`만 둡니다. 내용은 아래의 "헤더와 푸터"에 있습니다.
+6. `index.html`의 `<body>` 처음에 `<!--HEADER-->`, 본문 뒤에 `<!--FOOTER-->`를 둡니다. 내용은 아래의 "헤더와 푸터"에 있습니다.
 7. 부품 절의 "필요한 공구" 문단 뒤에 `workshop/index.html#tools`로 가는 링크를 두고, `src/workshop/tools.js`의 `NEEDS`에 그 제품이 쓰는 공구와 드릴 날의 지름을 추가합니다. `tools/check.mjs`가 문단과 `NEEDS`를 대조합니다.
 8. 페이지 끝의 "함께 볼 설계도"는 분야, 분류, 난이도로 고릅니다. 원리가 이어지는 제품이 빠지면 `src/assets/blueprints.js`의 `related`에 폴더 이름을 2~3개 씁니다.
-9. 페이지 끝에서 `src/assets/blueprints.js`, `src/assets/order.js`, `src/assets/nav.js`를 차례로 불러옵니다.
+9. `index.html`의 끝에서 `src/assets/blueprints.js`, `src/assets/order.js`, `src/assets/nav.js`를 차례로 불러옵니다.
 
 ## 빌드가 채우는 자리
 
@@ -51,11 +51,34 @@ node tools/build.mjs --serve 8000    # 만들고 http://localhost:8000/ 에서 �
 |---|---|
 | `<!--META-->` | 설명, 대표 주소, OG 태그, 글꼴. 제목은 `<title>`, 설명은 `src/assets/blueprints.js`의 `summary`나 `desc`에서 읽습니다. |
 | `<!--META desc="…" alt="…"-->` | 목록 데이터에 없는 페이지(첫 페이지, 설계 방법, 공구, 하우징, 도서)의 설명과 공유 이미지 설명 |
+| `<!--PRACTICE mech files="…"-->`, `<!--PRACTICE circuit before="…" files="…"-->` | 조립 실습 페이지에서 제목을 뺀 나머지. 아래의 "조립 실습 페이지"에 있습니다. |
 | `<code id="src"><!--PROGRAM--></code>` | 제품 폴더의 `.ino` 파일. 폴더와 파일의 이름을 같게 씁니다: `air-monitor/air_monitor/air_monitor.ino` |
 | `<!--BASICS-->`, `<!--BLUEPRINTS-->` | 첫 페이지에서 스크립트를 쓰지 않을 때의 목록 |
 | `<!--HEADER-->`, `<!--FOOTER-->` | 공용 헤더와 푸터 |
 
 빌드는 페이지가 불러오는 JS와 CSS의 주소에 내용의 해시를 붙입니다(`page.js?v=3f9c2a71b0`). 배포한 직후에 새 페이지가 브라우저에 남은 예전 파일과 함께 실행되는 것을 막습니다. 원본에는 `page.js`처럼 해시 없이 씁니다. 코드가 `fetch`로 읽는 JSON에는 붙이지 않습니다.
+
+### 조립 실습 페이지
+
+`practice.html`의 원본은 제목과 자리 하나입니다. 메타 태그, 스타일, 안내 문구, 공용 스크립트는 `src/assets/layout/practice.html`에 한 벌만 있습니다.
+
+```html
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>기어 감속 윈치 조립 실습</title>
+<!--PRACTICE mech files="data.js model.js"-->
+```
+
+공용 스크립트는 실습의 종류가 정합니다. 기계 제품은 `mech`(`mech3d.js`, `mechpractice.js`), 브레드보드나 만능기판에 배선하는 전자 제품은 `circuit`(`parts3d.js`, `practice3d.js`)입니다. 그 밖에 읽을 파일은 다음 자리에 읽는 순서대로 씁니다. 경로는 제품 폴더를 기준으로 하고, 다른 폴더의 파일은 `../assets/logic.js`처럼 씁니다.
+
+| 자리 | 읽는 때 | 예 |
+|---|---|---|
+| `before` | `diagram.js` 다음, 3D 공용 코드보다 먼저 | 전자 제품의 `parts.js`, `../assets/logic.js` |
+| `files` | 3D 공용 코드 다음 | 3D 모형. 기계 제품은 데이터 파일도 함께 씁니다. |
+| `after` | 실습의 공용 코드 다음 | 실습이 둘인 `src/game-console/`의 `slim-practice.js` |
+
+- `lessons.js`와 `practice.js`는 모든 실습이 읽으므로 쓰지 않습니다. 기계 제품의 `practice.js`에서는 `mechPractice({…})`를, 전자 제품에서는 `assemblyPractice({…})`를 부릅니다.
+- 한 제품에만 필요한 스타일은 `<title>` 다음에 `<style>`로 씁니다. 공용 스타일보다 먼저 읽으므로, 공용 규칙을 바꿀 때는 `main#play`처럼 더 구체적인 선택자를 씁니다. 예는 `src/game-console/`에 있습니다.
+- 없는 파일이나 모르는 종류를 쓰면 빌드가 실패합니다. `index.html`과 함께 쓰는 제품 파일의 순서가 두 페이지에서 다르면 `tools/check.mjs`가 실패합니다.
 
 ## 헤더와 푸터
 
