@@ -212,3 +212,24 @@ html:has(.side){scroll-padding-top:64px}}
 .side .menupanel{left:max(5vw - 12px,8px);width:min(420px,100vw - 16px)}.barup .side{top:0}}
 @media(prefers-reduced-motion:reduce){.side{transition:none}}
 @media print{.side,.docbody>.pager{display:none!important}.doc{display:block}}
+
+/* 여러 페이지가 함께 쓰는 작은 규칙. 네 페이지 이상에서 반복되면 여기로 옮긴다. 옮겼을 때 다른 페이지의 모양이 바뀌는 규칙은 페이지에 둔다 */
+.nums td,.nums th{padding:8px 14px 8px 0}
+.used{color:var(--soft);margin-top:22px}
+.hero .ctl{margin:0}
+h3.sub{font-size:24px;margin-top:48px}
+.tt tr.now td{background:var(--sign);color:var(--onsign);font-weight:700}
+.steps details{margin-top:8px;padding:8px 0}
+.knobs b,.lab label b{float:right}
+.sim{background:#fffdf4;border-radius:12px;color-scheme:light;--board:#fff;color:#17160f;padding:10px;overflow-x:auto}
+.sim svg{display:block;width:100%;height:auto}
+.keysrow{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.keysrow button{touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.tt{width:auto;min-width:min(100%,420px)}
+.tt th,.tt td{text-align:center;padding:5px 10px}
+.calc label{display:block}
+.calc select{width:100%}
+/* 위험을 알리는 상자(.warn)와 왼쪽 선만 있는 안전 문구(.warnbar) */
+.warn{border:3px solid var(--red);border-radius:8px;padding:16px 20px;margin:0 0 28px;background:#fdecea;background:light-dark(#fdecea,#3a1613)}
+.warn h3{color:var(--red);font-size:22px}.warn p,.warn ul{margin:6px 0 0;max-width:none}.warn ul{padding-left:20px}
+.warnbar{border-left:6px solid var(--red);padding:4px 0 4px 16px;margin:20px 0}

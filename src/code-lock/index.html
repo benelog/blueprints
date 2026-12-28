@@ -2,12 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8"><title>번호 자물쇠 만들기</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <!--META-->
-<link rel="stylesheet" href="../assets/style.css">
-<style>.sim{background:#fffdf4;border-radius:12px;color-scheme:light;--board:#fff;color:#17160f;padding:10px;overflow-x:auto}.sim svg{display:block;width:100%;height:auto}
-.keysrow{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.keysrow button{touch-action:manipulation;user-select:none;-webkit-user-select:none}
-.tt{width:auto;min-width:min(100%,420px)}.tt th,.tt td{text-align:center;padding:5px 10px}.tt tr.now td{background:var(--sign);color:var(--onsign);font-weight:700}
-.calc label{display:block}.calc select{width:100%}.warn{border-left:6px solid var(--red);padding:4px 0 4px 16px;margin:20px 0}
-.steps details{margin-top:8px;padding:8px 0}</style></head><body>
+<link rel="stylesheet" href="../assets/style.css"></head><body>
 <!--HEADER-->
 <div class="band sign top"><div class="in">
 <div class="hero"><div><h1>번호 자물쇠 만들기</h1>
@@ -21,7 +16,7 @@
 <section class="band" id="before"><div class="in"><h2>순서를 기억하는 회로</h2>
 <div class="two"><div><p>지금까지 누른 결과를 기억해야 순서를 판정할 수 있습니다. 출력이 현재 입력만으로 정해지는 회로를 조합 논리, 기억한 상태도 함께 쓰는 회로를 순차 논리라고 합니다. 이 자물쇠는 D 플립플롭 네 개에 진행 단계를 저장합니다.</p><p>비밀번호는 점퍼선 네 개의 위치로 정하므로 바꿀 수 있습니다.</p></div><div><p><strong>실제 보안용으로 쓰지 마세요.</strong> 뚜껑을 열면 배선으로 비밀번호를 알 수 있고, 비밀번호 버튼 네 개를 한꺼번에 네 번 누르면 순서를 몰라도 열립니다. 현관, 금고, 약품 보관함처럼 안전이나 재산이 걸린 곳에는 인증된 제품을 쓰세요.</p><p>출력은 LED와 구동 신호까지입니다. 신호를 받아 서보나 솔레노이드를 움직이는 회로에는 별도의 전원이 필요합니다.</p></div></div>
 <div class="facts"><div><b>5V</b>USB 충전기</div><div><b>1,296가지</b>버튼 6개를 네 번 누르는 조합</div><div><b>약 10ms</b>버튼을 누른 뒤 판정까지의 지연</div><div><b>프로그램 없음</b>컴퓨터가 필요 없습니다</div></div>
-<div class="warn"><p style="margin:0"><strong>안전</strong> 전원과 GND가 단락되면 USB 선과 점퍼선이 뜨거워집니다. USB를 꽂기 전에 멀티미터로 T+와 T− 사이가 단락되지 않았는지 확인하고, 뜨거워지거나 냄새가 나면 바로 뽑으세요. 구동 신호 단자에 모터나 솔레노이드를 바로 연결하면 게이트가 손상됩니다. 사람이 갇힐 수 있는 문이나 상자에는 쓰지 마세요.</p></div>
+<div class="warnbar"><p style="margin:0"><strong>안전</strong> 전원과 GND가 단락되면 USB 선과 점퍼선이 뜨거워집니다. USB를 꽂기 전에 멀티미터로 T+와 T− 사이가 단락되지 않았는지 확인하고, 뜨거워지거나 냄새가 나면 바로 뽑으세요. 구동 신호 단자에 모터나 솔레노이드를 바로 연결하면 게이트가 손상됩니다. 사람이 갇힐 수 있는 문이나 상자에는 쓰지 마세요.</p></div>
 <p class="note">회로도, 연결 정보, 배선도를 프로그램으로 서로 대조했고 플립플롭의 상태 16개와 버튼 6개의 모든 조합, 여섯 번 누르는 46,656가지를 논리 시뮬레이션으로 확인했습니다. 계산과 시뮬레이션으로 검토했으며 실물을 제작해 시험하지는 않았습니다. 그래서 조립 순서마다 전압이나 LED를 확인하는 단계를 두었습니다.</p></div></section>
 
 <section class="band panel" id="schematic"><div class="in"><h2>회로도</h2>

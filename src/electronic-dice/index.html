@@ -2,12 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8"><title>전자 주사위 만들기</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <!--META-->
-<link rel="stylesheet" href="../assets/style.css">
-<style>.sim{background:#fffdf4;border-radius:12px;color-scheme:light;--board:#fff;color:#17160f;padding:10px;overflow-x:auto}.sim svg{display:block;width:100%;height:auto}
-.keysrow{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.keysrow button{touch-action:manipulation;user-select:none;-webkit-user-select:none}
-.tt{width:auto;min-width:min(100%,420px)}.tt th,.tt td{text-align:center;padding:5px 10px}.tt tr.now td{background:var(--sign);color:var(--onsign);font-weight:700}
-.calc label{display:block}.calc select{width:100%}.warn{border-left:6px solid var(--red);padding:4px 0 4px 16px;margin:20px 0}
-.steps details{margin-top:8px;padding:8px 0}</style></head><body>
+<link rel="stylesheet" href="../assets/style.css"></head><body>
 <!--HEADER-->
 <div class="band sign top"><div class="in">
 <div class="hero"><div><h1>전자 주사위 만들기</h1>
@@ -21,7 +16,7 @@
 <section class="band" id="before"><div class="in"><h2>클록, 카운터, 디코딩의 세 부분</h2>
 <div class="two"><div><p><strong>클록</strong>은 NE555가 만드는 반복 신호입니다. <strong>카운터</strong> CD4017은 클록이 한 번 들어올 때마다 HIGH인 출력을 다음 핀으로 옮깁니다. <strong>디코딩</strong>은 여섯 상태 가운데 지금 어느 것인지 읽어 켤 LED를 정하는 회로입니다.</p><p>세 부분을 차례로 만들며 하나씩 확인합니다.</p></div><div><p><strong>LED는 빨강을 쓰세요.</strong> 두 개를 직렬로 연결하므로 순방향 전압이 약 1.9V여야 5V에서 켜집니다. 파랑이나 흰색은 두 개의 합이 6V라 켜지지 않습니다.</p><p>부품 배치에 눈 9열, 카운터 8열, 트랜지스터 네 개와 다이오드가 필요해 30열에는 들어가지 않습니다. 63열인 830홀 브레드보드 한 장을 씁니다.</p></div></div>
 <div class="facts"><div><b>5V</b>USB 충전기, 약 25mA 이하</div><div><b>약 1,460Hz</b>클록 주파수</div><div><b>1~6</b>여섯 상태만 반복</div><div><b>프로그램 없음</b>컴퓨터가 필요 없습니다</div></div>
-<div class="warn"><p style="margin:0"><strong>안전</strong> 전원과 GND가 단락되면 USB 선과 점퍼선이 뜨거워집니다. USB를 꽂기 전에 멀티미터로 T+와 T− 사이가 단락되지 않았는지 확인하고, 뜨거워지거나 냄새가 나면 바로 뽑으세요. LED를 저항 없이 5V에 바로 연결하면 뜨거워지며 손상됩니다. CD4017은 정전기에 약하므로 핀을 만지기 전에 금속을 만져 방전하세요.</p></div>
+<div class="warnbar"><p style="margin:0"><strong>안전</strong> 전원과 GND가 단락되면 USB 선과 점퍼선이 뜨거워집니다. USB를 꽂기 전에 멀티미터로 T+와 T− 사이가 단락되지 않았는지 확인하고, 뜨거워지거나 냄새가 나면 바로 뽑으세요. LED를 저항 없이 5V에 바로 연결하면 뜨거워지며 손상됩니다. CD4017은 정전기에 약하므로 핀을 만지기 전에 금속을 만져 방전하세요.</p></div>
 <p class="note">회로도, 연결 정보, 배선도를 프로그램으로 서로 대조했고 카운터의 상태 10개와 LED 7개의 진리표를 논리 시뮬레이션으로 확인했습니다. 계산과 시뮬레이션으로 검토했으며 실물을 제작해 시험하지는 않았습니다. 그래서 조립 순서마다 전압이나 LED를 확인하는 단계를 두었습니다.</p></div></section>
 
 <section class="band panel" id="schematic"><div class="in"><h2>회로도</h2>

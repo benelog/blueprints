@@ -4,9 +4,7 @@
 <!--META-->
 <link rel="stylesheet" href="../assets/style.css">
 <style>.hero{grid-template-columns:minmax(0,4fr) minmax(0,8fr)}.sim{background:#fffdf4;border-radius:12px;color-scheme:light;color:#17160f;padding:10px;overflow-x:auto}.sim svg{display:block;width:100%;min-width:620px;height:auto;touch-action:manipulation}
-.sim g:focus-visible{outline:3px solid #1550a8}.ctl2{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.ctl2 button{touch-action:manipulation;user-select:none;-webkit-user-select:none}.hero label{display:block;margin-top:8px}.hero select{width:100%}
-.warn{border-left:6px solid var(--red);padding:4px 0 4px 16px;margin:20px 0}.steps details{margin-top:8px;padding:8px 0}h3.sub{font-size:24px;margin-top:48px}.nums{width:auto}.nums td,.nums th{padding:8px 18px 8px 0}
-.used{color:var(--soft);margin-top:22px}.lab label b{float:right}#bb{color-scheme:dark;min-width:1100px}#board .draw{background:#0f1512}.cu path{fill:none;stroke-linecap:round;stroke-linejoin:round}.l1 path{stroke:#4f7fd6}.l0 path{stroke:#4fc489}.pads circle{fill:#dfc06a}#bb .hot{stroke:#ff4a3d;stroke-width:.7}#bb .pads .hot{fill:#ff4a3d}#bb rect[data-ref].on{fill:#ffd21f55;stroke:#ffd21f;stroke-width:.5;filter:none}
+.sim g:focus-visible{outline:3px solid #1550a8}.ctl2{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.ctl2 button{touch-action:manipulation;user-select:none;-webkit-user-select:none}.hero label{display:block;margin-top:8px}.hero select{width:100%}.nums{width:auto}.nums td,.nums th{padding:8px 18px 8px 0}#bb{color-scheme:dark;min-width:1100px}#board .draw{background:#0f1512}.cu path{fill:none;stroke-linecap:round;stroke-linejoin:round}.l1 path{stroke:#4f7fd6}.l0 path{stroke:#4fc489}.pads circle{fill:#dfc06a}#bb .hot{stroke:#ff4a3d;stroke-width:.7}#bb .pads .hot{fill:#ff4a3d}#bb rect[data-ref].on{fill:#ffd21f55;stroke:#ffd21f;stroke-width:.5;filter:none}
 .asm{width:100%;min-height:330px;font:16px/1.55 monospace;border:2px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:6px;padding:10px 14px;box-sizing:border-box}.err{color:var(--red)}.qty{white-space:nowrap}.bar{text-decoration:overline}
 input[type=text]{font:inherit;font-size:16px;min-height:44px;width:100%;border:2px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:6px;padding:6px 14px;display:block;box-sizing:border-box}
 @media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}html[lang=en] h1 span{white-space:nowrap}</style></head><body>
@@ -30,7 +28,7 @@ input[type=text]{font:inherit;font-size:16px;min-height:44px;width:100%;border:2
 <tr><td>브레드보드</td><td>점퍼선 약 426개, 63열 보드 5장</td><td>메모리에만 256개가 필요합니다. 이 사이트에서 점퍼선이 가장 많은 4비트 덧셈기(69개)의 6배입니다. 빠지거나 잘못 꽂은 선 하나를 찾기 어렵습니다.</td></tr>
 <tr><td>만능기판</td><td>핀과 핀 사이 연결 655곳을 직접 배선</td><td>선마다 양 끝을 납땜하므로 약 1,300곳을 추가로 납땜합니다.</td></tr>
 <tr><td><strong>인쇄 기판 (선택)</strong></td><td>점퍼선 0개</td><td>부품의 다리 909개만 납땜합니다. 거버 파일을 제공하므로 기판만 주문하면 됩니다.</td></tr></tbody></table>
-<div class="warn"><p style="margin:0"><strong>안전</strong> 인두 끝은 350°C 안팎입니다. 받침대를 쓰고, 환기하면서 보안경을 착용하고 납땜합니다. 납이 든 땜납을 만진 뒤에는 손을 씻습니다. 자른 다리는 튀므로 손가락으로 잡고 자릅니다. 전원을 넣기 전에는 항상 5V와 GND 사이의 저항을 측정하고, 부품이 뜨거워지거나 냄새가 나면 USB를 바로 뽑으세요. 전해 커패시터를 반대로 연결하면 터질 수 있습니다.</p></div>
+<div class="warnbar"><p style="margin:0"><strong>안전</strong> 인두 끝은 350°C 안팎입니다. 받침대를 쓰고, 환기하면서 보안경을 착용하고 납땜합니다. 납이 든 땜납을 만진 뒤에는 손을 씻습니다. 자른 다리는 튀므로 손가락으로 잡고 자릅니다. 전원을 넣기 전에는 항상 5V와 GND 사이의 저항을 측정하고, 부품이 뜨거워지거나 냄새가 나면 USB를 바로 뽑으세요. 전해 커패시터를 반대로 연결하면 터질 수 있습니다.</p></div>
 <p class="note">회로도, 연결 정보, 거버 파일을 프로그램으로 서로 대조했습니다. 거버 파일에서 다시 뽑은 연결로 논리 시뮬레이션을 돌려 명령 256가지를 A, B, C, 입력의 모든 값(2,097,152가지)에서 기대 결과와 비교했습니다. 계산과 시뮬레이션으로 검토했으며 실물을 제작해 시험하지는 않았습니다. 기판은 가장 적은 수량으로 주문해 먼저 한 장을 조립하고, 단계마다 있는 확인을 거치세요.</p></div></section>
 
 <section class="band panel" id="schematic"><div class="in"><h2>회로도</h2>
