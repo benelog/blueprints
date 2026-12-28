@@ -55,7 +55,6 @@ $('sch').innerHTML=drawSchematic(PARTS);
 drawBoard(PARTS,LAYOUT);drawSolder(LAYOUT);drawSteps(PARTS,LAYOUT,STEPS);
 drawParts(PARTS,'light-link-parts','(위 부품은 한 대 분량. 하우징: M3×10 볼트와 너트 2개, M3×12 태핑 나사 4개)');
 const pick=setupPick(PARTS,'Q1');light3d($('v3'),pick);partPictures(partStudio(PARTS,LAYOUT,lightBuild));housingPage(HOUSING);
-$('cc').onclick=async()=>{const s=$('src').textContent;try{await navigator.clipboard.writeText(s)}catch{const a=document.createElement('textarea');a.value=s;document.body.append(a);a.select();document.execCommand('copy');a.remove()}$('cc').textContent='복사했습니다';setTimeout(()=>$('cc').textContent='프로그램 복사',1800)};
 $('logA').textContent='응답 없음: 1번째 시도\n보냄: 프레임 5개, 시도 6번, 1684ms';
 $('logB').textContent='오류: CRC가 맞지 않아 버림\n받음: 안녕하세요. 빛으로 보낸 글자입니다. (밝기 차이 324, 여유 265, CRC 오류 1)';
 

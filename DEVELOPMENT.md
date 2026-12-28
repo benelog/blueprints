@@ -187,6 +187,26 @@ node tools/check-all.mjs && node tools/deploy.mjs
 
 ## 공용 코드
 
+### 복사 단추
+
+글을 복사하는 단추는 `src/assets/diagram.js`의 `copyText(단추, 글)`을 씁니다. 브라우저가 클립보드 API를 허용하지 않으면 다른 방법으로 복사하고, 결과를 단추에 1.8초 동안 표시합니다. 프로그램이 있는 제품은 `index.html`에 `<button id="cc">`와 `<code id="src">`만 두면 단추가 작동합니다.
+
+### 공통 기초
+
+공통 기초의 실험은 `src/assets/theory.js`를 `diagram.js` 다음에 불러옵니다.
+
+| 이름 | 역할 |
+|---|---|
+| `R(id)` | 범위 입력의 값을 읽고 이름표에 현재 값과 단위를 표시 |
+| `bind('id id', f)` | 입력이 바뀔 때마다 `f`를 실행하고, 처음에 한 번 실행 |
+| `pickOne(id, f)` | 여러 단추 가운데 하나를 선택. `f`는 `data-v`를 문자열로 받음 |
+| `pa`, `line`, `forceArrow`, `flowArrow` | 경로, 곡선, 화살표 |
+| `svgKit({digits, size, halo, line})` | 글자 `tx`, 사각형 `re`, 원 `ci`. 좌표의 자릿수, 글자 크기, 글자 둘레의 배경색, 테두리 색을 분야마다 지정 |
+
+음향 기초와 기계 기초의 `R`, 공통 기초(`src/basics/`)의 `tx`는 표시하는 내용이 달라 그 파일에 따로 있습니다.
+
+### 기계 제품
+
 기계 제품의 공용 코드는 다음과 같습니다.
 
 | 파일 | 역할 |
@@ -207,6 +227,8 @@ drawSheets($('sheets'),[{ref:'PF',name:'앞판과 뒤판',mat:'합판 6mm',q:1,s
 - 부품 기호와 수량은 DXF의 `NOTES` 레이어에 들어가므로 영문으로 씁니다. 다른 윤곽 안에 있는 윤곽은 `HOLES`, 나머지는 `OUTLINE` 레이어에 들어갑니다.
 - 접시머리 자리, 막힌 구멍, 표시선처럼 절단하지 않는 것은 `cut` 밖에 그리고 카드의 `note`에 설명합니다.
 - `src/assets/blueprints.js`의 `make`에는 `send: "cut"`을 쓰고 `node tools/dxf.mjs <폴더 이름>`으로 검사합니다.
+
+### 전자 제품
 
 논리 회로 제품은 `src/assets/logic.js`를 함께 씁니다. 연결 정보(`NETS`)로 돌리는 논리 시뮬레이션, 게이트 기호 회로도, 63열 브레드보드용 상자가 들어 있습니다.
 

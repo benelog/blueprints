@@ -2,6 +2,13 @@
 const $=i=>document.getElementById(i);
 // 공통 기초의 스크립트는 절마다 나눈 페이지가 함께 읽는다. 이 페이지에 그 id가 있을 때만 실행한다
 const inPage=(id,f)=>{if($(id))f()};
+// 글을 복사하고 단추 b에 결과를 잠깐 표시한다. navigator.clipboard를 쓸 수 없거나 거부되면 execCommand로 복사한다
+const copyText=async(b,s)=>{const name=b.dataset.label??=b.textContent;let ok=true;
+  try{await navigator.clipboard.writeText(s)}
+  catch{const a=document.createElement('textarea');a.value=s;a.style.cssText='position:fixed;top:0;opacity:0';document.body.append(a);a.select();ok=document.execCommand('copy');a.remove();b.focus({preventScroll:true})}
+  b.textContent=ok?'복사했습니다':'복사하지 못했습니다';clearTimeout(b.restore);b.restore=setTimeout(()=>b.textContent=name,1800)};
+// 프로그램이 있는 제품: 단추 #cc가 #src의 프로그램을 복사한다. 점검 도구는 document 없이 이 파일을 읽는다
+if(typeof document!=='undefined'&&$('src'))$('cc').onclick=()=>copyText($('cc'),$('src').textContent);
 const byRef=PARTS=>Object.fromEntries(PARTS.map(p=>[p.ref,p]));
 
 function schematicKit(PARTS){
@@ -107,9 +114,7 @@ let got={};try{got=JSON.parse(localStorage.getItem(key))||{}}catch{}
 $('plist').innerHTML=PARTS.map((p,i)=>`${p.g?`<h3 class="gh">${p.g}</h3>`:''}<div class="part" data-part="${p.ref}"><input type="checkbox" id="p${i}" data-k="${p.ref}" ${got[p.ref]?'checked':''}><canvas class="pic" data-pic="${p.ref}" width="256" height="208" tabindex="0" role="img" aria-label="${p.n} 3D 그림"></canvas><label for="p${i}"><b>${p.ref} ${p.n}</b><br>${p.s}${p.m?`<br><span class="note">${p.b?`<span class="bands">${p.b.map(c=>`<i style="background:${c}"></i>`).join('')}</span>`:'표시 '}${p.m}</span>`:''}</label><div><p>${p.d}</p>${p.t?`<p class="note">${p.t}</p>`:''}</div></div>`).join('');
 const count=()=>$('cnt').textContent=`${PARTS.length}개 항목 중 ${PARTS.filter(p=>got[p.ref]).length}개 준비`;count();
 $('plist').onchange=e=>{got[e.target.dataset.k]=e.target.checked;try{localStorage.setItem(key,JSON.stringify(got))}catch{}count()};
-$('copy').onclick=async()=>{const s=PARTS.map(p=>`${p.ref}: ${p.n}, ${p.s}${p.m?` (${p.m})`:''}`).join('\n')+'\n'+extra;
- try{await navigator.clipboard.writeText(s)}catch{const a=document.createElement('textarea');a.value=s;document.body.append(a);a.select();document.execCommand('copy');a.remove()}
- $('copy').textContent='복사했습니다';setTimeout(()=>$('copy').textContent='구매 목록 복사',1800)};
+$('copy').onclick=()=>copyText($('copy'),PARTS.map(p=>`${p.ref}: ${p.n}, ${p.s}${p.m?` (${p.m})`:''}`).join('\n')+'\n'+extra);
 }
 
 // 고른 부품(.on)을 회로도, 배선도, 납땜도, 조립 순서의 그림에서 빨간 둥근 사각형으로 둘러싼다. Safari는 SVG 안쪽 요소의 filter를 그리지 않고,

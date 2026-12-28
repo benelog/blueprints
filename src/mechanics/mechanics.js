@@ -1,19 +1,12 @@
 // 기계 기초의 직접 조작하는 실험. 기어 윤곽은 mech3d.js와 mechdraw.js의 함수를 쓰고, 3D 라이브러리는 쓰지 않는다
 {
 const g0=9.81,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const line=(f,n,x0,x1)=>'M'+Array.from({length:n+1},(_,i)=>`${(x0+(x1-x0)*i/n).toFixed(1)} ${f(i/n).toFixed(1)}`).join('L');
-const tx=(x,y,s,a='middle',z=16,c='--ink',w=400)=>`<text x="${x}" y="${y}" text-anchor="${a}" font-size="${z}" font-weight="${w}" fill="var(${c})">${s}</text>`;
-const pa=(d,c='var(--ink)',w=2,x='')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" ${x}/>`;
+const {tx,re,ci}=svgKit({line:'var(--ink)'}),arr=forceArrow;
 const poly=(p,f,s='var(--ink)',w=2)=>`<path d="M${p.map(q=>q.map(v=>v.toFixed(1)).join(' ')).join('L')}z" fill="${f}" stroke="${s}" stroke-width="${w}" stroke-linejoin="round"/>`;
-const re=(x,y,w,h,f,s='var(--ink)',r=0,k=2)=>`<rect x="${x}" y="${y}" width="${Math.max(0,w)}" height="${Math.max(0,h)}" rx="${r}" fill="${f}" stroke="${s}" stroke-width="${k}"/>`;
-const ci=(x,y,r,f,s='none',k=2)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${s}" stroke-width="${k}"/>`;
-// (a,b)에서 (c,d)로 향하는 화살표
-const arr=(a,b,c,d,col='var(--red)',w=4)=>{const l=Math.hypot(c-a,d-b);if(l<3)return'';const x=(c-a)/l,y=(d-b)/l,h=Math.min(14,l*.6),q=h*.5;return pa(`M${a} ${b}L${c-x*h*.8} ${d-y*h*.8}`,col,w)+`<path d="M${c} ${d}L${c-x*h-y*q} ${d-y*h+x*q}L${c-x*h+y*q} ${d-y*h-x*q}z" fill="${col}"/>`};
 const f1=(v,n=3)=>String(+(+v).toPrecision(n)),D2R=Math.PI/180;
 const nice=v=>{const p=10**Math.floor(Math.log10(v)),m=v/p;return(m<=1?1:m<=2?2:m<=5?5:10)*p};
-// 입력값을 읽고 이름표에 현재 값을 표시한다
+// 이름표에 음수를 하이픈(-)으로 표시하므로 theory.js의 R 대신 쓴다
 const R=id=>{const e=$(id),b=e.parentNode.querySelector('b');if(b)b.textContent=(+e.value)+(e.dataset.u||'');return +e.value};
-const bind=(ids,f)=>{ids.split(' ').forEach(i=>$(i).oninput=f);f()};
 // 화면에 보이는 동안에만 돌아가는 움직임
 const loop=(svg,btn,names,step,auto=!calm)=>{let on=false,vis=false,id=0,last=0;
   const tick=t=>{id=0;if(!on||!vis)return;step(Math.min(.05,(t-last)/1000));last=t;id=requestAnimationFrame(tick)};

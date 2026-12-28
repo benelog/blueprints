@@ -1,11 +1,8 @@
 // 항공 기초의 직접 조작하는 실험. 평판 날개의 계수와 운동 계산은 aero.js를 쓴다
 {
-const D2R=Math.PI/180,tx=(x,y,s,a='middle',z=16,c='--ink',w=400)=>`<text x="${(+x).toFixed(1)}" y="${(+y).toFixed(1)}" text-anchor="${a}" font-size="${z}" font-weight="${w}" fill="var(${c})" style="paint-order:stroke" stroke="var(--board)" stroke-width="4">${s}</text>`;
-const pa=(d,c='var(--ink)',w=2,x='')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" ${x}/>`,re=(x,y,w,h,f,s='none',r=0,k=2,e='')=>`<rect x="${n1(x)}" y="${n1(y)}" width="${n1(Math.max(0,w))}" height="${n1(Math.max(0,h))}" rx="${r}" fill="${f}" stroke="${s}" stroke-width="${k}" ${e}/>`;
+const D2R=Math.PI/180,{tx,re}=svgKit({digits:1,halo:true});
 const n1=v=>v.toFixed(1),n2=v=>v.toFixed(2),P=(...p)=>'M'+p.map(q=>q.map(n1).join(' ')).join('L'),neg=s=>String(s).replace('-','−');
 const arrow=(x,y,u,v,c,w=5)=>{const l=Math.hypot(u,v);if(l<3)return'';const h=Math.min(16,l*.6),a=Math.atan2(v,u);return pa(P([x,y],[x+u*(1-h*.7/l),y+v*(1-h*.7/l)]),c,w)+`<path d="M0 0L${n1(-h)} ${n1(-h*.45)}V${n1(h*.45)}z" fill="${c}" transform="translate(${n1(x+u)} ${n1(y+v)}) rotate(${n1(a/D2R)})"/>`};
-const R=id=>{const e=$(id),b=e.parentNode.querySelector('b');if(b)b.textContent=neg(+e.value)+(e.dataset.u||'');return +e.value},bind=(ids,f)=>{ids.split(' ').forEach(i=>$(i).oninput=f);f()};
-const pickOne=(id,f)=>$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;$(id).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));f(b.dataset.v)};
 const RED='var(--red)',BLUE='var(--blue)',ORG='light-dark(#d06a00,#ffb14d)',WOOD='light-dark(#e6cf97,#8a7440)',rho=Aero.rho,g=Aero.g;
 // 평판(시위 4, 중심이 원점) 둘레의 퍼텐셜 흐름. 주코프스키 변환으로 속도를 구한다. circ는 순환의 크기를 측정한 양력에 맞추는 비율이다
 const plateFlow=(a,circ)=>{const mul=(p,q)=>[p[0]*q[0]-p[1]*q[1],p[0]*q[1]+p[1]*q[0]],div=(p,q)=>{const d=q[0]**2+q[1]**2;return[(p[0]*q[0]+p[1]*q[1])/d,(p[1]*q[0]-p[0]*q[1])/d]},G=4*Math.PI*Math.sin(a)*circ,ea=[Math.cos(a),-Math.sin(a)],eb=[Math.cos(a),Math.sin(a)];

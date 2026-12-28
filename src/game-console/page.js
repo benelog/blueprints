@@ -10,5 +10,4 @@ partPictures(partStudio(PARTS,LAYOUT,consoleBuild));
 housingPage(HOUSING);
 const f=Housing.fmt,A=CASE.at;document.querySelectorAll('.dim').forEach(e=>e.textContent=`${f(CASE.W)}×${f(CASE.H)}×${f(CASE.D+CASE.t)}mm`);
 $('lift').textContent=f(A.face-A.key.k-2);$('pitch').textContent=f(A.kx[1]-A.kx[0]);
-$('cc').onclick=async()=>{const s=$('src').textContent;try{await navigator.clipboard.writeText(s)}catch{const r=document.createRange();r.selectNodeContents($('src'));getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand('copy')}$('cc').textContent='복사했습니다';setTimeout(()=>$('cc').textContent='프로그램 복사',1800)};
 }

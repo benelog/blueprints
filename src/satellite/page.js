@@ -10,7 +10,6 @@ drawBoard(BOARD,LAYOUT.filter(c=>c.k!=='duo'&&!c.via));{const first=$('bb').quer
  // 모듈에 가려 보이지 않는 열 번호는 지운다
  const under=new Set(Object.values(DUO).flatMap(d=>d.up.map((_,i)=>String(d.c0+i))));$('bb').querySelectorAll('text').forEach(e=>{if(under.has(e.textContent.trim()))e.remove()});
  $('pos1').insertAdjacentHTML('afterbegin',LAYOUT.filter(c=>c.k==='duo').map(c=>`<tr><td><strong>${c.ref}</strong></td><td>${c.txt}</td></tr>`).join(''));$('pos2').insertAdjacentHTML('beforeend',LAYOUT.filter(c=>c.via).map(c=>`<tr><td>${c.p[0]} ↔︎ ${c.p[1]}</td></tr>`).join(''))}
-$('cc').onclick=async()=>{const s=$('src').textContent;try{await navigator.clipboard.writeText(s)}catch{const a=document.createElement('textarea');a.value=s;document.body.append(a);a.select();document.execCommand('copy');a.remove()}$('cc').textContent='복사했습니다';setTimeout(()=>$('cc').textContent='프로그램 복사',1600)};
 const WJ=WHEEL(),mass=BODY.m+WJ.m/1000;$('fm').textContent=`약 ${Math.round(mass*100)*10}g`;
 
 // ── 첫 화면 ── 위에서 본 그림. 아래쪽이 0°이고 반시계 방향이 양수다

@@ -4,7 +4,6 @@ const ALL=[...PARTS,...COMP],f1=(v,n=3)=>String(+(+v).toPrecision(n)),num=(i,lo=
 drawParts(ALL,'wind-tunnel-parts','나사못 3.5×12 8개, 3.5×16 4개, 2.5×25 2개\n볼트: M3×10 1개, M3×12 8개, M3×16 3개, M3×20 2개, M3×25 2개, M3×30 2개, M3 너트 13개\n볼트: M4×16 9개, M4×20 3개, M4×50 4개, M4 너트 16개, M4 와셔 32개\n고무 발 4개, 5mm 지지대와 나사 4벌, 아크릴 접착제, 투명 테이프, 폼테이프, 순간접착제');
 $('schbox').innerHTML=drawSchematic(ALL);
 {const j=LAYOUT.find(c=>c.k==='hdr');drawBoard(ALL,LAYOUT.filter(c=>c!==j));$('bb').insertAdjacentHTML('beforeend',headerSvg());$('pos1').insertAdjacentHTML('beforeend',`<tr><td><strong>J2</strong></td><td>${j.txt}</td></tr>`)}
-$('cc').onclick=async()=>{const s=$('src').textContent;try{await navigator.clipboard.writeText(s)}catch{const a=document.createElement('textarea');a.value=s;document.body.append(a);a.select();document.execCommand('copy');a.remove()}$('cc').textContent='복사했습니다';setTimeout(()=>$('cc').textContent='프로그램 복사',1600)};
 
 const INK='#17160f',tx=(x,y,s,a='start',z=16,w=400,c=INK)=>`<text x="${(+x).toFixed(1)}" y="${(+y).toFixed(1)}" text-anchor="${a}" font-size="${z}" font-weight="${w}" fill="${c}">${s}</text>`,MAX=Tun.at(1,5);
 const arrow=(x0,y0,x1,y1,c,w=6)=>{const l=Math.hypot(x1-x0,y1-y0);if(l<1)return'';const u=(x1-x0)/l,v=(y1-y0)/l,h=Math.min(16,l*.7);return`<path d="M${x0} ${y0}L${x1-u*h*.7} ${y1-v*h*.7}" stroke="${c}" stroke-width="${w}"/><path d="M${x1} ${y1}L${x1-u*h-v*h*.55} ${y1-v*h+u*h*.55}L${x1-u*h+v*h*.55} ${y1-v*h-u*h*.55}z" fill="${c}"/>`};

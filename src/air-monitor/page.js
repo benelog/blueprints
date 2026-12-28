@@ -9,7 +9,6 @@ const pick=setupPick(PARTS,'U2');
 air3d($('v3'),pick);
 partPictures(partStudio(PARTS,LAYOUT,airBuild));
 housingPage(HOUSING);
-$('cc').onclick=async()=>{const s=$('src').textContent;try{await navigator.clipboard.writeText(s)}catch{const r=document.createRange();r.selectNodeContents($('src'));getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand('copy')}$('cc').textContent='복사했습니다';setTimeout(()=>$('cc').textContent='프로그램 복사',1800)};
 // ── 두 시간 동안의 CO2 계산: 30m³, 한 사람 18L/h, 바깥 430ppm ──
 let air=.3;const calc=()=>{const n=+$('ppl').value,eq=430+n*600/air,f=h=>eq+(600-eq)*Math.exp(-air*h),v=Math.round(f(2)),k=v<1000?0:v<1500?1:2;
  $('pplo').textContent=n+'명';document.querySelectorAll('#win button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.a===air));

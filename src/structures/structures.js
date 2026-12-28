@@ -1,17 +1,11 @@
 // 구조 기초의 직접 조작하는 실험. 트러스의 부재력은 truss.js로 계산한다
 {
 const g0=9.81,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const tx=(x,y,s,a='middle',z=16,c='--ink',w=400)=>`<text x="${(+x).toFixed(1)}" y="${(+y).toFixed(1)}" text-anchor="${a}" font-size="${z}" font-weight="${w}" fill="var(${c})">${s}</text>`;
+const {tx,re,ci}=svgKit({digits:1}),arr=forceArrow;
 const halo=(x,y,s,c,z=16)=>`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" font-size="${z}" font-weight="700" fill="${c}" style="paint-order:stroke" stroke="var(--board)" stroke-width="5" stroke-linejoin="round">${s}</text>`;
-const pa=(d,c='var(--ink)',w=2,x='')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" ${x}/>`;
-const re=(x,y,w,h,f,s='none',r=0,k=2)=>`<rect x="${(+x).toFixed(1)}" y="${(+y).toFixed(1)}" width="${Math.max(0,w).toFixed(1)}" height="${Math.max(0,h).toFixed(1)}" rx="${r}" fill="${f}" stroke="${s}" stroke-width="${k}"/>`;
-const ci=(x,y,r,f,s='none',k=2)=>`<circle cx="${(+x).toFixed(1)}" cy="${(+y).toFixed(1)}" r="${r}" fill="${f}" stroke="${s}" stroke-width="${k}"/>`;
-const arr=(a,b,c,d,col='var(--red)',w=4)=>{const l=Math.hypot(c-a,d-b);if(l<3)return'';const x=(c-a)/l,y=(d-b)/l,h=Math.min(14,l*.6),q=h*.5;return pa(`M${a} ${b}L${c-x*h*.8} ${d-y*h*.8}`,col,w)+`<path d="M${c} ${d}L${c-x*h-y*q} ${d-y*h+x*q}L${c-x*h+y*q} ${d-y*h-x*q}z" fill="${col}"/>`};
 const f1=(v,n=3)=>Math.abs(v)<1e-9?'0':String(+(+v).toPrecision(n)).replace('-','−'),big=v=>v>=1000?Math.round(+v.toPrecision(3)).toLocaleString('ko-KR'):f1(v);
 const sg=v=>Math.abs(v)<.05?'0':(v>0?'+':'−')+(Math.abs(v)<9.95?Math.abs(v).toFixed(1):Math.abs(v).toFixed(0));
-const R=id=>{const e=$(id),b=e.parentNode.querySelector('b');if(b)b.textContent=(+e.value)+(e.dataset.u||'');return +e.value};
-const bind=(ids,f)=>{ids.split(' ').forEach(i=>$(i).oninput=f);f()};
-const WOODC='light-dark(#d9b57c,#7d6136)',line=(f,n,x0,x1)=>'M'+Array.from({length:n+1},(_,i)=>`${(x0+(x1-x0)*i/n).toFixed(1)} ${f(i/n).toFixed(1)}`).join('L');
+const WOODC='light-dark(#d9b57c,#7d6136)';
 // 화면에 보이는 동안에만 움직인다. step이 false를 돌려주면 멈춘다
 const loop=(svg,step)=>{let on=false,vis=true,id=0,last=0;const tick=t=>{id=0;if(!on||!vis)return;const go=step(Math.min(.05,(t-last)/1000));last=t;if(go===false){on=false;return}id=requestAnimationFrame(tick)},kick=()=>{if(on&&vis&&!id){last=performance.now();id=requestAnimationFrame(tick)}};
   new IntersectionObserver(e=>{vis=e[e.length-1].isIntersecting;kick()}).observe(svg);return v=>{on=v;kick()}};

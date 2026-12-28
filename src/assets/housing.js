@@ -244,12 +244,12 @@ function housingPage(spec,el=document.getElementById('housing-app')){
   const save=(data,name,type)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000)};
   let timer;el.addEventListener('input',e=>{const i=e.target;if(i.dataset.k){const v=parseFloat(i.value),[a,b]=i.dataset.k.split('.');if(!(v>=+i.min&&v<=+i.max)){i.setCustomValidity(`${i.min}~${i.max}mm 사이의 값을 넣으세요`);return}i.setCustomValidity('');p[a][b]=v;try{localStorage.setItem(KEY,JSON.stringify(p))}catch{}clearTimeout(timer);timer=setTimeout(update,350)}else if(i.dataset.o)$('.order').textContent=order()});
   el.addEventListener('change',e=>{const i=e.target;if(i.dataset.k){const[a,b]=i.dataset.k.split('.');if(!i.checkValidity())i.reportValidity();i.setCustomValidity('');i.value=fmt(p[a][b])}});
-  el.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
     if(d.stl){const q=B.parts[d.stl];save(H.stl(O.parts[d.stl].mesh,q.up),`${spec.id}-${q.f}.stl`,'model/stl')}
     if(d.dxf)save(H.dxf(B.flats[d.dxf]),`${spec.id}-${B.parts.find(q=>q.ref===d.dxf).f}.dxf`,'application/dxf');
     if(d.p){const f=b.closest('figure'),v=f.querySelector('svg'),n=f.querySelector('b').textContent;'real'in d?sheetPdfButton(b,v,spec.name+' '+n,`${spec.id}-${+d.p+1}`):print(v,n)}
     if(d.a==='reset'){p=structuredClone(base);try{localStorage.removeItem(KEY)}catch{}update()}
-    if(d.a==='copy'){const s=$('.order').textContent;try{await navigator.clipboard.writeText(s)}catch{const r=document.createRange();r.selectNodeContents($('.order'));getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand('copy')}b.textContent='복사했습니다';setTimeout(()=>b.textContent='주문 사양서 복사',1800)}});
+    if(d.a==='copy')copyText(b,$('.order').textContent)});
   new IntersectionObserver((l,o)=>{if(l.some(x=>x.isIntersecting)){o.disconnect();load()}},{rootMargin:'700px'}).observe(el);
   update();el.housing={get state(){return{B,O,p}},load,order};return el.housing;
 

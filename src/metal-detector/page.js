@@ -10,7 +10,6 @@ const pick=setupPick(PARTS,'L1');
 detector3d($('v3'),pick);
 partPictures(partStudio(PARTS,LAYOUT,detectorBuild));
 housingPage(HOUSING);
-$('cc').onclick=async()=>{const s=$('src').textContent;try{await navigator.clipboard.writeText(s)}catch{const r=document.createRange();r.selectNodeContents($('src'));getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand('copy')}$('cc').textContent='복사했습니다';setTimeout(()=>$('cc').textContent='프로그램 복사',1800)};
 // ── 거리와 재질에 따른 변화(경향을 보여 주는 예시) ──
 let m='cu',ac,os,gn;const K={cu:['구리 파이프',9000],fe:['페라이트',-11000],wd:['나무',0]};
 const show=()=>{const d=+$('dst').value,c=K[m][1]/(1+(d/5)**2)**3,hit=Math.abs(c)>100;$('do').textContent=d+'cm';document.querySelectorAll('#mt button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));

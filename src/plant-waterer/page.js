@@ -84,7 +84,6 @@ const F='var(--panel)',{t:T,base:b,back,gus,tank:k,pump,hose:h,pot,tray,sensor,f
 drawBoard(PARTS,LAYOUT);drawSolder(LAYOUT);drawSteps(PARTS,LAYOUT,STEPS);
 drawParts(PARTS,'plant-waterer-parts','USB-C 데이터 케이블, 계량컵');
 const pick=setupPick(PARTS,'U1');water3d($('v3'),pick);partPictures(partStudio(PARTS,LAYOUT,waterBuild));housingPage(HOUSING);
-$('cc').onclick=async()=>{const s=$('src').textContent;try{await navigator.clipboard.writeText(s)}catch{const a=document.createElement('textarea');a.value=s;document.body.append(a);a.select();document.execCommand('copy');a.remove()}$('cc').textContent='복사했습니다';setTimeout(()=>$('cc').textContent='프로그램 복사',1800)};
 {const f=e=>{const g=e.target.closest('[data-ref]');if(g&&(e.type==='click'||e.key==='Enter'||e.key===' ')){e.preventDefault();pick(g.dataset.ref)}};$('asm').onclick=$('asm').onkeydown=f}
 
 // ── 조립 그림 ──

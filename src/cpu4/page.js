@@ -84,7 +84,7 @@ $('bom').onclick=()=>save(new Blob(['\ufeff'+[['Ref','Qty','Part','Spec'],...PAR
 // ── 부품 고르기, 부품 목록, 3D ──
 drawParts(PARTS,'cpu4-parts','');
 $('plist').querySelectorAll('.part').forEach((e,i)=>{const p=PARTS[i],b=e.querySelector('label b');b.textContent=`${p.refs.length>1?`${p.refs[0]} …`:p.refs[0]||''} ${p.n}`.trim();b.insertAdjacentHTML('afterend',` <span class="qty">${p.q}개</span>`)});
-{const nav=PARTS.map(p=>`${p.n}, ${p.s}: ${p.q}개`).join('\n');$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(nav)}catch{const a=document.createElement('textarea');a.value=nav;document.body.append(a);a.select();document.execCommand('copy');a.remove()}$('copy').textContent='복사했습니다';setTimeout(()=>$('copy').textContent='구매 목록 복사',1800)}}
+{const nav=PARTS.map(p=>`${p.n}, ${p.s}: ${p.q}개`).join('\n');$('copy').onclick=()=>copyText($('copy'),nav)}
 const INFO=Object.fromEntries(EACH.map(p=>[p.ref,p])),ITEM=Object.fromEntries(ITEMS.map(i=>[i.ref,i]));
 const choose=r=>{document.querySelectorAll('.on').forEach(e=>e.classList.remove('on'));const it=ITEM[r],refs=it?.on||[r];let p=INFO[r]||it;if(!p)return;const one=refs.length===1&&INFO[refs[0]];if(one)p=one;
   const own=INFO[refs[0]]?.bom;for(const q of refs)document.querySelectorAll(`[data-ref="${q}"]`).forEach(e=>e.classList.add('on'));document.querySelector(`[data-part="${own||r}"]`)?.classList.add('on');markPicked();

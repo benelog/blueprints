@@ -3,7 +3,6 @@
 const ALL=[...PARTS,...COMP],f1=(v,n=3)=>String(+(+v).toPrecision(n)),num=(i,lo=0,hi=1e6)=>{const v=parseFloat($(i).value);return Math.max(lo,Math.min(hi,Number.isFinite(v)?v:lo))},R=id=>{const e=$(id);e.parentNode.querySelector('b').textContent=e.value+(e.dataset.u||'');return+e.value},put=(id,s)=>{const e=$(id);if(e)e.textContent=s},M=Heat.M;
 drawParts(ALL,'thermostat-parts','볼트: M3×8 4개, M3×10 3개, M3×12 4개, M3×16 4개, M3×25 4개, M4×30 4개, M3 너트 11개, M4 너트 4개\n12mm 지지대(M3) 4개, 5mm 지지대와 나사 4벌, 고무 발 4개, 고무 부싱(구멍 6mm) 1개\n단열재용 접착제, 글루건, 서멀 그리스, 압착 슬리브, 케이블 타이, 스펀지');
 $('schbox').innerHTML=drawSchematic(ALL);drawBoard(ALL,LAYOUT);
-$('cc').onclick=async()=>{const s=$('src').textContent;try{await navigator.clipboard.writeText(s)}catch{const a=document.createElement('textarea');a.value=s;document.body.append(a);a.select();document.execCommand('copy');a.remove()}$('cc').textContent='복사했습니다';setTimeout(()=>$('cc').textContent='프로그램 복사',1600)};
 
 const INK='#17160f',tx=(x,y,s,a='start',z=16,w=400,c=INK)=>`<text x="${(+x).toFixed(1)}" y="${(+y).toFixed(1)}" text-anchor="${a}" font-size="${z}" font-weight="${w}" fill="${c}">${s}</text>`;
 const curve=(L,i,X,Y)=>{let s='';const n=Math.max(1,Math.floor(L.length/360));for(let k=0;k<L.length;k+=n)s+=(s?'L':'M')+X(L[k][0]).toFixed(1)+' '+Y(L[k][i]).toFixed(1);return s};

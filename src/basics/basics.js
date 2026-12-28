@@ -1,6 +1,5 @@
 // 공통 기초의 움직이는 그림들
 {
-const line=(f,n,x0,x1)=>'M'+Array.from({length:n+1},(_,i)=>`${(x0+(x1-x0)*i/n).toFixed(1)} ${f(i/n).toFixed(1)}`).join('L');
 const tx=(x,y,s,a='middle',z=16,c='--ink')=>`<text x="${x}" y="${y}" text-anchor="${a}" font-size="${z}" fill="var(${c})">${s}</text>`;
 const eng=(v,u)=>{const[k,p]=v>=1e6?[1e6,'M']:v>=1e3?[1e3,'k']:v>=1?[1,'']:v>=1e-3?[1e-3,'m']:v>=1e-6?[1e-6,'µ']:v>=1e-9?[1e-9,'n']:[1e-12,'p'];return +(v/k).toPrecision(3)+p+u};
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;

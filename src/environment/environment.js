@@ -1,13 +1,8 @@
 // 환경·에너지 기초의 직접 조작하는 실험. 계산은 calc.js, 팬의 곡선은 공기청정기의 sim.js를 쓴다
 {
 const RED='var(--red)',BLU='var(--blue)',INK='var(--ink)',SOFT='var(--soft)';
-const tx=(x,y,s,a='middle',z=15,c=INK,w=400)=>`<text x="${(+x).toFixed(1)}" y="${(+y).toFixed(1)}" text-anchor="${a}" font-size="${z}" font-weight="${w}" fill="${c}">${s}</text>`;
-const pa=(d,c=INK,w=2,x='')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" ${x}/>`;
-const re=(x,y,w,h,f,s='none',r=0,k=2)=>`<rect x="${(+x).toFixed(1)}" y="${(+y).toFixed(1)}" width="${Math.max(0,w).toFixed(1)}" height="${Math.max(0,h).toFixed(1)}" rx="${r}" fill="${f}" stroke="${s}" stroke-width="${k}"/>`;
-const ci=(x,y,r,f,s='none',k=2)=>`<circle cx="${(+x).toFixed(1)}" cy="${(+y).toFixed(1)}" r="${r}" fill="${f}" stroke="${s}" stroke-width="${k}"/>`;
+const {tx,re,ci}=svgKit({digits:1,size:15});
 const f1=(v,n=3)=>{if(Math.abs(v)<1e-9)return'0';const q=+(+v).toPrecision(n);return(Math.abs(q)>=1e4?q.toLocaleString('ko-KR'):String(q)).replace('-','−')};
-const R=id=>{const e=$(id),b=e.parentNode.querySelector('b');if(b)b.textContent=String(+e.value).replace('-','−')+(e.dataset.u||'');return+e.value};
-const bind=(ids,f)=>{ids.split(' ').forEach(i=>$(i).oninput=f);f()};
 const poly=(P,X,Y)=>'M'+P.map(([a,b])=>`${X(a).toFixed(1)} ${Y(b).toFixed(1)}`).join('L');
 // 축과 눈금. xs, ys는 눈금 값
 const axes=(X,Y,xs,ys,xl,yl,fx=f1,fy=f1)=>{const x0=X(xs[0]),x1=X(xs[xs.length-1]),y0=Y(ys[0]);return ys.map(v=>pa(`M${x0} ${Y(v)}H${x1}`,'var(--line)',1)+tx(x0-8,Y(v)+5,fy(v),'end',14)).join('')+xs.map(v=>pa(`M${X(v)} ${y0}v5`,INK,1.5)+tx(X(v),y0+21,fx(v),'middle',14)).join('')+pa(`M${x0} ${y0}H${x1}`,INK,1.5)+tx(x1,y0+41,xl,'end',14)+tx(x0-34,Y(ys[ys.length-1])-13,yl,'start',14)};

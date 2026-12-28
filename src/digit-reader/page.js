@@ -43,7 +43,6 @@ $('sch').innerHTML=drawSchematic(PARTS);
 drawBoard(PARTS,LAYOUT);drawSolder(LAYOUT);drawSteps(PARTS,LAYOUT,STEPS);
 drawParts(PARTS,'digit-reader-parts','(하우징: M3×16 볼트와 너트 2개, M3×12 태핑 나사 4개, 12mm 패널 버튼 2개)');
 const pick=setupPick(PARTS,'U2');digit3d($('v3'),pick);partPictures(partStudio(PARTS,LAYOUT,digitBuild));housingPage(HOUSING);
-$('cc').onclick=async()=>{const s=$('src').textContent;try{await navigator.clipboard.writeText(s)}catch{const a=document.createElement('textarea');a.value=s;document.body.append(a);a.select();document.execCommand('copy');a.remove()}$('cc').textContent='복사했습니다';setTimeout(()=>$('cc').textContent='프로그램 복사',1800)};
 $('log').textContent='자체 시험 10/10, 숫자 하나에 6300us\n터치 보정: 화면의 십자를 차례로 누르세요\n보정 오차 1.8화소\n준비 완료\n판정 3 (99%), 글씨 153화소, 맞추기 3100us, 신경망 3900us\n보류 9 (62%), 글씨 88화소, 맞추기 2600us, 신경망 3900us';
 // 조립 6단계: 알맞은 크기
 {const S=(n,k)=>strokeSvg(N.place(SAMPLES[n],k),17),pan=(x,s,t)=>`<g transform="translate(${x} 14) scale(.68)"><rect width="224" height="224" fill="#fff" stroke="${INK}" stroke-width="3"/>${s}</g>`+tx(x+76,190,t,{a:'middle',z:15,w:700});

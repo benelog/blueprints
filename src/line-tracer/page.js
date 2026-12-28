@@ -3,7 +3,6 @@
 const F='var(--panel)',f1=(v,n=3)=>String(+(+v).toPrecision(n)),num=(i,lo,hi)=>{const v=parseFloat($(i).value);return Math.max(lo,Math.min(hi,Number.isFinite(v)?v:lo))};
 drawParts(PARTS,'line-tracer-parts','볼트: 접시머리 M3×12 6개, M3×30 4개, M3×20 3개, M3×8 2개, M3×6 2개, M3 너트 13개\n8mm 스페이서 3개, 벨크로 테이프, 점퍼선, 주석도금선\n코스: 흰 하드보드, 폭 19mm 검은 전기 절연 테이프');
 $('sch').innerHTML=circuitArt.sch();$('wd').innerHTML=circuitArt.wir();
-$('cc').onclick=async()=>{const s=$('src').textContent;try{await navigator.clipboard.writeText(s)}catch{const a=document.createElement('textarea');a.value=s;document.body.append(a);a.select();document.execCommand('copy');a.remove()}$('cc').textContent='복사했습니다';setTimeout(()=>$('cc').textContent='프로그램 복사',1600)};
 
 // ── 첫 화면: 코스와 오차 곡선 ──
 const steady=(pwm,vb=7.2)=>{const T=MOT.ks*pwm/255*vb-MOT.tf-(LOAD.roll+LOAD.cas)*MOT.r/2;return Math.max(0,T/MOT.kd*MOT.r)}; // 직선에서 일정해지는 속도(m/s)

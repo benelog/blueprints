@@ -5,7 +5,6 @@ const F='var(--panel)',num=(i,lo,hi)=>{const v=parseFloat($(i).value);return Mat
 $('screws').textContent=SCREWS.map(([n,q,u])=>`${n} ${q}개${u?` (${u})`:''}`).join(', ')+'. 지지봉 위쪽의 너트 네 개를 포함한 수량입니다.';
 drawParts(PARTS,'balancing-robot-parts',SCREWS.map(([n,q])=>`${n} ${q}개`).join(', ')+'\n벨크로 테이프, 폭 20mm 벨크로 끈, 점퍼선, 22AWG 전선, 주석도금선, NiMH 전용 충전기');
 $('sch').innerHTML=circuitArt.sch();$('wd').innerHTML=circuitArt.wir();$('sm').innerHTML=circuitArt.map();
-$('cc').onclick=async()=>{const s=$('src').textContent;try{await navigator.clipboard.writeText(s)}catch{const a=document.createElement('textarea');a.value=s;document.body.append(a);a.select();document.execCommand('copy');a.remove()}$('cc').textContent='복사했습니다';setTimeout(()=>$('cc').textContent='프로그램 복사',1600)};
 const deg=(v,n=0)=>(v/DEG).toFixed(n),mass=BODY.m+2*D.mw,L0=BODY.l*1000;
 $('fm').textContent=`약 ${Math.round(mass*100)*10}g`;$('cgT').textContent=L0.toFixed(0);$('cgS').textContent=(Math.atan(MASS[MASS.length-1][1]/1000*5/BODY.m/L0)/DEG).toFixed(1);
 

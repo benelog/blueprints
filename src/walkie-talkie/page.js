@@ -9,7 +9,6 @@ const pick=setupPick(PARTS,'U1');
 walkie3d($('v3'),pick);
 partPictures(partStudio(PARTS,LAYOUT,walkieBuild));
 housingPage(HOUSING);
-$('cc').onclick=async()=>{const s=$('src').textContent;try{await navigator.clipboard.writeText(s)}catch{const a=document.createElement('textarea');a.value=s;document.body.append(a);a.select();document.execCommand('copy');a.remove()}$('cc').textContent='복사했습니다';setTimeout(()=>$('cc').textContent='프로그램 복사',1800)};
 // ── 첫 그림: 패킷이 오간다 ──
 let left=true;const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const sky=n=>{const k=still?.35:(n/1600)%1;let s='';for(let i=0;i<5;i++){const u=(k+i/5)%1,x=left?230+u*240:470-u*240,y=150-Math.sin(u*Math.PI)*46;s+=`<g transform="translate(${x} ${y})" opacity="${Math.min(1,Math.sin(u*Math.PI)*2.5)}"><rect x="-19" y="-13" width="38" height="26" rx="5" fill="#17160f"/><text y="5" text-anchor="middle" font-size="14" font-family="monospace" fill="#ffd21f">${['0110','1011','0011','1101','1000'][i]}</text></g>`}$('sky').innerHTML=s;if(!still)requestAnimationFrame(sky)};

@@ -23,7 +23,7 @@
 "${0} 3D 그림":"3D view of ${0}",
 "${0}개 항목 중 ${1}개 준비":"${1} of ${0} items ready",
 "복사했습니다":"Copied",
-"구매 목록 복사":"Copy shopping list",
+"복사하지 못했습니다":"Copy failed",
 "배치에 없는 부품":"Part not in the layout",
 "점퍼선 ${0} ↔︎ ${1}":"Jumper wire ${0} ↔︎ ${1}",
 "${0} 선 → ${1}":"${0} wire → ${1}",

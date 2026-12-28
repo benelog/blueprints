@@ -9,7 +9,6 @@ const pick=setupPick(PARTS,'U1');
 bt3d($('v3'),pick);
 partPictures(partStudio(PARTS,LAYOUT,speakerBuild));
 housingPage(HOUSING);
-$('cc').onclick=async()=>{const s=$('src').textContent;try{await navigator.clipboard.writeText(s)}catch{const r=document.createRange();r.selectNodeContents($('src'));getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand('copy')}$('cc').textContent='복사했습니다';setTimeout(()=>$('cc').textContent='프로그램 복사',1800)};
 // ── 소리의 위치 ──
 let ac,pn,tm;const show=()=>{const p=+$('pan').value/100,L=Math.cos((p+1)*Math.PI/4),R=Math.sin((p+1)*Math.PI/4);
  $('sp').innerHTML=[[176,L],[524,R]].map(([x,k])=>[0,1,2].map(i=>`<circle cx="${x}" cy="272" r="${94+i*13*k+4}" fill="none" stroke="#ffd21f" stroke-width="${6*k}" opacity="${(.9-i*.27)*k}"/>`).join('')+`<circle cx="${x}" cy="272" r="88" fill="#17160f"/><circle cx="${x}" cy="272" r="72" fill="#3a382f"/><circle cx="${x}" cy="272" r="28" fill="#17160f"/>`).join('');

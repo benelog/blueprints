@@ -24,12 +24,7 @@ const CT={
 };
 if(typeof document!=='undefined'){
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,f1=(v,n=3)=>String(+(+v).toPrecision(n)),mi=(v,n=0)=>{const s=Math.abs(v).toFixed(n);return(v<0&&+s?'−':'')+s};
-const tx=(x,y,s,a='middle',z=15,c='--ink',w=400)=>`<text x="${x}" y="${y}" text-anchor="${a}" font-size="${z}" font-weight="${w}" fill="var(${c})">${s}</text>`;
-const pa=(d,c='var(--ink)',w=2,x='')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" ${x}/>`;
-const re=(x,y,w,h,f,s='var(--ink)',r=0,k=2)=>`<rect x="${x}" y="${y}" width="${Math.max(0,w)}" height="${Math.max(0,h)}" rx="${r}" fill="${f}" stroke="${s}" stroke-width="${k}"/>`;
-const ci=(x,y,r,f,s='none',k=2)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${s}" stroke-width="${k}"/>`;
-const arr=(a,b,c,d,col='var(--ink)',w=2.4)=>{const l=Math.hypot(c-a,d-b),x=(c-a)/l,y=(d-b)/l;return pa(`M${a} ${b}L${c-x*8} ${d-y*8}`,col,w)+`<path d="M${c} ${d}L${c-x*11-y*5} ${d-y*11+x*5}L${c-x*11+y*5} ${d-y*11-x*5}z" fill="${col}"/>`};
-const R=id=>{const e=$(id),b=e.parentNode.querySelector('b');if(b)b.textContent=String(+e.value).replace('-','−')+(e.dataset.u||'');return +e.value},bind=(ids,f)=>{ids.split(' ').forEach(i=>$(i).oninput=f);f()};
+const {tx,re,ci}=svgKit({size:15,line:'var(--ink)'}),arr=flowArrow;
 // 곡선: 값이 범위를 벗어나면 가장자리에서 자른다
 const plot=(log,k,X,Y,lo,hi,step=1)=>{let s='';for(let i=0;i<log.length;i+=step){const v=log[i][k];s+=(s?'L':'M')+X(log[i][0]).toFixed(1)+' '+Y(Math.max(lo,Math.min(hi,v))).toFixed(1)}return s};
 const axes=(x0,x1,y0,y1,xs,ys,X,Y,xl,yl)=>ys.map(v=>pa(`M${x0} ${Y(v)}H${x1}`,'var(--line)',1)+tx(x0-7,Y(v)+5,mi(v),'end',13,'--soft')).join('')+xs.map((v,i)=>tx(X(v),y1+19,f1(v),i===xs.length-1?'end':'middle',13,'--soft')).join('')+pa(`M${x0} ${y0}V${y1}H${x1}`)+tx(x0,y0-9,yl,'start',14)+tx(x1,y1+37,xl,'end',13,'--soft');

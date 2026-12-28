@@ -1,13 +1,8 @@
 // 광학 기초의 직접 조작하는 실험. 렌즈의 수차는 구면마다 스넬의 법칙으로 계산하고, 상의 위치는 근축 공식으로 계산한다
 {
-const D2R=Math.PI/180,tx=(x,y,s,a='middle',z=16,c='--ink',w=400)=>`<text x="${(+x).toFixed(1)}" y="${(+y).toFixed(1)}" text-anchor="${a}" font-size="${z}" font-weight="${w}" fill="var(${c})" style="paint-order:stroke" stroke="var(--board)" stroke-width="4">${s}</text>`;
-const pa=(d,c='var(--ink)',w=2,x='')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" ${x}/>`;
-const re=(x,y,w,h,f,s='none',r=0,k=2,e='')=>`<rect x="${x}" y="${y}" width="${Math.max(0,w)}" height="${Math.max(0,h)}" rx="${r}" fill="${f}" stroke="${s}" stroke-width="${k}" ${e}/>`;
+const D2R=Math.PI/180,{tx}=svgKit({digits:1,halo:true}),{re}=svgKit();
 const f1=(v,n=3)=>String(+(+v).toPrecision(n)).replace('-','−'),n1=v=>v.toFixed(1),P=(...p)=>'M'+p.map(q=>q.map(n1).join(' ')).join('L');
 const head=(x,y,a,c,h=13)=>`<path d="M0 0L${-h} ${-h*.45}V${h*.45}z" fill="${c}" transform="translate(${n1(x)} ${n1(y)}) rotate(${n1(a/D2R)})"/>`;
-const R=id=>{const e=$(id),b=e.parentNode.querySelector('b');if(b)b.textContent=(+e.value)+(e.dataset.u||'');return +e.value};
-const bind=(ids,f)=>{ids.split(' ').forEach(i=>$(i).oninput=f);f()};
-const pickOne=(id,f)=>$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;$(id).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));f(+b.dataset.v)};
 const GLASS='light-dark(#bfe6f2,#2f6b80)',RED='var(--red)',BLUE='var(--blue)',ORG='light-dark(#d06a00,#ffb14d)';
 // 파장(nm)의 색. 화면 표시를 위한 근사값
 const hue=l=>{const s=(a,b)=>Math.max(0,Math.min(1,(l-a)/(b-a)));const r=l<440?.45*(1-s(410,440)):s(490,580),g=l<490?s(440,490):1-s(580,645),b=1-s(490,510),k=l<420?.45+.55*s(385,420):l>680?1-.55*s(680,740):1;return`rgb(${[l<440?.35+r*.5:r,g,b].map(v=>Math.round(255*Math.pow(v*k,.8))).join()})`};
@@ -54,7 +49,7 @@ inPage('lens',()=>{
    +arrow(xo,h,BLUE)+tx(Math.max(24,xo),Y-h-20>16?Y-h-20:16,'물체','middle',15,'--blue',700)+(par||Math.abs(b)*k>276?'':arrow(X+b*k,hi,ORG,b<0)+tx(Math.min(530,X+b*k),hi>0?Math.max(16,Y-Math.max(hi,Math.abs(X+b*k-xo)<56&&Math.abs(hi-h)<17?h+17:0)-20):Math.max(Y+44,Math.min(300,Y-hi+28)),b>0?'실상':'허상','middle',15,'--ink',700));
   $('lt').textContent=par?'상이 맺히지 않습니다':`상까지의 거리 b = ${f1(b)}mm`;
   $('ld').textContent=par?'물체가 초점에 있으면 광선이 평행하게 나갑니다. 돋보기와 접안렌즈를 이 위치에서 씁니다.':`1/${a} + 1/b = 1/${f1(f)}에서 구했습니다. 상의 크기는 물체의 ${f1(Math.abs(m))}배이고 ${m<0?'상하좌우가 뒤집힌 실상':'똑바로 선 허상'}입니다.${b>0?'':' b가 음수이면 물체와 같은 쪽에 있는 상입니다.'}`};
-pickOne('lT',v=>{sg=v;draw()});bind('lF lA',draw)}
+pickOne('lT',v=>{sg=+v;draw()});bind('lF lA',draw)}
 });
 
 inPage('magnify',()=>{
@@ -86,7 +81,7 @@ inPage('aberration',()=>{
     const sp=best(D,[546.1],s).d,edge=zp-trace(D/2,546.1,s).z0,cz=trace(.01,656.3,s).z0-trace(.01,486.1,s).z0;
     $('at').textContent=`F${f1(F0/D,2)}, 번짐의 지름 ${f1(B.d,2)}mm`;
     $('ad').textContent=`가장자리의 초록 광선은 가운데 광선보다 ${f1(edge,2)}mm 앞에서 축과 만납니다. ${col?`가운데를 지난 파란빛과 붉은빛의 초점은 ${f1(cz,2)}mm 떨어져 있습니다. 구면 수차만 있으면 번짐은 ${f1(sp,2)}mm입니다.`:'이 차이가 구면 수차입니다. 조리개를 줄이거나 렌즈의 방향을 바꿔 보세요.'}`};
-  pickOne('aC',v=>{col=v;draw()});bind('aS aD',draw)}
+  pickOne('aC',v=>{col=+v;draw()});bind('aS aD',draw)}
 });
 
 inPage('diffraction',()=>{

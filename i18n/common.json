@@ -50,6 +50,7 @@
 "보드는 'ESP32 Dev Module', 포트는 새로 생긴 것을 고르고 업로드합니다.":"Select the board 'ESP32 Dev Module' and the newly added port, then upload.",
 "'Connecting...'에서 멈추면 보드의 BOOT 버튼을 누르고 있으세요.":"If it stops at 'Connecting...', hold down the BOOT button on the board.",
 "프로그램 복사":"Copy program",
+"구매 목록 복사":"Copy shopping list",
 "3D로 먼저 조립해 보기":"Practice the assembly in 3D first",
 "ESP32에 프로그램 넣기":"Upload the program to the ESP32",
 "아무것도 연결하지 않은 ESP32에 프로그램을 넣습니다.":"Upload the program to an ESP32 with nothing connected to it.",

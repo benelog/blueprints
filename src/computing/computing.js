@@ -2,13 +2,7 @@
 {
 const {bin,hex}=CP,RED='#d3271f',BLU='#1f6fd1',GRN='#2e8b3d',ORG='#d98a00',calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const sup=n=>String(n).replace(/[-0-9]/g,d=>d==='-'?'⁻':'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]),sci=t=>t.replace(/e([+-]\d+)/,(m,e)=>'×10'+sup(+e)),f1=(v,n=3)=>sci(String(+(+v).toPrecision(n))).replace(/^-/,'−'),nf=v=>Math.round(v).toLocaleString('en-US'),mi=v=>String(v).replace('-','−'),br=v=>+v<0?`(${mi(v)})`:mi(v),esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-const MONO='font-family="ui-monospace,Menlo,Consolas,monospace"';
-const tx=(x,y,s,a='middle',z=15,c='--ink',w=400,m='')=>`<text x="${x}" y="${y}" text-anchor="${a}" font-size="${z}" font-weight="${w}" fill="${c[0]==='-'?`var(${c})`:c}" ${m}>${s}</text>`;
-const pa=(d,c='var(--ink)',w=2,x='')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" ${x}/>`;
-const re=(x,y,w,h,f,s='none',r=0,k=2)=>`<rect x="${x}" y="${y}" width="${Math.max(0,w)}" height="${Math.max(0,h)}" rx="${r}" fill="${f}" stroke="${s}" stroke-width="${k}"/>`;
-const ci=(x,y,r,f,s='none',k=2)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${s}" stroke-width="${k}"/>`;
-const arr=(a,b,c,d,col='var(--ink)',w=2.4)=>{const l=Math.hypot(c-a,d-b)||1,x=(c-a)/l,y=(d-b)/l;return pa(`M${a} ${b}L${c-x*8} ${d-y*8}`,col,w)+`<path d="M${c} ${d}L${c-x*11-y*5} ${d-y*11+x*5}L${c-x*11+y*5} ${d-y*11-x*5}z" fill="${col}"/>`};
-const R=id=>{const e=$(id),b=e.parentNode.querySelector('b');if(b)b.textContent=e.value.replace('-','−')+(e.dataset.u||'');return +e.value},bind=(ids,f)=>{ids.split(' ').forEach(i=>$(i).oninput=f);f()};
+const MONO='font-family="ui-monospace,Menlo,Consolas,monospace"',{tx,re,ci}=svgKit({size:15}),arr=flowArrow;
 // 숫자 입력칸. 비었거나 범위를 벗어나면 한계값으로 계산한다
 const N=(id,d=0)=>{const e=$(id),v=e.value===''||!isFinite(+e.value)?d:+e.value;return Math.min(e.max===''?Infinity:+e.max,Math.max(e.min===''?-Infinity:+e.min,v))};
 const modes=(id,f)=>{const b=$(id);b.addEventListener('click',e=>{const m=e.target.dataset?.m;if(m===undefined)return;b.querySelectorAll('[data-m]').forEach(x=>x.setAttribute('aria-pressed',x===e.target));f(m)})};
