@@ -13,10 +13,10 @@ push, 병합, 이슈 닫기는 작업을 시작시킨 세션이 결과를 검토
 
 1. `.claude/skills/issue/scripts/claim.sh --here N`으로 이슈를 맡습니다. 이미 점유되었다고 나오면 멈추고 보고합니다.
 2. `gh issue view N --comments`로 이슈를 읽습니다. 본문과 댓글의 완료 조건이 목표입니다.
-3. `AGENTS.md`, `DEVELOPMENT.md`의 "설계도 추가하기", `src/assets/blueprints.js`의 주석을 읽습니다.
+3. `AGENTS.md`, `DEVELOPMENT.md`의 "설계도 추가하기"와 "빌드가 채우는 자리", `src/assets/blueprints.js`의 주석을 읽습니다.
 4. `src/`에서 기준 제품의 파일을 모두 읽습니다.
    - 기구 중심: `gear-winch/`. 공용 코드는 `src/assets/mech3d.js`, `src/assets/mechdraw.js`, `src/assets/mechpractice.js`.
-   - 회로 중심: `am-radio/`. 프로그램이 있으면 `air-monitor/`. 공용 코드는 `src/assets/diagram.js`, `src/assets/parts3d.js`, `src/assets/practice3d.js`.
+   - 회로 중심: `am-radio/`. 프로그램이 있으면 `air-monitor/`, 논리 회로이면 `code-lock/`. 공용 코드는 `src/assets/diagram.js`, `src/assets/parts3d.js`, `src/assets/practice3d.js`.
    - 회로와 기구: `pen-plotter/`, `wind-turbine/`.
    - 공통 기초: `mechanics/`. 절마다 직접 조작하는 실험을 둡니다.
 
@@ -24,8 +24,11 @@ push, 병합, 이슈 닫기는 작업을 시작시킨 세션이 결과를 검토
 
 **범위.** 이슈의 완료 조건까지만 합니다. 범위 밖에서 발견한 것은 보고에 후속 작업으로 씁니다.
 
-**제품 폴더.** `src/폴더/`에 `index.html`, `practice.html`, `cover.svg`(640×400, 평면 그림, 글자는 최소)와 데이터·모형 파일을 만듭니다.
+**제품 폴더.** `src/폴더/`에 `index.html`, `practice.html`, `cover.svg`(640×400, 평면 그림, 글자는 최소)와 데이터·모형 파일을 만듭니다. 파일마다 넣을 내용과 읽는 순서는 `DEVELOPMENT.md`의 "설계도 추가하기"를 따릅니다.
 
+- `practice.html`에는 제목과 `<!--PRACTICE …-->`만 씁니다. 실습의 종류와 읽을 파일을 쓰는 형식은 `DEVELOPMENT.md`의 "조립 실습 페이지"에 있습니다. 실습의 설정은 `practice.js`에 둡니다.
+- 화면을 그리고 조작하는 코드는 `page.js`에 둡니다.
+- 회로도는 `circuit.js`에 둡니다. 논리 회로 제품은 `schematic.js`를 씁니다.
 - 기구 제품의 절은 before, drawing, assembly, view, parts, order, build, fix, why 순서이고, 회로가 있으면 schematic, board나 wiring, code를 더합니다. 목차도 맞춥니다.
 - 첫 화면에는 조작할 수 있는 2D SVG 시뮬레이션과 계산 결과를, 원리 절에는 숫자를 입력하는 계산기를 하나 이상 넣습니다.
 - 치수는 데이터 파일의 한곳에 두고 도면, 3D, 계산, STL이 같은 값을 씁니다.
@@ -35,7 +38,7 @@ push, 병합, 이슈 닫기는 작업을 시작시킨 세션이 결과를 검토
 
 **목록 데이터.** `src/assets/blueprints.js`의 대표 분야 주석 자리에 `BASICS`와 `BLUEPRINTS` 항목을 추가합니다. 제품의 `fields`에는 해당하는 분야를 모두 씁니다(첫 항목이 대표 분야). `make`에는 제작을 맡길 부품과 보낼 자료를 쓰고, 부품 절 다음에 기존 제품과 같은 `id="order"` 절을 둡니다. 업체의 최소 크기나 두께 조건에 맞지 않으면 `note`에 밝힙니다.
 
-**메타 태그와 공유 이미지.** `<head>`의 viewport 메타 다음 줄에 `<!--META-->`를 두고 `node tools/og.mjs 폴더`를 실행합니다. 프로그램이 있으면 `<code id="src"><!--PROGRAM--></code>`로 `.ino` 파일을 보여 줍니다.
+**메타 태그와 공유 이미지.** `index.html`의 viewport 메타 다음 줄에 `<!--META-->`를 둡니다. `practice.html`의 메타 태그는 `<!--PRACTICE …-->`가 넣으므로 따로 쓰지 않습니다. 두 페이지를 만든 뒤 `node tools/og.mjs 폴더`를 실행합니다. 프로그램이 있으면 `index.html`에 `<code id="src"><!--PROGRAM--></code>`로 `.ino` 파일을 보여 줍니다.
 
 **영어 번역.** 한국어 내용을 확정한 뒤 `i18n/README.md`에 따라 `i18n/폴더.json`을 채우고 `node tools/og.mjs 폴더 --lang en`을 실행합니다. 문체와 확인 방법은 `.claude/agents/translator.md`에 있습니다. `i18n/`의 다른 파일은 고치지 않습니다.
 
