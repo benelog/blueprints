@@ -55,7 +55,9 @@
 <div><h3>마찰을 줄이는 방법</h3><p>면을 매끈하게 다듬고, 윤활제를 바르고, 미끄럼 접촉을 볼 베어링의 구름 접촉으로 바꿉니다. 축의 정렬이 어긋나면 축이 구멍을 누르는 힘이 커져 마찰도 커지므로 정렬을 먼저 확인합니다.</p></div>
 <div><h3>마찰을 이용하는 부품</h3><p>바퀴, 브레이크, 클램프, 나사는 마찰이 있어야 작동합니다. 구동 바퀴가 바닥을 미는 힘은 μ × 바퀴가 받는 하중을 넘을 수 없습니다. 바퀴가 헛돌면 구동 바퀴 쪽에 무게를 싣거나 고무 띠를 감습니다.</p></div></div>
 <details><summary>나무토막이 경사각 22°에서 미끄러지기 시작했습니다. 정지 마찰 계수는?</summary><p>μ = tan 22° = 약 0.40입니다. 물체의 무게는 계산에서 약분되므로 저울이 없어도 측정할 수 있습니다.</p></details>
-<p class="used">쓰인 곳: <a href="../gear-winch/index.html#why">윈치의 효율 계산</a>, <a href="../rubber-car/index.html#fix">고무줄 자동차의 헛바퀴</a>, <a href="../stirling-engine/index.html#fix">스털링 엔진의 마찰 조정</a>, <a href="../arch-bridge/index.html#why">아치교의 이음면</a></p></div></section>
+<p class="used">쓰인 곳: <a href="../gear-winch/index.html#why">윈치의 효율 계산</a>, <a href="../rubber-car/index.html#fix">고무줄 자동차의 헛바퀴</a>, <a href="../stirling-engine/index.html#fix">스털링 엔진의 마찰 조정</a>, <a href="../arch-bridge/index.html#why">아치교의 이음면</a></p>
+<h3 style="margin-top:32px">참고 자료</h3><ul>
+<li><a href="https://www.engineeringtoolbox.com/friction-coefficients-d_778.html">Engineering ToolBox</a>: 재료별 마찰 계수</li></ul></div></section>
 
 <section class="band" id="gear"><div class="in"><h2>기어와 벨트: 회전 속도와 토크의 변환</h2>
 <p>맞물린 기어는 같은 시간에 같은 수의 이가 지나갑니다. 그래서 회전 속도는 잇수에 반비례하고, 토크는 잇수에 비례합니다. 입력 기어의 잇수가 z1, 출력 기어의 잇수가 z2이면 감속비는 z2 ÷ z1입니다. 바깥으로 맞물린 두 기어는 서로 반대 방향으로 회전합니다.</p>
@@ -65,7 +67,9 @@
 <div><h3>최소 잇수</h3><p>압력각 20°인 표준 기어는 잇수가 17개보다 적으면 이뿌리가 파이는 언더컷이 생겨 이가 약해집니다. 12개까지 줄여 쓸 때는 이의 굽힘 응력을 계산하고 폭을 넉넉하게 정합니다.</p></div>
 <div><h3>타이밍 벨트</h3><p>멀리 떨어진 축 사이에는 벨트를 씁니다. GT2 벨트는 이의 간격이 2mm이므로, 20T 풀리가 한 바퀴 돌면 벨트가 40mm 이동합니다. 한 바퀴를 3,200단계로 나눠 돌리는 모터라면 한 단계는 40 ÷ 3,200 = 0.0125mm입니다.</p></div></div>
 <details><summary>15T 기어가 90rpm으로 45T 기어를 돌립니다. 출력 속도는? 사이에 20T 기어를 하나 넣으면?</summary><p>감속비는 45 ÷ 15 = 3이므로 90 ÷ 3 = 30rpm입니다. 사이에 넣은 기어는 회전 방향만 바꾸고 감속비는 3으로 유지합니다.</p></details>
-<p class="used">쓰인 곳: <a href="../gear-winch/index.html#drawing">윈치의 기어 두 단</a>, <a href="../pendulum-clock/index.html#why">진자시계의 기어열</a>, <a href="../pen-plotter/index.html#why">펜 플로터의 GT2 벨트</a>, <a href="../balancing-robot/index.html#why">밸런싱 로봇의 감속비</a></p></div></section>
+<p class="used">쓰인 곳: <a href="../gear-winch/index.html#drawing">윈치의 기어 두 단</a>, <a href="../pendulum-clock/index.html#why">진자시계의 기어열</a>, <a href="../pen-plotter/index.html#why">펜 플로터의 GT2 벨트</a>, <a href="../balancing-robot/index.html#why">밸런싱 로봇의 감속비</a></p>
+<h3 style="margin-top:32px">참고 자료</h3><ul>
+<li><a href="https://khkgears.net/new/gear_knowledge/gear_technical_reference/calculation_gear_dimensions.html">KHK 기어 기술 자료</a>: 기어의 치수 계산</li></ul></div></section>
 
 <section class="band panel" id="linkage"><div class="in"><h2>캠과 링크: 회전을 왕복 운동으로 변환</h2>
 <p>캠은 회전하면서 윤곽의 반지름 변화로 상대 부품을 밀어 올리는 판입니다. 밀려 움직이는 부품을 종동절이라고 합니다. 캠의 회전각에 따른 종동절의 높이를 그린 그래프가 변위선도이고, 이 그래프에서 캠의 윤곽을 만듭니다.</p>
@@ -86,7 +90,9 @@
 <div><h3>축 방향의 고정</h3><p>축은 앞뒤로도 빠지지 않아야 합니다. 고정 링이나 E링으로 한쪽 베어링의 위치를 정하고, 반대쪽은 조금 움직일 수 있게 둡니다. 양쪽을 모두 꽉 고정하면 열팽창이나 조립 오차 때문에 베어링이 눌립니다.</p></div>
 <div><h3>축의 지름과 처짐</h3><p>둥근 축의 처짐은 지름의 4제곱에 반비례합니다. 지름을 6mm에서 8mm로 키우면 처짐은 (6 ÷ 8)⁴ = 약 0.32배가 됩니다. 기어를 단 축은 처짐이 크면 맞물림이 얕아집니다.</p></div></div>
 <details><summary>하중 50N, 지름 6mm 축, 마찰 계수 0.1일 때 마찰 토크는?</summary><p>0.1 × 50N × 3mm = 15N·mm, 즉 0.015N·m입니다. 축의 지름을 줄이면 마찰 토크도 줄지만 처짐이 늘어나므로 둘을 함께 계산합니다.</p></details>
-<p class="used">쓰인 곳: <a href="../wind-turbine/index.html#parts">풍력 발전기의 베어링</a>, <a href="../rubber-car/index.html#build">고무줄 자동차의 차축</a>, <a href="../pendulum-clock/index.html#build">진자시계의 축</a>, <a href="../satellite/index.html#assembly">인공위성 자세 제어 실험대의 회전대</a></p></div></section>
+<p class="used">쓰인 곳: <a href="../wind-turbine/index.html#parts">풍력 발전기의 베어링</a>, <a href="../rubber-car/index.html#build">고무줄 자동차의 차축</a>, <a href="../pendulum-clock/index.html#build">진자시계의 축</a>, <a href="../satellite/index.html#assembly">인공위성 자세 제어 실험대의 회전대</a></p>
+<h3 style="margin-top:32px">참고 자료</h3><ul>
+<li><a href="https://www.skf.com/group/products/rolling-bearings/principles-of-rolling-bearing-selection/bearing-selection-process/operating-temperature-and-speed/bearing-friction-power-loss-and-starting-torque">SKF 베어링 선정 자료</a>: 베어링의 마찰과 동력 손실</li></ul></div></section>
 
 <section class="band panel" id="fastener"><div class="in"><h2>나사와 고정: 조임 토크와 죄는 힘</h2>
 <p>볼트를 조이면 볼트가 조금 늘어나고, 되돌아가려는 힘이 부품을 양쪽에서 누릅니다. 이 힘을 죄는 힘이라고 합니다. 부품이 어긋나지 않는 것은 죄는 힘이 만드는 마찰 때문입니다. 죄는 힘은 토크 ÷ (K × 볼트 지름)으로 어림하며, 마른 강철 볼트의 K는 약 0.2입니다.</p>
@@ -141,7 +147,9 @@
 <div><h3>베르누이 정리</h3><p>마찰이 없는 같은 흐름에서는 속도가 빠른 곳의 압력이 낮습니다. ½ × 밀도 × 속도²을 동압이라고 합니다. 10m/s인 바람의 동압은 ½ × 1.225 × 100 = 약 61Pa입니다. 바람을 받는 판의 하중을 어림할 때 씁니다.</p></div>
 <div><h3>날개의 양력</h3><p>바람이 비스듬한 날개를 지나면 흐름의 방향이 바뀌고, 그 반작용으로 바람에 수직인 양력이 생깁니다. 바람과 날개의 각도(받음각)가 지나치게 크면 흐름이 떨어져 양력이 줄어듭니다. 이 현상이 실속입니다.</p></div></div>
 <details><summary>풍속이 2배가 되면 바람의 일률은 몇 배가 될까? 날개의 지름이 2배이면?</summary><p>풍속의 세제곱에 비례하므로 2³ = 8배입니다. 지름이 2배이면 넓이가 4배이므로 일률도 4배입니다.</p></details>
-<p class="used">쓰인 곳: <a href="../hydraulic-arm/index.html#why">유압 로봇 팔의 주사기</a>, <a href="../wind-turbine/index.html#why">소형 풍력 발전기의 날개</a>, <a href="../desk-fan/index.html#why">탁상 선풍기의 바람</a>, <a href="../wind-tunnel/index.html#why">소형 풍동의 차압과 풍속</a>, <a href="../water-rocket/index.html#why">물 로켓의 물 분출 속도</a></p></div></section>
+<p class="used">쓰인 곳: <a href="../hydraulic-arm/index.html#why">유압 로봇 팔의 주사기</a>, <a href="../wind-turbine/index.html#why">소형 풍력 발전기의 날개</a>, <a href="../desk-fan/index.html#why">탁상 선풍기의 바람</a>, <a href="../wind-tunnel/index.html#why">소형 풍동의 차압과 풍속</a>, <a href="../water-rocket/index.html#why">물 로켓의 물 분출 속도</a></p>
+<h3 style="margin-top:32px">참고 자료</h3><ul>
+<li><a href="https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/">NASA 항공 입문 자료</a>: 양력, 항력, 베르누이 정리</li></ul></div></section>
 
 <section class="band" id="drawing"><div class="in"><h2>도면과 공차: 형상과 허용 오차의 표기</h2>
 <p>기계 도면은 물체를 여러 방향에서 본 투상도와 치수로 나타냅니다. 한국에서는 제3각법을 씁니다. 정면도의 위에 위에서 본 평면도를, 오른쪽에 오른쪽에서 본 우측면도를 배치합니다. 방향을 골라 입체의 면이 어느 그림에 나타나는지 확인하세요.</p>
@@ -155,7 +163,9 @@
 <div><h3>끼워맞춤의 세 종류</h3><p><strong>헐거운 끼워맞춤</strong>: 항상 틈이 있어 축이 회전하거나 미끄러집니다. <strong>중간 끼워맞춤</strong>: 실제 치수에 따라 틈이나 죔새가 생기며 위치를 맞출 때 씁니다. <strong>억지 끼워맞춤</strong>: 축의 최소 치수가 구멍의 최대 치수 이상이어서 눌러 끼웁니다. 축이 구멍보다 큰 만큼을 죔새라고 합니다.</p></div></div>
 <div class="lab"><svg id="xv" viewBox="0 0 560 310" role="img" aria-label="구멍과 축의 허용 범위"></svg><div><label for="xD">기준 치수<select id="xD"><option value="0">Ø6</option><option value="1" selected>Ø8</option><option value="2">Ø12</option></select></label><label for="xF">끼워맞춤<select id="xF"><option value="g6">H7/g6 헐거운 (회전)</option><option value="h6">H7/h6 헐거운 (손으로 끼움)</option><option value="k6">H7/k6 중간 (위치 결정)</option><option value="p6">H7/p6 억지 (압입)</option><option value="3d">3D 출력 구멍과 연마봉</option></select></label><p class="big" id="xt" aria-live="polite"></p><p id="xd"></p><p class="note">대문자는 구멍, 소문자는 축의 공차 기호입니다. 숫자가 작을수록 공차가 작습니다. 값은 ISO 286의 표에 따릅니다. 3D 출력 구멍은 0.3mm 크게 설계하고 오차를 ±0.1mm로 가정했습니다.</p></div></div>
 <details><summary>구멍이 8.00~8.10mm, 축이 7.90~7.95mm이면 최소 틈과 최대 틈은?</summary><p>최소 틈은 가장 작은 구멍에서 가장 큰 축을 빼서 8.00 − 7.95 = 0.05mm입니다. 최대 틈은 8.10 − 7.90 = 0.20mm입니다. 항상 틈이 있으므로 헐거운 끼워맞춤입니다.</p></details>
-<p class="used">쓰인 곳: <a href="../gear-winch/index.html#drawing">윈치의 부품 도면</a>, <a href="../pendulum-clock/index.html#drawing">진자시계의 부품 도면</a>, <a href="../pen-plotter/index.html#drawing">펜 플로터의 부품 도면</a></p></div></section>
+<p class="used">쓰인 곳: <a href="../gear-winch/index.html#drawing">윈치의 부품 도면</a>, <a href="../pendulum-clock/index.html#drawing">진자시계의 부품 도면</a>, <a href="../pen-plotter/index.html#drawing">펜 플로터의 부품 도면</a></p>
+<h3 style="margin-top:32px">참고 자료</h3><ul>
+<li><a href="https://en.wikipedia.org/wiki/Engineering_fit">위키백과 Engineering fit</a>: 끼워맞춤의 종류와 기호</li></ul></div></section>
 
 <section class="band panel" id="making"><div class="in"><h2>가공과 측정: 버니어 캘리퍼스와 치수 여유</h2>
 <p>버니어 캘리퍼스는 0.05mm까지 읽는 측정 공구입니다. 아들자의 0이 가리키는 어미자의 눈금에서 mm 단위를 읽고, 어미자와 일직선이 되는 아들자의 눈금에서 소수점 아래를 읽습니다. 눈금을 움직이고 직접 읽은 뒤 정답을 확인하세요.</p>
@@ -174,7 +184,6 @@
 <p>톱, 드릴, 클램프를 고르는 기준과 볼트마다 필요한 렌치는 <a href="../workshop/index.html#tools">공구 안내</a>에 있습니다.</p>
 <details><summary>아들자의 0이 어미자의 17과 18 사이에 있고, 아들자의 눈금 0.65가 어미자와 일직선입니다. 측정값은?</summary><p>17 + 0.65 = 17.65mm입니다. 아들자의 0에서 mm 단위를, 일직선인 눈금에서 소수점 아래를 읽습니다.</p></details>
 <p class="used">쓰인 곳: <a href="../gear-winch/index.html#build">윈치의 옆판 가공</a>, <a href="../automata/index.html#build">오토마타의 부품 가공</a>, <a href="../pen-plotter/index.html#build">펜 플로터의 조립</a></p>
-<h3 style="margin-top:32px">참고 자료</h3><ul><li><a href="https://khkgears.net/new/gear_knowledge/gear_technical_reference/calculation_gear_dimensions.html">KHK 기어 기술 자료</a>: 기어의 치수 계산</li><li><a href="https://www.engineeringtoolbox.com/friction-coefficients-d_778.html">Engineering ToolBox</a>: 재료별 마찰 계수</li><li><a href="https://www.skf.com/group/products/rolling-bearings/principles-of-rolling-bearing-selection/bearing-selection-process/operating-temperature-and-speed/bearing-friction-power-loss-and-starting-torque">SKF 베어링 선정 자료</a>: 베어링의 마찰과 동력 손실</li><li><a href="https://en.wikipedia.org/wiki/Engineering_fit">위키백과 Engineering fit</a>: 끼워맞춤의 종류와 기호</li><li><a href="https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/">NASA 항공 입문 자료</a>: 양력, 항력, 베르누이 정리</li></ul>
 <p style="margin-top:28px"><a class="cta" href="../gear-winch/practice.html">기어 감속 윈치 조립 실습으로 연습하기</a></p></div></section>
 </main>
 <!--FOOTER-->
